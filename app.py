@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -16,15 +17,10 @@ from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_databas
 
 st.set_page_config(page_title="ActPath | EU AI Act screening", page_icon="⚖️", layout="wide")
 
-AREAS = {
-    "biometrics": "Biometrics (identification, categorisation, emotion recognition)",
-    "critical_infrastructure": "Critical infrastructure",
-    "education": "Education and vocational training",
-    "employment": "Employment, worker management, recruitment",
-    "essential_services": "Essential services, creditworthiness, insurance",
-    "law_enforcement": "Law enforcement",
-    "migration": "Migration, asylum, border management",
-    "justice": "Justice and democratic processes",
+ANNEX_III_POINTS = {
+    node["point_code"]: f"{node['point_code']} — {node['summary']}"
+    for node in json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))["nodes"]
+    if node["label"] == "AnnexIIIPoint"
 }
 PROHIBITIONS = {
     "manipulation_or_deception": "Manipulation or deception",
@@ -45,7 +41,7 @@ DEMOS = {
         "description": "A recruitment tool ranks job applicants and recommends interview shortlists to HR staff.",
         "purpose": "Support recruitment and selection of job applicants.",
         "role": "deployer",
-        "annex_iii_areas": ["employment"],
+        "annex_iii_points": ["4(a)"],
         "annex_i_product": False,
         "possible_prohibited_practices": [],
         "direct_human_interaction": False,
@@ -61,7 +57,7 @@ DEMOS = {
         "description": "A public-facing support chatbot answers customer questions and drafts text responses.",
         "purpose": "Provide customer support and generate conversational text.",
         "role": "provider",
-        "annex_iii_areas": [],
+        "annex_iii_points": [],
         "annex_i_product": False,
         "possible_prohibited_practices": [],
         "direct_human_interaction": True,
@@ -77,7 +73,7 @@ DEMOS = {
         "description": "A law-enforcement authority considers identifying people in real time using remote biometrics in a publicly accessible space.",
         "purpose": "Support a law-enforcement identification operation.",
         "role": "deployer",
-        "annex_iii_areas": ["law_enforcement", "biometrics"],
+        "annex_iii_points": ["6(e)", "1(a)"],
         "annex_i_product": False,
         "possible_prohibited_practices": ["real_time_remote_biometric"],
         "direct_human_interaction": False,
@@ -234,10 +230,10 @@ with audit_tab:
             st.text_input("Intended purpose", key="form_purpose", placeholder="One sentence about the intended use")
             st.selectbox("Your role", ["provider", "deployer"], key="form_role", format_func=lambda value: value.title())
             st.multiselect(
-                "Potential Annex III use areas",
-                options=list(AREAS),
-                format_func=lambda value: AREAS[value],
-                key="form_annex_iii_areas",
+                "Potential Annex III points (select each concrete use)",
+                options=list(ANNEX_III_POINTS),
+                format_func=lambda value: ANNEX_III_POINTS[value],
+                key="form_annex_iii_points",
             )
             st.checkbox("Safety component/product covered by Annex I", key="form_annex_i_product")
             st.multiselect(
@@ -267,6 +263,7 @@ with audit_tab:
             system_description=description,
             intended_purpose=st.session_state.get("form_purpose", ""),
             annex_iii_areas=tuple(st.session_state.get("form_annex_iii_areas", [])),
+            annex_iii_points=tuple(st.session_state.get("form_annex_iii_points", [])),
             annex_i_product=st.session_state.get("form_annex_i_product", False),
             possible_prohibited_practices=tuple(st.session_state.get("form_possible_prohibited_practices", [])),
             direct_human_interaction=st.session_state.get("form_direct_human_interaction", False),
@@ -353,7 +350,7 @@ with audit_tab:
             changes = {
                 "system_description": alternative_use.strip() or profile.system_description,
                 "intended_purpose": alternative_use.strip() or profile.intended_purpose,
-                "annex_iii_areas": tuple(sorted(set(profile.annex_iii_areas) | ({"employment"} if add_employment else set()))),
+                "annex_iii_points": tuple(sorted(set(profile.annex_iii_points) | ({"4(a)"} if add_employment else set()))),
                 "direct_human_interaction": profile.direct_human_interaction or add_interaction,
                 "generates_synthetic_content": profile.generates_synthetic_content or add_content,
                 "annex_i_product": profile.annex_i_product or add_annex_i,
@@ -386,7 +383,7 @@ with explore_tab:
     st.header("Explore the graph")
     st.write("Choose a prepared question to run a graph-backed Cypher screening and inspect its evidence paths.")
     questions = {
-        "What obligations apply to a deployer of a recruitment system?": AuditProfile("Recruitment system", "Ranks job applicants", "Recruitment and selection", annex_iii_areas=("employment",), role="deployer"),
+        "What obligations apply to a deployer of a recruitment system?": AuditProfile("Recruitment system", "Ranks job applicants", "Recruitment and selection", annex_iii_points=("4(a)",), role="deployer"),
         "What transparency duties apply to a public chatbot?": AuditProfile("Public chatbot", "Answers users directly and generates text", "Public-facing conversation", direct_human_interaction=True, generates_synthetic_content=True),
         "How does a potential social-scoring practice connect to Article 5?": AuditProfile("Scoring service", "Scores people based on behaviour over time", "Social scoring", possible_prohibited_practices=("social_scoring",)),
     }

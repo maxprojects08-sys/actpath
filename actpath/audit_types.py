@@ -11,6 +11,7 @@ class AuditProfile:
     system_description: str
     intended_purpose: str
     annex_iii_areas: tuple[str, ...] = ()
+    annex_iii_points: tuple[str, ...] = ()
     annex_i_product: bool = False
     possible_prohibited_practices: tuple[str, ...] = ()
     direct_human_interaction: bool = False
@@ -32,7 +33,7 @@ class AuditProfile:
     @property
     def category_ids(self) -> tuple[str, ...]:
         categories: list[str] = []
-        if self.annex_iii_areas:
+        if self.annex_iii_areas or self.annex_iii_points:
             categories.append("high_risk_annex_iii")
         if self.annex_i_product:
             categories.append("high_risk_annex_i")

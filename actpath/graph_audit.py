@@ -15,6 +15,7 @@ AREA_CODES = {
     "biometrics": "biometrics", "critical_infrastructure": "critical_infrastructure",
     "education": "education", "employment": "employment", "essential_services": "essential_services",
     "law_enforcement": "law_enforcement", "migration": "migration", "justice": "justice",
+    "democratic_processes": "justice",
 }
 PROHIBITION_IDS = {
     "manipulation_or_deception": "prohibited_article5_a",
@@ -36,7 +37,7 @@ TASK_CODES = {
 }
 
 CLASSIFICATION_QUERY = """
-MATCH (fact:AuditFact)-[:SELECTS_AREA]->(area:AnnexIIIArea)<-[:PART_OF]-(point:AnnexIIIPoint)
+MATCH (fact:AuditFact)-[:SELECTS_POINT]->(point:AnnexIIIPoint)-[:PART_OF]->(area:AnnexIIIArea)
 MATCH (area)-[:CLASSIFIED_AS]->(risk:RiskCategory)
 OPTIONAL MATCH (exception:Exception)-[:MAY_EXEMPT]->(point)
 OPTIONAL MATCH (exception)-[:REQUIRES_ALL]->(all_condition:ExceptionCondition)
@@ -52,7 +53,8 @@ WITH fact, area, point, risk, exception, required_all, required_any, confirmed_i
        AND any(id IN required_any WHERE id IN confirmed_ids) AS exception_conditions_met
 MATCH (risk)-[:APPLIES_FROM]->(application_date:ApplicationDate)
 RETURN fact.id AS fact_id, area.id AS area_id, area.title AS area_title, area.source AS area_source,
-       point.id AS point_id, point.title AS point_title, point.summary AS point_summary,
+       point.id AS point_id, point.point_code AS point_code,
+       point.title AS point_title, point.summary AS point_summary,
        point.source AS point_source, point.article AS point_article,
        risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
        risk.article AS risk_article, application_date.id AS date_id,
@@ -67,18 +69,20 @@ ORDER BY area.id, point.id
 """.strip()
 
 OBLIGATION_QUERY = """
-MATCH (fact:AuditFact)-[:SELECTS_AREA]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
+MATCH (fact:AuditFact)-[:SELECTS_POINT]->(point:AnnexIIIPoint)-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
       -[:REQUIRES]->(obligation:LegalNode)
       -[:BINDS]->(role:Role {id: $role_id})
 WHERE risk.id IN $risk_ids
-  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR $art27_applies)
   AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)
-  AND ((obligation.id <> 'deployer_fundamental_rights_assessment'
-        AND obligation.id <> 'deployer_explanation_right')
-       OR area.id <> 'annex_iii_area_critical_infrastructure')
+  AND (obligation.id <> 'deployer_fundamental_rights_assessment'
+       OR $art27_applies OR point.point_code IN $art27_points)
+  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')
+  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')
 MATCH (obligation)-[:DEFINED_IN]->(article:Article)
 OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
-RETURN DISTINCT fact.id AS fact_id, area.id AS area_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
+RETURN DISTINCT fact.id AS fact_id, point.id AS point_id, point.point_code AS point_code,
+       point.title AS point_title, point.source AS point_source, point.article AS point_article,
+       area.id AS area_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
        obligation.id AS obligation_id, obligation.title AS title, obligation.summary AS summary,
        obligation.source AS source, obligation.article AS article_text,
        role.id AS role_id, role.title AS role_title, role.source AS role_source,
@@ -206,9 +210,16 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             "CREATE (f:AuditFact {id: $id, title: $title, source: $source, article: $article, role_id: $role})",
             {**fact, "role": role_id},
         )
-        for area_code in sorted(set(profile.annex_iii_areas)):
-            if area_code in AREA_CODES:
-                _relationship(connection, "audit_facts", "SELECTS_AREA", f"annex_iii_area_{AREA_CODES[area_code]}")
+        points = [n for n in source_data["nodes"] if n["label"] == "AnnexIIIPoint"]
+        if profile.annex_iii_points:
+            requested_codes = set(profile.annex_iii_points)
+            selected_points = [n for n in points if n.get("point_code") in requested_codes]
+        else:
+            requested_areas = {AREA_CODES[code] for code in profile.annex_iii_areas if code in AREA_CODES}
+            selected_points = [n for n in points if n.get("area_code") in requested_areas]
+        selected_point_codes = {n["point_code"] for n in selected_points}
+        for point in selected_points:
+            _relationship(connection, "audit_facts", "SELECTS_POINT", point["id"])
         for prohibition in sorted(set(profile.possible_prohibited_practices)):
             practice_id = PROHIBITION_IDS.get(prohibition)
             if practice_id:
@@ -251,7 +262,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             if is_high:
                 annex_high_ids.add("high_risk_annex_iii")
             nodes = [fact | {"type": "AuditFact"}]
-            rels: list[tuple[str, str, str]] = [("audit_facts", "SELECTS_AREA", row["area_id"])]
+            rels: list[tuple[str, str, str]] = [("audit_facts", "SELECTS_POINT", row["point_id"])]
             if row["exception_id"]:
                 ex = next(n for n in source_data["nodes"] if n["id"] == row["exception_id"])
                 area = next(n for n in source_data["nodes"] if n["id"] == row["area_id"])
@@ -259,7 +270,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                 risk = next(n for n in source_data["nodes"] if n["id"] == row["risk_id"])
                 date = next(n for n in source_data["nodes"] if n["id"] == row["date_id"])
                 nodes = [fact | {"type": "AuditFact"}, area | {"type": "AnnexIIIArea"}, point | {"type": "AnnexIIIPoint"}, risk | {"type": "RiskCategory"}, date | {"type": "ApplicationDate"}]
-                rels = [("audit_facts", "SELECTS_AREA", area["id"]), (point["id"], "PART_OF", area["id"]), (area["id"], "CLASSIFIED_AS", risk["id"]), (risk["id"], "APPLIES_FROM", date["id"])]
+                rels = [("audit_facts", "SELECTS_POINT", point["id"]), (point["id"], "PART_OF", area["id"]), (area["id"], "CLASSIFIED_AS", risk["id"]), (risk["id"], "APPLIES_FROM", date["id"])]
                 if row["exception_conditions_met"]:
                     nodes.append(ex | {"type": "Exception"})
                     rels.append((ex["id"], "MAY_EXEMPT", point["id"]))
@@ -273,7 +284,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                         nodes.append(profiling_node)
                         rels.extend([("audit_facts", "ASSERTS", "audit_profiling"), ("audit_profiling", "OVERRIDES", ex["id"])])
                 output["paths"].append(_path(nodes, rels, CLASSIFICATION_QUERY, conclusion="High-risk Annex III classification" if is_high else "Article 6(3) exception conditions met", high_risk=is_high))
-                output["risks"].append({"id": row["risk_id"], "risk_id": row["risk_id"], "title": row["risk_title"], "source": row["risk_source"], "article": row["risk_article"], "is_high_risk": is_high, "area_id": row["area_id"]})
+                output["risks"].append({"id": row["risk_id"], "risk_id": row["risk_id"], "title": row["risk_title"], "source": row["risk_source"], "article": row["risk_article"], "is_high_risk": is_high, "area_id": row["area_id"], "point_id": row["point_id"], "point_code": row["point_code"]})
 
         selected_risk_ids = set(annex_high_ids)
         if profile.annex_i_product:
@@ -293,6 +304,11 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                         "risk_ids": sorted(selected_risk_ids),
                         "art27_applies": profile.deployer_is_public_body or profile.deployer_provides_public_services,
                         "art86_applies": profile.affected_person_explanation_trigger,
+                        "art27_points": sorted(
+                            (selected_point_codes - {"2"})
+                            if (profile.deployer_is_public_body or profile.deployer_provides_public_services)
+                            else (selected_point_codes & {"5(b)", "5(c)"})
+                        ),
                     }).fetchall()
                 )
             if "high_risk_annex_i" in selected_risk_ids:
@@ -309,8 +325,9 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                 path_nodes = [fact | {"type": "AuditFact"}]
                 if row.get("area_id"):
                     area = next(n for n in source_data["nodes"] if n["id"] == row["area_id"])
-                    path_nodes.append(area | {"type": "AnnexIIIArea"})
-                    rels = [("audit_facts", "SELECTS_AREA", area["id"]), (area["id"], "CLASSIFIED_AS", risk["id"])]
+                    point = next(n for n in source_data["nodes"] if n["id"] == row["point_id"])
+                    path_nodes.extend([point | {"type": "AnnexIIIPoint"}, area | {"type": "AnnexIIIArea"}])
+                    rels = [("audit_facts", "SELECTS_POINT", point["id"]), (point["id"], "PART_OF", area["id"]), (area["id"], "CLASSIFIED_AS", risk["id"])]
                 else:
                     rels = [("audit_facts", "SELECTS_CATEGORY", risk["id"])]
                 path_nodes.extend([risk | {"type": "RiskCategory"}, obligation | {"type": "Obligation"}, role | {"type": "Role"}, article | {"type": "Article"}])

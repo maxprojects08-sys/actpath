@@ -26,7 +26,7 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
         system_name="Hiring ranker",
         system_description="Ranks job applicants for recruitment",
         intended_purpose="Employment candidate selection",
-        annex_iii_areas=("employment",),
+        annex_iii_points=("4(a)",),
         role="deployer",
     )
     result = run_audit(profile, legal_database)
@@ -44,7 +44,8 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     )
     duty_path = next(path for path in result.paths if path.get("conclusion") == "Applicable obligation")
     assert duty_path["nodes"][0]["type"] == "AuditFact"
-    assert duty_path["relationships"][0]["type"] == "SELECTS_AREA"
+    assert duty_path["relationships"][0]["type"] == "SELECTS_POINT"
+    assert any(node["id"] == "annex_iii_4a" for node in duty_path["nodes"])
     assert "MATCH (fact:AuditFact)" in duty_path["query"]
     fact_node = next(node for node in result.paths[0]["nodes"] if node["type"] == "AuditFact")
     assert "Employment candidate selection" in fact_node["title"]
@@ -64,6 +65,19 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
     qualified_articles = {item["article"] for item in qualified_deployer.obligations}
     assert "Article 27(1)" in qualified_articles
     assert "Article 86(1)" in qualified_articles
+
+    credit_deployer = run_audit(AuditProfile(
+        "Credit score", "Evaluates creditworthiness", "Credit scoring", annex_iii_points=("5(b)",), role="deployer"
+    ), legal_database)
+    assert "Article 27(1)" in {item["article"] for item in credit_deployer.obligations}
+    critical_infrastructure = run_audit(AuditProfile(
+        "Infrastructure system", "Manages a power grid", "Critical infrastructure control",
+        annex_iii_points=("2",), role="deployer", deployer_is_public_body=True,
+        affected_person_explanation_trigger=True,
+    ), legal_database)
+    critical_articles = {item["article"] for item in critical_infrastructure.obligations}
+    assert "Article 27(1)" not in critical_articles
+    assert "Article 86(1)" not in critical_articles
 
     provider = run_audit(AuditProfile(
         "Hiring ranker", "Ranks job applicants", "Recruitment selection", annex_iii_areas=("employment",), role="provider"
@@ -189,9 +203,34 @@ def test_gpai_provider_duties_and_dates_are_returned_from_fact_paths(legal_datab
 def test_local_extraction_suggests_but_does_not_decide():
     suggestions = suggest_from_description("A chatbot for recruitment that generates text using GPT")
     assert "employment" in suggestions["annex_iii_areas"]
+    assert "4(a)" in suggestions["annex_iii_points"]
     assert suggestions["direct_human_interaction"] is True
     assert suggestions["generates_synthetic_content"] is True
     assert "only" in suggestions["review_note"]
+    election = suggest_from_description("An AI service uses electoral microtargeting to influence voting behaviour")
+    assert "8(b)" in election["annex_iii_points"]
+
+
+@pytest.mark.parametrize("point_code", ["1(a)", "2", "3(a)", "4(a)", "5(b)", "6(a)", "7(a)", "8(b)"])
+def test_each_annex_iii_area_has_a_point_level_high_risk_path(legal_database, point_code):
+    result = run_audit(AuditProfile(
+        "Point screening", f"Uses AI for Annex III point {point_code}", "Screen the stated use",
+        annex_iii_points=(point_code,), role="deployer",
+    ), legal_database)
+    assert "Potential high-risk AI system — Article 6(2) and Annex III" in result.risk_categories
+    assert any(
+        node["type"] == "AnnexIIIPoint" and node["article"] == f"Annex III, point {point_code}"
+        for path in result.paths for node in path["nodes"]
+    )
+
+
+def test_democratic_processes_alias_keeps_annex_iii_point_8b(legal_database):
+    result = run_audit(AuditProfile(
+        "Election recommender", "Targets voters", "Influence voting behaviour",
+        annex_iii_areas=("democratic_processes",),
+    ), legal_database)
+    assert "Potential high-risk AI system — Article 6(2) and Annex III" in result.risk_categories
+    assert any(node["id"] == "annex_iii_8b" for path in result.paths for node in path["nodes"])
 
 
 def test_llm_extraction_requires_explicit_opt_in(monkeypatch):
