@@ -292,7 +292,7 @@ def show_graph_paths(paths: list[dict], title: str = "Evidence paths") -> None:
         "nodes": list(evidence["nodes"].values()),
         "relationships": list(evidence["relationships"].values()),
     }
-    st.graphviz_chart(graphviz_for_path(combined), use_container_width=True)
+    st.graphviz_chart(graphviz_for_path(combined), width="stretch")
     st.subheader(title)
     groups: dict[str, list[dict]] = {}
     for path in paths:
@@ -304,7 +304,7 @@ def show_graph_paths(paths: list[dict], title: str = "Evidence paths") -> None:
             for path in group:
                 caption = path.get("conclusion", "Graph conclusion")
                 st.markdown(f"**{caption}**")
-                st.graphviz_chart(graphviz_for_path(path), use_container_width=True)
+                st.graphviz_chart(graphviz_for_path(path), width="stretch")
                 with st.expander("Query"):
                     st.code(path.get("query", ""), language="cypher")
 
@@ -354,7 +354,7 @@ with audit_tab:
     )
     extract_col, vector_col, llm_col = st.columns(3)
     with extract_col:
-        if st.button("Suggest fields locally", use_container_width=True, disabled=not description.strip()):
+        if st.button("Suggest fields locally", width="stretch", disabled=not description.strip()):
             suggestions = suggest_from_description(description)
             for key, value in suggestions.items():
                 if key != "review_note":
@@ -362,13 +362,13 @@ with audit_tab:
             st.session_state["local_suggestion_note"] = suggestions["review_note"]
             st.rerun()
     with vector_col:
-        if st.button("Suggest top 3 Annex III points", use_container_width=True, disabled=not description.strip()):
+        if st.button("Suggest top 3 Annex III points", width="stretch", disabled=not description.strip()):
             ensure_legal_database()
             st.session_state.pop("confirmed_vector_points", None)
             st.session_state["vector_point_suggestions"] = suggest_annex_iii_points(description, DEFAULT_DATABASE, limit=3)
     with llm_col:
         llm_opt_in = st.checkbox("I consent to send this description to OpenAI for extraction suggestions", key="llm_opt_in")
-        if st.button("Suggest fields with optional LLM", use_container_width=True, disabled=not description.strip() or not llm_opt_in):
+        if st.button("Suggest fields with optional LLM", width="stretch", disabled=not description.strip() or not llm_opt_in):
             try:
                 suggestions = extract_with_optional_llm(description, user_opted_in=llm_opt_in)
                 for key, value in suggestions.items():
@@ -435,7 +435,7 @@ with audit_tab:
             st.checkbox("As deployer, we provide public services", key="form_deployer_provides_public_services")
             st.checkbox("An affected person may receive an adverse, legally or similarly significant decision based on the AI output", key="form_affected_person_explanation_trigger")
         save_locally = st.checkbox("Save a separate local audit file on this computer", value=False, key="save_audit_locally")
-        submitted = st.form_submit_button("Run graph-connected screening", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("Run graph-connected screening", type="primary", width="stretch")
 
     if submitted:
         profile = AuditProfile(
@@ -599,10 +599,10 @@ with explore_tab:
     schema_nodes, schema_relationships = st.columns(2)
     with schema_nodes:
         st.subheader("Node types")
-        st.dataframe(schema["nodes"], hide_index=True, use_container_width=True)
+        st.dataframe(schema["nodes"], hide_index=True, width="stretch")
     with schema_relationships:
         st.subheader("Relationship types")
-        st.dataframe(schema["relationships"], hide_index=True, use_container_width=True)
+        st.dataframe(schema["relationships"], hide_index=True, width="stretch")
 
     if "explorer_cypher_query" not in st.session_state:
         st.session_state["explorer_cypher_query"] = next(iter(QUERY_EXAMPLES.values()))
@@ -619,7 +619,7 @@ with explore_tab:
     if "explorer_cypher_result" in st.session_state:
         cypher_result = st.session_state["explorer_cypher_result"]
         st.caption(f"Returned {len(cypher_result['rows'])} row(s). Maximum: 200. No data was written.")
-        st.dataframe(cypher_result["rows"], hide_index=True, use_container_width=True)
+        st.dataframe(cypher_result["rows"], hide_index=True, width="stretch")
         if cypher_result["truncated"]:
             st.info("The result reached the 200-row limit. Add a smaller LIMIT to inspect a narrower result.")
         show_graph_paths(cypher_result["paths"], "Graph paths returned by Cypher")
