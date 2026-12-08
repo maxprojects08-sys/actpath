@@ -12,6 +12,7 @@ import streamlit as st
 
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
+from actpath.checklist import build_compliance_checklist
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
 from actpath.explorer import graph_schema, run_read_only_query
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
@@ -445,6 +446,13 @@ with audit_tab:
         metric_col1.metric("Risk categories", len(result.risk_categories))
         metric_col2.metric("Graph-linked duties", len(result.obligations) + len(result.transparency_obligations))
         metric_col3.metric("Related legal sources", len(result.related_sources))
+        st.download_button(
+            "Download compliance checklist",
+            data=build_compliance_checklist(profile, result),
+            file_name="actpath-compliance-checklist.md",
+            mime="text/markdown",
+            key="download_compliance_checklist",
+        )
         for finding in result.findings:
             st.warning(finding)
         if result.obligations:
