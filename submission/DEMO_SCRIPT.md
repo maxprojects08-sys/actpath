@@ -1,27 +1,31 @@
-# ActPath — two-minute demo script
+# ActPath — demo script (under two minutes)
 
-## 0:00–0:15 · The problem
+**Target runtime: 1:55.** Show the app screen and narrate; keep each prepared graph question ready to select.
 
-“The EU AI Act does not give a team one simple label. The answer depends on what the system is for, who provides or deploys it, and which duties and dates connect to those facts. ActPath makes those connections inspectable.”
+## 0:00–0:10 · Open with the graph
 
-## 0:15–0:35 · The graph
+“ActPath turns an AI use case into a path through EU AI Act evidence. Each conclusion shows the legal nodes, relationships, article, date, and the Cypher that returned it.”
 
-“ActPath runs locally on Relate. The legal source JSON builds a graph of the Act, selected risk categories, roles, and obligations. Every legal node carries an article citation and an official source. This graph is a curated demo subset, not the entire regulation.”
+## 0:10–0:38 · Recruitment and duties
 
-## 0:35–1:05 · Recruitment demo
+Load **Recruitment screening** and run it. Open the employment result path. Point to Annex III point 4(a), recruitment and selection, then the path to the high-risk category, the deployer role, Article 26, and the application date. Open **Query** briefly.
 
-Load **Recruitment screening** and run the screening. Show the selected Annex III employment category, then open a few obligation cards such as risk management and human oversight. Point out that the card follows a graph relationship and shows its article, date, and source link.
+“The result comes from Relate traversing the legal graph, so we can inspect why it reached this conclusion.”
 
-“The tool explains why it surfaced these duties and leaves the legal judgment with a human reviewer.”
+## 0:38–1:05 · Article 6(3) what-if
 
-## 1:05–1:25 · Search and transparency
+Open **What if the facts change?** Change the alternative use to “Check whether an application file is complete; a human decides every recruitment outcome.” Select no significant risk, the narrow procedural task, and that the system does not profile natural persons. Compare and show the before and after paths side by side. The high-risk path passes through the Article 6(3) exception. Select profiling and compare once more to show `OVERRIDES` restoring the high-risk result.
 
-Load **Customer support chatbot** and run it. Show Article 50 duties for direct interaction and generated content, plus the related GPAI source. Explain that local vector and full-text retrieval rank possible sources; the rank is for discovery, not a legal decision.
+“A narrow procedural task with no material influence can meet the exception conditions. Profiling of natural persons overrides that exception.”
 
-## 1:25–1:45 · What-if
+## 1:05–1:23 · Chatbot transparency
 
-Under the recruitment scenario, compare an alternative where the system also generates synthetic content or talks directly with people. Show how the additional transparency duties appear in the delta.
+Open **Explore the graph** and run **What transparency duties apply to a public chatbot?** Show the Article 50 path for direct interaction and generated content.
 
-## 1:45–2:00 · Close
+## 1:23–1:45 · Prohibited practice
 
-“ActPath works without an API key, keeps saved audits in separate local graph files, and asks before optional LLM extraction sends a description to an external API. The next step is expert review and expanding the legal graph.”
+Run **How does a potential social-scoring practice connect to Article 5?** Show Article 5(1)(c) and its application-date node.
+
+## 1:45–1:55 · Close
+
+“ActPath makes each screening path reproducible and reviewable. Relate is the graph engine that connects the facts to the law.”

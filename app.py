@@ -44,7 +44,7 @@ DEMOS = {
         "system_name": "CandidateMatch",
         "description": "A recruitment tool ranks job applicants and recommends interview shortlists to HR staff.",
         "purpose": "Support recruitment and selection of job applicants.",
-        "role": "provider",
+        "role": "deployer",
         "annex_iii_areas": ["employment"],
         "annex_i_product": False,
         "possible_prohibited_practices": [],

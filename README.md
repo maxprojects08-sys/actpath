@@ -8,29 +8,56 @@ ActPath is a local hackathon prototype built with Python, Streamlit, and Relate.
 
 ## What it demonstrates
 
-- A source-grounded graph based on the EU AI Act consolidated through 27 July 2026 and the Digital Omnibus on AI.
+- A source-grounded graph with 106 typed legal nodes: all eight Annex III areas and 25 points, ten Article 5(1) practices, Article 6(3) conditions, GPAI Articles 51–55, roles, and application dates.
 - Initial screening for selected Article 5 concerns, Annex I and Annex III high-risk uses, Article 50 transparency triggers, and general-purpose AI model duties.
-- Graph-connected paths from a risk category to selected provider, deployer, and transparency duties.
+- Cypher-derived, inspectable paths from supplied facts to legal points, risk categories, role-bound obligations, articles, and application dates. Article 6(3) what-if paths show the exception and profiling override.
 - Relate vector search over stable, local feature-hash vectors and Relate full-text search, fused with reciprocal rank.
 - Three demo scenarios and a what-if comparison that shows which risk categories and duties change.
 - Local keyword suggestions with no key required. Optional OpenAI extraction is off unless the user opts in and configures an API key.
 - Optional saving of an audit into a separate `.rl` file on the same computer.
 
+## How ActPath uses Relate
+
+ActPath builds one embedded Relate database from [`data/ai_act.json`](data/ai_act.json) as `data/ai_act.rl`. Each audit creates temporary fact nodes and relationships in an isolated in-memory Relate graph; personal audit facts are not written into the shared legal graph. The application runs Cypher paths to select Annex III points, test Article 6(3) conditions, follow `OVERRIDES` for profiling, and return obligations that bind the selected provider or deployer role. Each returned path includes the Cypher query plus node IDs, types, titles, exact sources, articles, and application dates. The web UI draws those paths and shows the query in a **Query** expander.
+
+The legal database also has a deterministic 96-dimensional vector index and a full-text index over legal node titles and summaries. Hybrid search is used only to discover related provisions; it does not decide the classification. When the user elects to save an audit, ActPath stores that audit in a separate `.rl` file under `data/audits/`.
+
+The optional Relate CLI exposes the legal database to an MCP client in read-only mode. The Python package `relate-db` does **not** install the `relate` executable. On Windows, install the signed CLI in PowerShell:
+
+```powershell
+irm https://relatedb.ai/install.ps1 | iex
+```
+
+Open a new PowerShell window, build the graph once if needed, then serve it over MCP stdio:
+
+```powershell
+python scripts/build_graph.py
+relate serve --mcp stdio --database ./data/ai_act.rl --read-only
+```
+
+For Claude Code, from the project directory, register the same read-only server:
+
+```powershell
+claude mcp add actpath -- relate serve --mcp stdio --database ./data/ai_act.rl --read-only
+```
+
+The read-only server exposes only `get_schema` and `read_cypher`; it does not expose a write tool. To check a local installation and database, run `python scripts/check_mcp.py`. The checker also works when the installer has not yet refreshed the current shell's PATH.
+
 ## Run locally
 
-Python 3.11 or newer is recommended. The graph database and app run in the same Python process; no hosted database is required.
+Use Python 3.11.9 for the tested, pinned environment. The graph database and app run in the same Python process; no hosted database is required.
 
 ### Windows PowerShell
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python scripts/build_graph.py
 python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, usually `http://localhost:8501`. The app builds the legal graph automatically the first time, so `python scripts/build_graph.py` is optional. On a machine with Python 3.11, use `py -3.11` instead.
+Open the local URL printed by Streamlit, usually `http://localhost:8501`. The app builds the legal graph automatically the first time, so `python scripts/build_graph.py` is optional. Dependencies, including Streamlit 1.68.0 and Relate 1.5.0, are pinned exactly in `requirements.txt` from a clean Python 3.11.9 environment.
 
 ### macOS or Linux
 
@@ -65,20 +92,22 @@ python -m streamlit run app.py
 
 The app shows a separate consent checkbox before sending the description to the OpenAI API for extraction suggestions. Do not enter sensitive personal or confidential information. The model suggests form values only; review them before screening. The saved audit is still local and separate. API usage may incur charges under the account's current plan.
 
+The provider is **OpenAI** and the default model is **`gpt-6.2-sol`**, listed in the current [OpenAI API model documentation](https://developers.openai.com/api/docs/models/gpt-6.2-sol). The optional SDK is pinned to `openai==2.54.0` in `requirements-llm.txt`.
+
 ## Run tests
 
 ```powershell
 python -m pytest -q
 ```
 
-The tests cover graph generation, citations, graph-path obligations, vector and full-text retrieval, intake suggestions, consent gating, what-if changes, isolated audit stores, and a Streamlit demo flow.
+The tests cover graph generation, citations, graph-path obligations, read-only MCP tools when the optional CLI is installed, vector and full-text retrieval, intake suggestions, consent gating, Article 6(3) what-if changes, isolated audit stores, and the Streamlit app shell. The UI smoke test intentionally avoids Streamlit's changing widget-array attributes.
 
 ## Project layout
 
 ```text
 actpath/       Screening, retrieval, optional extraction, and local audit storage
 data/          Reviewed legal source JSON; generated .rl graph is ignored by Git
-scripts/       Deterministic Relate graph builder
+scripts/       Legal graph expansion/build, and optional read-only MCP smoke check
 tests/         Unit and Streamlit app tests
 app.py         Streamlit user interface
 PLAN.md        Phases, decisions, and local progress log
@@ -92,11 +121,30 @@ The source data is pinned to EUR-Lex's consolidated Regulation (EU) 2024/1689 te
 
 ## Known limitations
 
-- The graph is a curated subset and does not enumerate every Annex III item, definition, exception, transitional rule, or obligation.
+- The graph enumerates Annex III's areas and points and each Article 5(1) lettered practice, but only curates selected definitions, exceptions, transitional rules, and obligations.
 - The form is a checklist. It does not independently infer a system's intended purpose or validate user answers.
 - Hash-vector retrieval is local and reproducible, but it is a lexical baseline, not a semantic embedding model. Search ranking helps locate sources; it does not determine legal relevance.
 - Article 6(3) exceptions, sector-specific product legislation, and fact-dependent Article 5 exceptions require human review.
-- The optional LLM can miss facts or return bad suggestions; it never replaces the rule-based, user-confirmed form or official sources.
+- The optional LLM can miss facts or return bad suggestions; it never replaces the graph-query results, user-confirmed form, or official sources.
+
+## Screenshots
+
+Generated with Playwright 1.65.2 against the local Streamlit app; Playwright is not part of the pinned application dependencies:
+
+- `01-recruitment-evidence-path.png` — recruitment result with its Annex III points and deployer obligation path.
+- `02-article-6-3-what-if.png` — before/after exception paths, including the profiling override.
+- `03-explore-graph.png` — prepared Cypher question and graph result.
+
+![Recruitment evidence path](submission/screenshots/01-recruitment-evidence-path.png)
+
+![Article 6(3) what-if](submission/screenshots/02-article-6-3-what-if.png)
+
+![Explore the graph](submission/screenshots/03-explore-graph.png)
+
+## AI tools used
+
+- OpenAI Codex — project development.
+- Claude Code — final review planned before submission (not yet run in this workspace).
 
 ## License
 

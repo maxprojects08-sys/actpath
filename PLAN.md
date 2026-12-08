@@ -11,19 +11,19 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [x] Phase 5 — English README, Devpost draft, and two-minute demo script.
 - [x] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven.
-- [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain. (In progress: paths, what-if, Explore and MCP verification complete; exact Python 3.11 pins tested.)
-- [ ] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
+- [x] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
+- [x] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
 
 ## Current status
-All six planned phases are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
+Phases 0–8 are complete locally. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
-- Initialize the project as an isolated Git repository in `actpath/` rather than using the surrounding projectless workspace as the repository root.
-- Use Python 3.11 in CI as the target runtime. The available bundled local interpreter is Python 3.12.14, so local verification may use 3.12 unless a 3.11 interpreter is available.
+- Keep the isolated project repository at `C:\Users\Usuario\Downloads\ActPath`.
+- Use Python 3.11.9 in CI and for the clean reproducibility test; pin the full tested Python dependency set.
 - Pin `relate-db` to the current documented release (1.5.0) for reproducible graph behavior.
 - Keep vector embeddings deterministic and local unless a later phase establishes a practical, documented provider. External paid LLM use remains optional and must never be needed for the demo.
-- Work locally and create one local commit per completed phase, following the user's latest instruction to leave GitHub alone for now.
+- Work locally and create small commits after tests pass, following the user's instruction to leave GitHub alone until a public repository URL is provided.
 - Use a stable 96-dimensional signed feature-hash vector as a no-network lexical baseline. This is intentionally not represented as a semantic language model embedding; users should treat retrieval as discovery and verify the cited legal source.
 - Optional LLM extraction uses the OpenAI Responses API only after explicit in-app consent and only when an API key is configured; local keyword suggestions remain available without a key. Each saved audit goes into a separate ignored Relate file under `data/audits/`.
 - Keep the data review date (`version`) separate from the EUR-Lex consolidation date in the source citations. The final legal review also captures Article 5 provisions added in Regulation (EU) 2026/1744 and the relevant Article 111 transition dates.
@@ -44,13 +44,14 @@ All six planned phases are complete locally. The current Codex workspace is proj
 | 5 | Complete locally | README run instructions reviewed; source and demo drafts included | Devpost materials are drafts; public repository, demo recording, and deployment remain intentionally unpublished. |
 | Final review | Complete locally | `python -m pytest -q`: 19 passed; `python scripts/build_graph.py` generated a current 26-node, 36-relationship graph | Added coverage for Article 5 provisions applicable from 2 December 2026, Article 111 transitions, Annex I provider/deployer paths, hybrid retrieval, and the documented CLI invocation. |
 | Phase 6 / point 1 | Complete locally | `python -m pytest -q`: 20 passed; initial source expansion generated 101 nodes and 216 relationships | Added all 25 Annex III points, Article 5(1)(a)-(h), (ba), and (bb), Article 6(3) conditions and profiling override, explicit articles, roles, dates, and typed legal relationships. |
-| Phase 6 / points 2-3 | In progress | `python -m pytest -q`: 21 passed | Facts are materialized in an ephemeral Relate graph; Cypher returns classifications, obligations, articles, dates, and serialized evidence paths. API-level tests cover Article 6(3) exception and profiling override; add user-facing controls and visual comparison next. |
-| Phase 6 / points 2-3 and Phase 7 / points 5-6 | In progress | `python -m pytest -q`: 21 passed | App now draws each result path and its Cypher query, compares Article 6(3) what-if paths side by side, and exposes prepared graph questions for deployer duties, chatbots, and Article 5. |
+| Phase 6 / points 2-3 | Complete locally | `python -m pytest -q`: 21 passed | Facts are materialized in an ephemeral Relate graph; Cypher returns classifications, obligations, articles, dates, and serialized evidence paths. Tests cover Article 6(3) exception and profiling override. |
+| Phase 7 / points 5-6 | Complete locally | `python -m pytest -q`: 21 passed; Playwright screenshots generated | App draws each result path and its Cypher query, compares Article 6(3) paths side by side, and exposes prepared graph questions for deployer duties, chatbots, and Article 5. |
 | Phase 7 / point 7 | Complete locally | `python scripts/check_mcp.py`: passed against Relate CLI 1.6.0; read-only tool list is `read_cypher`, `get_schema` | The Python package `relate-db==1.5.0` and the signed CLI are distinct installs. Added a reusable stdio JSON-RPC checker and an integration test that skips when the system CLI is absent. |
 | Phase 7 / points 8-9 | Complete locally | Clean Python 3.11.9 venv; pinned Streamlit 1.68.0; `python -m pytest -q`: 20 passed | Fixed all runtime and test dependencies from the clean install, simplified the AppTest to avoid widget-array access, pinned optional OpenAI SDK 2.54.0, and confirmed `gpt-6.2-sol` in current OpenAI model documentation. |
 | Phase 6 follow-up / graph path coverage | Complete locally | `python -m pytest -q`: 21 passed; legal source now has 106 nodes and 240 relationships | All conclusion paths, including GPAI duties, start at selected audit facts. Split Articles 51-55 into explicit nodes and corrected the 2 August 2025 GPAI application date as distinct from the 2 August 2027 transition deadline. |
+| Phase 8 | Complete locally | `python -m pytest -q`: 21 passed; three Playwright PNGs generated | README now explains Relate, MCP, indexes, model/provider, AI tools, and legal notice. The Devpost draft and 1:55 script cover recruitment, the Article 6(3) what-if, chatbot, and prohibited-practice flows. |
 
 ## Risks and follow-ups
-- Continue graph-first screening and what-if paths in phase 6. The legal graph now enumerates all 25 Annex III points and all ten Article 5(1) lettered practices.
-- Confirm the `relate serve --mcp ...` command against the installed CLI before documenting it in Phase 5.
+- The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
+- Claude Code final review is planned for the submission workflow and has not run in this workspace.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.

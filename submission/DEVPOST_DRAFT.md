@@ -16,20 +16,20 @@ The EU AI Act is a large, cross-referenced regulation. A small team building an 
 
 ## What it does
 
-ActPath is a local-first screening demo. A user describes an AI system, confirms structured facts, and receives a first-pass view of potentially relevant AI Act categories. Relate graph paths connect selected risk categories to obligations. Vector and full-text search help surface related legal text, with an official citation beside each finding. A what-if view shows how the selected duties change when the facts change.
+ActPath is a local-first screening demo. A user describes an AI system, confirms structured facts, and receives a first-pass view of potentially relevant AI Act categories. The 106-node legal graph contains all eight Annex III areas and their 25 points, each Article 5(1) lettered practice, Article 6(3) conditions, GPAI Articles 51–55, roles, articles and application dates. Relate Cypher queries return the classification and obligation paths; Python maps the selected form facts into graph start nodes but does not classify risk with a parallel set of rules. The result includes the path nodes, relationships and query, and Streamlit draws the evidence graph. A what-if view demonstrates the Article 6(3) exception and its profiling override.
 
 The demo includes recruitment screening, a customer support chatbot, and a biometric policing scenario. Results are screening prompts, not legal advice or compliance decisions.
 
 ## How we built it
 
-- **Relate** stores the curated legal graph in an embedded `.rl` database and answers Cypher queries for category-to-duty paths.
-- **Python** contains the deterministic graph builder, rule-based screen, local feature-hash vectors, and isolated audit storage.
-- **Streamlit** provides the no-key form, cited results, demo cases, and what-if comparison.
-- **Optional OpenAI Responses API extraction** can suggest structured intake fields after explicit in-app consent. The product works without an API key.
+- **Relate** stores the curated legal graph in one embedded `.rl` database and answers Cypher path queries for risk classification, obligations, articles, and dates.
+- **Python** builds the legal graph, creates ephemeral audit fact nodes, prepares local feature-hash vectors, and writes separately opted-in audit files.
+- **Streamlit** displays the facts, cited results and colored path graphs, exposes the Cypher query, and runs an Article 6(3) before/after comparison.
+- **Optional OpenAI Responses API extraction** uses OpenAI `gpt-6.2-sol` only after explicit in-app consent. The product works without an API key.
 
 ## What makes the graph useful
 
-The output is connected: a selected risk category leads through a typed relationship to specific duties, and each displayed duty carries an article citation and source URL. The graph can be queried independently of the interface. The search baseline also runs locally and deterministically, without an embedding service.
+The output is connected: a selected fact follows a typed path through statutory points and risk categories to role-bound duties, articles and dates. The audit returns the exact Cypher used, so each path can be checked or reproduced independently of the interface. Local vector and full-text retrieval discover additional text but do not decide risk.
 
 ## Challenges we ran into
 
@@ -44,8 +44,8 @@ An answer is easier to review when a user can follow the path from an input fact
 
 ## What's next
 
-- Expand the curated graph to cover all Annex III areas, Article 6(3) exceptions, and more obligations.
-- Add expert-reviewed legal test cases and jurisdiction-specific guidance.
+- Add expert-reviewed legal test cases and expand obligation coverage beyond the demo's selected duties.
+- Record the sub-two-minute walkthrough and obtain a final expert review of the curated legal nodes and application dates.
 - Publish a public repository and add the `relate` topic before final submission.
 - Collect human feedback on the wording and usefulness of the screening results.
 
@@ -55,6 +55,6 @@ Python · Streamlit · Relate · Cypher · EU AI Act · optional OpenAI API
 
 ## Links to add before submission
 
-- Public source repository: **not yet created**
+- Public source repository: **not yet connected**
 - Demo video: **not yet recorded**
 - Hosted demo: **not deployed**
