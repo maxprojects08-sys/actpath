@@ -53,6 +53,7 @@ Phases 0–10 are complete locally. Phase 11 is in progress. The project lives i
 - Return one composite evidence record per conclusion from native Relate paths, combining connected classification, role, article and date path components. The UI shows one unique-node evidence graph and keeps individual conclusion paths collapsed below it.
 - Show Article 26(7) only for an employer deploying a system for workplace use; Annex III 4(a)/4(b) indicates workplace use, and an explicit workplace fact can also establish it.
 - Local and optional LLM intake suggestions select Annex III point codes only. They never preselect an entire Annex III area.
+- Keep `tests/golden_cases.json` as a compact, reproducible evaluation set with one expected highest-level verdict and selected article/source assertions per scenario; report the tested pass rate rather than a qualitative claim.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -84,6 +85,7 @@ Phases 0–10 are complete locally. Phase 11 is in progress. The project lives i
 | Prompt 4 / points A–G | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 50 passed, 1 skipped; rerun after deleting `data/ai_act.rl` rebuilt the graph | Corrected GPAI model-provider scope and Article 53/111 dates; restricted Article 26(7) to workplace employer use; deduplicated obligation IDs and complete evidence paths; added the Article 6(3) category label; made AppTest tolerate graph startup; limited local and LLM Annex III suggestions to points. Commits: `d8f0c81`, `f04930b`, `27d8ec9`, `15a856f`, `a594735`. |
 | Phase 11 / point 11 | In progress | `.venv311\\Scripts\\python.exe -m pytest tests/test_app.py -q`: 1 passed | Added colored verdict cards, application-date countdowns, role-grouped obligations, and readable what-if change badges. |
 | Phase 11 / point 12 | In progress | `.venv311\\Scripts\\python.exe -m pytest tests/test_checklist.py tests/test_app.py -q`: 2 passed | Added a Markdown download with obligations by role, article citations, effective and transition dates, cited graph paths, Cypher queries, and the legal notice. |
+| Phase 11 / point 14 | In progress | `.venv311\\Scripts\\python.exe -m pytest tests/test_golden_cases.py tests/test_app.py -q`: 2 passed; the golden test evaluates 15 scenarios | Added school and workplace emotion prohibitions, credit scoring, public-interest deepfakes, electoral microtargeting, and minimal spam-filter demos. The 15-case golden suite checks verdicts, required and excluded articles, and the downstream GPAI information note. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

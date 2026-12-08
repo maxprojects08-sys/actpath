@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Recruitment shortlist",
+    "profile": {"annex_iii_points": ["4(a)"], "role": "deployer", "deployer_is_employer": true, "used_at_workplace": true},
+    "expected_category": "HIGH-RISK",
+    "required_articles": ["Article 26(7)"]
+  },
+  {
+    "name": "School exam proctoring",
+    "profile": {"annex_iii_points": ["3(d)"], "role": "deployer"},
+    "expected_category": "HIGH-RISK",
+    "required_articles": ["Article 26(2)"]
+  },
+  {
+    "name": "Consumer credit scoring",
+    "profile": {"annex_iii_points": ["5(b)"], "role": "deployer"},
+    "expected_category": "HIGH-RISK",
+    "required_articles": ["Article 27(1)"],
+    "forbidden_articles": ["Article 26(7)"]
+  },
+  {
+    "name": "Electoral microtargeting",
+    "profile": {"annex_iii_points": ["8(b)"], "role": "provider"},
+    "expected_category": "HIGH-RISK",
+    "required_articles": ["Article 9"]
+  },
+  {
+    "name": "Emotion monitoring in school",
+    "profile": {"annex_iii_points": ["3(d)"], "emotion_recognition": true, "possible_prohibited_practices": ["emotion_workplace_or_school"]},
+    "expected_category": "PROHIBITED",
+    "required_articles": ["Article 5(1)(f)"]
+  },
+  {
+    "name": "Emotion monitoring at work",
+    "profile": {"emotion_recognition": true, "possible_prohibited_practices": ["emotion_workplace_or_school"]},
+    "expected_category": "PROHIBITED",
+    "required_articles": ["Article 5(1)(f)"]
+  },
+  {
+    "name": "Third-party GPAI customer chatbot",
+    "profile": {"direct_human_interaction": true, "generates_synthetic_content": true, "uses_third_party_gpai_model": true},
+    "expected_category": "TRANSPARENCY",
+    "required_articles": ["Article 50(1)", "Article 50(2)", "Article 53(1)(b)"],
+    "required_source_ids": ["gpai_downstream_information_right"],
+    "forbidden_articles": ["Article 53"]
+  },
+  {
+    "name": "Public-interest deepfake generator",
+    "profile": {"generates_synthetic_content": true, "public_interest_text": true},
+    "expected_category": "TRANSPARENCY",
+    "required_articles": ["Article 50(2)", "Article 50(4)"]
+  },
+  {
+    "name": "Inbox spam filter",
+    "profile": {},
+    "expected_category": "MINIMAL",
+    "required_articles": ["Article 4(1)"]
+  },
+  {
+    "name": "Provider of a GPAI model",
+    "profile": {"provides_gpai_model": true},
+    "expected_category": "MINIMAL",
+    "required_articles": ["Article 53(1)"]
+  },
+  {
+    "name": "Downstream system using third-party GPAI",
+    "profile": {"uses_third_party_gpai_model": true},
+    "expected_category": "MINIMAL",
+    "required_articles": ["Article 53(1)(b)"],
+    "required_source_ids": ["gpai_downstream_information_right"],
+    "forbidden_articles": ["Article 53"]
+  },
+  {
+    "name": "Cross-context social scoring",
+    "profile": {"possible_prohibited_practices": ["social_scoring"]},
+    "expected_category": "PROHIBITED",
+    "required_articles": ["Article 5(1)(c)"]
+  },
+  {
+    "name": "Real-time remote biometric identification",
+    "profile": {"annex_iii_points": ["1(a)"], "possible_prohibited_practices": ["real_time_remote_biometric"]},
+    "expected_category": "PROHIBITED",
+    "required_articles": ["Article 5(1)(h)"]
+  },
+  {
+    "name": "Public-benefit eligibility system",
+    "profile": {"annex_iii_points": ["5(a)"], "role": "deployer", "deployer_is_public_body": true},
+    "expected_category": "HIGH-RISK",
+    "required_articles": ["Article 27(1)"]
+  },
+  {
+    "name": "Procedural recruitment assistant with human decision",
+    "profile": {"annex_iii_points": ["4(a)"], "role": "provider", "exception_no_significant_risk": true, "exception_no_material_influence": true, "exception_task_codes": ["narrow_procedural"]},
+    "expected_category": "NOT HIGH-RISK",
+    "required_articles": ["Article 6(4)", "Article 49(2)"]
+  }
+]

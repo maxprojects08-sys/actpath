@@ -95,6 +95,43 @@ DEMOS = {
         "uses_third_party_gpai_model": False,
         "gpai_systemic_risk": False,
     },
+    "School exam emotion monitoring": {
+        "system_name": "ExamSense",
+        "description": "A school exam proctoring system infers students' emotions from their faces to flag suspicious or disengaged behaviour.",
+        "purpose": "Monitor students during examinations.",
+        "role": "provider",
+        "annex_iii_points": ["3(d)"],
+        "emotion_recognition": True,
+        "possible_prohibited_practices": ["emotion_workplace_or_school"],
+    },
+    "Credit scoring": {
+        "system_name": "CreditLens",
+        "description": "A bank deploys an AI system to evaluate a natural person's creditworthiness for a consumer loan.",
+        "purpose": "Support consumer credit decisions.",
+        "role": "deployer",
+        "annex_iii_points": ["5(b)"],
+    },
+    "Deepfake generator for public-interest content": {
+        "system_name": "Synthetic Studio",
+        "description": "A generative service creates realistic synthetic video and audio for publication on matters of public interest.",
+        "purpose": "Create and publish synthetic public-interest media.",
+        "role": "provider",
+        "generates_synthetic_content": True,
+        "public_interest_text": True,
+    },
+    "Electoral microtargeting": {
+        "system_name": "VoteReach",
+        "description": "A campaign system profiles voters and directly presents tailored messages designed to influence election choices.",
+        "purpose": "Influence voting behaviour through direct exposure to targeted messages.",
+        "role": "provider",
+        "annex_iii_points": ["8(b)"],
+    },
+    "Spam filter": {
+        "system_name": "InboxGuard",
+        "description": "A mail service classifies incoming messages to move unwanted spam into a junk folder.",
+        "purpose": "Filter unwanted email for an inbox service.",
+        "role": "provider",
+    },
 }
 
 QUERY_EXAMPLES = {
@@ -119,6 +156,21 @@ def load_explorer_example() -> None:
 
 
 def load_demo(name: str) -> None:
+    defaults = {
+        "system_name": "", "purpose": "", "role": "provider", "annex_iii_areas": [],
+        "annex_iii_points": [], "annex_i_product": False, "annex_i_non_safety_only_use": False,
+        "annex_i_failure_endangers_safety": False, "annex_i_conformity_assessment_only_non_safety_risks": False,
+        "possible_prohibited_practices": [], "direct_human_interaction": False,
+        "generates_synthetic_content": False, "emotion_recognition": False,
+        "biometric_categorisation": False, "public_interest_text": False,
+        "uses_gpai_model": False, "provides_gpai_model": False,
+        "uses_third_party_gpai_model": False, "gpai_systemic_risk": False,
+        "deployer_is_public_body": False, "deployer_is_employer": False,
+        "used_at_workplace": False, "deployer_provides_public_services": False,
+        "affected_person_explanation_trigger": False,
+    }
+    for key, value in defaults.items():
+        st.session_state[f"form_{key}"] = value
     for key, value in DEMOS[name].items():
         if key == "description":
             st.session_state["intake_description"] = value
@@ -170,10 +222,10 @@ def verdict_for_result(result) -> tuple[str, str, str]:
     categories = " ".join(result.risk_categories).casefold()
     if "prohibited" in categories:
         return "PROHIBITED", "#b91c1c", "#fee2e2"
-    if "high-risk" in categories or "high risk" in categories:
-        return "HIGH-RISK", "#c2410c", "#ffedd5"
     if "not high-risk under article 6(3)" in categories:
         return "NOT HIGH-RISK", "#15803d", "#dcfce7"
+    if "high-risk" in categories or "high risk" in categories:
+        return "HIGH-RISK", "#c2410c", "#ffedd5"
     if "transparency" in categories or result.transparency_obligations:
         return "TRANSPARENCY", "#a16207", "#fef9c3"
     return "MINIMAL", "#15803d", "#dcfce7"
