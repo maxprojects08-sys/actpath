@@ -11,7 +11,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [x] Phase 5 — English README, Devpost draft, and two-minute demo script.
 - [ ] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven. (In progress: legal graph and Cypher-backed paths complete; UI what-if remains.)
-- [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
+- [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain. (In progress: path charts, Article 6(3) visual what-if, and Explore tab complete.)
 - [ ] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
 
 ## Current status
@@ -30,6 +30,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 - Use a repository-local generic Git identity (`ActPath <actpath@localhost>`) because the machine has no configured Git author; this avoids putting a personal email in commits.
 - The hackathon still requires a public repository with the `relate` topic. Defer that publication and all pushes until the user asks to resume GitHub work.
 - Expand the canonical JSON into 101 explicitly typed legal nodes; keep source citations on every node and model `ApplicationDate`, `Article`, and `Role` as nodes for explainable paths.
+- Use Streamlit's built-in `st.graphviz_chart` with the small `graphviz` Python wrapper pinned; this wrapper is required by Streamlit to render DOT strings and is not a separate charting framework.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -43,6 +44,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 | Final review | Complete locally | `python -m pytest -q`: 19 passed; `python scripts/build_graph.py` generated a current 26-node, 36-relationship graph | Added coverage for Article 5 provisions applicable from 2 December 2026, Article 111 transitions, Annex I provider/deployer paths, hybrid retrieval, and the documented CLI invocation. |
 | Phase 6 / point 1 | Complete locally | `python -m pytest -q`: 20 passed; source expands to 101 nodes and 216 relationships | Added all 25 Annex III points, Article 5(1)(a)-(h), (ba), and (bb), Article 6(3) conditions and profiling override, explicit articles, roles, dates, and typed legal relationships. |
 | Phase 6 / points 2-3 | In progress | `python -m pytest -q`: 21 passed | Facts are materialized in an ephemeral Relate graph; Cypher returns classifications, obligations, articles, dates, and serialized evidence paths. API-level tests cover Article 6(3) exception and profiling override; add user-facing controls and visual comparison next. |
+| Phase 6 / points 2-3 and Phase 7 / points 5-6 | In progress | `python -m pytest -q`: 21 passed | App now draws each result path and its Cypher query, compares Article 6(3) what-if paths side by side, and exposes prepared graph questions for deployer duties, chatbots, and Article 5. |
 
 ## Risks and follow-ups
 - Continue graph-first screening and what-if paths in phase 6. The legal graph now enumerates all 25 Annex III points and all ten Article 5(1) lettered practices.
