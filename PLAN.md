@@ -9,10 +9,10 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 2 — Audit classification, vector retrieval, Cypher paths, and required tests.
 - [x] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
 - [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
-- [ ] Phase 5 — English README, Devpost draft, and two-minute demo script.
+- [x] Phase 5 — English README, Devpost draft, and two-minute demo script.
 
 ## Current status
-Phases 0-4 are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
+All six planned phases are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -34,6 +34,7 @@ Phases 0-4 are complete locally. The current Codex workspace is projectless, so 
 | 2 | Complete locally | `python -m pytest -q`: 8 passed | Annex III/Annex I screening, Article 50 duties, provider/deployer paths, vector and full-text retrieval. |
 | 3 | Complete locally | `python -m pytest -q`: 12 passed | Local extraction, consent-gated optional LLM, what-if comparisons, isolated audit stores. |
 | 4 | Complete locally | `python -m pytest -q`: 13 passed; Streamlit AppTest loaded demo and produced result | Streamlit UI includes three scenarios, cited paths, local/optional extraction, and what-if flow. |
+| 5 | Complete locally | README run instructions reviewed; source and demo drafts included | Devpost materials are drafts; public repository, demo recording, and deployment remain intentionally unpublished. |
 
 ## Risks and follow-ups
 - Extend the legal graph as demo scope requires; this prototype does not enumerate every AI Act obligation or Annex III sector.

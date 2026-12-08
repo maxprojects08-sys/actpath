@@ -55,14 +55,33 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
         fulltext_rows = connection.execute(
             "MATCH (node:LegalNode) "
             "SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $limit) SCORE AS score "
-            "RETURN node.id AS id, score ORDER BY score DESC, id",
+            "RETURN node.id AS id, node.kind AS label, node.title AS title, "
+            "node.summary AS summary, node.source AS source, node.article AS article, "
+            "node.effective_date AS effective_date, score ORDER BY score DESC, id",
             {"query": query, "limit": limit},
         ).fetchall()
-    fulltext_rank = {row["id"]: index for index, row in enumerate(fulltext_rows)}
-    for index, row in enumerate(vector_results):
-        row["fulltext_rank"] = fulltext_rank.get(row["id"])
-        row["vector_rank"] = index
-    return vector_results
+    fused: dict[str, dict[str, Any]] = {}
+    for rank, record in enumerate(vector_results):
+        item = dict(record)
+        item["vector_rank"] = rank
+        item["vector_score"] = item.pop("score")
+        item["fulltext_rank"] = None
+        item["fulltext_score"] = None
+        fused[item["id"]] = item
+    for rank, record in enumerate(fulltext_rows):
+        item = fused.setdefault(record["id"], dict(record))
+        item.setdefault("vector_rank", None)
+        item.setdefault("vector_score", None)
+        item["fulltext_rank"] = rank
+        item["fulltext_score"] = record["score"]
+        item.pop("score", None)
+    for item in fused.values():
+        vector_rank = item["vector_rank"]
+        fulltext_rank = item["fulltext_rank"]
+        item["retrieval_score"] = (1 / (61 + vector_rank) if vector_rank is not None else 0) + (
+            1 / (61 + fulltext_rank) if fulltext_rank is not None else 0
+        )
+    return sorted(fused.values(), key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
 
 
 def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:

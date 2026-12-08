@@ -112,8 +112,10 @@ def show_evidence(items: list[dict], title: str) -> None:
                     st.markdown(f"[Open official source]({match.group(0)})")
                 else:
                     st.write(item["source"])
-            if item.get("score") is not None:
-                st.caption(f"Local retrieval score: {item['score']:.3f}. Use this for discovery, then read the source text.")
+            if item.get("retrieval_score") is not None:
+                st.caption(f"Hybrid vector/full-text rank score: {item['retrieval_score']:.4f}. Use this for discovery, then read the source text.")
+            if item.get("vector_score") is not None:
+                st.caption(f"Vector similarity: {item['vector_score']:.3f}.")
 
 
 @st.cache_resource(show_spinner="Building the local legal graph…")
