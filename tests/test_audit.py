@@ -256,15 +256,30 @@ def test_preexisting_system_transitions_are_retrieved_by_graph_path(legal_databa
 def test_gpai_provider_duties_and_dates_are_returned_from_fact_paths(legal_database):
     result = run_audit(AuditProfile(
         "AI assistant", "Uses a general-purpose AI model", "Provide a customer assistant",
-        uses_gpai_model=True, gpai_systemic_risk=True,
+        provides_gpai_model=True, gpai_systemic_risk=True,
     ), legal_database)
-    model_duties = [item for item in result.obligations if item["obligation_id"] in {"gpai_documentation", "gpai_systemic_risk"}]
-    assert {item["obligation_id"] for item in model_duties} == {"gpai_documentation", "gpai_systemic_risk"}
+    model_duties = [item for item in result.obligations if item["obligation_id"] == "gpai_documentation"]
+    assert len(model_duties) == 1
+    assert {item["obligation_id"] for item in model_duties} == {"gpai_documentation"}
     assert any(item["applies_from"] == "2025-08-02" for item in model_duties)
+    assert model_duties[0]["transition_date"] == "2027-08-02"
+    assert sum("Article 53" in item["article"] for item in result.obligations) == 1
     assert all(
         path["nodes"][0]["type"] == "ModelCategory" and path["relationships"][0]["type"] in {"REQUIRES", "MAY_REQUIRE"}
         for path in result.paths if path.get("conclusion", "").endswith("provider obligation")
     )
+
+
+def test_third_party_gpai_model_has_information_note_not_article_53_duty(legal_database):
+    result = run_audit(AuditProfile(
+        "Customer chatbot", "System integrates a third-party GPAI model", "Answer support questions",
+        uses_third_party_gpai_model=True,
+    ), legal_database)
+    assert "gpai_documentation" not in {item["obligation_id"] for item in result.obligations}
+    assert "gpai_systemic_risk" not in {item["obligation_id"] for item in result.obligations}
+    note = next(item for item in result.related_sources if item["id"] == "gpai_downstream_information_right")
+    assert note["article"] == "Article 53(1)(b)"
+    assert any(node["id"] == "third_party_gpai_model" for path in result.paths for node in path["nodes"])
 
 
 def test_local_extraction_suggests_but_does_not_decide():
@@ -276,6 +291,9 @@ def test_local_extraction_suggests_but_does_not_decide():
     assert "only" in suggestions["review_note"]
     election = suggest_from_description("An AI service uses electoral microtargeting to influence voting behaviour")
     assert "8(b)" in election["annex_iii_points"]
+    gpai_roles = suggest_from_description("We provide a GPAI model; our system also integrates a third-party GPAI model")
+    assert gpai_roles["provides_gpai_model"] is True
+    assert gpai_roles["uses_third_party_gpai_model"] is True
 
 
 @pytest.mark.parametrize("point_code", ["1(a)", "2", "3(a)", "4(a)", "5(b)", "6(a)", "7(a)", "8(b)"])

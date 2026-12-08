@@ -50,6 +50,8 @@ DEMOS = {
         "biometric_categorisation": False,
         "public_interest_text": False,
         "uses_gpai_model": False,
+        "provides_gpai_model": False,
+        "uses_third_party_gpai_model": False,
         "gpai_systemic_risk": False,
     },
     "Customer support chatbot": {
@@ -65,7 +67,9 @@ DEMOS = {
         "emotion_recognition": False,
         "biometric_categorisation": False,
         "public_interest_text": False,
-        "uses_gpai_model": True,
+        "uses_gpai_model": False,
+        "provides_gpai_model": False,
+        "uses_third_party_gpai_model": True,
         "gpai_systemic_risk": False,
     },
     "Biometric policing scenario": {
@@ -82,6 +86,8 @@ DEMOS = {
         "biometric_categorisation": True,
         "public_interest_text": False,
         "uses_gpai_model": False,
+        "provides_gpai_model": False,
+        "uses_third_party_gpai_model": False,
         "gpai_systemic_risk": False,
     },
 }
@@ -290,7 +296,8 @@ with audit_tab:
             st.checkbox("System performs emotion recognition", key="form_emotion_recognition")
             st.checkbox("System performs biometric categorisation", key="form_biometric_categorisation")
             st.checkbox("AI-generated text is published to inform the public on matters of public interest", key="form_public_interest_text")
-            st.checkbox("The system uses a general-purpose AI model", key="form_uses_gpai_model")
+            st.checkbox("I provide a general-purpose AI model", key="form_provides_gpai_model")
+            st.checkbox("My system is built on a third-party GPAI model", key="form_uses_third_party_gpai_model")
             st.checkbox("The model may be classified as presenting systemic risk", key="form_gpai_systemic_risk")
             st.checkbox("As deployer, we are a public body", key="form_deployer_is_public_body")
             st.checkbox("As deployer, we provide public services", key="form_deployer_provides_public_services")
@@ -319,6 +326,8 @@ with audit_tab:
             biometric_categorisation=st.session_state.get("form_biometric_categorisation", False),
             public_interest_text=st.session_state.get("form_public_interest_text", False),
             uses_gpai_model=st.session_state.get("form_uses_gpai_model", False),
+            provides_gpai_model=st.session_state.get("form_provides_gpai_model", False),
+            uses_third_party_gpai_model=st.session_state.get("form_uses_third_party_gpai_model", False),
             gpai_systemic_risk=st.session_state.get("form_gpai_systemic_risk", False),
             deployer_is_public_body=st.session_state.get("form_deployer_is_public_body", False),
             deployer_provides_public_services=st.session_state.get("form_deployer_provides_public_services", False),

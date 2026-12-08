@@ -23,6 +23,8 @@ class AuditProfile:
     biometric_categorisation: bool = False
     public_interest_text: bool = False
     uses_gpai_model: bool = False
+    provides_gpai_model: bool = False
+    uses_third_party_gpai_model: bool = False
     gpai_systemic_risk: bool = False
     exception_no_significant_risk: bool = False
     exception_no_material_influence: bool = False

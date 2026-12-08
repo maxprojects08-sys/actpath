@@ -77,6 +77,8 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         "biometric_categorisation": contains(("biometric categorisation", "biometric categorization")),
         "public_interest_text": contains(("public interest", "public news", "inform the public")),
         "uses_gpai_model": contains(("gpt", "llama", "foundation model", "general-purpose model", "general purpose model")),
+        "provides_gpai_model": contains(("we provide a general-purpose model", "we provide a gpai model", "our model is a general-purpose model")),
+        "uses_third_party_gpai_model": contains(("third-party gpai", "third party gpai", "third-party general-purpose model", "third party general-purpose model")),
         "review_note": "These are local keyword suggestions only. Review every field; missing matches do not establish that a legal duty is absent.",
     }
 
@@ -107,11 +109,14 @@ def extract_with_optional_llm(description: str, *, user_opted_in: bool, client: 
             "biometric_categorisation": {"type": "boolean"},
             "public_interest_text": {"type": "boolean"},
             "uses_gpai_model": {"type": "boolean"},
+            "provides_gpai_model": {"type": "boolean"},
+            "uses_third_party_gpai_model": {"type": "boolean"},
         },
         "required": [
             "annex_iii_areas", "annex_iii_points", "annex_i_product", "possible_prohibited_practices",
             "direct_human_interaction", "generates_synthetic_content", "emotion_recognition",
-            "biometric_categorisation", "public_interest_text", "uses_gpai_model",
+            "biometric_categorisation", "public_interest_text", "uses_gpai_model", "provides_gpai_model",
+            "uses_third_party_gpai_model",
         ],
         "additionalProperties": False,
     }

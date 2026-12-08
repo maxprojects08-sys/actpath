@@ -309,18 +309,51 @@ def main() -> None:
             if wanted:
                 edge(duty_id, "APPLIES_FROM", wanted)
         if duty_id == "gpai_systemic_risk":
-            for article_number in ["51", "52", "53", "54", "55"]:
-                edge(duty_id, "DEFINED_IN", "article_" + article_number)
+            edge(duty_id, "DEFINED_IN", "article_55")
 
     for rid, cat, date_id in [("high_risk_annex_iii", "RiskCategory", "date_annex_iii"), ("high_risk_annex_i", "RiskCategory", "date_annex_i"), ("limited_risk_transparency", "RiskCategory", "date_article50")]:
         edge(rid, "APPLIES_FROM", date_id)
     edges = {e for e in edges if not (e[0] == "high_risk_annex_i" and e[1] == "REQUIRES" and e[2] == "provider_registration")}
     for source_id, date_id in [("gpai_model", "date_gpai_transition"), ("limited_risk_transparency", "date_art50_transition")]:
         edge(source_id, "HAS_TRANSITION_DATE", date_id)
+    # Article 53 applies to providers of GPAI models. A downstream AI-system
+    # provider integrating a third-party model is the recipient of information,
+    # not the operator on whom Article 53 places the model-provider duties.
+    add(node("third_party_gpai_model", "ModelCategory", "Third-party GPAI model used in an AI system",
+             "A downstream AI-system provider integrates a general-purpose AI model supplied by another provider.",
+             article="Article 53(1)(b)"))
+    add(node("gpai_downstream_information_right", "LegalNote", "Information from the GPAI model provider",
+             "The GPAI model provider must draw up, keep up to date and make available information and documentation to AI-system providers intending to integrate the model.",
+             article="Article 53(1)(b)", source=LAW))
+    existing["gpai_downstream_information_right"]["article"] = "Article 53(1)(b)"
+    add(node("gpai_documentation", "Obligation", "GPAI model-provider obligations",
+             "The provider of a general-purpose AI model must meet the applicable Article 53(1) duties. For models placed on the market before 2 August 2025, the necessary compliance steps are due by 2 August 2027.",
+             article="Article 53(1); Article 111(3)", source=LAW, effective_date="2025-08-02",
+             transition_date="2027-08-02"))
+    edges = {e for e in edges if e[0] not in {"gpai_model", "gpai_documentation", "gpai_systemic_risk", "third_party_gpai_model"}}
+    edge("gpai_model", "REQUIRES", "gpai_documentation")
+    edge("gpai_documentation", "BINDS", "role_provider")
+    edge("gpai_documentation", "DEFINED_IN", "article_53")
+    edge("gpai_documentation", "APPLIES_FROM", "date_gpai_application")
+    edge("gpai_documentation", "HAS_TRANSITION_DATE", "date_gpai_transition")
+    edge("gpai_model", "MAY_REQUIRE", "gpai_systemic_risk")
+    existing["gpai_systemic_risk"].update({
+        "title": "Additional obligations for GPAI models with systemic risk",
+        "summary": "Providers of GPAI models classified as presenting systemic risk must meet the additional model-level obligations in Article 55, including model evaluation, risk assessment and mitigation, serious incident reporting, and cybersecurity.",
+        "article": "Article 55",
+        "source": LAW,
+        "effective_date": "2025-08-02",
+    })
+    edge("gpai_systemic_risk", "BINDS", "role_provider")
+    edge("gpai_systemic_risk", "DEFINED_IN", "article_55")
+    edge("gpai_systemic_risk", "APPLIES_FROM", "date_gpai_application")
+    edge("third_party_gpai_model", "PROVIDES_INFORMATION_FOR", "gpai_downstream_information_right")
+    edge("gpai_downstream_information_right", "DEFINED_IN", "article_53")
+    edge("gpai_downstream_information_right", "APPLIES_FROM", "date_gpai_application")
     for a, rel, b in edges:
         pass
     edges = {e for e in edges if e[0] in existing and e[2] in existing}
-    data["version"] = "2026-12-08-phase10-vector-stopword-point-search-v10"
+    data["version"] = "2026-12-08-gpai-provider-scope-v11"
     data["sources"]["ai_act"] = LAW
     data["sources"]["omnibus"] = "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])

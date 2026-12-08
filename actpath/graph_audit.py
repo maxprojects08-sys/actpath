@@ -106,8 +106,9 @@ GPAI_QUERY = """
 MATCH p=(model:ModelCategory {id: 'gpai_model'})-[:REQUIRES]->(obligation:Obligation)
       -[:BINDS]->(role:Role {id: 'role_provider'})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
-OPTIONAL MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
-RETURN p, article_path, date_path, model, obligation, role, article, date
+MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_gpai_application'})
+OPTIONAL MATCH transition_path=(obligation)-[:HAS_TRANSITION_DATE]->(transition:ApplicationDate)
+RETURN p, article_path, date_path, transition_path, model, obligation, role, article, date, transition
 ORDER BY obligation.id
 """.strip()
 
@@ -118,6 +119,13 @@ MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 OPTIONAL MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
 RETURN p, article_path, date_path, model, obligation, role, article, date
 ORDER BY obligation.id
+""".strip()
+
+GPAI_DOWNSTREAM_INFORMATION_QUERY = """
+MATCH p=(model:ModelCategory {id: 'third_party_gpai_model'})-[:PROVIDES_INFORMATION_FOR]->
+      (note:LegalNote)-[:DEFINED_IN]->(article:Article)
+MATCH (note)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN p, model, note, article, date
 """.strip()
 
 PROHIBITION_QUERY = """
@@ -378,7 +386,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                     "applies_from": date.get("effective_date"), "role_id": "role_provider",
                 })
 
-        if profile.uses_gpai_model:
+        if profile.provides_gpai_model:
             for query, conclusion in ((GPAI_QUERY, "Applicable GPAI provider obligation"),
                                      *(([(GPAI_SYSTEMIC_QUERY, "Systemic-risk GPAI provider obligation")] if profile.gpai_systemic_risk else []))):
                 for row in connection.execute(query).fetchall():
@@ -391,7 +399,22 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
                         "article": row["obligation"].properties.get("article", ""), "source": obligation["source"],
                         "applies_from": date.properties.get("effective_date") if date else None, "role_id": "role_provider",
+                        "transition_date": row["transition"].properties.get("effective_date") if "transition" in row and row["transition"] else None,
                     })
+
+        if profile.uses_gpai_model or profile.uses_third_party_gpai_model:
+            for row in connection.execute(GPAI_DOWNSTREAM_INFORMATION_QUERY).fetchall():
+                model = _record_node(row, "model")
+                note = _record_node(row, "note")
+                article = _record_node(row, "article")
+                date = _record_node(row, "date")
+                _append_path(output, row, "p", GPAI_DOWNSTREAM_INFORMATION_QUERY,
+                             "Third-party GPAI model information supplied to downstream provider")
+                output["related_sources"].append({
+                    "id": note["id"], "label": "LegalNote", "title": note["title"],
+                    "summary": row["note"].properties["summary"], "article": note.get("article", "Article 53(1)(b)"),
+                    "source": note["source"], "effective_date": date.get("effective_date"),
+                })
 
         for row in connection.execute(PROHIBITION_QUERY, {"practice_ids": selected_practices}).fetchall() if selected_practices else []:
             practice = _record_node(row, "practice")

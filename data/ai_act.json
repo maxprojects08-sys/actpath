@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase10-vector-stopword-point-search-v10",
+  "version": "2026-12-08-gpai-provider-scope-v11",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -1082,11 +1082,21 @@
     {
       "id": "gpai_documentation",
       "label": "Obligation",
-      "title": "GPAI provider documentation and downstream information",
-      "summary": "Providers of general-purpose AI models must prepare technical documentation and provide specified information to downstream providers, subject to statutory scope and exemptions.",
-      "source": "Regulation (EU) 2024/1689, Article 53; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 53",
+      "title": "GPAI model-provider obligations",
+      "summary": "The provider of a general-purpose AI model must meet the applicable Article 53(1) duties. For models placed on the market before 2 August 2025, the necessary compliance steps are due by 2 August 2027.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 53(1); Article 111(3)",
+      "needs_review": false,
       "effective_date": "2025-08-02",
+      "transition_date": "2027-08-02"
+    },
+    {
+      "id": "gpai_downstream_information_right",
+      "label": "LegalNote",
+      "title": "Information from the GPAI model provider",
+      "summary": "The GPAI model provider must draw up, keep up to date and make available information and documentation to AI-system providers intending to integrate the model.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 53(1)(b)",
       "needs_review": false
     },
     {
@@ -1113,10 +1123,10 @@
     {
       "id": "gpai_systemic_risk",
       "label": "Obligation",
-      "title": "Additional duties for GPAI models with systemic risk",
-      "summary": "Providers of general-purpose AI models classified as presenting systemic risk must meet additional evaluation, risk mitigation, incident reporting and cybersecurity duties.",
-      "source": "Regulation (EU) 2024/1689, Articles 51-55; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Articles 51-55",
+      "title": "Additional obligations for GPAI models with systemic risk",
+      "summary": "Providers of GPAI models classified as presenting systemic risk must meet the additional model-level obligations in Article 55, including model evaluation, risk assessment and mitigation, serious incident reporting, and cybersecurity.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 55",
       "effective_date": "2025-08-02",
       "needs_review": false
     },
@@ -1484,6 +1494,15 @@
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 11",
       "effective_date": "2027-12-02",
+      "needs_review": false
+    },
+    {
+      "id": "third_party_gpai_model",
+      "label": "ModelCategory",
+      "title": "Third-party GPAI model used in an AI system",
+      "summary": "A downstream AI-system provider integrates a general-purpose AI model supplied by another provider.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 53(1)(b)",
       "needs_review": false
     },
     {
@@ -2570,11 +2589,6 @@
     },
     {
       "from": "gpai_documentation",
-      "type": "APPLIES_FROM",
-      "to": "date_gpai_transition"
-    },
-    {
-      "from": "gpai_documentation",
       "type": "BINDS",
       "to": "role_provider"
     },
@@ -2584,14 +2598,19 @@
       "to": "article_53"
     },
     {
-      "from": "gpai_model",
-      "type": "HAS_TRANSITION",
-      "to": "gpai_preexisting_model_transition"
-    },
-    {
-      "from": "gpai_model",
+      "from": "gpai_documentation",
       "type": "HAS_TRANSITION_DATE",
       "to": "date_gpai_transition"
+    },
+    {
+      "from": "gpai_downstream_information_right",
+      "type": "APPLIES_FROM",
+      "to": "date_gpai_application"
+    },
+    {
+      "from": "gpai_downstream_information_right",
+      "type": "DEFINED_IN",
+      "to": "article_53"
     },
     {
       "from": "gpai_model",
@@ -2610,38 +2629,8 @@
     },
     {
       "from": "gpai_systemic_risk",
-      "type": "APPLIES_FROM",
-      "to": "date_gpai_transition"
-    },
-    {
-      "from": "gpai_systemic_risk",
       "type": "BINDS",
       "to": "role_provider"
-    },
-    {
-      "from": "gpai_systemic_risk",
-      "type": "DEFINED_IN",
-      "to": "article_16"
-    },
-    {
-      "from": "gpai_systemic_risk",
-      "type": "DEFINED_IN",
-      "to": "article_51"
-    },
-    {
-      "from": "gpai_systemic_risk",
-      "type": "DEFINED_IN",
-      "to": "article_52"
-    },
-    {
-      "from": "gpai_systemic_risk",
-      "type": "DEFINED_IN",
-      "to": "article_53"
-    },
-    {
-      "from": "gpai_systemic_risk",
-      "type": "DEFINED_IN",
-      "to": "article_54"
     },
     {
       "from": "gpai_systemic_risk",
@@ -3437,6 +3426,11 @@
       "from": "technical_documentation",
       "type": "ENSURED_BY",
       "to": "provider_obligations"
+    },
+    {
+      "from": "third_party_gpai_model",
+      "type": "PROVIDES_INFORMATION_FOR",
+      "to": "gpai_downstream_information_right"
     },
     {
       "from": "transparency_instructions",
