@@ -130,6 +130,17 @@ def test_article_26_7_requires_employer_and_workplace_context(legal_database):
     assert "Article 26(7)" in {item["article"] for item in explicit_workplace.obligations}
 
 
+def test_obligations_are_deduplicated_across_selected_annex_points(legal_database):
+    result = run_audit(AuditProfile(
+        "Employment decision system", "Ranks applicants and supports employee decisions",
+        "Recruitment and worker management", annex_iii_points=("4(a)", "4(b)"), role="deployer",
+    ), legal_database)
+    ids = [item["obligation_id"] for item in result.obligations + result.transparency_obligations]
+    articles = [item["article"] for item in result.obligations + result.transparency_obligations]
+    assert len(ids) == len(set(ids))
+    assert len(articles) == len(set(articles))
+
+
 def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):
     base = AuditProfile(
         "Narrow hiring workflow", "Routes applications to a human reviewer", "Procedural application routing",

@@ -46,8 +46,8 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
             result.risk_categories.append("Minimum-risk screening baseline — no higher-risk trigger selected")
         result.findings.append("This screening does not establish that the system is outside the AI Act or legally low-risk; review all applicable definitions, scope rules and use cases.")
 
-    result.obligations = graph["obligations"]
-    result.transparency_obligations = graph["transparency"]
+    result.obligations = list({item["obligation_id"]: item for item in graph["obligations"]}.values())
+    result.transparency_obligations = list({item["obligation_id"]: item for item in graph["transparency"]}.values())
     result.related_sources.extend(result.obligations)
     result.related_sources.extend(result.transparency_obligations)
     result.related_sources.extend(graph["related_sources"])
