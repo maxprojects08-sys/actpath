@@ -48,6 +48,7 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     assert duty_path["relationships"][0]["type"] == "PART_OF"
     assert any(node["id"] == "annex_iii_4a" for node in duty_path["nodes"])
     assert "UNWIND $point_ids" in duty_path["query"]
+    assert {node["type"] for node in duty_path["nodes"]} >= {"AnnexIIIPoint", "RiskCategory", "Obligation", "Role", "Article", "ApplicationDate"}
     assert all(node["type"] != "AuditFact" for path in result.paths for node in path["nodes"])
 
 
@@ -104,7 +105,7 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
     assert not any(article.startswith("Article 26") for article in provider_articles)
     assert any(
         path["conclusion"] == "Provider responsibility under Article 16"
-        and path["nodes"][-1]["id"] == "article_16"
+        and any(node["id"] == "article_16" for node in path["nodes"])
         for path in provider.paths
     )
 
@@ -141,6 +142,22 @@ def test_obligations_are_deduplicated_across_selected_annex_points(legal_databas
     assert len(articles) == len(set(articles))
 
 
+def test_evidence_paths_are_complete_deduplicated_and_under_limit(legal_database):
+    points = ("1(a)", "1(b)", "1(c)", "2", "3(a)", "3(b)", "3(c)", "3(d)", "4(a)", "4(b)",
+              "5(a)", "5(b)", "5(c)", "5(d)", "6(a)", "6(b)", "6(c)", "6(d)", "6(e)",
+              "7(a)", "7(b)", "7(c)", "7(d)", "8(a)", "8(b)")
+    result = run_audit(AuditProfile(
+        "Broad screening", "Multiple Annex III uses", "Evaluate multiple AI uses",
+        annex_iii_points=points, role="provider",
+    ), legal_database)
+    assert len(result.paths) < 25
+    obligation_paths = [path for path in result.paths if path.get("obligation_id")]
+    assert len({path["obligation_id"] for path in obligation_paths}) == len(obligation_paths)
+    for path in obligation_paths:
+        kinds = {node["type"] for node in path["nodes"]}
+        assert {"Obligation", "Role", "Article", "ApplicationDate"} <= kinds
+
+
 def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):
     base = AuditProfile(
         "Narrow hiring workflow", "Routes applications to a human reviewer", "Procedural application routing",
@@ -157,6 +174,7 @@ def test_article_63_exception_changes_cypher_classification_and_profiling_overri
     )
     exempted = run_audit(exception_profile, legal_database)
     assert "Potential high-risk AI system — Article 6(2) and Annex III" not in exempted.risk_categories
+    assert exempted.risk_categories == ["Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"]
     assert any(path["high_risk"] is False for path in exempted.paths if path.get("conclusion", "").startswith("Article 6(3)"))
     assert {item["article"] for item in exempted.obligations} >= {"Article 6(4)", "Article 49(2)"}
     assert {item["role_id"] for item in exempted.obligations} == {"role_provider"}

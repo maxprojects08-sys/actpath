@@ -40,7 +40,11 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
         result.findings.append("The system was marked as a safety component or product covered by Annex I. Verify applicable product legislation and conformity route.")
 
     if not result.risk_categories:
-        if graph["transparency"]:
+        if graph.get("exception_applies"):
+            result.risk_categories.append(
+                "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
+            )
+        elif graph["transparency"]:
             result.risk_categories.append("Transparency duties selected — Article 50")
         else:
             result.risk_categories.append("Minimum-risk screening baseline — no higher-risk trigger selected")

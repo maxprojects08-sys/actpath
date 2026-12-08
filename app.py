@@ -172,13 +172,33 @@ def graphviz_for_path(path: dict) -> str:
 def show_graph_paths(paths: list[dict], title: str = "Evidence paths") -> None:
     if not paths:
         return
+    st.subheader("Evidence graph")
+    evidence = {"nodes": {}, "relationships": {}}
+    for path in paths:
+        evidence["nodes"].update({item["id"]: item for item in path.get("nodes", [])})
+        evidence["relationships"].update({
+            (item["from"], item["type"], item["to"]): item
+            for item in path.get("relationships", [])
+        })
+    combined = {
+        "nodes": list(evidence["nodes"].values()),
+        "relationships": list(evidence["relationships"].values()),
+    }
+    st.graphviz_chart(graphviz_for_path(combined), use_container_width=True)
     st.subheader(title)
-    for index, path in enumerate(paths, start=1):
-        caption = path.get("conclusion", "Graph conclusion")
-        with st.expander(f"{index}. {caption}", expanded=index == 1):
-            st.graphviz_chart(graphviz_for_path(path), use_container_width=True)
-            with st.expander("Query"):
-                st.code(path.get("query", ""), language="cypher")
+    groups: dict[str, list[dict]] = {}
+    for path in paths:
+        key = path.get("obligation_id") or path.get("group_title") or path.get("conclusion", "Graph conclusion")
+        groups.setdefault(key, []).append(path)
+    for key, group in groups.items():
+        heading = group[0].get("group_title") or group[0].get("conclusion", key)
+        with st.expander(heading, expanded=False):
+            for path in group:
+                caption = path.get("conclusion", "Graph conclusion")
+                st.markdown(f"**{caption}**")
+                st.graphviz_chart(graphviz_for_path(path), use_container_width=True)
+                with st.expander("Query"):
+                    st.code(path.get("query", ""), language="cypher")
 
 
 @st.cache_resource(show_spinner="Building the local legal graph…")

@@ -127,8 +127,8 @@ ORDER BY obligation.id
 GPAI_DOWNSTREAM_INFORMATION_QUERY = """
 MATCH p=(model:ModelCategory {id: 'third_party_gpai_model'})-[:PROVIDES_INFORMATION_FOR]->
       (note:LegalNote)-[:DEFINED_IN]->(article:Article)
-MATCH (note)-[:APPLIES_FROM]->(date:ApplicationDate)
-RETURN p, model, note, article, date
+MATCH date_path=(note)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN p, date_path, model, note, article, date
 """.strip()
 
 PROHIBITION_QUERY = """
@@ -170,6 +170,24 @@ MATCH p=(profiling:Profiling)-[:OVERRIDES]->(exception:Exception {id: 'article_6
 RETURN p
 """.strip()
 
+EXCEPTION_CLASSIFICATION_QUERY = """
+UNWIND $point_ids AS point_id
+MATCH p=(exception:Exception {id: 'article_6_3_exception'})-[:MAY_EXEMPT]->
+      (point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)-[:CLASSIFIED_AS]->
+      (:RiskCategory)-[:APPLIES_FROM]->(:ApplicationDate)
+MATCH condition_path=(exception)-[:REQUIRES_ALL|REQUIRES_ANY]->(condition)
+WHERE condition.id IN $confirmed_ids
+RETURN p, condition_path
+""".strip()
+
+PROFILING_CLASSIFICATION_QUERY = """
+UNWIND $point_ids AS point_id
+MATCH p=(profiling:Profiling)-[:OVERRIDES]->(exception:Exception {id: 'article_6_3_exception'})
+      -[:MAY_EXEMPT]->(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)
+      -[:CLASSIFIED_AS]->(:RiskCategory)-[:APPLIES_FROM]->(:ApplicationDate)
+RETURN p
+""".strip()
+
 
 def _node(node: Any) -> dict[str, Any]:
     """Serialize a Relate node without its embedding or internal engine id."""
@@ -193,6 +211,25 @@ def _native_path(path: Any, query: str, **extra: Any) -> dict[str, Any]:
         "to": legal_ids[relationship.end_node],
     } for relationship in path.relationships]
     return {"nodes": nodes, "relationships": relationships, "query": query, **extra}
+
+
+def _combined_native_path(paths: list[Any], query: str, **extra: Any) -> dict[str, Any]:
+    """Present connected native Cypher path components as one legal conclusion."""
+    nodes: dict[str, dict[str, Any]] = {}
+    relationships: dict[tuple[str, str, str], dict[str, str]] = {}
+    for path in paths:
+        if path is None:
+            continue
+        serialized = _native_path(path, query)
+        nodes.update({node["id"]: node for node in serialized["nodes"]})
+        relationships.update({
+            (edge["from"], edge["type"], edge["to"]): edge
+            for edge in serialized["relationships"]
+        })
+    return {
+        "nodes": list(nodes.values()), "relationships": list(relationships.values()),
+        "query": query, **extra,
+    }
 
 
 def _record_node(row: Any, name: str) -> dict[str, Any]:
@@ -234,7 +271,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
         raise ValueError("Audits require a built Relate .rl database; build it once with scripts/build_graph.py")
     output: dict[str, Any] = {
         "paths": [], "risks": [], "obligations": [], "transparency": [],
-        "prohibitions": [], "related_sources": [],
+        "prohibitions": [], "related_sources": [], "exception_applies": False,
     }
     role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
     confirmed_ids = []
@@ -250,6 +287,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
         point_ids = _selected_point_ids(profile, connection)
         annex_high_ids: set[str] = set()
         annex_exempt_point_ids: list[str] = []
+        classification_components: list[Any] = []
         annex_result_rows = connection.execute(CLASSIFICATION_QUERY, {
             "point_ids": point_ids,
             "confirmed_ids": sorted(set(confirmed_ids)),
@@ -265,35 +303,37 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                 annex_high_ids.add(risk["id"])
             elif bool(row["exception_applies"]):
                 annex_exempt_point_ids.append(point["id"])
-            _append_path(output, row, "p", CLASSIFICATION_QUERY,
-                         "Article 6(3) exception conditions met" if bool(row["exception_applies"]) else
-                         ("High-risk Annex III classification" if is_high else "Annex III risk screening"),
-                         high_risk=is_high, point_code=row["point"]["point_code"])
-            output["paths"].append(_native_path(date_path, CLASSIFICATION_QUERY,
-                                                conclusion=f"Application date for Annex III point {row['point']['point_code']}"))
+            classification_components.extend((row["p"], date_path))
             output["risks"].append({
                 "id": risk["id"], "risk_id": risk["id"], "title": risk["title"],
                 "source": risk["source"], "article": risk.get("article", ""),
                 "is_high_risk": is_high, "area_id": area["id"],
                 "point_id": point["id"], "point_code": row["point"]["point_code"],
             })
-            if row["exception"] is not None and row["exception_conditions_met"]:
-                exception = _record_node(row, "exception")
-                condition_query = "MATCH p=(exception:Exception {id: $exception_id})-[:REQUIRES_ALL|REQUIRES_ANY|CONSIDERED_WITH]->(condition) RETURN p"
-                # The path is legal graph evidence. User confirmations and profiling remain parameters, not fabricated nodes.
-                conditions = connection.execute(
-                    "MATCH p=(exception:Exception {id: $exception_id})-[:REQUIRES_ALL|REQUIRES_ANY|CONSIDERED_WITH]->(condition) "
-                    "WHERE condition.id IN $confirmed_ids RETURN p",
-                    {"exception_id": exception["id"], "confirmed_ids": sorted(set(confirmed_ids))},
-                ).fetchall()
-                for condition_row in conditions:
-                    _append_path(output, condition_row, "p", condition_query,
-                                 "Article 6(3) confirmed condition", high_risk=is_high)
-                if profile.profiles_natural_persons:
-                    override_rows = connection.execute(PROFILING_OVERRIDE_QUERY).fetchall()
-                    for override_row in override_rows:
-                        _append_path(output, override_row, "p", PROFILING_OVERRIDE_QUERY,
-                                     "Profiling overrides Article 6(3) exception", high_risk=True)
+        exception_evidence_rows = connection.execute(EXCEPTION_CLASSIFICATION_QUERY, {
+            "point_ids": annex_exempt_point_ids or point_ids,
+            "confirmed_ids": sorted(set(confirmed_ids)),
+        }).fetchall() if confirmed_ids and point_ids else []
+        classification_components.extend(
+            component
+            for evidence_row in exception_evidence_rows
+            for component in (evidence_row["p"], evidence_row["condition_path"])
+        )
+        if profile.profiles_natural_persons and point_ids:
+            override_rows = connection.execute(PROFILING_CLASSIFICATION_QUERY, {"point_ids": point_ids}).fetchall()
+            classification_components.extend(row["p"] for row in override_rows)
+
+        if classification_components:
+            has_exception = bool(annex_exempt_point_ids)
+            output["exception_applies"] = has_exception and not profile.profiles_natural_persons
+            output["paths"].append(_combined_native_path(
+                classification_components,
+                CLASSIFICATION_QUERY + "\n" + EXCEPTION_CLASSIFICATION_QUERY + "\n" + PROFILING_CLASSIFICATION_QUERY,
+                conclusion="Article 6(3) exception conditions met" if has_exception else
+                           ("High-risk Annex III classification" if annex_high_ids else "Annex III risk screening"),
+                high_risk=bool(annex_high_ids),
+                point_codes=sorted({row["point"]["point_code"] for row in annex_result_rows}),
+            ))
 
         selected_risk_ids = set(annex_high_ids)
         if profile.annex_i_eligible:
@@ -342,15 +382,21 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                     else sorted(set(profile.annex_iii_points) - {"2"}),
                 }
                 obligation_rows = connection.execute(OBLIGATION_QUERY, parameters).fetchall()
+                seen_annex_obligations: set[str] = set()
                 for row in obligation_rows:
                     obligation = _record_node(row, "obligation")
+                    if obligation["id"] in seen_annex_obligations:
+                        continue
+                    seen_annex_obligations.add(obligation["id"])
                     risk = _record_node(row, "risk")
                     role = _record_node(row, "role")
                     article = _record_node(row, "article")
                     date = _record_node(row, "date")
-                    _append_path(output, row, "p", OBLIGATION_QUERY, "Applicable obligation")
-                    _append_path(output, row, "article_path", OBLIGATION_QUERY, f"Article for {obligation['title']}")
-                    _append_path(output, row, "date_path", OBLIGATION_QUERY, f"Application date for {obligation['title']}")
+                    output["paths"].append(_combined_native_path(
+                        [row["p"], row["article_path"], row["date_path"]], OBLIGATION_QUERY,
+                        conclusion="Applicable obligation", obligation_id=obligation["id"],
+                        group_title=obligation["title"],
+                    ))
                     output["obligations"].append({
                         "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
@@ -358,21 +404,31 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                         "applies_from": date.get("effective_date"), "risk_id": risk["id"], "role_id": role["id"],
                     })
                 if role_id == "role_provider":
-                    for row in connection.execute(PROVIDER_ARTICLE_16_QUERY, {"point_ids": point_ids}).fetchall():
-                        _append_path(output, row, "p", PROVIDER_ARTICLE_16_QUERY,
-                                     "Provider responsibility under Article 16")
+                    provider_16_rows = connection.execute(PROVIDER_ARTICLE_16_QUERY, {"point_ids": point_ids}).fetchall()
+                    if provider_16_rows:
+                        output["paths"].append(_combined_native_path(
+                            [row["p"] for row in provider_16_rows], PROVIDER_ARTICLE_16_QUERY,
+                            conclusion="Provider responsibility under Article 16",
+                            group_title="Provider responsibility under Article 16",
+                        ))
             if "high_risk_annex_i" in selected_risk_ids:
+                seen_annex_i_obligations: set[str] = set()
                 for row in connection.execute(ANNEX_I_OBLIGATION_QUERY, {
                     "role_id": role_id, "deployer_is_employer": profile.deployer_is_employer,
                     "used_at_workplace": profile.used_at_workplace,
                 }).fetchall():
                     obligation = _record_node(row, "obligation")
+                    if obligation["id"] in seen_annex_i_obligations:
+                        continue
+                    seen_annex_i_obligations.add(obligation["id"])
                     risk = _record_node(row, "risk")
                     role = _record_node(row, "role")
                     date = _record_node(row, "date")
-                    _append_path(output, row, "p", ANNEX_I_OBLIGATION_QUERY, "Applicable Annex I obligation")
-                    _append_path(output, row, "article_path", ANNEX_I_OBLIGATION_QUERY, f"Article for {obligation['title']}")
-                    _append_path(output, row, "date_path", ANNEX_I_OBLIGATION_QUERY, f"Application date for {obligation['title']}")
+                    output["paths"].append(_combined_native_path(
+                        [row["p"], row["article_path"], row["date_path"]], ANNEX_I_OBLIGATION_QUERY,
+                        conclusion="Applicable Annex I obligation", obligation_id=obligation["id"],
+                        group_title=obligation["title"],
+                    ))
                     output["obligations"].append({
                         "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
@@ -381,12 +437,18 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                     })
 
         if annex_exempt_point_ids and not profile.profiles_natural_persons:
+            seen_exception_obligations: set[str] = set()
             for row in connection.execute(EXCEPTION_FOLLOW_UP_QUERY, {"point_ids": annex_exempt_point_ids}).fetchall():
                 obligation = _record_node(row, "obligation")
+                if obligation["id"] in seen_exception_obligations:
+                    continue
+                seen_exception_obligations.add(obligation["id"])
                 date = _record_node(row, "date")
-                for col in ("p", "duty_path", "article_path", "date_path"):
-                    _append_path(output, row, col, EXCEPTION_FOLLOW_UP_QUERY,
-                                 "Article 6(3) provider follow-up obligation")
+                output["paths"].append(_combined_native_path(
+                    [row["p"], row["duty_path"], row["article_path"], row["date_path"]], EXCEPTION_FOLLOW_UP_QUERY,
+                    conclusion="Article 6(3) provider follow-up obligation",
+                    obligation_id=obligation["id"], group_title=obligation["title"],
+                ))
                 output["obligations"].append({
                     "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                     "title": obligation["title"], "summary": row["obligation"].properties["summary"],
@@ -400,8 +462,12 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                 for row in connection.execute(query).fetchall():
                     obligation = _record_node(row, "obligation")
                     date = row["date"]
-                    _append_path(output, row, "p", query, conclusion)
-                    _append_path(output, row, "article_path", query, f"Article for {obligation['title']}")
+                    output["paths"].append(_combined_native_path(
+                        [row["p"], row["article_path"], row["date_path"],
+                         row["transition_path"] if "transition_path" in row else None],
+                        query, conclusion=conclusion, obligation_id=obligation["id"],
+                        group_title=obligation["title"],
+                    ))
                     output["obligations"].append({
                         "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
@@ -414,19 +480,22 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
             for row in connection.execute(GPAI_DOWNSTREAM_INFORMATION_QUERY).fetchall():
                 model = _record_node(row, "model")
                 note = _record_node(row, "note")
-                article = _record_node(row, "article")
                 date = _record_node(row, "date")
-                _append_path(output, row, "p", GPAI_DOWNSTREAM_INFORMATION_QUERY,
-                             "Third-party GPAI model information supplied to downstream provider")
+                output["paths"].append(_combined_native_path(
+                    [row["p"], row["date_path"]], GPAI_DOWNSTREAM_INFORMATION_QUERY,
+                    conclusion="Third-party GPAI model information supplied to downstream provider",
+                    group_title=note["title"],
+                ))
                 output["related_sources"].append({
                     "id": note["id"], "label": "LegalNote", "title": note["title"],
                     "summary": row["note"].properties["summary"], "article": note.get("article", "Article 53(1)(b)"),
                     "source": note["source"], "effective_date": date.get("effective_date"),
                 })
 
+        prohibition_components = []
         for row in connection.execute(PROHIBITION_QUERY, {"practice_ids": selected_practices}).fetchall() if selected_practices else []:
             practice = _record_node(row, "practice")
-            _append_path(output, row, "p", PROHIBITION_QUERY, "Potentially prohibited Article 5 practice")
+            prohibition_components.append(row["p"])
             output["prohibitions"].append({
                 "id": practice["id"], "label": "ProhibitedPractice", "title": practice["title"],
                 "summary": row["practice"]["summary"], "source": practice["source"],
@@ -434,12 +503,21 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                 "date_id": row["date"]["id"], "date_title": row["date"]["title"],
                 "date_source": row["date"]["source"],
             })
+        if prohibition_components:
+            output["paths"].append(_combined_native_path(
+                prohibition_components, PROHIBITION_QUERY,
+                conclusion="Potentially prohibited Article 5 practice",
+                group_title="Potentially prohibited practices",
+            ))
 
         for row in connection.execute(TRANSPARENCY_QUERY, {"obligation_ids": selected_transparency, "role_id": role_id}).fetchall() if selected_transparency else []:
             obligation = _record_node(row, "obligation")
             date = row["date"]
-            _append_path(output, row, "p", TRANSPARENCY_QUERY, "Article 50 transparency obligation")
-            _append_path(output, row, "article_path", TRANSPARENCY_QUERY, f"Article for {obligation['title']}")
+            output["paths"].append(_combined_native_path(
+                [row["p"], row["article_path"], row["date_path"]], TRANSPARENCY_QUERY,
+                conclusion="Article 50 transparency obligation", obligation_id=obligation["id"],
+                group_title=obligation["title"],
+            ))
             output["transparency"].append({
                 "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                 "title": obligation["title"], "summary": row["obligation"].properties["summary"],
@@ -451,9 +529,12 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
         literacy = _record_node(baseline, "obligation")
         date = _record_node(baseline, "date")
         code = _record_node(baseline, "code")
-        for col in ("p", "article_path", "date_path", "amended_path", "code_path"):
-            _append_path(output, baseline, col, MINIMAL_BASELINE_QUERY,
-                         "Article 4 AI literacy baseline and voluntary Article 95 code")
+        output["paths"].append(_combined_native_path(
+            [baseline[col] for col in ("p", "article_path", "date_path", "amended_path", "code_path")],
+            MINIMAL_BASELINE_QUERY,
+            conclusion="Article 4 AI literacy baseline and voluntary Article 95 code",
+            obligation_id=literacy["id"], group_title=literacy["title"],
+        ))
         output["obligations"].append({
             "id": literacy["id"], "label": "Obligation", "obligation_id": literacy["id"],
             "title": literacy["title"], "summary": baseline["obligation"]["summary"],
@@ -464,4 +545,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
             "id": code["id"], "label": "VoluntaryCode", "title": code["title"],
             "summary": baseline["code"]["summary"], "article": code.get("article", ""), "source": code["source"],
         })
+    deduplicated_paths = []
+    seen_obligation_paths: set[str] = set()
+    for path in output["paths"]:
+        obligation_id = path.get("obligation_id")
+        if obligation_id and obligation_id in seen_obligation_paths:
+            continue
+        if obligation_id:
+            seen_obligation_paths.add(obligation_id)
+        deduplicated_paths.append(path)
+    output["paths"] = deduplicated_paths
     return output
