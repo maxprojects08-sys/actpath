@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date as dt_date
 from pathlib import Path
 from typing import Any
 
@@ -147,6 +148,12 @@ RETURN p, article_path, date_path, amended_path, code_path, category, obligation
        role, article, date, amendment, code, code_article
 """.strip()
 
+OMNIBUS_DATE_IMPACT_QUERY = """
+MATCH p=(original:ApplicationDate {id: $original_date_id})-[:SUPERSEDED_BY]->
+      (current:ApplicationDate)<-[:APPLIES_FROM]-(risk:RiskCategory {id: $risk_id})
+RETURN p, original, current, risk
+""".strip()
+
 PROFILING_OVERRIDE_QUERY = """
 MATCH p=(profiling:Profiling)-[:OVERRIDES]->(exception:Exception {id: 'article_6_3_exception'})
 RETURN p
@@ -168,10 +175,12 @@ def _native_path(path: Any, query: str, **extra: Any) -> dict[str, Any]:
     """Build the response from Relate's native Cypher Path value."""
     native_nodes = path.nodes
     nodes = [_node(node) for node in native_nodes]
-    relationships = [
-        {"from": nodes[index]["id"], "type": relationship.type, "to": nodes[index + 1]["id"]}
-        for index, relationship in enumerate(path.relationships)
-    ]
+    legal_ids = {node.id: item["id"] for node, item in zip(native_nodes, nodes)}
+    relationships = [{
+        "from": legal_ids[relationship.start_node],
+        "type": relationship.type,
+        "to": legal_ids[relationship.end_node],
+    } for relationship in path.relationships]
     return {"nodes": nodes, "relationships": relationships, "query": query, **extra}
 
 
@@ -286,6 +295,27 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                                                 conclusion="High-risk Annex I application date", high_risk=True))
             output["risks"].append({"id": risk["id"], "risk_id": risk["id"], "title": risk["title"],
                                     "source": risk["source"], "article": risk.get("article", ""), "is_high_risk": True})
+
+        for risk_id, original_date_id in (("high_risk_annex_iii", "date_annex_iii_original"),
+                                          ("high_risk_annex_i", "date_annex_i_original")):
+            if risk_id not in selected_risk_ids:
+                continue
+            impact_row = connection.execute(OMNIBUS_DATE_IMPACT_QUERY, {
+                "risk_id": risk_id, "original_date_id": original_date_id,
+            }).single()
+            original = _record_node(impact_row, "original")
+            current = _record_node(impact_row, "current")
+            impact_path = _native_path(impact_row["p"], OMNIBUS_DATE_IMPACT_QUERY,
+                                       conclusion="Digital Omnibus application-date change", risk_id=risk_id)
+            output["paths"].append(impact_path)
+            original_date = dt_date.fromisoformat(original["effective_date"])
+            current_date = dt_date.fromisoformat(current["effective_date"])
+            output.setdefault("date_impacts", []).append({
+                "risk_id": risk_id, "original_date": original["effective_date"],
+                "current_date": current["effective_date"], "path": impact_path,
+                "message": (f"The high-risk application date moved from {original_date.day} {original_date.strftime('%B %Y')} "
+                            f"to {current_date.day} {current_date.strftime('%B %Y')} under Regulation (EU) 2026/1744."),
+            })
 
         if selected_risk_ids:
             if "high_risk_annex_iii" in selected_risk_ids:

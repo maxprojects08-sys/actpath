@@ -199,7 +199,7 @@ def test_vector_retrieval_returns_cited_sources(legal_database):
     results = retrieve_legal_nodes("human oversight of employment high-risk AI", legal_database, limit=4)
     assert results
     assert any("Article 14" in result["article"] for result in results)
-    assert all(result["source"].startswith("Regulation (EU) 2024/1689") for result in results)
+    assert all(result["source"].startswith(("Regulation (EU) 2024/1689", "Regulation (EU) 2026/1744")) for result in results)
 
 
 def test_possible_prohibited_practice_triggers_urgent_review(legal_database):
@@ -276,6 +276,34 @@ def test_each_annex_iii_area_has_a_point_level_high_risk_path(legal_database, po
         node["type"] == "AnnexIIIPoint" and node["article"] == f"Annex III, point {point_code}"
         for path in result.paths for node in path["nodes"]
     )
+
+
+def test_digital_omnibus_date_impact_is_a_native_supersession_path(legal_database):
+    result = run_audit(AuditProfile(
+        "Hiring ranker", "Ranks job applicants", "Recruitment selection",
+        annex_iii_points=("4(a)",),
+    ), legal_database)
+    impact = next(path for path in result.paths if path["conclusion"] == "Digital Omnibus application-date change")
+    assert {node["id"] for node in impact["nodes"]} == {
+        "date_annex_iii_original", "date_annex_iii", "high_risk_annex_iii",
+    }
+    assert {tuple((rel["from"], rel["type"], rel["to"])) for rel in impact["relationships"]} == {
+        ("date_annex_iii_original", "SUPERSEDED_BY", "date_annex_iii"),
+        ("high_risk_annex_iii", "APPLIES_FROM", "date_annex_iii"),
+    }
+    assert "2 August 2026 to 2 December 2027" in next(f for f in result.findings if "moved from" in f)
+    assert "2026/1744" in next(node for node in impact["nodes"] if node["id"] == "date_annex_iii")["source"]
+
+
+def test_annex_i_date_impact_uses_its_separate_original_deadline(legal_database):
+    result = run_audit(AuditProfile(
+        "Safety component", "AI medical device", "Device safety component", annex_i_product=True,
+    ), legal_database)
+    impact = next(path for path in result.paths if path["conclusion"] == "Digital Omnibus application-date change")
+    assert {node["id"] for node in impact["nodes"]} == {
+        "date_annex_i_original", "date_annex_i", "high_risk_annex_i",
+    }
+    assert "2 August 2027 to 2 August 2028" in next(f for f in result.findings if "moved from" in f)
 
 
 def test_democratic_processes_alias_keeps_annex_iii_point_8b(legal_database):

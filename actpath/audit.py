@@ -20,6 +20,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
     result.assumptions.append(
         "Classification is returned by Cypher paths over the legal graph and facts supplied by the user; it does not independently verify the deployment context."
     )
+    result.findings.extend(item["message"] for item in graph.get("date_impacts", []))
 
     if graph["prohibitions"]:
         result.risk_categories.append("Potentially prohibited practice — Article 5")

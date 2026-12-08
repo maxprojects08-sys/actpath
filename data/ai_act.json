@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase9-graph-v7",
+  "version": "2026-12-08-phase10-omnibus-dates-v8",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -763,29 +763,51 @@
       "label": "ApplicationDate",
       "title": "Application of Annex I product high-risk rules",
       "summary": "Application of Annex I product high-risk rules.",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source": "Regulation (EU) 2026/1744, Article 1(40)(b), amending Article 113(3)(c)(i)-(ii) of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 113, third paragraph, point (c)(ii), as amended by Regulation (EU) 2026/1744",
       "needs_review": false,
       "effective_date": "2028-08-02",
       "date": "2028-08-02"
     },
     {
+      "id": "date_annex_i_original",
+      "label": "ApplicationDate",
+      "title": "Original Article 6(1) date for Annex I high-risk obligations",
+      "summary": "Original Article 6(1) date for Annex I high-risk obligations.",
+      "source": "Regulation (EU) 2024/1689, original Article 113(3)(c), Official Journal of the European Union, 12 July 2024. https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+      "article": "Original Article 113(3)(c): Article 6(1) and corresponding obligations applied from 2 August 2027",
+      "needs_review": false,
+      "effective_date": "2027-08-02",
+      "date": "2027-08-02"
+    },
+    {
       "id": "date_annex_iii",
       "label": "ApplicationDate",
       "title": "Application of Annex III high-risk obligations",
       "summary": "Application of Annex III high-risk obligations.",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source": "Regulation (EU) 2026/1744, Article 1(40)(b), amending Article 113(3)(c)(i)-(ii) of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
       "needs_review": false,
       "effective_date": "2027-12-02",
       "date": "2027-12-02"
     },
     {
+      "id": "date_annex_iii_original",
+      "label": "ApplicationDate",
+      "title": "Original Article 113 date for Annex III high-risk obligations",
+      "summary": "Original Article 113 date for Annex III high-risk obligations.",
+      "source": "Regulation (EU) 2024/1689, original Article 113(3)(c), Official Journal of the European Union, 12 July 2024. https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",
+      "article": "Original Article 113(3)(c): Chapter III, Sections 1-3 applied from 2 August 2026",
+      "needs_review": false,
+      "effective_date": "2026-08-02",
+      "date": "2026-08-02"
+    },
+    {
       "id": "date_art50_transition",
       "label": "ApplicationDate",
       "title": "Compliance deadline for pre-existing Article 50(2) systems",
       "summary": "Compliance deadline for pre-existing Article 50(2) systems.",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source": "Regulation (EU) 2026/1744, Article 1(39)(b), inserting Article 111(4) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 111(4), as amended by Regulation (EU) 2026/1744",
       "needs_review": false,
       "effective_date": "2026-12-02",
@@ -807,8 +829,8 @@
       "label": "ApplicationDate",
       "title": "Digital Omnibus amendment to Article 4 enters into force",
       "summary": "Digital Omnibus amendment to Article 4 enters into force.",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 4(1), as replaced, and Article 7, Regulation (EU) 2026/1744",
+      "source": "Regulation (EU) 2026/1744, Article 1(5) (replacement of Article 4) and Article 4 (entry into force); Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+      "article": "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
       "needs_review": false,
       "effective_date": "2026-07-27",
       "date": "2026-07-27"
@@ -840,7 +862,7 @@
       "label": "ApplicationDate",
       "title": "Application of Article 5(1)(ba) and (bb)",
       "summary": "Application of Article 5(1)(ba) and (bb).",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source": "Regulation (EU) 2026/1744, Article 1(7) and Article 1(40)(a), amending Articles 5 and 113 of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 113, third paragraph, point (a), as amended by Regulation (EU) 2026/1744",
       "needs_review": false,
       "effective_date": "2026-12-02",
@@ -1235,7 +1257,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(bb): Child sexual abuse material",
       "summary": "Generating or manipulating material or a performance within Article 2(c) or (e) of Directive 2011/93/EU, except where a without-right defence applies under national law. For providers, the prohibition covers intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; a deployer is prohibited when using the system for that purpose.",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source": "Regulation (EU) 2026/1744, Article 1(7), inserting Article 5(1)(ba), (bb), (1a) and (1b) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 5(1)(bb), (1b)",
       "needs_review": false,
       "practice_code": "bb",
@@ -1246,7 +1268,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(ba): Non-consensual intimate material",
       "summary": "Generating or manipulating realistic material depicting an identifiable natural person's intimate parts or sexually explicit activity without that person's freely given, specific, informed, unambiguous and explicit consent. For providers, the prohibition covers intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; a deployer is prohibited when using the system for that purpose.",
-      "source": "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "source": "Regulation (EU) 2026/1744, Article 1(7), inserting Article 5(1)(ba), (bb), (1a) and (1b) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 5(1)(ba), (1a)",
       "needs_review": false,
       "practice_code": "ba",
@@ -2295,6 +2317,16 @@
       "from": "data_governance",
       "type": "ENSURED_BY",
       "to": "provider_obligations"
+    },
+    {
+      "from": "date_annex_i_original",
+      "type": "SUPERSEDED_BY",
+      "to": "date_annex_i"
+    },
+    {
+      "from": "date_annex_iii_original",
+      "type": "SUPERSEDED_BY",
+      "to": "date_annex_iii"
     },
     {
       "from": "deepfake_disclosure",

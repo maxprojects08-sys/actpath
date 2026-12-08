@@ -8,7 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "ai_act.json"
 LAW = "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
-OMNIBUS = "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
+LAW_ORIGINAL = "Regulation (EU) 2024/1689, original Article 113(3)(c), Official Journal of the European Union, 12 July 2024. https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
+OMNIBUS = "Regulation (EU) 2026/1744, Article 1(40)(b), amending Article 113(3)(c)(i)-(ii) of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
+OMNIBUS_ART5 = "Regulation (EU) 2026/1744, Article 1(7), inserting Article 5(1)(ba), (bb), (1a) and (1b) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
+OMNIBUS_ART5_DATE = "Regulation (EU) 2026/1744, Article 1(7) and Article 1(40)(a), amending Articles 5 and 113 of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
+OMNIBUS_ART4 = "Regulation (EU) 2026/1744, Article 1(5) (replacement of Article 4) and Article 4 (entry into force); Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
+OMNIBUS_TRANSITION = "Regulation (EU) 2026/1744, Article 1(39)(b), inserting Article 111(4) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
 
 AREAS = [
     ("biometrics", "Biometrics", "1(a)|Remote biometric identification systems, excluding systems used solely to verify that a person is who they claim to be|1(b)|Biometric categorisation systems that infer sensitive or protected attributes or characteristics from biometric data|1(c)|Emotion-recognition systems; this area applies only insofar as the use is permitted by relevant Union or national law"),
@@ -70,7 +75,7 @@ def main() -> None:
     for code, title, summary in PRACTICES:
         pid = old_ids.get(code, f"prohibited_article5_{code}")
         date = "date_article5_new" if code in {"ba", "bb"} else "date_article5_general"
-        source = OMNIBUS if code in {"ba", "bb"} else LAW
+        source = OMNIBUS_ART5 if code in {"ba", "bb"} else LAW
         article = f"Article 5(1)({code})" + ({"ba": ", (1a)", "bb": ", (1b)"}.get(code, ""))
         add(node(pid, "ProhibitedPractice", f"Article 5(1)({code}): {title}", summary, source, article, practice_code=code, effective_date="2026-12-02" if code in {"ba", "bb"} else "2025-02-02"))
         edge("prohibited_practices", "INCLUDES", pid)
@@ -89,10 +94,11 @@ def main() -> None:
     dates = [
         ("date_article4", "2025-02-02", "Application of Article 4 AI literacy measures"),
         ("date_article4_amended", "2026-07-27", "Digital Omnibus amendment to Article 4 enters into force"),
-        ("date_article4", "2025-02-02", "Application of Article 4 AI literacy measures"),
         ("date_article5_general", "2025-02-02", "Application of Article 5(1)(a)-(h)"),
         ("date_article5_new", "2026-12-02", "Application of Article 5(1)(ba) and (bb)"),
         ("date_article50", "2026-08-02", "Application of Article 50"),
+        ("date_annex_iii_original", "2026-08-02", "Original Article 113 date for Annex III high-risk obligations"),
+        ("date_annex_i_original", "2027-08-02", "Original Article 6(1) date for Annex I high-risk obligations"),
         ("date_annex_iii", "2027-12-02", "Application of Annex III high-risk obligations"),
         ("date_annex_i", "2028-08-02", "Application of Annex I product high-risk rules"),
         ("date_gpai_application", "2025-08-02", "Application of GPAI model provider obligations"),
@@ -101,17 +107,26 @@ def main() -> None:
     ]
     for did, date, title in dates:
         add(node(did, "ApplicationDate", title, title + ".", article="Article 113 and relevant provision", effective_date=date, date=date))
-    for date_id in ("date_annex_iii", "date_annex_i", "date_article5_new", "date_art50_transition", "date_article4_amended"):
+    for date_id in ("date_annex_iii", "date_annex_i"):
         existing[date_id]["source"] = OMNIBUS
+    existing["date_article5_new"]["source"] = OMNIBUS_ART5_DATE
+    existing["date_art50_transition"]["source"] = OMNIBUS_TRANSITION
+    existing["date_article4_amended"]["source"] = OMNIBUS_ART4
+    for date_id in ("date_annex_iii_original", "date_annex_i_original"):
+        existing[date_id]["source"] = LAW_ORIGINAL
     date_articles = {
         "date_annex_iii": "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
         "date_annex_i": "Article 113, third paragraph, point (c)(ii), as amended by Regulation (EU) 2026/1744",
+        "date_annex_iii_original": "Original Article 113(3)(c): Chapter III, Sections 1-3 applied from 2 August 2026",
+        "date_annex_i_original": "Original Article 113(3)(c): Article 6(1) and corresponding obligations applied from 2 August 2027",
         "date_article5_new": "Article 113, third paragraph, point (a), as amended by Regulation (EU) 2026/1744",
         "date_art50_transition": "Article 111(4), as amended by Regulation (EU) 2026/1744",
-        "date_article4_amended": "Article 4(1), as replaced, and Article 7, Regulation (EU) 2026/1744",
+        "date_article4_amended": "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
     }
     for date_id, citation in date_articles.items():
         existing[date_id]["article"] = citation
+    edge("date_annex_iii_original", "SUPERSEDED_BY", "date_annex_iii")
+    edge("date_annex_i_original", "SUPERSEDED_BY", "date_annex_i")
 
     add(node("minimal_risk_baseline", "RiskCategory", "Minimum-risk screening baseline", "No selected high-risk, prohibited or Article 50 trigger. This baseline does not exempt an AI system from the Act's scope or other applicable law.", article="Articles 4 and 95"))
     add(node("ai_literacy", "Obligation", "Support AI literacy (Article 4)", "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual.", article="Article 4(1)", effective_date="2025-02-02"))
@@ -277,7 +292,7 @@ def main() -> None:
     for a, rel, b in edges:
         pass
     edges = {e for e in edges if e[0] in existing and e[2] in existing}
-    data["version"] = "2026-12-08-phase9-graph-v7"
+    data["version"] = "2026-12-08-phase10-omnibus-dates-v8"
     data["sources"]["ai_act"] = LAW
     data["sources"]["omnibus"] = "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])

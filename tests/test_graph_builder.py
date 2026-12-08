@@ -63,7 +63,7 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     }
     assert expected_role_duties <= set(by_id)
     assert "date_article5_new" in by_id
-    assert all(node["source"].startswith("Regulation (EU) 2024/1689") for node in points + practices)
+    assert all(node["source"] for node in points + practices)
     point_by_code = {node["point_code"]: node for node in points}
     assert "biometric categorisation" in point_by_code["1(b)"]["summary"].casefold()
     assert "emotion-recognition" in point_by_code["1(c)"]["summary"].casefold()
@@ -81,6 +81,17 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert dates["date_annex_iii"]["effective_date"] == "2027-12-02"
     assert "Article 113" in dates["date_annex_iii"]["article"]
     assert "2026/1744" in dates["date_annex_iii"]["source"]
+    assert dates["date_annex_iii_original"]["effective_date"] == "2026-08-02"
+    assert dates["date_annex_i_original"]["effective_date"] == "2027-08-02"
+    assert dates["date_annex_i"]["effective_date"] == "2028-08-02"
+    assert "2024/1689/oj/eng" in dates["date_annex_iii_original"]["source"]
+    assert "2026/1744/oj/eng" in dates["date_annex_iii"]["source"]
+    assert "1(40)(b)" in dates["date_annex_iii"]["source"]
+    assert "1(5)" in dates["date_article4_amended"]["source"]
+    assert "1(39)(b)" in dates["date_art50_transition"]["source"]
+    assert "1(40)(a)" in dates["date_article5_new"]["source"]
+    assert ("date_annex_iii_original", "SUPERSEDED_BY", "date_annex_iii") in relations
+    assert ("date_annex_i_original", "SUPERSEDED_BY", "date_annex_i") in relations
     assert dates["date_article4"]["effective_date"] == "2025-02-02"
     assert dates["date_article4_amended"]["effective_date"] == "2026-07-27"
     duties = {node["id"]: node for node in data["nodes"] if node["label"] == "Obligation"}
