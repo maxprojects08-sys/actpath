@@ -26,6 +26,26 @@ def test_legal_data_has_sources_and_valid_relationships():
     assert new_prohibitions["preexisting_synthetic_content_transition"]["effective_date"] == "2026-12-02"
 
 
+def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths():
+    data = load_graph_data(DATA_FILE)
+    by_id = {node["id"]: node for node in data["nodes"]}
+    points = [node for node in data["nodes"] if node["label"] == "AnnexIIIPoint"]
+    areas = [node for node in data["nodes"] if node["label"] == "AnnexIIIArea"]
+    practices = [node for node in data["nodes"] if node["label"] == "ProhibitedPractice"]
+    assert 80 <= len(data["nodes"]) <= 120
+    assert len(areas) == 8
+    assert len(points) == 25
+    assert {node["practice_code"] for node in practices} >= {"a", "b", "c", "d", "e", "f", "g", "h", "ba", "bb"}
+    relations = {(edge["from"], edge["type"], edge["to"]) for edge in data["edges"]}
+    assert all((point["id"], "PART_OF", f"annex_iii_area_{point['area_code']}") in relations for point in points)
+    assert ("article_6_3_exception", "MAY_EXEMPT", "annex_iii_4a") in relations
+    assert ("profiling_natural_persons", "OVERRIDES", "article_6_3_exception") in relations
+    assert ("deployer_obligations", "BINDS", "role_deployer") in relations
+    assert ("deployer_obligations", "DEFINED_IN", "article_26") in relations
+    assert "date_article5_new" in by_id
+    assert all(node["source"].startswith("Regulation (EU) 2024/1689") for node in points + practices)
+
+
 def test_builder_creates_queryable_graph(tmp_path):
     database = tmp_path / "ai_act.rl"
     node_count, edge_count = create_database(DATA_FILE, database)

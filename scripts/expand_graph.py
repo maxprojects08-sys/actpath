@@ -1,0 +1,156 @@
+"""Expand compact Annex III and Article 5 legal definitions into the graph source."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "data" / "ai_act.json"
+LAW = "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng"
+OMNIBUS = "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng"
+
+AREAS = [
+    ("biometrics", "Biometrics", "1(a)|Remote biometric identification systems|1(b)|Remote biometric identification systems intended for post-remote biometric identification|1(c)|Biometric categorisation systems based on sensitive or protected characteristics or inferred characteristics"),
+    ("critical_infrastructure", "Critical infrastructure", "2|Safety components in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity"),
+    ("education", "Education and vocational training", "3(a)|Determine access or admission or assign persons to education and vocational training institutions|3(b)|Evaluate learning outcomes, including outcomes used to steer learning|3(c)|Assess the appropriate level of education for an individual or materially influence access to education|3(d)|Monitor and detect prohibited student behaviour during tests"),
+    ("employment", "Employment, workers management and access to self-employment", "4(a)|Recruitment or selection, including targeted job advertisements, filtering applications and evaluating candidates|4(b)|Make decisions affecting terms of work-related relationships, promotion or termination; allocate tasks based on individual behaviour or personal traits; or monitor and evaluate performance"),
+    ("essential_services", "Access to and enjoyment of essential private and public services and benefits", "5(a)|Evaluate eligibility for essential public assistance benefits and services, including decisions to grant, reduce, revoke or reclaim them|5(b)|Evaluate creditworthiness or establish a credit score, except systems used for detecting financial fraud|5(c)|Evaluate risk and pricing for natural persons in life and health insurance|5(d)|Evaluate and classify emergency calls, dispatch or prioritise emergency response, including police, fire, medical aid and patient triage"),
+    ("law_enforcement", "Law enforcement", "6(a)|Assess a natural person's risk of becoming a victim of criminal offences|6(b)|Polygraphs or similar tools|6(c)|Evaluate the reliability of evidence during investigation or prosecution of criminal offences|6(d)|Assess the risk of a natural person offending or re-offending, including profiling, subject to statutory limits|6(e)|Profile natural persons in the detection, investigation or prosecution of criminal offences"),
+    ("migration", "Migration, asylum and border control management", "7(a)|Polygraphs or similar tools|7(b)|Assess risks posed by a person entering or present in a Member State, including security, irregular migration or health risks|7(c)|Assist examination of asylum, visa or residence applications and related complaints, including assessing evidence reliability|7(d)|Detect, recognise or identify natural persons in migration, asylum or border control, except verification of travel documents"),
+    ("justice", "Administration of justice and democratic processes", "8(a)|Assist a judicial authority in researching and interpreting facts or law and applying the law to a concrete set of facts|8(b)|Influence the outcome of an election or referendum or people's voting behaviour, excluding outputs to which people are not directly exposed"),
+]
+
+PRACTICES = [
+    ("a", "Manipulative or deceptive techniques", "Placing on the market, putting into service or using an AI system deploying subliminal, purposefully manipulative or deceptive techniques with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm."),
+    ("b", "Exploitation of vulnerabilities", "Placing on the market, putting into service or using an AI system exploiting vulnerabilities due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm."),
+    ("c", "Social scoring", "Evaluating or classifying natural persons or groups over time based on social behaviour or known, inferred or predicted personal characteristics, where the resulting score leads to detrimental treatment in unrelated contexts or treatment unjustified or disproportionate to the behaviour."),
+    ("d", "Individual criminal-offence risk prediction", "Assessing or predicting the risk that a natural person will commit a criminal offence based solely on profiling or personality traits and characteristics, subject to the statutory exception for support of a human assessment based on objective and verifiable facts directly linked to criminal activity."),
+    ("e", "Untargeted facial-image scraping", "Creating or expanding facial recognition databases through untargeted scraping of facial images from the internet or CCTV footage."),
+    ("f", "Emotion inference in workplace or education", "Inferring emotions of a natural person in workplace or education institutions, except for medical or safety reasons."),
+    ("g", "Sensitive-trait biometric categorisation", "Biometric categorisation to deduce or infer race, political opinions, trade-union membership, religious or philosophical beliefs, sex life or sexual orientation, subject to the statutory labelling or filtering of lawfully acquired biometric data and law-enforcement use exception."),
+    ("h", "Real-time remote biometric identification for law enforcement", "Using real-time remote biometric identification in publicly accessible spaces for law-enforcement purposes, unless and only to the extent strictly necessary for the listed targeted purposes and subject to authorisation and safeguards."),
+    ("ba", "Non-consensual intimate material", "Placing on the market, putting into service or using an AI system that generates or manipulates image, audio or video content constituting pornographic or intimate material depicting an identifiable real person without that person's consent."),
+    ("bb", "Child sexual abuse material", "Placing on the market, putting into service or using an AI system that generates or manipulates image, audio or video content constituting child sexual abuse material within the cited Directive, subject to the statutory defence and safeguards."),
+]
+
+def node(id: str, label: str, title: str, summary: str, source: str = LAW, article: str = "", **extra):
+    return {"id": id, "label": label, "title": title, "summary": summary, "source": source, "article": article, "needs_review": False, **extra}
+
+def main() -> None:
+    data = json.loads(SOURCE.read_text(encoding="utf-8"))
+    existing = {n["id"]: n for n in data["nodes"]}
+    edges = {(e["from"], e["type"], e["to"]) for e in data["edges"]}
+    def add(n):
+        existing[n["id"]] = n
+    def edge(a, rel, b):
+        edges.add((a, rel, b))
+
+    # Exact Annex III point texts, attached to their eight statutory areas.
+    for code, title, packed in AREAS:
+        area_id = f"annex_iii_area_{code}"
+        add(node(area_id, "AnnexIIIArea", title, f"Annex III area {code}: {title}.", article="Annex III"))
+        edge("ai_act", "DEFINES", area_id)
+        parts = packed.split("|")
+        for point, summary in zip(parts[::2], parts[1::2]):
+            point_id = "annex_iii_" + point.lower().replace("(", "").replace(")", "")
+            add(node(point_id, "AnnexIIIPoint", f"Annex III point {point}", summary, article=f"Annex III, point {point}", point_code=point, area_code=code))
+            edge(point_id, "PART_OF", area_id)
+            edge(area_id, "CLASSIFIED_AS", "high_risk_annex_iii")
+            edge(point_id, "APPLIES_FROM", "date_annex_iii")
+
+    # Article 5 points, with the amended points' later application date.
+    existing["provider_obligations"]["label"] = "Obligation"
+    old_ids = {"ba": "prohibited_nonconsensual_intimate_material", "bb": "prohibited_child_sexual_abuse_material"}
+    for code, title, summary in PRACTICES:
+        pid = old_ids.get(code, f"prohibited_article5_{code}")
+        date = "date_article5_new" if code in {"ba", "bb"} else "date_article5_general"
+        source = OMNIBUS if code in {"ba", "bb"} else LAW
+        article = f"Article 5(1)({code})" + ({"ba": ", (1a)", "bb": ", (1b)"}.get(code, ""))
+        add(node(pid, "ProhibitedPractice", f"Article 5(1)({code}) — {title}", summary, source, article, practice_code=code, effective_date="2026-12-02" if code in {"ba", "bb"} else "2025-02-02"))
+        edge("prohibited_practices", "INCLUDES", pid)
+        edge(pid, "APPLIES_FROM", date)
+    # Reclassify the generic umbrella to avoid treating it as an actual point.
+    existing["prohibited_practices"]["label"] = "RiskCategory"
+
+    # Explicit, reusable Article, Role and ApplicationDate nodes.
+    articles = ["5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "26", "49", "50", "53", "111", "113", "Annex III"]
+    for art in articles:
+        aid = "article_" + art.lower().replace(" ", "_")
+        add(node(aid, "Article", f"Article {art}" if art != "Annex III" else "Annex III", f"Legal provisions in {art} of the EU AI Act.", article=f"Article {art}" if art != "Annex III" else "Annex III"))
+        edge("ai_act", "HAS_PROVISION", aid)
+    for role, name in [("provider", "Provider"), ("deployer", "Deployer")]:
+        add(node("role_" + role, "Role", name, f"An actor with the role of {name.lower()} under the AI Act.", article="Article 3(3)"))
+    dates = [
+        ("date_article5_general", "2025-02-02", "Application of Article 5(1)(a)-(h)"),
+        ("date_article5_new", "2026-12-02", "Application of Article 5(1)(ba) and (bb)"),
+        ("date_article50", "2026-08-02", "Application of Article 50"),
+        ("date_annex_iii", "2027-12-02", "Application of Annex III high-risk obligations"),
+        ("date_annex_i", "2028-08-02", "Application of Annex I product high-risk rules"),
+        ("date_gpai_transition", "2027-08-02", "Compliance deadline for pre-existing GPAI models"),
+        ("date_art50_transition", "2026-12-02", "Compliance deadline for pre-existing Article 50(2) systems"),
+    ]
+    for did, date, title in dates:
+        add(node(did, "ApplicationDate", title, title + ".", article="Article 113 and relevant provision", effective_date=date, date=date))
+
+    # Article 6(3) exception: all safety conditions and at least one task condition.
+    add(node("article_6_3_exception", "Exception", "Article 6(3) Annex III exception", "An Annex III system is not high-risk only where it poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence decision-making, and performs at least one qualifying limited task. A system profiling natural persons is always high-risk.", article="Article 6(3)"))
+    add(node("exception_no_significant_risk", "ExceptionCondition", "No significant risk of harm", "The system poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence the outcome of decision-making.", article="Article 6(3)"))
+    add(node("exception_no_material_influence", "ExceptionCondition", "No material influence on decisions", "The system does not materially influence the outcome of decision-making.", article="Article 6(3)"))
+    tasks = [
+        ("exception_narrow_procedural", "Narrow procedural task", "Perform a narrow procedural task."),
+        ("exception_improve_human_work", "Improve the result of a completed human activity", "Improve the result of a previously completed human activity."),
+        ("exception_pattern_detection", "Detect patterns or deviations", "Detect decision-making patterns or deviations from prior patterns and is not intended to replace or influence the previously completed human assessment without proper human review."),
+        ("exception_preparatory", "Preparatory task", "Perform a preparatory task to an assessment relevant for Annex III use cases."),
+    ]
+    for tid, title, summary in tasks:
+        add(node(tid, "ExceptionTask", title, summary, article="Article 6(3)(a)-(d)"))
+        edge("article_6_3_exception", "REQUIRES_ANY", tid)
+    edge("article_6_3_exception", "REQUIRES_ALL", "exception_no_significant_risk")
+    edge("article_6_3_exception", "REQUIRES_ALL", "exception_no_material_influence")
+    for aid in [n["id"] for n in existing.values() if n["label"] == "AnnexIIIPoint"]:
+        edge("article_6_3_exception", "MAY_EXEMPT", aid)
+    add(node("profiling_natural_persons", "Profiling", "Profiling of natural persons", "An AI system that performs profiling of natural persons within the meaning of Article 4(4) GDPR is always considered high-risk under Article 6(3), regardless of the exception conditions.", article="Article 6(3); GDPR Article 4(4)"))
+    edge("profiling_natural_persons", "OVERRIDES", "article_6_3_exception")
+    edge("article_6_3_exception", "DEFINED_IN", "article_6")
+
+    # Make the existing duties bind explicit actor roles and provisions.
+    for duty_id in [n["id"] for n in existing.values() if n["label"] == "Obligation"]:
+        duty = existing[duty_id]
+        article_text = duty.get("article", "")
+        if duty_id.startswith("deployer") or duty_id == "emotion_biometric_notice" or ("Article 26" in article_text) or ("Article 50(3)" in article_text) or ("Article 50(4)" in article_text):
+            edge(duty_id, "BINDS", "role_deployer")
+        else:
+            edge(duty_id, "BINDS", "role_provider")
+        for token in [p.split(";")[0].strip() for p in article_text.split(" and ")]:
+            import re
+            match = re.search(r"(Article\s+\d+(?:\(\d+\))?|Articles\s+\d+-\d+|Annex\s+IV)", token)
+            if match:
+                key = match.group(1).lower().replace(" ", "_")
+                if key.startswith("articles_"):
+                    key = "article_16"
+                if key == "annex_iv":
+                    continue
+                if "_" in key and key.split("_")[1].isdigit():
+                    aid = "article_" + key.split("_")[1]
+                    if aid in existing:
+                        edge(duty_id, "DEFINED_IN", aid)
+        if duty.get("effective_date"):
+            wanted = {"2027-12-02": "date_annex_iii", "2028-08-02": "date_annex_i", "2026-08-02": "date_article50", "2025-08-02": "date_gpai_transition"}.get(duty["effective_date"])
+            if wanted:
+                edge(duty_id, "APPLIES_FROM", wanted)
+
+    for rid, cat, date_id in [("high_risk_annex_iii", "RiskCategory", "date_annex_iii"), ("high_risk_annex_i", "RiskCategory", "date_annex_i"), ("limited_risk_transparency", "RiskCategory", "date_article50")]:
+        edge(rid, "APPLIES_FROM", date_id)
+    for source_id, date_id in [("gpai_model", "date_gpai_transition"), ("limited_risk_transparency", "date_art50_transition")]:
+        edge(source_id, "HAS_TRANSITION_DATE", date_id)
+    for a, rel, b in edges:
+        pass
+    data["version"] = "2026-12-08-phase6-graph-v1"
+    data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
+    data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
+    SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Expanded graph source to {len(data['nodes'])} nodes and {len(data['edges'])} relationships.")
+
+if __name__ == "__main__":
+    main()

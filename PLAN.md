@@ -10,6 +10,9 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
 - [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [x] Phase 5 — English README, Devpost draft, and two-minute demo script.
+- [ ] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven. (In progress: legal graph expansion complete.)
+- [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
+- [ ] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
 
 ## Current status
 All six planned phases are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
@@ -26,6 +29,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 - Keep the data review date (`version`) separate from the EUR-Lex consolidation date in the source citations. The final legal review also captures Article 5 provisions added in Regulation (EU) 2026/1744 and the relevant Article 111 transition dates.
 - Use a repository-local generic Git identity (`ActPath <actpath@localhost>`) because the machine has no configured Git author; this avoids putting a personal email in commits.
 - The hackathon still requires a public repository with the `relate` topic. Defer that publication and all pushes until the user asks to resume GitHub work.
+- Expand the canonical JSON into 101 explicitly typed legal nodes; keep source citations on every node and model `ApplicationDate`, `Article`, and `Role` as nodes for explainable paths.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -37,8 +41,9 @@ All six planned phases are complete locally. The current Codex workspace is proj
 | 4 | Complete locally | `python -m pytest -q`: 13 passed; Streamlit AppTest loaded demo and produced result | Streamlit UI includes three scenarios, cited paths, local/optional extraction, and what-if flow. |
 | 5 | Complete locally | README run instructions reviewed; source and demo drafts included | Devpost materials are drafts; public repository, demo recording, and deployment remain intentionally unpublished. |
 | Final review | Complete locally | `python -m pytest -q`: 19 passed; `python scripts/build_graph.py` generated a current 26-node, 36-relationship graph | Added coverage for Article 5 provisions applicable from 2 December 2026, Article 111 transitions, Annex I provider/deployer paths, hybrid retrieval, and the documented CLI invocation. |
+| Phase 6 / point 1 | Complete locally | `python -m pytest -q`: 20 passed; source expands to 101 nodes and 216 relationships | Added all 25 Annex III points, Article 5(1)(a)-(h), (ba), and (bb), Article 6(3) conditions and profiling override, explicit articles, roles, dates, and typed legal relationships. |
 
 ## Risks and follow-ups
-- Extend the legal graph as demo scope requires; this prototype does not enumerate every AI Act obligation or Annex III sector.
+- Continue graph-first screening and what-if paths in phase 6. The legal graph now enumerates all 25 Annex III points and all ten Article 5(1) lettered practices.
 - Confirm the `relate serve --mcp ...` command against the installed CLI before documenting it in Phase 5.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.
