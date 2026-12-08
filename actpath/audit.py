@@ -46,10 +46,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
     result.related_sources.extend(result.transparency_obligations)
 
     if profile.uses_gpai_model:
-        result.findings.append("A general-purpose AI model is used; assess downstream system duties and the model provider's separate Articles 53-55 duties.")
         result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5))
-    if profile.gpai_systemic_risk:
-        result.findings.append("The model was flagged as having systemic risk; this screening does not verify the statutory classification criteria.")
     if profile.generates_synthetic_content:
         result.related_sources.extend(retrieve_legal_nodes("synthetic content Article 50(2) pre-existing systems transition deadline 2 December 2026 Article 111(4)", database, 4))
     result.related_sources.extend(transition_sources(profile, database))

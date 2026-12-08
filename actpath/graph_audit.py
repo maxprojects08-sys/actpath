@@ -67,12 +67,13 @@ ORDER BY area.id, point.id
 """.strip()
 
 OBLIGATION_QUERY = """
-MATCH (risk:RiskCategory)-[:REQUIRES]->(obligation:LegalNode)
+MATCH (fact:AuditFact)-[:SELECTS_AREA]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
+      -[:REQUIRES]->(obligation:LegalNode)
       -[:BINDS]->(role:Role {id: $role_id})
 WHERE risk.id IN $risk_ids
 MATCH (obligation)-[:DEFINED_IN]->(article:Article)
 OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
-RETURN DISTINCT risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
+RETURN DISTINCT fact.id AS fact_id, area.id AS area_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
        obligation.id AS obligation_id, obligation.title AS title, obligation.summary AS summary,
        obligation.source AS source, obligation.article AS article_text,
        role.id AS role_id, role.title AS role_title, role.source AS role_source,
@@ -80,6 +81,47 @@ RETURN DISTINCT risk.id AS risk_id, risk.title AS risk_title, risk.source AS ris
        date.id AS date_id, date.title AS date_title, date.source AS date_source,
        date.effective_date AS applies_from
 ORDER BY risk_id, article_text, obligation_id
+""".strip()
+
+ANNEX_I_OBLIGATION_QUERY = """
+MATCH (fact:AuditFact)-[:SELECTS_CATEGORY]->(risk:RiskCategory)-[:REQUIRES]->(obligation:LegalNode)
+      -[:BINDS]->(role:Role {id: $role_id})
+WHERE risk.id = 'high_risk_annex_i'
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN DISTINCT fact.id AS fact_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
+       obligation.id AS obligation_id, obligation.title AS title, obligation.summary AS summary,
+       obligation.source AS source, obligation.article AS article_text,
+       role.id AS role_id, role.title AS role_title, role.source AS role_source,
+       article.id AS article_id, article.title AS article_title, article.source AS article_source,
+       date.id AS date_id, date.title AS date_title, date.source AS date_source,
+       date.effective_date AS applies_from
+ORDER BY risk_id, article_text, obligation_id
+""".strip()
+
+GPAI_DOCUMENTATION_QUERY = """
+MATCH (fact:AuditFact)-[:USES_MODEL]->(model:ModelCategory)-[:REQUIRES]->(obligation:Obligation)
+      -[:BINDS]->(role:Role {id: 'role_provider'})
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN fact.id AS fact_id, model.id AS model_id, obligation.id AS obligation_id,
+       obligation.title AS title, obligation.summary AS summary, obligation.source AS source,
+       obligation.article AS article_text, role.id AS role_id, article.id AS article_id,
+       date.id AS date_id, date.effective_date AS applies_from
+ORDER BY obligation.id
+""".strip()
+
+GPAI_SYSTEMIC_QUERY = """
+MATCH (fact:AuditFact)-[:USES_MODEL]->(model:ModelCategory)-[:MAY_REQUIRE]->(obligation:Obligation)
+MATCH (fact)-[:ASSERTS_SYSTEMIC_RISK]->(obligation)
+MATCH (obligation)-[:BINDS]->(role:Role {id: 'role_provider'})
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN fact.id AS fact_id, model.id AS model_id, obligation.id AS obligation_id,
+       obligation.title AS title, obligation.summary AS summary, obligation.source AS source,
+       obligation.article AS article_text, role.id AS role_id, article.id AS article_id,
+       date.id AS date_id, date.effective_date AS applies_from
+ORDER BY obligation.id
 """.strip()
 
 PROHIBITION_QUERY = """
@@ -149,7 +191,12 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             _relationship(connection, edge["from"], edge["type"], edge["to"])
 
         role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
-        fact = {"id": "audit_facts", "title": "Facts supplied for this screening", "source": "User-provided screening facts", "article": ""}
+        fact = {
+            "id": "audit_facts",
+            "title": f"User facts: {profile.intended_purpose.strip() or profile.system_description.strip() or profile.system_name.strip() or 'AI system use'}",
+            "source": "User-provided screening facts",
+            "article": "",
+        }
         connection.execute(
             "CREATE (f:AuditFact {id: $id, title: $title, source: $source, article: $article, role_id: $role})",
             {**fact, "role": role_id},
@@ -171,6 +218,10 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             _relationship(connection, "audit_facts", "TRIGGERS", "emotion_biometric_notice")
         if profile.public_interest_text:
             _relationship(connection, "audit_facts", "TRIGGERS", "deepfake_disclosure")
+        if profile.uses_gpai_model:
+            _relationship(connection, "audit_facts", "USES_MODEL", "gpai_model")
+            if profile.gpai_systemic_risk:
+                _relationship(connection, "audit_facts", "ASSERTS_SYSTEMIC_RISK", "gpai_systemic_risk")
         if profile.exception_no_significant_risk:
             _relationship(connection, "audit_facts", "CONFIRMS", "exception_no_significant_risk")
         if profile.exception_no_material_influence:
@@ -228,21 +279,60 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             output["paths"].append(_path([fact | {"type": "AuditFact"}, category | {"type": "RiskCategory"}, date | {"type": "ApplicationDate"}], [("audit_facts", "SELECTS_CATEGORY", category["id"]), (category["id"], "APPLIES_FROM", dateid)], CLASSIFICATION_QUERY, conclusion="High-risk Annex I product classification", high_risk=True))
 
         if selected_risk_ids:
-            rows = connection.execute(OBLIGATION_QUERY, {"role_id": role_id, "risk_ids": sorted(selected_risk_ids)}).fetchall()
-            for record in rows:
-                row = dict(record)
+            obligation_rows: list[tuple[dict[str, Any], str]] = []
+            if "high_risk_annex_iii" in selected_risk_ids:
+                obligation_rows.extend(
+                    (dict(row), OBLIGATION_QUERY)
+                    for row in connection.execute(OBLIGATION_QUERY, {"role_id": role_id, "risk_ids": sorted(selected_risk_ids)}).fetchall()
+                )
+            if "high_risk_annex_i" in selected_risk_ids:
+                obligation_rows.extend(
+                    (dict(row), ANNEX_I_OBLIGATION_QUERY)
+                    for row in connection.execute(ANNEX_I_OBLIGATION_QUERY, {"role_id": role_id}).fetchall()
+                )
+            for row, obligation_query in obligation_rows:
                 obligation = next(n for n in source_data["nodes"] if n["id"] == row["obligation_id"])
                 risk = next(n for n in source_data["nodes"] if n["id"] == row["risk_id"])
                 role = next(n for n in source_data["nodes"] if n["id"] == row["role_id"])
                 article = next(n for n in source_data["nodes"] if n["id"] == row["article_id"])
                 date = next((n for n in source_data["nodes"] if n["id"] == row["date_id"]), None)
-                path_nodes = [risk | {"type": "RiskCategory"}, obligation | {"type": "Obligation"}, role | {"type": "Role"}, article | {"type": "Article"}]
-                rels = [(risk["id"], "REQUIRES", obligation["id"]), (obligation["id"], "BINDS", role["id"]), (obligation["id"], "DEFINED_IN", article["id"])]
+                path_nodes = [fact | {"type": "AuditFact"}]
+                if row.get("area_id"):
+                    area = next(n for n in source_data["nodes"] if n["id"] == row["area_id"])
+                    path_nodes.append(area | {"type": "AnnexIIIArea"})
+                    rels = [("audit_facts", "SELECTS_AREA", area["id"]), (area["id"], "CLASSIFIED_AS", risk["id"])]
+                else:
+                    rels = [("audit_facts", "SELECTS_CATEGORY", risk["id"])]
+                path_nodes.extend([risk | {"type": "RiskCategory"}, obligation | {"type": "Obligation"}, role | {"type": "Role"}, article | {"type": "Article"}])
+                rels.extend([(risk["id"], "REQUIRES", obligation["id"]), (obligation["id"], "BINDS", role["id"]), (obligation["id"], "DEFINED_IN", article["id"])])
                 if date:
                     path_nodes.append(date | {"type": "ApplicationDate"})
                     rels.append((obligation["id"], "APPLIES_FROM", date["id"]))
-                output["paths"].append(_path(path_nodes, rels, OBLIGATION_QUERY, conclusion="Applicable obligation"))
+                output["paths"].append(_path(path_nodes, rels, obligation_query, conclusion="Applicable obligation"))
                 output["obligations"].append({"id": row["obligation_id"], "label": "Obligation", "obligation_id": row["obligation_id"], "title": row["title"], "summary": row["summary"], "article": row["article_text"], "source": row["source"], "applies_from": row["applies_from"], "risk_id": row["risk_id"]})
+
+        gpai_queries = [(GPAI_DOCUMENTATION_QUERY, "Applicable GPAI provider obligation")] if profile.uses_gpai_model else []
+        if profile.uses_gpai_model and profile.gpai_systemic_risk:
+            gpai_queries.append((GPAI_SYSTEMIC_QUERY, "Systemic-risk GPAI provider obligation"))
+        for gpai_query, conclusion in gpai_queries:
+            for record in connection.execute(gpai_query).fetchall():
+                row = dict(record)
+                model = next(n for n in source_data["nodes"] if n["id"] == row["model_id"])
+                obligation = next(n for n in source_data["nodes"] if n["id"] == row["obligation_id"])
+                role = next(n for n in source_data["nodes"] if n["id"] == row["role_id"])
+                article = next(n for n in source_data["nodes"] if n["id"] == row["article_id"])
+                date = next((n for n in source_data["nodes"] if n["id"] == row["date_id"]), None)
+                path_nodes = [fact | {"type": "AuditFact"}, model | {"type": "ModelCategory"}, obligation | {"type": "Obligation"}, role | {"type": "Role"}, article | {"type": "Article"}]
+                reltype = "MAY_REQUIRE" if conclusion.startswith("Systemic-risk") else "REQUIRES"
+                rels = [("audit_facts", "USES_MODEL", model["id"]), (model["id"], reltype, obligation["id"])]
+                if reltype == "MAY_REQUIRE":
+                    rels.append(("audit_facts", "ASSERTS_SYSTEMIC_RISK", obligation["id"]))
+                rels.extend([(obligation["id"], "BINDS", role["id"]), (obligation["id"], "DEFINED_IN", article["id"])])
+                if date:
+                    path_nodes.append(date | {"type": "ApplicationDate"})
+                    rels.append((obligation["id"], "APPLIES_FROM", date["id"]))
+                output["paths"].append(_path(path_nodes, rels, gpai_query, conclusion=conclusion))
+                output["obligations"].append({"id": row["obligation_id"], "label": "Obligation", "obligation_id": row["obligation_id"], "title": row["title"], "summary": row["summary"], "article": row["article_text"], "source": row["source"], "applies_from": row["applies_from"], "risk_id": row["model_id"]})
 
         prohibition_rows = [dict(row) for row in connection.execute(PROHIBITION_QUERY).fetchall()]
         for row in prohibition_rows:

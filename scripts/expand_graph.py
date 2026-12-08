@@ -74,7 +74,7 @@ def main() -> None:
     existing["prohibited_practices"]["label"] = "RiskCategory"
 
     # Explicit, reusable Article, Role and ApplicationDate nodes.
-    articles = ["5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "26", "49", "50", "53", "111", "113", "Annex III"]
+    articles = ["5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "26", "49", "50", "51", "52", "53", "54", "55", "111", "113", "Annex III"]
     for art in articles:
         aid = "article_" + art.lower().replace(" ", "_")
         add(node(aid, "Article", f"Article {art}" if art != "Annex III" else "Annex III", f"Legal provisions in {art} of the EU AI Act.", article=f"Article {art}" if art != "Annex III" else "Annex III"))
@@ -87,6 +87,7 @@ def main() -> None:
         ("date_article50", "2026-08-02", "Application of Article 50"),
         ("date_annex_iii", "2027-12-02", "Application of Annex III high-risk obligations"),
         ("date_annex_i", "2028-08-02", "Application of Annex I product high-risk rules"),
+        ("date_gpai_application", "2025-08-02", "Application of GPAI model provider obligations"),
         ("date_gpai_transition", "2027-08-02", "Compliance deadline for pre-existing GPAI models"),
         ("date_art50_transition", "2026-12-02", "Compliance deadline for pre-existing Article 50(2) systems"),
     ]
@@ -133,9 +134,12 @@ def main() -> None:
                 if aid in existing:
                     edge(duty_id, "DEFINED_IN", aid)
         if duty.get("effective_date"):
-            wanted = {"2027-12-02": "date_annex_iii", "2028-08-02": "date_annex_i", "2026-08-02": "date_article50", "2025-08-02": "date_gpai_transition"}.get(duty["effective_date"])
+            wanted = {"2027-12-02": "date_annex_iii", "2028-08-02": "date_annex_i", "2026-08-02": "date_article50", "2025-08-02": "date_gpai_application"}.get(duty["effective_date"])
             if wanted:
                 edge(duty_id, "APPLIES_FROM", wanted)
+        if duty_id == "gpai_systemic_risk":
+            for article_number in ["51", "52", "53", "54", "55"]:
+                edge(duty_id, "DEFINED_IN", "article_" + article_number)
 
     for rid, cat, date_id in [("high_risk_annex_iii", "RiskCategory", "date_annex_iii"), ("high_risk_annex_i", "RiskCategory", "date_annex_i"), ("limited_risk_transparency", "RiskCategory", "date_article50")]:
         edge(rid, "APPLIES_FROM", date_id)
@@ -143,7 +147,7 @@ def main() -> None:
         edge(source_id, "HAS_TRANSITION_DATE", date_id)
     for a, rel, b in edges:
         pass
-    data["version"] = "2026-12-08-phase6-graph-v2"
+    data["version"] = "2026-12-08-phase6-graph-v3"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
     data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
     SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

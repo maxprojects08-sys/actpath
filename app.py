@@ -315,6 +315,10 @@ with audit_tab:
 
         st.header("4 · What if the facts change?")
         with st.form("what_if_form"):
+            alternative_use = st.text_area(
+                "Alternative use and intended-purpose facts",
+                placeholder="For example: The system only checks whether an application file is complete; a human reads it and makes every recruitment decision.",
+            )
             change_col1, change_col2 = st.columns(2)
             with change_col1:
                 add_employment = st.checkbox("In the alternative scenario, also use this for recruitment or worker management")
@@ -341,6 +345,8 @@ with audit_tab:
             compare = st.form_submit_button("Compare scenarios")
         if compare:
             changes = {
+                "system_description": alternative_use.strip() or profile.system_description,
+                "intended_purpose": alternative_use.strip() or profile.intended_purpose,
                 "annex_iii_areas": tuple(sorted(set(profile.annex_iii_areas) | ({"employment"} if add_employment else set()))),
                 "direct_human_interaction": profile.direct_human_interaction or add_interaction,
                 "generates_synthetic_content": profile.generates_synthetic_content or add_content,

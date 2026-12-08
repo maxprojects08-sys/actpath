@@ -41,6 +41,12 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
         rel["type"] == "BINDS" and rel["to"] == "role_deployer"
         for path in result.paths for rel in path["relationships"]
     )
+    duty_path = next(path for path in result.paths if path.get("conclusion") == "Applicable obligation")
+    assert duty_path["nodes"][0]["type"] == "AuditFact"
+    assert duty_path["relationships"][0]["type"] == "SELECTS_AREA"
+    assert "MATCH (fact:AuditFact)" in duty_path["query"]
+    fact_node = next(node for node in result.paths[0]["nodes"] if node["type"] == "AuditFact")
+    assert "Employment candidate selection" in fact_node["title"]
 
 
 def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):
@@ -54,12 +60,14 @@ def test_article_63_exception_changes_cypher_classification_and_profiling_overri
             "exception_no_significant_risk": True,
             "exception_no_material_influence": True,
             "exception_task_codes": ("narrow_procedural",),
+            "intended_purpose": "Check whether an application file is complete; a human decides every recruitment outcome",
         }
     )
     exempted = run_audit(exception_profile, legal_database)
     assert "Potential high-risk AI system — Article 6(2) and Annex III" not in exempted.risk_categories
     assert any(path["high_risk"] is False for path in exempted.paths if path.get("conclusion", "").startswith("Article 6(3)"))
     assert not exempted.obligations
+    assert any("a human decides every recruitment outcome" in node["title"] for path in exempted.paths for node in path["nodes"])
 
     profiled = run_audit(AuditProfile(**{**exception_profile.__dict__, "profiles_natural_persons": True}), legal_database)
     assert "Potential high-risk AI system — Article 6(2) and Annex III" in profiled.risk_categories
@@ -137,6 +145,20 @@ def test_preexisting_system_transitions_are_retrieved_by_graph_path(legal_databa
     result = run_audit(profile, legal_database)
     transition_ids = {item["id"] for item in result.related_sources if item["label"] == "Transition"}
     assert transition_ids == {"gpai_preexisting_model_transition", "preexisting_synthetic_content_transition"}
+
+
+def test_gpai_provider_duties_and_dates_are_returned_from_fact_paths(legal_database):
+    result = run_audit(AuditProfile(
+        "AI assistant", "Uses a general-purpose AI model", "Provide a customer assistant",
+        uses_gpai_model=True, gpai_systemic_risk=True,
+    ), legal_database)
+    model_duties = [item for item in result.obligations if item["obligation_id"] in {"gpai_documentation", "gpai_systemic_risk"}]
+    assert {item["obligation_id"] for item in model_duties} == {"gpai_documentation", "gpai_systemic_risk"}
+    assert any(item["applies_from"] == "2025-08-02" for item in model_duties)
+    assert all(
+        path["nodes"][0]["type"] == "AuditFact" and path["relationships"][0]["type"] == "USES_MODEL"
+        for path in result.paths if path.get("conclusion", "").endswith("provider obligation")
+    )
 
 
 def test_local_extraction_suggests_but_does_not_decide():

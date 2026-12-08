@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase6-graph-v2",
+  "version": "2026-12-08-phase6-graph-v3",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -512,12 +512,48 @@
       "needs_review": false
     },
     {
+      "id": "article_51",
+      "label": "Article",
+      "title": "Article 51",
+      "summary": "Legal provisions in 51 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "article": "Article 51",
+      "needs_review": false
+    },
+    {
+      "id": "article_52",
+      "label": "Article",
+      "title": "Article 52",
+      "summary": "Legal provisions in 52 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "article": "Article 52",
+      "needs_review": false
+    },
+    {
       "id": "article_53",
       "label": "Article",
       "title": "Article 53",
       "summary": "Legal provisions in 53 of the EU AI Act.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
       "article": "Article 53",
+      "needs_review": false
+    },
+    {
+      "id": "article_54",
+      "label": "Article",
+      "title": "Article 54",
+      "summary": "Legal provisions in 54 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "article": "Article 54",
+      "needs_review": false
+    },
+    {
+      "id": "article_55",
+      "label": "Article",
+      "title": "Article 55",
+      "summary": "Legal provisions in 55 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "article": "Article 55",
       "needs_review": false
     },
     {
@@ -631,6 +667,17 @@
       "needs_review": false,
       "effective_date": "2026-12-02",
       "date": "2026-12-02"
+    },
+    {
+      "id": "date_gpai_application",
+      "label": "ApplicationDate",
+      "title": "Application of GPAI model provider obligations",
+      "summary": "Application of GPAI model provider obligations.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "article": "Article 113 and relevant provision",
+      "needs_review": false,
+      "effective_date": "2025-08-02",
+      "date": "2025-08-02"
     },
     {
       "id": "date_gpai_transition",
@@ -1176,7 +1223,27 @@
     {
       "from": "ai_act",
       "type": "HAS_PROVISION",
+      "to": "article_51"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_52"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
       "to": "article_53"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_54"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_55"
     },
     {
       "from": "ai_act",
@@ -1751,6 +1818,11 @@
     {
       "from": "gpai_documentation",
       "type": "APPLIES_FROM",
+      "to": "date_gpai_application"
+    },
+    {
+      "from": "gpai_documentation",
+      "type": "APPLIES_FROM",
       "to": "date_gpai_transition"
     },
     {
@@ -1786,6 +1858,11 @@
     {
       "from": "gpai_systemic_risk",
       "type": "APPLIES_FROM",
+      "to": "date_gpai_application"
+    },
+    {
+      "from": "gpai_systemic_risk",
+      "type": "APPLIES_FROM",
       "to": "date_gpai_transition"
     },
     {
@@ -1797,6 +1874,31 @@
       "from": "gpai_systemic_risk",
       "type": "DEFINED_IN",
       "to": "article_16"
+    },
+    {
+      "from": "gpai_systemic_risk",
+      "type": "DEFINED_IN",
+      "to": "article_51"
+    },
+    {
+      "from": "gpai_systemic_risk",
+      "type": "DEFINED_IN",
+      "to": "article_52"
+    },
+    {
+      "from": "gpai_systemic_risk",
+      "type": "DEFINED_IN",
+      "to": "article_53"
+    },
+    {
+      "from": "gpai_systemic_risk",
+      "type": "DEFINED_IN",
+      "to": "article_54"
+    },
+    {
+      "from": "gpai_systemic_risk",
+      "type": "DEFINED_IN",
+      "to": "article_55"
     },
     {
       "from": "high_risk_annex_i",
