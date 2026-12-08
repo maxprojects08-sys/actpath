@@ -238,6 +238,20 @@ def test_democratic_processes_alias_keeps_annex_iii_point_8b(legal_database):
     assert any(node["id"] == "annex_iii_8b" for path in result.paths for node in path["nodes"])
 
 
+def test_minimum_risk_screening_always_has_article_4_and_voluntary_article_95_path(legal_database):
+    result = run_audit(AuditProfile("Spam filter", "Filters unwanted email", "Reduce spam"), legal_database)
+    assert result.risk_categories == ["Minimum-risk screening baseline — no higher-risk trigger selected"]
+    literacy = next(item for item in result.obligations if item["obligation_id"] == "ai_literacy")
+    assert literacy["article"] == "Article 4(1)"
+    assert literacy["role_id"] == "role_provider"
+    assert "No specific literacy level must be guaranteed" in literacy["summary"]
+    baseline_path = next(path for path in result.paths if path["conclusion"].startswith("Article 4 AI literacy"))
+    assert any(node["article"] == "Article 95(1)-(3)" and node["type"] == "VoluntaryCode" for node in baseline_path["nodes"])
+    assert any(rel["type"] == "OFFERS_OPTIONAL_CODE" for rel in baseline_path["relationships"])
+    assert any("Article 95" in item["article"] for item in result.related_sources if item["label"] == "VoluntaryCode")
+    assert not any("profil" in finding.casefold() for finding in result.findings)
+
+
 def test_llm_extraction_requires_explicit_opt_in(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     with pytest.raises(PermissionError):

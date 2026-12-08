@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase9-graph-v2",
+  "version": "2026-12-08-phase9-graph-v3",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -36,6 +36,16 @@
       "article": "Article 50(1)",
       "effective_date": "2026-08-02",
       "needs_review": false
+    },
+    {
+      "id": "ai_literacy",
+      "label": "Obligation",
+      "title": "Support AI literacy (Article 4)",
+      "summary": "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 4(1)",
+      "needs_review": false,
+      "effective_date": "2025-02-02"
     },
     {
       "id": "annex_iii_1a",
@@ -773,6 +783,17 @@
       "date": "2026-12-02"
     },
     {
+      "id": "date_article4",
+      "label": "ApplicationDate",
+      "title": "Application of Article 4 AI literacy measures",
+      "summary": "Application of Article 4 AI literacy measures.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 113 and relevant provision",
+      "needs_review": false,
+      "effective_date": "2025-02-02",
+      "date": "2025-02-02"
+    },
+    {
       "id": "date_article50",
       "label": "ApplicationDate",
       "title": "Application of Article 50",
@@ -1070,6 +1091,15 @@
       "source": "Regulation (EU) 2024/1689, Article 50; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
       "article": "Article 50",
       "effective_date": "2026-08-02",
+      "needs_review": false
+    },
+    {
+      "id": "minimal_risk_baseline",
+      "label": "RiskCategory",
+      "title": "Minimum-risk screening baseline",
+      "summary": "No selected high-risk, prohibited or Article 50 trigger. This baseline does not exempt an AI system from the Act's scope or other applicable law.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Articles 4 and 95",
       "needs_review": false
     },
     {
@@ -1389,6 +1419,16 @@
       "article": "Article 13",
       "effective_date": "2027-12-02",
       "needs_review": false
+    },
+    {
+      "id": "voluntary_ai_codes",
+      "label": "VoluntaryCode",
+      "title": "Voluntary AI codes of conduct (Article 95)",
+      "summary": "Voluntary codes may cover selected high-risk system requirements for non-high-risk systems and voluntary objectives for all AI systems, including trustworthy-AI ethics, environmental sustainability, AI literacy, inclusive and diverse design and participation, and preventing harm to vulnerable people, accessibility and gender equality. This is not a mandatory operator duty.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 95(1)-(3)",
+      "needs_review": false,
+      "voluntary": true
     }
   ],
   "edges": [
@@ -1676,6 +1716,26 @@
       "from": "ai_interaction_notice",
       "type": "DEFINED_IN",
       "to": "article_50"
+    },
+    {
+      "from": "ai_literacy",
+      "type": "APPLIES_FROM",
+      "to": "date_article4"
+    },
+    {
+      "from": "ai_literacy",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "ai_literacy",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "ai_literacy",
+      "type": "DEFINED_IN",
+      "to": "article_4"
     },
     {
       "from": "annex_iii_1a",
@@ -2783,6 +2843,16 @@
       "to": "synthetic_content_marking"
     },
     {
+      "from": "minimal_risk_baseline",
+      "type": "OFFERS_OPTIONAL_CODE",
+      "to": "voluntary_ai_codes"
+    },
+    {
+      "from": "minimal_risk_baseline",
+      "type": "REQUIRES",
+      "to": "ai_literacy"
+    },
+    {
       "from": "profiling_natural_persons",
       "type": "OVERRIDES",
       "to": "article_6_3_exception"
@@ -3146,6 +3216,11 @@
       "from": "transparency_instructions",
       "type": "ENSURED_BY",
       "to": "provider_obligations"
+    },
+    {
+      "from": "voluntary_ai_codes",
+      "type": "DEFINED_IN",
+      "to": "article_95"
     }
   ]
 }

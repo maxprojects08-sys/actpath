@@ -172,6 +172,20 @@ RETURN DISTINCT fact.id AS fact_id, fact.title AS fact_title,
 ORDER BY article_text
 """.strip()
 
+MINIMAL_BASELINE_QUERY = """
+MATCH (fact:AuditFact)-[:SCREENED_AS]->(category:RiskCategory {id: 'minimal_risk_baseline'})
+MATCH (category)-[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {id: $role_id})
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+MATCH (category)-[:OFFERS_OPTIONAL_CODE]->(code:VoluntaryCode)-[:DEFINED_IN]->(code_article:Article)
+RETURN fact.id AS fact_id, category.id AS category_id, obligation.id AS obligation_id,
+       obligation.title AS title, obligation.summary AS summary, obligation.source AS source,
+       obligation.article AS article_text, role.id AS role_id, article.id AS article_id,
+       date.id AS date_id, date.effective_date AS applies_from,
+       code.id AS code_id, code.title AS code_title, code.summary AS code_summary,
+       code.source AS code_source, code.article AS code_article, code_article.id AS code_article_id
+""".strip()
+
 
 def _nprops(properties: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in properties.items() if key != "label"}
@@ -207,7 +221,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
     if database.suffix.lower() == ".json":
         source_path = database
     source_data = json.loads(source_path.read_text(encoding="utf-8"))
-    output: dict[str, Any] = {"paths": [], "risks": [], "obligations": [], "transparency": [], "prohibitions": []}
+    output: dict[str, Any] = {"paths": [], "risks": [], "obligations": [], "transparency": [], "prohibitions": [], "related_sources": []}
     with relate.connect(":memory:") as connection:
         for node in source_data["nodes"]:
             _add_node(connection, node)
@@ -225,6 +239,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             "CREATE (f:AuditFact {id: $id, title: $title, source: $source, article: $article, role_id: $role})",
             {**fact, "role": role_id},
         )
+        _relationship(connection, "audit_facts", "SCREENED_AS", "minimal_risk_baseline")
         points = [n for n in source_data["nodes"] if n["label"] == "AnnexIIIPoint"]
         if profile.annex_iii_points:
             requested_codes = set(profile.annex_iii_points)
@@ -422,4 +437,33 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                 rels.append((duty["id"], "APPLIES_FROM", date["id"]))
             output["paths"].append(_path(nodes, rels, TRANSPARENCY_QUERY, conclusion="Article 50 transparency obligation"))
             output["transparency"].append({"id": row["obligation_id"], "label": "Obligation", "obligation_id": row["obligation_id"], "title": row["title"], "summary": row["summary"], "article": row["article_text"], "source": row["source"], "applies_from": row["applies_from"]})
+
+        baseline = dict(connection.execute(MINIMAL_BASELINE_QUERY, {"role_id": role_id}).single())
+        baseline_category = next(n for n in source_data["nodes"] if n["id"] == baseline["category_id"])
+        literacy = next(n for n in source_data["nodes"] if n["id"] == baseline["obligation_id"])
+        baseline_role = next(n for n in source_data["nodes"] if n["id"] == baseline["role_id"])
+        literacy_article = next(n for n in source_data["nodes"] if n["id"] == baseline["article_id"])
+        literacy_date = next(n for n in source_data["nodes"] if n["id"] == baseline["date_id"])
+        voluntary_code = next(n for n in source_data["nodes"] if n["id"] == baseline["code_id"])
+        code_article = next(n for n in source_data["nodes"] if n["id"] == baseline["code_article_id"])
+        baseline_nodes = [fact | {"type": "AuditFact"}, baseline_category | {"type": "RiskCategory"}, literacy | {"type": "Obligation"}, baseline_role | {"type": "Role"}, literacy_article | {"type": "Article"}, literacy_date | {"type": "ApplicationDate"}, voluntary_code | {"type": "VoluntaryCode"}, code_article | {"type": "Article"}]
+        baseline_rels = [
+            ("audit_facts", "SCREENED_AS", baseline_category["id"]),
+            (baseline_category["id"], "REQUIRES", literacy["id"]),
+            (literacy["id"], "BINDS", baseline_role["id"]),
+            (literacy["id"], "DEFINED_IN", literacy_article["id"]),
+            (literacy["id"], "APPLIES_FROM", literacy_date["id"]),
+            (baseline_category["id"], "OFFERS_OPTIONAL_CODE", voluntary_code["id"]),
+            (voluntary_code["id"], "DEFINED_IN", code_article["id"]),
+        ]
+        output["paths"].append(_path(baseline_nodes, baseline_rels, MINIMAL_BASELINE_QUERY, conclusion="Article 4 AI literacy baseline and voluntary Article 95 code"))
+        output["obligations"].append({
+            "id": baseline["obligation_id"], "label": "Obligation", "obligation_id": baseline["obligation_id"],
+            "title": baseline["title"], "summary": baseline["summary"], "article": baseline["article_text"],
+            "source": baseline["source"], "applies_from": baseline["applies_from"], "role_id": baseline["role_id"],
+        })
+        output["related_sources"].append({
+            "id": baseline["code_id"], "label": "VoluntaryCode", "title": baseline["code_title"],
+            "summary": baseline["code_summary"], "article": baseline["code_article"], "source": baseline["code_source"],
+        })
     return output

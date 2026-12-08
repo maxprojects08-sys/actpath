@@ -39,13 +39,17 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
         result.findings.append("The system was marked as a safety component or product covered by Annex I. Verify applicable product legislation and conformity route.")
 
     if not result.risk_categories:
-        result.risk_categories.append("No high-risk or prohibited trigger selected")
-        result.findings.append("This does not establish that the system is outside the AI Act or legally low-risk; review all applicable definitions, scope rules and use cases.")
+        if graph["transparency"]:
+            result.risk_categories.append("Transparency duties selected — Article 50")
+        else:
+            result.risk_categories.append("Minimum-risk screening baseline — no higher-risk trigger selected")
+        result.findings.append("This screening does not establish that the system is outside the AI Act or legally low-risk; review all applicable definitions, scope rules and use cases.")
 
     result.obligations = graph["obligations"]
     result.transparency_obligations = graph["transparency"]
     result.related_sources.extend(result.obligations)
     result.related_sources.extend(result.transparency_obligations)
+    result.related_sources.extend(graph["related_sources"])
 
     if profile.uses_gpai_model:
         result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5))

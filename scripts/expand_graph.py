@@ -84,6 +84,7 @@ def main() -> None:
     for role, name in [("provider", "Provider"), ("deployer", "Deployer")]:
         add(node("role_" + role, "Role", name, f"An actor with the role of {name.lower()} under the AI Act.", article="Article 3(3)"))
     dates = [
+        ("date_article4", "2025-02-02", "Application of Article 4 AI literacy measures"),
         ("date_article5_general", "2025-02-02", "Application of Article 5(1)(a)-(h)"),
         ("date_article5_new", "2026-12-02", "Application of Article 5(1)(ba) and (bb)"),
         ("date_article50", "2026-08-02", "Application of Article 50"),
@@ -95,6 +96,15 @@ def main() -> None:
     ]
     for did, date, title in dates:
         add(node(did, "ApplicationDate", title, title + ".", article="Article 113 and relevant provision", effective_date=date, date=date))
+
+    add(node("minimal_risk_baseline", "RiskCategory", "Minimum-risk screening baseline", "No selected high-risk, prohibited or Article 50 trigger. This baseline does not exempt an AI system from the Act's scope or other applicable law.", article="Articles 4 and 95"))
+    add(node("ai_literacy", "Obligation", "Support AI literacy (Article 4)", "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual.", article="Article 4(1)", effective_date="2025-02-02"))
+    add(node("voluntary_ai_codes", "VoluntaryCode", "Voluntary AI codes of conduct (Article 95)", "Voluntary codes may cover selected high-risk system requirements for non-high-risk systems and voluntary objectives for all AI systems, including trustworthy-AI ethics, environmental sustainability, AI literacy, inclusive and diverse design and participation, and preventing harm to vulnerable people, accessibility and gender equality. This is not a mandatory operator duty.", article="Article 95(1)-(3)", voluntary=True))
+    edge("minimal_risk_baseline", "REQUIRES", "ai_literacy")
+    edge("minimal_risk_baseline", "OFFERS_OPTIONAL_CODE", "voluntary_ai_codes")
+    edge("ai_literacy", "DEFINED_IN", "article_4")
+    edge("ai_literacy", "APPLIES_FROM", "date_article4")
+    edge("voluntary_ai_codes", "DEFINED_IN", "article_95")
 
     # High-risk system requirements are provider duties (Article 16), never deployer duties.
     provider_duties = [
@@ -201,6 +211,9 @@ def main() -> None:
         article_text = duty.get("article", "")
         if duty_id.startswith("deployer") or duty_id == "emotion_biometric_notice" or ("Article 26" in article_text) or ("Article 50(3)" in article_text) or ("Article 50(4)" in article_text):
             edge(duty_id, "BINDS", "role_deployer")
+        elif duty_id == "ai_literacy":
+            edge(duty_id, "BINDS", "role_provider")
+            edge(duty_id, "BINDS", "role_deployer")
         else:
             edge(duty_id, "BINDS", "role_provider")
         for token in [p.split(";")[0].strip() for p in article_text.split(" and ")]:
@@ -225,7 +238,7 @@ def main() -> None:
     for a, rel, b in edges:
         pass
     edges = {e for e in edges if e[0] in existing and e[2] in existing}
-    data["version"] = "2026-12-08-phase9-graph-v2"
+    data["version"] = "2026-12-08-phase9-graph-v3"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
     data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
     SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
