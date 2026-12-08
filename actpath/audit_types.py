@@ -1,0 +1,58 @@
+"""Input and output types for ActPath's transparent screening audit."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class AuditProfile:
+    system_name: str
+    system_description: str
+    intended_purpose: str
+    annex_iii_areas: tuple[str, ...] = ()
+    annex_i_product: bool = False
+    possible_prohibited_practices: tuple[str, ...] = ()
+    direct_human_interaction: bool = False
+    generates_synthetic_content: bool = False
+    emotion_recognition: bool = False
+    biometric_categorisation: bool = False
+    public_interest_text: bool = False
+    uses_gpai_model: bool = False
+    gpai_systemic_risk: bool = False
+    role: str = "provider"
+
+    @property
+    def category_ids(self) -> tuple[str, ...]:
+        categories: list[str] = []
+        if self.annex_iii_areas:
+            categories.append("high_risk_annex_iii")
+        if self.annex_i_product:
+            categories.append("high_risk_annex_i")
+        return tuple(categories)
+
+    @property
+    def transparency_ids(self) -> tuple[str, ...]:
+        selected: list[str] = []
+        if self.direct_human_interaction:
+            selected.append("ai_interaction_notice")
+        if self.generates_synthetic_content:
+            selected.append("synthetic_content_marking")
+        if self.emotion_recognition or self.biometric_categorisation:
+            selected.append("emotion_biometric_notice")
+        if self.public_interest_text:
+            selected.append("deepfake_disclosure")
+        return tuple(selected)
+
+
+@dataclass
+class AuditResult:
+    system_name: str
+    screening_status: str
+    risk_categories: list[str] = field(default_factory=list)
+    findings: list[str] = field(default_factory=list)
+    obligations: list[dict] = field(default_factory=list)
+    transparency_obligations: list[dict] = field(default_factory=list)
+    related_sources: list[dict] = field(default_factory=list)
+    assumptions: list[str] = field(default_factory=list)
+    legal_notice: str = "This tool provides legal information for screening purposes, not legal advice."

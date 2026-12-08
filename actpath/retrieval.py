@@ -1,0 +1,103 @@
+"""Deterministic, local-only lexical vectors and Relate legal-source retrieval."""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from pathlib import Path
+from typing import Any
+
+import relate
+
+from actpath.audit_types import AuditProfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
+VECTOR_DIMENSIONS = 96
+TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
+
+
+def _features(text: str) -> list[str]:
+    tokens = TOKEN_PATTERN.findall(text.casefold())
+    return tokens + [f"{left}_{right}" for left, right in zip(tokens, tokens[1:])]
+
+
+def hashed_embedding(text: str) -> list[float]:
+    """Produce a stable signed feature-hash vector; it uses no network or API key."""
+    vector = [0.0] * VECTOR_DIMENSIONS
+    for token in _features(text):
+        digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
+        slot = int.from_bytes(digest[:4], "little") % VECTOR_DIMENSIONS
+        sign = 1.0 if digest[4] & 1 else -1.0
+        vector[slot] += sign
+    norm = math.sqrt(sum(value * value for value in vector))
+    if norm:
+        vector = [round(value / norm, 7) for value in vector]
+    return vector
+
+
+def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: int = 5) -> list[dict[str, Any]]:
+    """Search legal nodes using Relate vector similarity and its full-text index."""
+    vector = hashed_embedding(query)
+    with relate.connect(str(database), read_only=True) as connection:
+        rows = connection.execute(
+            "MATCH (node:LegalNode) "
+            "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $limit) SCORE AS score "
+            "RETURN node.id AS id, node.kind AS label, node.title AS title, "
+            "node.summary AS summary, node.source AS source, node.article AS article, "
+            "node.effective_date AS effective_date, score "
+            "ORDER BY score DESC, id",
+            {"embedding": vector, "limit": limit},
+        ).fetchall()
+        vector_results = [dict(row) for row in rows]
+
+        fulltext_rows = connection.execute(
+            "MATCH (node:LegalNode) "
+            "SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $limit) SCORE AS score "
+            "RETURN node.id AS id, score ORDER BY score DESC, id",
+            {"query": query, "limit": limit},
+        ).fetchall()
+    fulltext_rank = {row["id"]: index for index, row in enumerate(fulltext_rows)}
+    for index, row in enumerate(vector_results):
+        row["fulltext_rank"] = fulltext_rank.get(row["id"])
+        row["vector_rank"] = index
+    return vector_results
+
+
+def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
+    """Follow graph relationships from relevant risk categories to obligations."""
+    category_ids = list(profile.category_ids)
+    if not category_ids:
+        return []
+    with relate.connect(str(database), read_only=True) as connection:
+        rows = connection.execute(
+            "MATCH (category:RiskCategory)-[requirement:REQUIRES]->(obligation:LegalNode) "
+            "WHERE category.id IN $category_ids "
+            "RETURN DISTINCT category.id AS category_id, category.title AS category, "
+            "category.effective_date AS applies_from, obligation.id AS obligation_id, "
+            "obligation.title AS title, obligation.summary AS summary, "
+            "obligation.article AS article, obligation.source AS source "
+            "ORDER BY applies_from, article, title",
+            {"category_ids": category_ids},
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def transparency_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
+    """Return Article 50 duties selected by the factual profile, following graph paths."""
+    selected = set(profile.transparency_ids)
+    if not selected:
+        return []
+    with relate.connect(str(database), read_only=True) as connection:
+        rows = connection.execute(
+            "MATCH (category:RiskCategory {id: 'limited_risk_transparency'}) "
+            "-[:INCLUDES]->(obligation:Obligation) "
+            "WHERE obligation.id IN $ids "
+            "RETURN category.title AS category, obligation.id AS obligation_id, "
+            "obligation.title AS title, obligation.summary AS summary, "
+            "obligation.article AS article, obligation.effective_date AS applies_from, "
+            "obligation.source AS source ORDER BY article",
+            {"ids": sorted(selected)},
+        ).fetchall()
+    return [dict(row) for row in rows]
