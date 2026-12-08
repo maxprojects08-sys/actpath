@@ -14,11 +14,11 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
 - [x] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
 - [x] Phase 9 — Correct legal role assignments, Annex III point selection, Article 6(3) consequences, minimum-risk duties, and verify the full graph against the consolidated Act.
-- [ ] Phase 10 — Query the persistent Relate graph directly, save and re-evaluate audit graphs, explain Omnibus date changes, harden the read-only Cypher explorer, and improve point suggestions.
+- [x] Phase 10 — Query the persistent Relate graph directly, save and re-evaluate audit graphs, explain Omnibus date changes, harden the read-only Cypher explorer, and improve point suggestions.
 - [ ] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
+Phases 0–10 are complete locally. Phase 11 is in progress. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -49,6 +49,10 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 - Store each saved screening as an isolated `.rl` snapshot of input facts, conclusions, native paths and referenced legal IDs. Re-evaluation reads the file only, reruns the saved facts against the current canonical graph, and compares conclusions, duties and citation metadata.
 - The Explorer console accepts a single read query, rejects write clauses/procedures, caps rows at 200, applies a statement timeout and connects to Relate in read-only mode; the database engine remains the final write barrier.
 - Use a 512-dimensional signed token/bigram lexical index with common AI Act boilerplate removed; add source-neutral synonyms/examples per Annex III point. Display only top-three vector matches for confirmation, and require multiple lexical overlaps or a matched phrase before showing related legal text.
+- Article 53 duties bind the provider of the GPAI model. A downstream system integrating a third-party model receives the information described in Article 53(1)(b); represent it as a cited note. Keep the Article 53 obligation as one result with its 2 August 2025 application date and the Article 111(3) transition deadline of 2 August 2027 for pre-existing models.
+- Return one composite evidence record per conclusion from native Relate paths, combining connected classification, role, article and date path components. The UI shows one unique-node evidence graph and keeps individual conclusion paths collapsed below it.
+- Show Article 26(7) only for an employer deploying a system for workplace use; Annex III 4(a)/4(b) indicates workplace use, and an explicit workplace fact can also establish it.
+- Local and optional LLM intake suggestions select Annex III point codes only. They never preselect an entire Annex III area.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -77,6 +81,8 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 | Phase 10 / point 7 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 36 passed | Each `.rl` audit now stores its original profile, conclusions, paths and legal reference IDs. The Saved audits tab lists files, reopens one read-only, reruns it against the current legal graph and reports added/removed conclusions, duties and changed citations. |
 | Phase 10 / point 9 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 45 passed | Added a bounded Cypher console with prepared query examples, editable text, graph/table results and node/relationship counts. It rejects mutation clauses and `CALL`, caps at 200 rows, and uses `read_only=True` plus a statement timeout. |
 | Phase 10 / point 10 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 46 passed | Every Annex III point now has indexed search synonyms/examples. The local vector index ranks the three closest point nodes and displays their similarity scores for user confirmation. Related legal text requires query-term overlap or a matching phrase and a minimum retrieval score. |
+| Prompt 4 / points A–G | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 50 passed, 1 skipped; rerun after deleting `data/ai_act.rl` rebuilt the graph | Corrected GPAI model-provider scope and Article 53/111 dates; restricted Article 26(7) to workplace employer use; deduplicated obligation IDs and complete evidence paths; added the Article 6(3) category label; made AppTest tolerate graph startup; limited local and LLM Annex III suggestions to points. Commits: `d8f0c81`, `f04930b`, `27d8ec9`, `15a856f`, `a594735`. |
+| Phase 11 / point 11 | In progress | `.venv311\\Scripts\\python.exe -m pytest tests/test_app.py -q`: 1 passed | Added colored verdict cards, application-date countdowns, role-grouped obligations, and readable what-if change badges. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

@@ -522,6 +522,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                 "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                 "title": obligation["title"], "summary": row["obligation"].properties["summary"],
                 "article": obligation.get("article", ""), "source": obligation["source"],
+                "role_id": role_id,
                 "applies_from": date.properties.get("effective_date") if date else None,
             })
 

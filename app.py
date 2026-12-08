@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 import json
+from datetime import date
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -126,13 +128,16 @@ def load_demo(name: str) -> None:
 def show_evidence(items: list[dict], title: str) -> None:
     if not items:
         return
-    st.subheader(title)
+    if title:
+        st.subheader(title)
     for item in items:
         with st.expander(f"{item.get('title', 'Legal source')} · {item.get('article', '')}"):
             st.write(item.get("summary", ""))
             if item.get("applies_from") or item.get("effective_date"):
                 date_label = item.get("date_label") or ("Applies from" if item.get("applies_from") else "Application date")
                 st.caption(f"{date_label}: {item.get('applies_from') or item.get('effective_date')}")
+            if item.get("transition_date"):
+                st.caption(f"Pre-existing model transition deadline: {item['transition_date']}")
             if item.get("source"):
                 match = re.search(r"https?://\S+", item["source"])
                 if match:
@@ -143,6 +148,56 @@ def show_evidence(items: list[dict], title: str) -> None:
                 st.caption(f"Hybrid vector/full-text rank score: {item['retrieval_score']:.4f}. Use this for discovery, then read the source text.")
             if item.get("vector_score") is not None:
                 st.caption(f"Vector similarity: {item['vector_score']:.3f}.")
+
+
+def show_role_grouped_evidence(items: list[dict], title: str) -> None:
+    if not items:
+        return
+    st.subheader(title)
+    roles = (("role_provider", "Provider"), ("role_deployer", "Deployer"))
+    for role_id, label in roles:
+        role_items = [item for item in items if item.get("role_id") == role_id]
+        if role_items:
+            st.markdown(f"**{label}**")
+            show_evidence(role_items, "")
+    unassigned = [item for item in items if item.get("role_id") not in {"role_provider", "role_deployer"}]
+    if unassigned:
+        show_evidence(unassigned, "Applicable operator")
+
+
+def verdict_for_result(result) -> tuple[str, str, str]:
+    categories = " ".join(result.risk_categories).casefold()
+    if "prohibited" in categories:
+        return "PROHIBITED", "#b91c1c", "#fee2e2"
+    if "high-risk" in categories or "high risk" in categories:
+        return "HIGH-RISK", "#c2410c", "#ffedd5"
+    if "not high-risk under article 6(3)" in categories:
+        return "NOT HIGH-RISK", "#15803d", "#dcfce7"
+    if "transparency" in categories or result.transparency_obligations:
+        return "TRANSPARENCY", "#a16207", "#fef9c3"
+    return "MINIMAL", "#15803d", "#dcfce7"
+
+
+def key_application_date(result) -> str | None:
+    candidates = []
+    items = result.obligations + result.transparency_obligations + result.related_sources
+    for item in items:
+            value = item.get("applies_from") or item.get("effective_date") or item.get("transition_date")
+        if value:
+            try:
+                candidates.append(date.fromisoformat(value))
+            except ValueError:
+                continue
+    if not candidates:
+        return None
+    today = date.today()
+    upcoming = sorted(item for item in candidates if item >= today)
+    selected = upcoming[0] if upcoming else max(candidates)
+    formatted = f"{selected.day} {selected.strftime('%B %Y')}"
+    if selected > today:
+        remaining = (selected - today).days
+        return f"Key date: {formatted} · {remaining} days remaining"
+    return f"Key date: {formatted} · already in force"
 
 
 NODE_COLORS = {
@@ -375,19 +430,27 @@ with audit_tab:
         profile = st.session_state["last_profile"]
         result = st.session_state["last_result"]
         st.header("3 · Screening result")
-        st.subheader(result.screening_status)
+        verdict, foreground, background = verdict_for_result(result)
+        headline = result.risk_categories[0] if result.risk_categories else result.screening_status
+        st.markdown(
+            f"<div style='padding:1rem 1.25rem;border-radius:12px;background:{background};color:{foreground};margin:.5rem 0 1rem'>"
+            f"<div style='font-size:.8rem;font-weight:700;letter-spacing:.08em'>{verdict}</div>"
+            f"<div style='font-size:1.2rem;font-weight:700'>{escape(headline)}</div></div>",
+            unsafe_allow_html=True,
+        )
+        key_date = key_application_date(result)
+        if key_date:
+            st.info(key_date)
         metric_col1, metric_col2, metric_col3 = st.columns(3)
         metric_col1.metric("Risk categories", len(result.risk_categories))
         metric_col2.metric("Graph-linked duties", len(result.obligations) + len(result.transparency_obligations))
         metric_col3.metric("Related legal sources", len(result.related_sources))
-        for category in result.risk_categories:
-            st.markdown(f"- **{category}**")
         for finding in result.findings:
             st.warning(finding)
         if result.obligations:
-            show_evidence(result.obligations, "Obligations reached through graph paths")
+            show_role_grouped_evidence(result.obligations, "Obligations by role")
         if result.transparency_obligations:
-            show_evidence(result.transparency_obligations, "Article 50 transparency duties")
+            show_role_grouped_evidence(result.transparency_obligations, "Transparency duties by role")
         show_graph_paths(result.paths, "Classification and obligation paths")
         show_evidence(result.related_sources, "Related legal text found by local retrieval")
         with st.expander("Assumptions and limitations"):
@@ -443,8 +506,15 @@ with audit_tab:
             }
             ensure_legal_database()
             before, after, delta = compare_what_if(profile, changes, DEFAULT_DATABASE)
-            st.write("Added obligations:", ", ".join(delta["added_obligations"]) or "None")
-            st.write("Removed obligations:", ", ".join(delta["removed_obligations"]) or "None")
+            before_titles = {item["obligation_id"]: item["title"] for item in before.obligations + before.transparency_obligations}
+            after_titles = {item["obligation_id"]: item["title"] for item in after.obligations + after.transparency_obligations}
+            st.markdown("**What-if changes**")
+            for obligation_id in delta["added_obligations"]:
+                st.markdown(f"<span style='color:#15803d;font-weight:700'>＋ Added</span> {escape(after_titles.get(obligation_id, 'Obligation'))}", unsafe_allow_html=True)
+            for obligation_id in delta["removed_obligations"]:
+                st.markdown(f"<span style='color:#b91c1c;font-weight:700'>− Removed</span> {escape(before_titles.get(obligation_id, 'Obligation'))}", unsafe_allow_html=True)
+            if not delta["added_obligations"] and not delta["removed_obligations"]:
+                st.caption("No obligation changes.")
             st.write("Added risk categories:", ", ".join(delta["added_risk_categories"]) or "None")
             st.write("Removed risk categories:", ", ".join(delta["removed_risk_categories"]) or "None")
             before_col, after_col = st.columns(2)
