@@ -1,0 +1,268 @@
+"""Run audit classification and evidence queries against an isolated Relate graph."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import relate
+
+from actpath.audit_types import AuditProfile
+from scripts.build_graph import DEFAULT_SOURCE, cypher_literal
+
+AREA_CODES = {
+    "biometrics": "biometrics", "critical_infrastructure": "critical_infrastructure",
+    "education": "education", "employment": "employment", "essential_services": "essential_services",
+    "law_enforcement": "law_enforcement", "migration": "migration", "justice": "justice",
+}
+PROHIBITION_IDS = {
+    "manipulation_or_deception": "prohibited_article5_a",
+    "exploitation_of_vulnerability": "prohibited_article5_b",
+    "social_scoring": "prohibited_article5_c",
+    "predictive_crime_risk": "prohibited_article5_d",
+    "untargeted_facial_scraping": "prohibited_article5_e",
+    "emotion_workplace_or_school": "prohibited_article5_f",
+    "sensitive_biometric_inference": "prohibited_article5_g",
+    "real_time_remote_biometric": "prohibited_article5_h",
+    "nonconsensual_intimate_material": "prohibited_nonconsensual_intimate_material",
+    "child_sexual_abuse_material_generation": "prohibited_child_sexual_abuse_material",
+}
+TASK_CODES = {
+    "narrow_procedural": "exception_narrow_procedural",
+    "improve_human_work": "exception_improve_human_work",
+    "pattern_detection": "exception_pattern_detection",
+    "preparatory": "exception_preparatory",
+}
+
+CLASSIFICATION_QUERY = """
+MATCH (fact:AuditFact)-[:SELECTS_AREA]->(area:AnnexIIIArea)<-[:PART_OF]-(point:AnnexIIIPoint)
+MATCH (area)-[:CLASSIFIED_AS]->(risk:RiskCategory)
+OPTIONAL MATCH (exception:Exception)-[:MAY_EXEMPT]->(point)
+OPTIONAL MATCH (exception)-[:REQUIRES_ALL]->(all_condition:ExceptionCondition)
+WITH fact, area, point, risk, exception, collect(DISTINCT all_condition.id) AS required_all
+OPTIONAL MATCH (exception)-[:REQUIRES_ANY]->(task:ExceptionTask)
+WITH fact, area, point, risk, exception, required_all, collect(DISTINCT task.id) AS required_any
+OPTIONAL MATCH (fact)-[:CONFIRMS]->(confirmed)
+WITH fact, area, point, risk, exception, required_all, required_any,
+     collect(DISTINCT confirmed.id) AS confirmed_ids
+OPTIONAL MATCH (fact)-[:ASSERTS]->(profiling:Profiling)-[:OVERRIDES]->(exception)
+WITH fact, area, point, risk, exception, required_all, required_any, confirmed_ids, profiling,
+     all(id IN required_all WHERE id IN confirmed_ids)
+       AND any(id IN required_any WHERE id IN confirmed_ids) AS exception_conditions_met
+MATCH (risk)-[:APPLIES_FROM]->(application_date:ApplicationDate)
+RETURN fact.id AS fact_id, area.id AS area_id, area.title AS area_title, area.source AS area_source,
+       point.id AS point_id, point.title AS point_title, point.summary AS point_summary,
+       point.source AS point_source, point.article AS point_article,
+       risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
+       risk.article AS risk_article, application_date.id AS date_id,
+       application_date.title AS date_title, application_date.source AS date_source,
+       application_date.effective_date AS date,
+       exception.id AS exception_id, exception.title AS exception_title,
+       exception.source AS exception_source, exception.article AS exception_article,
+       required_all, required_any, confirmed_ids, exception_conditions_met,
+       profiling IS NOT NULL AS profiling_override,
+       CASE WHEN exception_conditions_met AND profiling IS NULL THEN false ELSE true END AS is_high_risk
+ORDER BY area.id, point.id
+""".strip()
+
+OBLIGATION_QUERY = """
+MATCH (risk:RiskCategory)-[:REQUIRES]->(obligation:LegalNode)
+      -[:BINDS]->(role:Role {id: $role_id})
+WHERE risk.id IN $risk_ids
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN DISTINCT risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
+       obligation.id AS obligation_id, obligation.title AS title, obligation.summary AS summary,
+       obligation.source AS source, obligation.article AS article_text,
+       role.id AS role_id, role.title AS role_title, role.source AS role_source,
+       article.id AS article_id, article.title AS article_title, article.source AS article_source,
+       date.id AS date_id, date.title AS date_title, date.source AS date_source,
+       date.effective_date AS applies_from
+ORDER BY risk_id, article_text, obligation_id
+""".strip()
+
+PROHIBITION_QUERY = """
+MATCH (fact:AuditFact)-[:SELECTS_PRACTICE]->(practice:ProhibitedPractice)
+      -[:APPLIES_FROM]->(date:ApplicationDate)
+MATCH (umbrella:RiskCategory)-[:INCLUDES]->(practice)
+RETURN fact.id AS fact_id, practice.id AS practice_id, practice.title AS title,
+       practice.summary AS summary, practice.source AS source, practice.article AS article,
+       practice.effective_date AS effective_date, date.id AS date_id,
+       date.title AS date_title, date.source AS date_source
+ORDER BY practice.id
+""".strip()
+
+TRANSPARENCY_QUERY = """
+MATCH (fact:AuditFact)-[:TRIGGERS]->(obligation:Obligation)
+      -[:BINDS]->(role:Role {id: $role_id})
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+RETURN DISTINCT fact.id AS fact_id, fact.title AS fact_title,
+       obligation.id AS obligation_id, obligation.title AS title,
+       obligation.summary AS summary, obligation.source AS source,
+       obligation.article AS article_text, role.id AS role_id,
+       article.id AS article_id, date.id AS date_id, date.effective_date AS applies_from
+ORDER BY article_text
+""".strip()
+
+
+def _nprops(properties: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in properties.items() if key != "label"}
+
+
+def _add_node(connection, node: dict[str, Any]) -> None:
+    props = dict(_nprops(node))
+    props["kind"] = node["label"]
+    rendered = ", ".join(f"{key}: {cypher_literal(value)}" for key, value in props.items())
+    connection.execute(f"CREATE (n:{node['label']}:LegalNode {{{rendered}}})")
+
+
+def _relationship(connection, source: str, rel: str, target: str) -> None:
+    connection.execute(
+        f"MATCH (source {{id: {cypher_literal(source)}}}), (target {{id: {cypher_literal(target)}}}) "
+        f"CREATE (source)-[:{rel}]->(target)"
+    )
+
+
+def _path(nodes: list[dict[str, Any]], relationships: list[tuple[str, str, str]], query: str, **extra) -> dict:
+    return {
+        "nodes": [{key: value for key, value in n.items() if key in {"id", "type", "title", "source", "article", "effective_date"}} for n in nodes],
+        "relationships": [{"from": a, "type": rel, "to": b} for a, rel, b in relationships],
+        "query": query,
+        **extra,
+    }
+
+
+def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[str, Any]:
+    """Materialize source data and user facts in an ephemeral database and query only graph paths."""
+    source_path = DEFAULT_SOURCE
+    # A caller may provide a JSON source (test/tooling use); ordinary audits receive the Relate DB.
+    if database.suffix.lower() == ".json":
+        source_path = database
+    source_data = json.loads(source_path.read_text(encoding="utf-8"))
+    output: dict[str, Any] = {"paths": [], "risks": [], "obligations": [], "transparency": [], "prohibitions": []}
+    with relate.connect(":memory:") as connection:
+        for node in source_data["nodes"]:
+            _add_node(connection, node)
+        for edge in source_data["edges"]:
+            _relationship(connection, edge["from"], edge["type"], edge["to"])
+
+        role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
+        fact = {"id": "audit_facts", "title": "Facts supplied for this screening", "source": "User-provided screening facts", "article": ""}
+        connection.execute(
+            "CREATE (f:AuditFact {id: $id, title: $title, source: $source, article: $article, role_id: $role})",
+            {**fact, "role": role_id},
+        )
+        for area_code in sorted(set(profile.annex_iii_areas)):
+            if area_code in AREA_CODES:
+                _relationship(connection, "audit_facts", "SELECTS_AREA", f"annex_iii_area_{AREA_CODES[area_code]}")
+        for prohibition in sorted(set(profile.possible_prohibited_practices)):
+            practice_id = PROHIBITION_IDS.get(prohibition)
+            if practice_id:
+                _relationship(connection, "audit_facts", "SELECTS_PRACTICE", practice_id)
+        if profile.annex_i_product:
+            _relationship(connection, "audit_facts", "SELECTS_CATEGORY", "high_risk_annex_i")
+        if profile.direct_human_interaction:
+            _relationship(connection, "audit_facts", "TRIGGERS", "ai_interaction_notice")
+        if profile.generates_synthetic_content:
+            _relationship(connection, "audit_facts", "TRIGGERS", "synthetic_content_marking")
+        if profile.emotion_recognition or profile.biometric_categorisation:
+            _relationship(connection, "audit_facts", "TRIGGERS", "emotion_biometric_notice")
+        if profile.public_interest_text:
+            _relationship(connection, "audit_facts", "TRIGGERS", "deepfake_disclosure")
+        if profile.exception_no_significant_risk:
+            _relationship(connection, "audit_facts", "CONFIRMS", "exception_no_significant_risk")
+        if profile.exception_no_material_influence:
+            _relationship(connection, "audit_facts", "CONFIRMS", "exception_no_material_influence")
+        for code in profile.exception_task_codes:
+            task_id = TASK_CODES.get(code)
+            if task_id:
+                _relationship(connection, "audit_facts", "CONFIRMS", task_id)
+        if profile.profiles_natural_persons:
+            connection.execute(
+                "CREATE (p:Profiling:LegalNode {id: 'audit_profiling', kind: 'Profiling', title: 'The system profiles natural persons', source: 'User-provided screening facts', article: 'Article 6(3)'})"
+            )
+            _relationship(connection, "audit_facts", "ASSERTS", "audit_profiling")
+            _relationship(connection, "audit_profiling", "OVERRIDES", "article_6_3_exception")
+
+        annex_rows = [dict(row) for row in connection.execute(CLASSIFICATION_QUERY).fetchall()]
+        annex_high_ids: set[str] = set()
+        annex_has_exemption: dict[str, bool] = {}
+        for row in annex_rows:
+            is_high = bool(row["is_high_risk"])
+            annex_has_exemption[row["area_id"]] = not is_high
+            if is_high:
+                annex_high_ids.add("high_risk_annex_iii")
+            nodes = [fact | {"type": "AuditFact"}]
+            rels: list[tuple[str, str, str]] = [("audit_facts", "SELECTS_AREA", row["area_id"])]
+            if row["exception_id"]:
+                ex = next(n for n in source_data["nodes"] if n["id"] == row["exception_id"])
+                area = next(n for n in source_data["nodes"] if n["id"] == row["area_id"])
+                point = next(n for n in source_data["nodes"] if n["id"] == row["point_id"])
+                risk = next(n for n in source_data["nodes"] if n["id"] == row["risk_id"])
+                date = next(n for n in source_data["nodes"] if n["id"] == row["date_id"])
+                nodes = [fact | {"type": "AuditFact"}, area | {"type": "AnnexIIIArea"}, point | {"type": "AnnexIIIPoint"}, risk | {"type": "RiskCategory"}, date | {"type": "ApplicationDate"}]
+                rels = [("audit_facts", "SELECTS_AREA", area["id"]), (point["id"], "PART_OF", area["id"]), (area["id"], "CLASSIFIED_AS", risk["id"]), (risk["id"], "APPLIES_FROM", date["id"])]
+                if row["exception_conditions_met"]:
+                    nodes.append(ex | {"type": "Exception"})
+                    rels.append((ex["id"], "MAY_EXEMPT", point["id"]))
+                    for cid in row["confirmed_ids"] or []:
+                        condition = next(n for n in source_data["nodes"] if n["id"] == cid)
+                        nodes.append(condition | {"type": condition["label"]})
+                        reltype = "REQUIRES_ANY" if condition["label"] == "ExceptionTask" else "REQUIRES_ALL"
+                        rels.extend([(ex["id"], reltype, cid), ("audit_facts", "CONFIRMS", cid)])
+                    if row["profiling_override"]:
+                        profiling_node = {"id": "audit_profiling", "label": "Profiling", "type": "Profiling", "title": "The system profiles natural persons", "source": "User-provided screening facts", "article": "Article 6(3)"}
+                        nodes.append(profiling_node)
+                        rels.extend([("audit_facts", "ASSERTS", "audit_profiling"), ("audit_profiling", "OVERRIDES", ex["id"])])
+                output["paths"].append(_path(nodes, rels, CLASSIFICATION_QUERY, conclusion="High-risk Annex III classification" if is_high else "Article 6(3) exception conditions met", high_risk=is_high))
+                output["risks"].append({"id": row["risk_id"], "risk_id": row["risk_id"], "title": row["risk_title"], "source": row["risk_source"], "article": row["risk_article"], "is_high_risk": is_high, "area_id": row["area_id"]})
+
+        selected_risk_ids = set(annex_high_ids)
+        if profile.annex_i_product:
+            selected_risk_ids.add("high_risk_annex_i")
+            category = next(n for n in source_data["nodes"] if n["id"] == "high_risk_annex_i")
+            dateid = "date_annex_i"
+            date = next(n for n in source_data["nodes"] if n["id"] == dateid)
+            output["paths"].append(_path([fact | {"type": "AuditFact"}, category | {"type": "RiskCategory"}, date | {"type": "ApplicationDate"}], [("audit_facts", "SELECTS_CATEGORY", category["id"]), (category["id"], "APPLIES_FROM", dateid)], CLASSIFICATION_QUERY, conclusion="High-risk Annex I product classification", high_risk=True))
+
+        if selected_risk_ids:
+            rows = connection.execute(OBLIGATION_QUERY, {"role_id": role_id, "risk_ids": sorted(selected_risk_ids)}).fetchall()
+            for record in rows:
+                row = dict(record)
+                obligation = next(n for n in source_data["nodes"] if n["id"] == row["obligation_id"])
+                risk = next(n for n in source_data["nodes"] if n["id"] == row["risk_id"])
+                role = next(n for n in source_data["nodes"] if n["id"] == row["role_id"])
+                article = next(n for n in source_data["nodes"] if n["id"] == row["article_id"])
+                date = next((n for n in source_data["nodes"] if n["id"] == row["date_id"]), None)
+                path_nodes = [risk | {"type": "RiskCategory"}, obligation | {"type": "Obligation"}, role | {"type": "Role"}, article | {"type": "Article"}]
+                rels = [(risk["id"], "REQUIRES", obligation["id"]), (obligation["id"], "BINDS", role["id"]), (obligation["id"], "DEFINED_IN", article["id"])]
+                if date:
+                    path_nodes.append(date | {"type": "ApplicationDate"})
+                    rels.append((obligation["id"], "APPLIES_FROM", date["id"]))
+                output["paths"].append(_path(path_nodes, rels, OBLIGATION_QUERY, conclusion="Applicable obligation"))
+                output["obligations"].append({"id": row["obligation_id"], "label": "Obligation", "obligation_id": row["obligation_id"], "title": row["title"], "summary": row["summary"], "article": row["article_text"], "source": row["source"], "applies_from": row["applies_from"], "risk_id": row["risk_id"]})
+
+        prohibition_rows = [dict(row) for row in connection.execute(PROHIBITION_QUERY).fetchall()]
+        for row in prohibition_rows:
+            practice = next(n for n in source_data["nodes"] if n["id"] == row["practice_id"])
+            date = next(n for n in source_data["nodes"] if n["id"] == row["date_id"])
+            umbrella = next(n for n in source_data["nodes"] if n["id"] == "prohibited_practices")
+            output["paths"].append(_path([fact | {"type": "AuditFact"}, umbrella | {"type": "RiskCategory"}, practice | {"type": "ProhibitedPractice"}, date | {"type": "ApplicationDate"}], [("audit_facts", "SELECTS_PRACTICE", practice["id"]), (umbrella["id"], "INCLUDES", practice["id"]), (practice["id"], "APPLIES_FROM", date["id"])], PROHIBITION_QUERY, conclusion="Potentially prohibited Article 5 practice"))
+            output["prohibitions"].append({"id": row["practice_id"], "label": "ProhibitedPractice", **row})
+
+        transparency_rows = [dict(row) for row in connection.execute(TRANSPARENCY_QUERY, {"role_id": role_id}).fetchall()]
+        for row in transparency_rows:
+            duty = next(n for n in source_data["nodes"] if n["id"] == row["obligation_id"])
+            role = next(n for n in source_data["nodes"] if n["id"] == role_id)
+            article = next(n for n in source_data["nodes"] if n["id"] == row["article_id"])
+            date = next((n for n in source_data["nodes"] if n["id"] == row["date_id"]), None)
+            nodes = [fact | {"type": "AuditFact"}, duty | {"type": "Obligation"}, role | {"type": "Role"}, article | {"type": "Article"}]
+            rels = [("audit_facts", "TRIGGERS", duty["id"]), (duty["id"], "BINDS", role_id), (duty["id"], "DEFINED_IN", article["id"])]
+            if date:
+                nodes.append(date | {"type": "ApplicationDate"})
+                rels.append((duty["id"], "APPLIES_FROM", date["id"]))
+            output["paths"].append(_path(nodes, rels, TRANSPARENCY_QUERY, conclusion="Article 50 transparency obligation"))
+            output["transparency"].append({"id": row["obligation_id"], "label": "Obligation", "obligation_id": row["obligation_id"], "title": row["title"], "summary": row["summary"], "article": row["article_text"], "source": row["source"], "applies_from": row["applies_from"]})
+    return output

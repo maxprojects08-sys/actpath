@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase6-graph-v1",
+  "version": "2026-12-08-phase6-graph-v2",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -1036,6 +1036,11 @@
     {
       "from": "accuracy_robustness_cybersecurity",
       "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "accuracy_robustness_cybersecurity",
+      "type": "BINDS",
       "to": "role_provider"
     },
     {
@@ -1216,7 +1221,17 @@
     {
       "from": "ai_interaction_notice",
       "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "ai_interaction_notice",
+      "type": "BINDS",
       "to": "role_provider"
+    },
+    {
+      "from": "ai_interaction_notice",
+      "type": "DEFINED_IN",
+      "to": "article_50"
     },
     {
       "from": "annex_iii_1a",
@@ -1676,6 +1691,11 @@
     {
       "from": "data_governance",
       "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "data_governance",
+      "type": "BINDS",
       "to": "role_provider"
     },
     {
@@ -1692,6 +1712,11 @@
       "from": "deepfake_disclosure",
       "type": "BINDS",
       "to": "role_deployer"
+    },
+    {
+      "from": "deepfake_disclosure",
+      "type": "DEFINED_IN",
+      "to": "article_50"
     },
     {
       "from": "deployer_obligations",
@@ -1717,6 +1742,11 @@
       "from": "emotion_biometric_notice",
       "type": "BINDS",
       "to": "role_deployer"
+    },
+    {
+      "from": "emotion_biometric_notice",
+      "type": "DEFINED_IN",
+      "to": "article_50"
     },
     {
       "from": "gpai_documentation",
@@ -1872,6 +1902,11 @@
       "from": "human_oversight",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
+    },
+    {
+      "from": "human_oversight",
+      "type": "BINDS",
+      "to": "role_deployer"
     },
     {
       "from": "human_oversight",
@@ -2046,6 +2081,11 @@
     {
       "from": "record_keeping",
       "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "record_keeping",
+      "type": "BINDS",
       "to": "role_provider"
     },
     {
@@ -2057,6 +2097,11 @@
       "from": "risk_management",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
+    },
+    {
+      "from": "risk_management",
+      "type": "BINDS",
+      "to": "role_deployer"
     },
     {
       "from": "risk_management",
@@ -2076,12 +2121,27 @@
     {
       "from": "synthetic_content_marking",
       "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "synthetic_content_marking",
+      "type": "BINDS",
       "to": "role_provider"
+    },
+    {
+      "from": "synthetic_content_marking",
+      "type": "DEFINED_IN",
+      "to": "article_50"
     },
     {
       "from": "technical_documentation",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
+    },
+    {
+      "from": "technical_documentation",
+      "type": "BINDS",
+      "to": "role_deployer"
     },
     {
       "from": "technical_documentation",
@@ -2097,6 +2157,11 @@
       "from": "transparency_instructions",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
+    },
+    {
+      "from": "transparency_instructions",
+      "type": "BINDS",
+      "to": "role_deployer"
     },
     {
       "from": "transparency_instructions",

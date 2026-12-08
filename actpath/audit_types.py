@@ -20,6 +20,10 @@ class AuditProfile:
     public_interest_text: bool = False
     uses_gpai_model: bool = False
     gpai_systemic_risk: bool = False
+    exception_no_significant_risk: bool = False
+    exception_no_material_influence: bool = False
+    exception_task_codes: tuple[str, ...] = ()
+    profiles_natural_persons: bool = False
     role: str = "provider"
 
     @property
@@ -54,5 +58,6 @@ class AuditResult:
     obligations: list[dict] = field(default_factory=list)
     transparency_obligations: list[dict] = field(default_factory=list)
     related_sources: list[dict] = field(default_factory=list)
+    paths: list[dict] = field(default_factory=list)
     assumptions: list[str] = field(default_factory=list)
     legal_notice: str = "This tool provides legal information for screening purposes, not legal advice."

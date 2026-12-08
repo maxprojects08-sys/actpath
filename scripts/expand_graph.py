@@ -120,21 +120,18 @@ def main() -> None:
         article_text = duty.get("article", "")
         if duty_id.startswith("deployer") or duty_id == "emotion_biometric_notice" or ("Article 26" in article_text) or ("Article 50(3)" in article_text) or ("Article 50(4)" in article_text):
             edge(duty_id, "BINDS", "role_deployer")
+        elif duty_id not in {"provider_obligations", "gpai_documentation", "gpai_systemic_risk"}:
+            # System requirements from Articles 9-15 also shape deployer obligations under Article 26.
+            edge(duty_id, "BINDS", "role_deployer")
         else:
             edge(duty_id, "BINDS", "role_provider")
         for token in [p.split(";")[0].strip() for p in article_text.split(" and ")]:
             import re
-            match = re.search(r"(Article\s+\d+(?:\(\d+\))?|Articles\s+\d+-\d+|Annex\s+IV)", token)
+            match = re.search(r"(?:Article\s+|Articles\s+)(\d+)", token)
             if match:
-                key = match.group(1).lower().replace(" ", "_")
-                if key.startswith("articles_"):
-                    key = "article_16"
-                if key == "annex_iv":
-                    continue
-                if "_" in key and key.split("_")[1].isdigit():
-                    aid = "article_" + key.split("_")[1]
-                    if aid in existing:
-                        edge(duty_id, "DEFINED_IN", aid)
+                aid = "article_" + match.group(1)
+                if aid in existing:
+                    edge(duty_id, "DEFINED_IN", aid)
         if duty.get("effective_date"):
             wanted = {"2027-12-02": "date_annex_iii", "2028-08-02": "date_annex_i", "2026-08-02": "date_article50", "2025-08-02": "date_gpai_transition"}.get(duty["effective_date"])
             if wanted:
@@ -146,7 +143,7 @@ def main() -> None:
         edge(source_id, "HAS_TRANSITION_DATE", date_id)
     for a, rel, b in edges:
         pass
-    data["version"] = "2026-12-08-phase6-graph-v1"
+    data["version"] = "2026-12-08-phase6-graph-v2"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
     data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
     SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

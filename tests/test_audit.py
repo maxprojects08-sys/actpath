@@ -34,6 +34,39 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     assert {item["article"] for item in result.obligations} >= {"Article 9", "Article 14", "Article 26"}
     assert "Articles 16-21" not in {item["article"] for item in result.obligations}
     assert all(item["source"].startswith("Regulation (EU) 2024/1689") for item in result.obligations)
+    assert result.paths
+    assert all(path["query"].startswith("MATCH") for path in result.paths)
+    assert all(path["nodes"] and path["relationships"] for path in result.paths)
+    assert any(
+        rel["type"] == "BINDS" and rel["to"] == "role_deployer"
+        for path in result.paths for rel in path["relationships"]
+    )
+
+
+def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):
+    base = AuditProfile(
+        "Narrow hiring workflow", "Routes applications to a human reviewer", "Procedural application routing",
+        annex_iii_areas=("employment",),
+    )
+    exception_profile = AuditProfile(
+        **{
+            **base.__dict__,
+            "exception_no_significant_risk": True,
+            "exception_no_material_influence": True,
+            "exception_task_codes": ("narrow_procedural",),
+        }
+    )
+    exempted = run_audit(exception_profile, legal_database)
+    assert "Potential high-risk AI system — Article 6(2) and Annex III" not in exempted.risk_categories
+    assert any(path["high_risk"] is False for path in exempted.paths if path.get("conclusion", "").startswith("Article 6(3)"))
+    assert not exempted.obligations
+
+    profiled = run_audit(AuditProfile(**{**exception_profile.__dict__, "profiles_natural_persons": True}), legal_database)
+    assert "Potential high-risk AI system — Article 6(2) and Annex III" in profiled.risk_categories
+    assert any(
+        rel["type"] == "OVERRIDES"
+        for path in profiled.paths for rel in path["relationships"]
+    )
 
 
 def test_transparency_profile_returns_article_50_paths(legal_database):

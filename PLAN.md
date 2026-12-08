@@ -10,7 +10,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
 - [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [x] Phase 5 — English README, Devpost draft, and two-minute demo script.
-- [ ] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven. (In progress: legal graph expansion complete.)
+- [ ] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven. (In progress: legal graph and Cypher-backed paths complete; UI what-if remains.)
 - [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
 - [ ] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
 
@@ -42,6 +42,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 | 5 | Complete locally | README run instructions reviewed; source and demo drafts included | Devpost materials are drafts; public repository, demo recording, and deployment remain intentionally unpublished. |
 | Final review | Complete locally | `python -m pytest -q`: 19 passed; `python scripts/build_graph.py` generated a current 26-node, 36-relationship graph | Added coverage for Article 5 provisions applicable from 2 December 2026, Article 111 transitions, Annex I provider/deployer paths, hybrid retrieval, and the documented CLI invocation. |
 | Phase 6 / point 1 | Complete locally | `python -m pytest -q`: 20 passed; source expands to 101 nodes and 216 relationships | Added all 25 Annex III points, Article 5(1)(a)-(h), (ba), and (bb), Article 6(3) conditions and profiling override, explicit articles, roles, dates, and typed legal relationships. |
+| Phase 6 / points 2-3 | In progress | `python -m pytest -q`: 21 passed | Facts are materialized in an ephemeral Relate graph; Cypher returns classifications, obligations, articles, dates, and serialized evidence paths. API-level tests cover Article 6(3) exception and profiling override; add user-facing controls and visual comparison next. |
 
 ## Risks and follow-ups
 - Continue graph-first screening and what-if paths in phase 6. The legal graph now enumerates all 25 Annex III points and all ten Article 5(1) lettered practices.
