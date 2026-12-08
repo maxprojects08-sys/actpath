@@ -10,7 +10,7 @@ from actpath.retrieval import DEFAULT_DATABASE, retrieve_legal_nodes, transition
 
 
 def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> AuditResult:
-    """Turn selected facts into graph nodes and derive conclusions by Cypher."""
+    """Pass selected facts as Cypher parameters and derive conclusions from Relate paths."""
     graph = graph_audit(profile, database)
     result = AuditResult(
         system_name=profile.system_name.strip() or "Unnamed AI system",

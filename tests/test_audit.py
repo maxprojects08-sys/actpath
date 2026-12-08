@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import relate
 
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
@@ -36,19 +37,29 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     assert "Articles 16-21" not in {item["article"] for item in result.obligations}
     assert all(item["source"].startswith("Regulation (EU) 2024/1689") for item in result.obligations)
     assert result.paths
-    assert all(path["query"].startswith("MATCH") for path in result.paths)
+    assert all("RETURN" in path["query"] for path in result.paths)
     assert all(path["nodes"] and path["relationships"] for path in result.paths)
     assert any(
         rel["type"] == "BINDS" and rel["to"] == "role_deployer"
         for path in result.paths for rel in path["relationships"]
     )
     duty_path = next(path for path in result.paths if path.get("conclusion") == "Applicable obligation")
-    assert duty_path["nodes"][0]["type"] == "AuditFact"
-    assert duty_path["relationships"][0]["type"] == "SELECTS_POINT"
+    assert duty_path["nodes"][0]["type"] == "AnnexIIIPoint"
+    assert duty_path["relationships"][0]["type"] == "PART_OF"
     assert any(node["id"] == "annex_iii_4a" for node in duty_path["nodes"])
-    assert "MATCH (fact:AuditFact)" in duty_path["query"]
-    fact_node = next(node for node in result.paths[0]["nodes"] if node["type"] == "AuditFact")
-    assert "Employment candidate selection" in fact_node["title"]
+    assert "UNWIND $point_ids" in duty_path["query"]
+    assert all(node["type"] != "AuditFact" for path in result.paths for node in path["nodes"])
+
+
+def test_audit_queries_existing_relate_database_read_only(legal_database):
+    result = run_audit(AuditProfile(
+        "Hiring ranker", "Ranks job applicants", "Recruitment", annex_iii_points=("4(a)",),
+    ), legal_database)
+    assert any("UNWIND $point_ids" in path["query"] for path in result.paths)
+    assert all("nodes(p)" in path["query"] or "RETURN p" in path["query"] or "RETURN DISTINCT p" in path["query"] for path in result.paths)
+    with relate.connect(str(legal_database), read_only=True) as connection:
+        with pytest.raises(relate.OperationalError, match="read-only"):
+            connection.execute("CREATE (:AuditFact {id: 'must_not_be_written'})")
 
 
 def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(legal_database):
@@ -90,6 +101,11 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
     provider_articles = {item["article"] for item in provider.obligations}
     assert {"Article 9", "Article 14", "Article 16", "Article 17", "Article 21", "Article 43", "Article 49", "Article 73"} <= provider_articles
     assert not any(article.startswith("Article 26") for article in provider_articles)
+    assert any(
+        path["conclusion"] == "Provider responsibility under Article 16"
+        and path["nodes"][-1]["id"] == "article_16"
+        for path in provider.paths
+    )
 
 
 def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):
@@ -112,7 +128,7 @@ def test_article_63_exception_changes_cypher_classification_and_profiling_overri
     assert {item["article"] for item in exempted.obligations} >= {"Article 6(4)", "Article 49(2)"}
     assert {item["role_id"] for item in exempted.obligations} == {"role_provider"}
     assert {path["conclusion"] for path in exempted.paths} >= {"Article 6(3) provider follow-up obligation"}
-    assert any("a human decides every recruitment outcome" in node["title"] for path in exempted.paths for node in path["nodes"])
+    assert any(node["id"] == "exception_narrow_procedural" for path in exempted.paths for node in path["nodes"])
     assert not any("profil" in finding.casefold() for finding in exempted.findings)
 
     no_materiality_fact_required = run_audit(AuditProfile(
@@ -233,7 +249,7 @@ def test_gpai_provider_duties_and_dates_are_returned_from_fact_paths(legal_datab
     assert {item["obligation_id"] for item in model_duties} == {"gpai_documentation", "gpai_systemic_risk"}
     assert any(item["applies_from"] == "2025-08-02" for item in model_duties)
     assert all(
-        path["nodes"][0]["type"] == "AuditFact" and path["relationships"][0]["type"] == "USES_MODEL"
+        path["nodes"][0]["type"] == "ModelCategory" and path["relationships"][0]["type"] in {"REQUIRES", "MAY_REQUIRE"}
         for path in result.paths if path.get("conclusion", "").endswith("provider obligation")
     )
 
@@ -278,10 +294,10 @@ def test_minimum_risk_screening_always_has_article_4_and_voluntary_article_95_pa
     assert literacy["article"] == "Article 4(1)"
     assert literacy["role_id"] == "role_provider"
     assert "No specific literacy level must be guaranteed" in literacy["summary"]
-    baseline_path = next(path for path in result.paths if path["conclusion"].startswith("Article 4 AI literacy"))
-    assert any(node["article"] == "Article 95(1)-(3)" and node["type"] == "VoluntaryCode" for node in baseline_path["nodes"])
-    assert any(rel["type"] == "OFFERS_OPTIONAL_CODE" for rel in baseline_path["relationships"])
-    assert {node.get("effective_date") for node in baseline_path["nodes"] if node["type"] == "ApplicationDate"} == {"2025-02-02", "2026-07-27"}
+    baseline_paths = [path for path in result.paths if path["conclusion"].startswith("Article 4 AI literacy")]
+    assert any(node["article"] == "Article 95(1)-(3)" and node["type"] == "VoluntaryCode" for path in baseline_paths for node in path["nodes"])
+    assert any(rel["type"] == "OFFERS_OPTIONAL_CODE" for path in baseline_paths for rel in path["relationships"])
+    assert {node.get("effective_date") for path in baseline_paths for node in path["nodes"] if node["type"] == "ApplicationDate"} == {"2025-02-02", "2026-07-27"}
     assert any("Article 95" in item["article"] for item in result.related_sources if item["label"] == "VoluntaryCode")
     assert not any("profil" in finding.casefold() for finding in result.findings)
     assert not any("profil" in (str(item.get("title", "")) + " " + str(item.get("summary", ""))).casefold() for item in result.related_sources)
