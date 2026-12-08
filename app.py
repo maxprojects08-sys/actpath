@@ -11,7 +11,7 @@ import streamlit as st
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
-from actpath.storage import save_audit
+from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database, database_matches_source
 
@@ -182,7 +182,7 @@ with st.sidebar:
     st.markdown("[Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng)")
     st.markdown("[Digital Omnibus on AI — Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)")
 
-audit_tab, explore_tab = st.tabs(["Screen AI system", "Explore the graph"])
+audit_tab, explore_tab, saved_tab = st.tabs(["Screen AI system", "Explore the graph", "Saved audits"])
 with audit_tab:
     st.header("1 · Describe the AI system")
     demo_name = st.selectbox("Load a demo scenario", ["Choose a demo…", *DEMOS.keys()])
@@ -403,3 +403,41 @@ with explore_tab:
         st.write(explored.risk_categories)
         show_evidence(explored.obligations + explored.transparency_obligations, "Obligations returned by Relate")
         show_graph_paths(explored.paths, "Query result paths")
+
+with saved_tab:
+    st.header("Saved audits")
+    saved_audits = list_saved_audits()
+    if not saved_audits:
+        st.info("No saved audits yet. Run a screening and select “Save a separate local audit file on this computer”.")
+    else:
+        selected_path = st.selectbox(
+            "Saved audit file",
+            options=[item["path"] for item in saved_audits],
+            format_func=lambda value: next(
+                f"{item['system_name']} · {item['created_at']} · {item['status']}"
+                for item in saved_audits if item["path"] == value
+            ),
+        )
+        saved = read_saved_audit(Path(selected_path))
+        st.caption(f"Saved as an isolated Relate database: {selected_path}")
+        st.write(f"**Original screening:** {saved['status']}")
+        with st.expander("Saved facts and conclusions"):
+            st.json(saved["profile"].__dict__)
+            st.write(saved["snapshot"].get("risk_categories", []))
+            st.write(saved["snapshot"].get("obligations", []))
+            st.write(f"Legal references saved: {len(saved['snapshot'].get('references', []))}")
+        if st.button("Open and re-evaluate against the current graph", type="primary"):
+            ensure_legal_database()
+            comparison = reevaluate_saved_audit(Path(selected_path), DEFAULT_DATABASE)
+            st.subheader("What changed")
+            st.write("Added conclusions:", ", ".join(comparison["added_conclusions"]) or "None")
+            st.write("Removed conclusions:", ", ".join(comparison["removed_conclusions"]) or "None")
+            st.write("Added obligations:", ", ".join(comparison["added_obligations"]) or "None")
+            st.write("Removed obligations:", ", ".join(comparison["removed_obligations"]) or "None")
+            st.write("Added legal references:", ", ".join(comparison["added_legal_references"]) or "None")
+            st.write("Removed legal references:", ", ".join(comparison["removed_legal_references"]) or "None")
+            if comparison["changed_legal_references"]:
+                st.write("Updated legal citations:", comparison["changed_legal_references"])
+            current_result = comparison["result"]
+            show_evidence(current_result.obligations + current_result.transparency_obligations, "Current graph obligations")
+            show_graph_paths(current_result.paths, "Current graph paths")

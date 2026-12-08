@@ -10,7 +10,7 @@ from actpath.audit_types import AuditProfile
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
 from actpath.retrieval import required_obligations, retrieve_legal_nodes, transparency_obligations
 from scripts.build_graph import create_database
-from actpath.storage import save_audit
+from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 
 
@@ -356,3 +356,30 @@ def test_saved_audits_use_separate_database_files(legal_database, tmp_path):
     second = save_audit(profile, result, tmp_path / "audits")
     assert first != second
     assert first.exists() and second.exists()
+    saved_files = list_saved_audits(tmp_path / "audits")
+    assert len(saved_files) == 2
+    saved = read_saved_audit(first)
+    assert saved["profile"] == profile
+    assert saved["snapshot"]["paths"]
+    assert {ref["id"] for ref in saved["snapshot"]["references"]} >= {"ai_interaction_notice", "article_50"}
+    with relate.connect(str(first), read_only=True) as connection:
+        assert connection.execute("MATCH (:Audit)-[:HAS_PATH]->(p:AuditPath) RETURN count(p) AS n").single()["n"]
+        assert connection.execute("MATCH (:Audit)-[:REFERENCES]->(r:LegalReference) RETURN count(r) AS n").single()["n"]
+    comparison = reevaluate_saved_audit(first, legal_database)
+    assert comparison["added_conclusions"] == []
+    assert comparison["removed_conclusions"] == []
+    assert comparison["added_obligations"] == []
+    assert comparison["removed_obligations"] == []
+    assert comparison["changed_legal_references"] == []
+
+    import json
+    source = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
+    changed_data = json.loads(source.read_text(encoding="utf-8"))
+    article_four = next(node for node in changed_data["nodes"] if node["id"] == "article_4")
+    article_four["title"] = "Article 4 amended title for regression test"
+    changed_source = tmp_path / "changed-law.json"
+    changed_source.write_text(json.dumps(changed_data), encoding="utf-8")
+    changed_database = tmp_path / "changed-law.rl"
+    create_database(changed_source, changed_database)
+    changed = reevaluate_saved_audit(first, changed_database)
+    assert "article_4" in {item["id"] for item in changed["changed_legal_references"]}
