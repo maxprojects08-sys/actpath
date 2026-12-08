@@ -11,6 +11,7 @@ import streamlit as st
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
+from actpath.explorer import graph_schema, run_read_only_query
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database, database_matches_source
@@ -85,6 +86,26 @@ DEMOS = {
         "gpai_systemic_risk": False,
     },
 }
+
+QUERY_EXAMPLES = {
+    "Deployer obligations for hiring (Annex III 4(a))": """MATCH p=(point:AnnexIIIPoint {point_code: '4(a)'})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)-[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: 'role_deployer'})
+MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
+RETURN p, article_path, obligation.title AS duty, article.title AS article
+LIMIT 50""",
+    "Annex III point 8(b) classification": """MATCH p=(point:AnnexIIIPoint {point_code: '8(b)'})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
+RETURN p, point.title AS point, risk.title AS risk
+LIMIT 20""",
+    "Digital Omnibus deadline change": """MATCH p=(old:ApplicationDate {id: 'date_annex_iii_original'})-[:SUPERSEDED_BY]->(current:ApplicationDate)<-[:APPLIES_FROM]-(risk:RiskCategory {id: 'high_risk_annex_iii'})
+RETURN p, old.effective_date AS original_date, current.effective_date AS current_date, risk.title AS category
+LIMIT 10""",
+    "Provider requirements via Article 16": """MATCH p=(point:AnnexIIIPoint {point_code: '4(a)'})-[:PART_OF]->(:AnnexIIIArea)-[:CLASSIFIED_AS]->(:RiskCategory)-[:REQUIRES]->(duty:Obligation)-[:ENSURED_BY]->(:Obligation)-[:DEFINED_IN]->(article:Article {id: 'article_16'})
+RETURN p, duty.title AS provider_requirement, article.title AS responsibility_article
+LIMIT 50""",
+}
+
+
+def load_explorer_example() -> None:
+    st.session_state["explorer_cypher_query"] = QUERY_EXAMPLES[st.session_state["explorer_example"]]
 
 
 def load_demo(name: str) -> None:
@@ -387,14 +408,46 @@ with audit_tab:
 
 with explore_tab:
     st.header("Explore the graph")
-    st.write("Choose a prepared question to run a graph-backed Cypher screening and inspect its evidence paths.")
+    st.write("Query the current legal graph directly. The database connection is read-only and the console blocks writes and procedures.")
+    ensure_legal_database()
+    schema = graph_schema(DEFAULT_DATABASE)
+    schema_nodes, schema_relationships = st.columns(2)
+    with schema_nodes:
+        st.subheader("Node types")
+        st.dataframe(schema["nodes"], hide_index=True, use_container_width=True)
+    with schema_relationships:
+        st.subheader("Relationship types")
+        st.dataframe(schema["relationships"], hide_index=True, use_container_width=True)
+
+    if "explorer_cypher_query" not in st.session_state:
+        st.session_state["explorer_cypher_query"] = next(iter(QUERY_EXAMPLES.values()))
+    st.selectbox("Example Cypher queries", list(QUERY_EXAMPLES), key="explorer_example", on_change=load_explorer_example)
+    cypher_query = st.text_area("Read-only Cypher", key="explorer_cypher_query", height=150)
+    if st.button("Run read-only query", type="primary"):
+        try:
+            st.session_state["explorer_cypher_result"] = run_read_only_query(cypher_query, DEFAULT_DATABASE)
+            st.session_state.pop("explorer_cypher_error", None)
+        except Exception as exc:
+            st.session_state["explorer_cypher_error"] = str(exc)
+    if st.session_state.get("explorer_cypher_error"):
+        st.error(st.session_state["explorer_cypher_error"])
+    if "explorer_cypher_result" in st.session_state:
+        cypher_result = st.session_state["explorer_cypher_result"]
+        st.caption(f"Returned {len(cypher_result['rows'])} row(s). Maximum: 200. No data was written.")
+        st.dataframe(cypher_result["rows"], hide_index=True, use_container_width=True)
+        if cypher_result["truncated"]:
+            st.info("The result reached the 200-row limit. Add a smaller LIMIT to inspect a narrower result.")
+        show_graph_paths(cypher_result["paths"], "Graph paths returned by Cypher")
+
+    st.subheader("Prepared screening questions")
+    st.write("Run a prepared audit profile and inspect the resulting classification and obligation paths.")
     questions = {
         "What obligations apply to a deployer of a recruitment system?": AuditProfile("Recruitment system", "Ranks job applicants", "Recruitment and selection", annex_iii_points=("4(a)",), role="deployer"),
         "What transparency duties apply to a public chatbot?": AuditProfile("Public chatbot", "Answers users directly and generates text", "Public-facing conversation", direct_human_interaction=True, generates_synthetic_content=True),
         "How does a potential social-scoring practice connect to Article 5?": AuditProfile("Scoring service", "Scores people based on behaviour over time", "Social scoring", possible_prohibited_practices=("social_scoring",)),
     }
-    question = st.selectbox("Prepared question", list(questions))
-    if st.button("Run graph query", type="primary"):
+    question = st.selectbox("Prepared question", list(questions), key="prepared_graph_question")
+    if st.button("Run prepared screening"):
         ensure_legal_database()
         explored = run_audit(questions[question])
         st.session_state["explorer_result"] = explored

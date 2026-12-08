@@ -47,6 +47,7 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 - Keep high-risk application dates category-specific: Annex III from 2 December 2027 and Annex I from 2 August 2028. The earlier baseline provisions (including Article 4) and the amended Article 4 date are separate legal nodes.
 - Preserve original Article 113 high-risk dates as historical `ApplicationDate` nodes and connect them to the Omnibus dates with `SUPERSEDED_BY`; cite original Article 113 text and Regulation (EU) 2026/1744 Article 1(40) separately.
 - Store each saved screening as an isolated `.rl` snapshot of input facts, conclusions, native paths and referenced legal IDs. Re-evaluation reads the file only, reruns the saved facts against the current canonical graph, and compares conclusions, duties and citation metadata.
+- The Explorer console accepts a single read query, rejects write clauses/procedures, caps rows at 200, applies a statement timeout and connects to Relate in read-only mode; the database engine remains the final write barrier.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -73,6 +74,7 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 | Phase 10 / point 6 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 34 passed | Audits now open the existing Relate database with `read_only=True`; profile facts are Cypher parameters, and returned paths come from native `Path` values. A direct test confirms the store refuses writes. Provider system requirements expose the `ENSURED_BY` path through Article 16. |
 | Phase 10 / point 8 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 36 passed | Added original dates (Annex III: 2 August 2026; Annex I: 2 August 2027), separate amended dates (2 December 2027; 2 August 2028), `SUPERSEDED_BY` links, and a user-visible finding with its native Relate path. Corrected provision-level source citations for Articles 4, 5, 111 and 113. |
 | Phase 10 / point 7 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 36 passed | Each `.rl` audit now stores its original profile, conclusions, paths and legal reference IDs. The Saved audits tab lists files, reopens one read-only, reruns it against the current legal graph and reports added/removed conclusions, duties and changed citations. |
+| Phase 10 / point 9 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 45 passed | Added a bounded Cypher console with prepared query examples, editable text, graph/table results and node/relationship counts. It rejects mutation clauses and `CALL`, caps at 200 rows, and uses `read_only=True` plus a statement timeout. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

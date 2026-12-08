@@ -1,0 +1,59 @@
+"""Tests for the bounded read-only Cypher console."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from actpath.explorer import graph_schema, prepare_read_only_query, run_read_only_query
+from scripts.build_graph import create_database
+
+SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
+
+
+@pytest.fixture
+def legal_database(tmp_path: Path) -> Path:
+    database = tmp_path / "legal.rl"
+    create_database(SOURCE, database)
+    return database
+
+
+def test_explorer_returns_table_and_native_paths(legal_database):
+    result = run_read_only_query(
+        "MATCH p=(point:AnnexIIIPoint {id: 'annex_iii_4a'})-[:PART_OF]->(area:AnnexIIIArea) "
+        "RETURN p, nodes(p) AS graph_nodes, relationships(p) AS graph_relationships LIMIT 5",
+        legal_database,
+    )
+    assert result["rows"]
+    assert result["paths"]
+    assert [node["id"] for node in result["paths"][0]["nodes"]] == ["annex_iii_4a", "annex_iii_area_employment"]
+    assert result["paths"][0]["relationships"][0]["type"] == "PART_OF"
+    assert {"p", "graph_nodes", "graph_relationships"} <= set(result["columns"])
+
+
+@pytest.mark.parametrize("query", [
+    "CREATE (:Probe)",
+    "MATCH (n) DELETE n RETURN n",
+    "MATCH (n) SET n.x = 1 RETURN n",
+    "CALL db.labels() YIELD label RETURN label",
+    "MATCH (n) RETURN n; CREATE (:Probe)",
+    "LOAD CSV FROM 'file:///secret' AS row RETURN row",
+])
+def test_explorer_blocks_writes_procedures_and_multiple_statements(query):
+    with pytest.raises(ValueError):
+        prepare_read_only_query(query)
+
+
+def test_explorer_allows_mutating_words_inside_a_value_and_caps_rows():
+    query = prepare_read_only_query("MATCH (n) WHERE n.title = 'CREATE a setting' RETURN n LIMIT 9999")
+    assert query.endswith("LIMIT 200")
+    query_without_limit = prepare_read_only_query("MATCH (n) RETURN n")
+    assert query_without_limit.endswith("LIMIT 200")
+
+
+def test_explorer_shows_node_and_relationship_type_counts(legal_database):
+    schema = graph_schema(legal_database)
+    node_counts = {item["label"]: item["node_count"] for item in schema["nodes"]}
+    relation_counts = {item["relationship_type"]: item["relationship_count"] for item in schema["relationships"]}
+    assert node_counts["AnnexIIIPoint"] == 25
+    assert relation_counts["PART_OF"] == 25
