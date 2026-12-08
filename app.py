@@ -14,15 +14,14 @@ from actpath.extraction import extract_with_optional_llm, suggest_from_descripti
 from actpath.explorer import graph_schema, run_read_only_query
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
+from actpath.retrieval import suggest_annex_iii_points
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database, database_matches_source
 
 st.set_page_config(page_title="ActPath | EU AI Act screening", page_icon="⚖️", layout="wide")
 
-ANNEX_III_POINTS = {
-    node["point_code"]: f"{node['point_code']} — {node['summary']}"
-    for node in json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))["nodes"]
-    if node["label"] == "AnnexIIIPoint"
-}
+ANNEX_III_POINT_DATA = [node for node in json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))["nodes"] if node["label"] == "AnnexIIIPoint"]
+ANNEX_III_POINTS = {node["point_code"]: f"{node['point_code']} — {node['summary']}" for node in ANNEX_III_POINT_DATA}
+POINT_CODE_BY_ID = {node["id"]: node["point_code"] for node in ANNEX_III_POINT_DATA}
 PROHIBITIONS = {
     "manipulation_or_deception": "Manipulation or deception",
     "exploitation_of_vulnerability": "Exploiting vulnerabilities",
@@ -217,7 +216,7 @@ with audit_tab:
         height=110,
         placeholder="Describe what the AI does, who uses it, who is affected, and where it is deployed.",
     )
-    extract_col, llm_col = st.columns(2)
+    extract_col, vector_col, llm_col = st.columns(3)
     with extract_col:
         if st.button("Suggest fields locally", use_container_width=True, disabled=not description.strip()):
             suggestions = suggest_from_description(description)
@@ -226,6 +225,11 @@ with audit_tab:
                     st.session_state[f"form_{key}"] = value
             st.session_state["local_suggestion_note"] = suggestions["review_note"]
             st.rerun()
+    with vector_col:
+        if st.button("Suggest top 3 Annex III points", use_container_width=True, disabled=not description.strip()):
+            ensure_legal_database()
+            st.session_state.pop("confirmed_vector_points", None)
+            st.session_state["vector_point_suggestions"] = suggest_annex_iii_points(description, DEFAULT_DATABASE, limit=3)
     with llm_col:
         llm_opt_in = st.checkbox("I consent to send this description to OpenAI for extraction suggestions", key="llm_opt_in")
         if st.button("Suggest fields with optional LLM", use_container_width=True, disabled=not description.strip() or not llm_opt_in):
@@ -242,6 +246,19 @@ with audit_tab:
         st.caption(st.session_state.pop("local_suggestion_note"))
     if st.session_state.get("llm_suggestion_note"):
         st.caption(st.session_state.pop("llm_suggestion_note"))
+    if st.session_state.get("vector_point_suggestions"):
+        vector_suggestions = st.session_state["vector_point_suggestions"]
+        point_by_id = {node["id"]: node for node in ANNEX_III_POINT_DATA}
+        point_id_by_code = {node["point_code"]: node["id"] for node in ANNEX_III_POINT_DATA}
+        suggested_ids = [point_id_by_code[item["point_code"]] for item in vector_suggestions]
+        score_by_id = {point_id_by_code[item["point_code"]]: item["vector_score"] for item in vector_suggestions}
+        st.caption("Local lexical-vector suggestions only. Scores are similarity ranks, not probabilities. Review each match; no point is selected automatically.")
+        st.multiselect(
+            "Confirm suggestions to add to your Annex III point selection",
+            options=suggested_ids,
+            format_func=lambda value: f"{point_by_id[value]['point_code']} — {point_by_id[value]['summary']} (score {score_by_id[value]:.3f})",
+            key="confirmed_vector_points",
+        )
 
     st.header("2 · Confirm the facts")
     with st.form("screening_form"):
@@ -287,7 +304,10 @@ with audit_tab:
             system_description=description,
             intended_purpose=st.session_state.get("form_purpose", ""),
             annex_iii_areas=tuple(st.session_state.get("form_annex_iii_areas", [])),
-            annex_iii_points=tuple(st.session_state.get("form_annex_iii_points", [])),
+            annex_iii_points=tuple(sorted(
+                set(st.session_state.get("form_annex_iii_points", []))
+                | {POINT_CODE_BY_ID[node_id] for node_id in st.session_state.get("confirmed_vector_points", []) if node_id in POINT_CODE_BY_ID}
+            )),
             annex_i_product=st.session_state.get("form_annex_i_product", False),
             annex_i_non_safety_only_use=st.session_state.get("form_annex_i_non_safety_only_use", False),
             annex_i_failure_endangers_safety=st.session_state.get("form_annex_i_failure_endangers_safety", False),

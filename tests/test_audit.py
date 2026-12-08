@@ -8,7 +8,7 @@ import relate
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
-from actpath.retrieval import required_obligations, retrieve_legal_nodes, transparency_obligations
+from actpath.retrieval import required_obligations, retrieve_legal_nodes, suggest_annex_iii_points, transparency_obligations
 from scripts.build_graph import create_database
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
@@ -200,6 +200,19 @@ def test_vector_retrieval_returns_cited_sources(legal_database):
     assert results
     assert any("Article 14" in result["article"] for result in results)
     assert all(result["source"].startswith(("Regulation (EU) 2024/1689", "Regulation (EU) 2026/1744")) for result in results)
+
+
+def test_vector_search_suggests_three_point_level_matches_and_filters_irrelevant_text(legal_database):
+    hiring = suggest_annex_iii_points("An AI hiring tool ranks job applicants from CVs", legal_database)
+    assert len(hiring) == 3
+    assert hiring[0]["point_code"] == "4(a)"
+    assert all(item["label"] == "AnnexIIIPoint" and 0 <= item["vector_score"] <= 1 for item in hiring)
+    assert [item["vector_score"] for item in hiring] == sorted(
+        [item["vector_score"] for item in hiring], reverse=True
+    )
+    exam = suggest_annex_iii_points("Remote exam proctoring detects cheating and student behaviour", legal_database)
+    assert exam[0]["point_code"] == "3(d)"
+    assert retrieve_legal_nodes("quasar pottery unrelated", legal_database, limit=5) == []
 
 
 def test_possible_prohibited_practice_triggers_urgent_review(legal_database):

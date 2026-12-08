@@ -35,6 +35,7 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert 80 <= len(data["nodes"]) <= 150
     assert len(areas) == 8
     assert len(points) == 25
+    assert all(node.get("search_text") for node in points)
     assert {node["practice_code"] for node in practices} >= {"a", "b", "c", "d", "e", "f", "g", "h", "ba", "bb"}
     relations = {(edge["from"], edge["type"], edge["to"]) for edge in data["edges"]}
     assert all((point["id"], "PART_OF", f"annex_iii_area_{point['area_code']}") in relations for point in points)

@@ -27,7 +27,7 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 - Pin `relate-db` to the current documented release (1.5.0) for reproducible graph behavior.
 - Keep vector embeddings deterministic and local unless a later phase establishes a practical, documented provider. External paid LLM use remains optional and must never be needed for the demo.
 - Work locally and create small commits after tests pass, following the user's instruction to leave GitHub alone until a public repository URL is provided.
-- Use a stable 96-dimensional signed feature-hash vector as a no-network lexical baseline. This is intentionally not represented as a semantic language model embedding; users should treat retrieval as discovery and verify the cited legal source.
+- Use a stable 512-dimensional signed feature-hash vector as a no-network lexical baseline, enriched with Annex III point synonyms/examples. This is intentionally not represented as a semantic language model embedding; users should treat retrieval as discovery and verify the cited legal source.
 - Audit the persistent `data/ai_act.rl` database through Relate's read-only connection. Bind point selections, exception conditions, and other user facts as Cypher parameters; serialize evidence from native path values rather than creating a second audit graph in memory. Relate 1.5.0 supports this directly, including write rejection on read-only connections.
 - Optional LLM extraction uses the OpenAI Responses API only after explicit in-app consent and only when an API key is configured; local keyword suggestions remain available without a key. Each saved audit goes into a separate ignored Relate file under `data/audits/`.
 - Keep the data review date (`version`) separate from the EUR-Lex consolidation date in the source citations. The final legal review also captures Article 5 provisions added in Regulation (EU) 2026/1744 and the relevant Article 111 transition dates.
@@ -48,6 +48,7 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 - Preserve original Article 113 high-risk dates as historical `ApplicationDate` nodes and connect them to the Omnibus dates with `SUPERSEDED_BY`; cite original Article 113 text and Regulation (EU) 2026/1744 Article 1(40) separately.
 - Store each saved screening as an isolated `.rl` snapshot of input facts, conclusions, native paths and referenced legal IDs. Re-evaluation reads the file only, reruns the saved facts against the current canonical graph, and compares conclusions, duties and citation metadata.
 - The Explorer console accepts a single read query, rejects write clauses/procedures, caps rows at 200, applies a statement timeout and connects to Relate in read-only mode; the database engine remains the final write barrier.
+- Use a 512-dimensional signed token/bigram lexical index with common AI Act boilerplate removed; add source-neutral synonyms/examples per Annex III point. Display only top-three vector matches for confirmation, and require multiple lexical overlaps or a matched phrase before showing related legal text.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -75,6 +76,7 @@ Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Us
 | Phase 10 / point 8 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 36 passed | Added original dates (Annex III: 2 August 2026; Annex I: 2 August 2027), separate amended dates (2 December 2027; 2 August 2028), `SUPERSEDED_BY` links, and a user-visible finding with its native Relate path. Corrected provision-level source citations for Articles 4, 5, 111 and 113. |
 | Phase 10 / point 7 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 36 passed | Each `.rl` audit now stores its original profile, conclusions, paths and legal reference IDs. The Saved audits tab lists files, reopens one read-only, reruns it against the current legal graph and reports added/removed conclusions, duties and changed citations. |
 | Phase 10 / point 9 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 45 passed | Added a bounded Cypher console with prepared query examples, editable text, graph/table results and node/relationship counts. It rejects mutation clauses and `CALL`, caps at 200 rows, and uses `read_only=True` plus a statement timeout. |
+| Phase 10 / point 10 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 46 passed | Every Annex III point now has indexed search synonyms/examples. The local vector index ranks the three closest point nodes and displays their similarity scores for user confirmation. Related legal text requires query-term overlap or a matching phrase and a minimum retrieval score. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

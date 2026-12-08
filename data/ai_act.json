@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase10-omnibus-dates-v8",
+  "version": "2026-12-08-phase10-vector-stopword-point-search-v10",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -56,7 +56,8 @@
       "article": "Annex III, point 1(a)",
       "needs_review": false,
       "point_code": "1(a)",
-      "area_code": "biometrics"
+      "area_code": "biometrics",
+      "search_text": "facial recognition; face matching; remote biometric ID; watchlist matching; identity search from a photo or live camera; verify a claimed identity is excluded"
     },
     {
       "id": "annex_iii_1b",
@@ -67,7 +68,8 @@
       "article": "Annex III, point 1(b)",
       "needs_review": false,
       "point_code": "1(b)",
-      "area_code": "biometrics"
+      "area_code": "biometrics",
+      "search_text": "biometric categorisation; infer sensitive traits from face, voice or other biometrics; ethnicity, religion, political opinion, union membership, sex life or sexual orientation inference"
     },
     {
       "id": "annex_iii_1c",
@@ -78,7 +80,8 @@
       "article": "Annex III, point 1(c)",
       "needs_review": false,
       "point_code": "1(c)",
-      "area_code": "biometrics"
+      "area_code": "biometrics",
+      "search_text": "emotion recognition; emotion detection; affect recognition; infer a person's feelings from face, voice or behaviour"
     },
     {
       "id": "annex_iii_2",
@@ -89,7 +92,8 @@
       "article": "Annex III, point 2",
       "needs_review": false,
       "point_code": "2",
-      "area_code": "critical_infrastructure"
+      "area_code": "critical_infrastructure",
+      "search_text": "critical infrastructure control; electricity grid; energy supply; water utility; gas or heating network; road traffic management; safety component"
     },
     {
       "id": "annex_iii_3a",
@@ -100,7 +104,8 @@
       "article": "Annex III, point 3(a)",
       "needs_review": false,
       "point_code": "3(a)",
-      "area_code": "education"
+      "area_code": "education",
+      "search_text": "school admissions; student admission; university entry; access to education; allocate a learner to a training institution"
     },
     {
       "id": "annex_iii_3b",
@@ -111,7 +116,8 @@
       "article": "Annex III, point 3(b)",
       "needs_review": false,
       "point_code": "3(b)",
-      "area_code": "education"
+      "area_code": "education",
+      "search_text": "exam scoring; grade prediction; evaluate student learning outcomes; assess tests; steer a learner's education process"
     },
     {
       "id": "annex_iii_3c",
@@ -122,7 +128,8 @@
       "article": "Annex III, point 3(c)",
       "needs_review": false,
       "point_code": "3(c)",
-      "area_code": "education"
+      "area_code": "education",
+      "search_text": "educational placement; choose school level; assess a student's education level; route students to a course or training programme"
     },
     {
       "id": "annex_iii_3d",
@@ -133,7 +140,8 @@
       "article": "Annex III, point 3(d)",
       "needs_review": false,
       "point_code": "3(d)",
-      "area_code": "education"
+      "area_code": "education",
+      "search_text": "exam proctoring; remote invigilation; monitor tests; detect cheating or prohibited student behaviour during exams"
     },
     {
       "id": "annex_iii_4a",
@@ -144,7 +152,8 @@
       "article": "Annex III, point 4(a)",
       "needs_review": false,
       "point_code": "4(a)",
-      "area_code": "employment"
+      "area_code": "employment",
+      "search_text": "recruitment; hiring; CV screening; resume filtering; job applicant ranking; candidate selection; targeted job advert; shortlist candidates; applicant tracking system"
     },
     {
       "id": "annex_iii_4b",
@@ -155,7 +164,8 @@
       "article": "Annex III, point 4(b)",
       "needs_review": false,
       "point_code": "4(b)",
-      "area_code": "employment"
+      "area_code": "employment",
+      "search_text": "worker management; employee performance monitoring; promotion or dismissal decisions; termination; allocate work tasks; monitor workplace behaviour; schedule employees"
     },
     {
       "id": "annex_iii_5a",
@@ -166,7 +176,8 @@
       "article": "Annex III, point 5(a)",
       "needs_review": false,
       "point_code": "5(a)",
-      "area_code": "essential_services"
+      "area_code": "essential_services",
+      "search_text": "welfare eligibility; public benefits; social assistance; healthcare benefit access; grant, reduce, revoke or recover a public service or benefit"
     },
     {
       "id": "annex_iii_5b",
@@ -177,7 +188,8 @@
       "article": "Annex III, point 5(b)",
       "needs_review": false,
       "point_code": "5(b)",
-      "area_code": "essential_services"
+      "area_code": "essential_services",
+      "search_text": "credit scoring; creditworthiness; loan eligibility; lending decision; mortgage risk score; financial fraud detection is excluded"
     },
     {
       "id": "annex_iii_5c",
@@ -188,7 +200,8 @@
       "article": "Annex III, point 5(c)",
       "needs_review": false,
       "point_code": "5(c)",
-      "area_code": "essential_services"
+      "area_code": "essential_services",
+      "search_text": "insurance underwriting; life insurance premium; health insurance pricing; assess individual insurance risk"
     },
     {
       "id": "annex_iii_5d",
@@ -199,7 +212,8 @@
       "article": "Annex III, point 5(d)",
       "needs_review": false,
       "point_code": "5(d)",
-      "area_code": "essential_services"
+      "area_code": "essential_services",
+      "search_text": "emergency call triage; dispatch ambulance or fire services; prioritise first responders; emergency healthcare patient triage"
     },
     {
       "id": "annex_iii_6a",
@@ -210,7 +224,8 @@
       "article": "Annex III, point 6(a)",
       "needs_review": false,
       "point_code": "6(a)",
-      "area_code": "law_enforcement"
+      "area_code": "law_enforcement",
+      "search_text": "crime victim risk; predict whether someone may become a victim; victimisation assessment for law enforcement"
     },
     {
       "id": "annex_iii_6b",
@@ -221,7 +236,8 @@
       "article": "Annex III, point 6(b)",
       "needs_review": false,
       "point_code": "6(b)",
-      "area_code": "law_enforcement"
+      "area_code": "law_enforcement",
+      "search_text": "polygraph; lie detector; truthfulness test used by police or law enforcement"
     },
     {
       "id": "annex_iii_6c",
@@ -232,7 +248,8 @@
       "article": "Annex III, point 6(c)",
       "needs_review": false,
       "point_code": "6(c)",
-      "area_code": "law_enforcement"
+      "area_code": "law_enforcement",
+      "search_text": "evidence reliability; assess evidence in criminal investigation; evaluate witness or case evidence for prosecution"
     },
     {
       "id": "annex_iii_6d",
@@ -243,7 +260,8 @@
       "article": "Annex III, point 6(d)",
       "needs_review": false,
       "point_code": "6(d)",
-      "area_code": "law_enforcement"
+      "area_code": "law_enforcement",
+      "search_text": "recidivism prediction; reoffending risk; offending risk assessment; assess personality or past criminal behaviour; not based solely on profiling"
     },
     {
       "id": "annex_iii_6e",
@@ -254,7 +272,8 @@
       "article": "Annex III, point 6(e)",
       "needs_review": false,
       "point_code": "6(e)",
-      "area_code": "law_enforcement"
+      "area_code": "law_enforcement",
+      "search_text": "law enforcement profiling; criminal offence investigation; profile a natural person under police data processing rules"
     },
     {
       "id": "annex_iii_7a",
@@ -265,7 +284,8 @@
       "article": "Annex III, point 7(a)",
       "needs_review": false,
       "point_code": "7(a)",
-      "area_code": "migration"
+      "area_code": "migration",
+      "search_text": "border polygraph; migration lie detector; truthfulness test for visa or asylum authority"
     },
     {
       "id": "annex_iii_7b",
@@ -276,7 +296,8 @@
       "article": "Annex III, point 7(b)",
       "needs_review": false,
       "point_code": "7(b)",
-      "area_code": "migration"
+      "area_code": "migration",
+      "search_text": "visa security risk; irregular migration risk; border health risk; assess a person seeking entry to a country"
     },
     {
       "id": "annex_iii_7c",
@@ -287,7 +308,8 @@
       "article": "Annex III, point 7(c)",
       "needs_review": false,
       "point_code": "7(c)",
-      "area_code": "migration"
+      "area_code": "migration",
+      "search_text": "asylum application assessment; visa decision; residence permit eligibility; review immigration evidence or appeal"
     },
     {
       "id": "annex_iii_7d",
@@ -298,7 +320,8 @@
       "article": "Annex III, point 7(d)",
       "needs_review": false,
       "point_code": "7(d)",
-      "area_code": "migration"
+      "area_code": "migration",
+      "search_text": "border facial recognition; biometric identification at border; identify migrants; travel document verification is excluded"
     },
     {
       "id": "annex_iii_8a",
@@ -309,7 +332,8 @@
       "article": "Annex III, point 8(a)",
       "needs_review": false,
       "point_code": "8(a)",
-      "area_code": "justice"
+      "area_code": "justice",
+      "search_text": "judicial decision support; legal research for a judge; interpret facts or law; apply law to a case; alternative dispute resolution"
     },
     {
       "id": "annex_iii_8b",
@@ -320,7 +344,8 @@
       "article": "Annex III, point 8(b)",
       "needs_review": false,
       "point_code": "8(b)",
-      "area_code": "justice"
+      "area_code": "justice",
+      "search_text": "electoral microtargeting; influence voters; election or referendum recommendation; voting behaviour prediction; campaign tool directly shown to people"
     },
     {
       "id": "annex_iii_area_biometrics",

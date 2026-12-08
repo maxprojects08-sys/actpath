@@ -26,6 +26,34 @@ AREAS = [
     ("justice", "Administration of justice and democratic processes", "8(a)|Assist a judicial authority in researching and interpreting facts or law and applying law to concrete facts, or assist in a similar way in alternative dispute resolution|8(b)|Influence election or referendum outcomes or natural persons' voting behaviour; excludes systems whose output people are not directly exposed to, such as administrative or logistical campaign tools"),
 ]
 
+POINT_SEARCH_TEXT = {
+    "1(a)": "facial recognition; face matching; remote biometric ID; watchlist matching; identity search from a photo or live camera; verify a claimed identity is excluded",
+    "1(b)": "biometric categorisation; infer sensitive traits from face, voice or other biometrics; ethnicity, religion, political opinion, union membership, sex life or sexual orientation inference",
+    "1(c)": "emotion recognition; emotion detection; affect recognition; infer a person's feelings from face, voice or behaviour",
+    "2": "critical infrastructure control; electricity grid; energy supply; water utility; gas or heating network; road traffic management; safety component",
+    "3(a)": "school admissions; student admission; university entry; access to education; allocate a learner to a training institution",
+    "3(b)": "exam scoring; grade prediction; evaluate student learning outcomes; assess tests; steer a learner's education process",
+    "3(c)": "educational placement; choose school level; assess a student's education level; route students to a course or training programme",
+    "3(d)": "exam proctoring; remote invigilation; monitor tests; detect cheating or prohibited student behaviour during exams",
+    "4(a)": "recruitment; hiring; CV screening; resume filtering; job applicant ranking; candidate selection; targeted job advert; shortlist candidates; applicant tracking system",
+    "4(b)": "worker management; employee performance monitoring; promotion or dismissal decisions; termination; allocate work tasks; monitor workplace behaviour; schedule employees",
+    "5(a)": "welfare eligibility; public benefits; social assistance; healthcare benefit access; grant, reduce, revoke or recover a public service or benefit",
+    "5(b)": "credit scoring; creditworthiness; loan eligibility; lending decision; mortgage risk score; financial fraud detection is excluded",
+    "5(c)": "insurance underwriting; life insurance premium; health insurance pricing; assess individual insurance risk",
+    "5(d)": "emergency call triage; dispatch ambulance or fire services; prioritise first responders; emergency healthcare patient triage",
+    "6(a)": "crime victim risk; predict whether someone may become a victim; victimisation assessment for law enforcement",
+    "6(b)": "polygraph; lie detector; truthfulness test used by police or law enforcement",
+    "6(c)": "evidence reliability; assess evidence in criminal investigation; evaluate witness or case evidence for prosecution",
+    "6(d)": "recidivism prediction; reoffending risk; offending risk assessment; assess personality or past criminal behaviour; not based solely on profiling",
+    "6(e)": "law enforcement profiling; criminal offence investigation; profile a natural person under police data processing rules",
+    "7(a)": "border polygraph; migration lie detector; truthfulness test for visa or asylum authority",
+    "7(b)": "visa security risk; irregular migration risk; border health risk; assess a person seeking entry to a country",
+    "7(c)": "asylum application assessment; visa decision; residence permit eligibility; review immigration evidence or appeal",
+    "7(d)": "border facial recognition; biometric identification at border; identify migrants; travel document verification is excluded",
+    "8(a)": "judicial decision support; legal research for a judge; interpret facts or law; apply law to a case; alternative dispute resolution",
+    "8(b)": "electoral microtargeting; influence voters; election or referendum recommendation; voting behaviour prediction; campaign tool directly shown to people",
+}
+
 PRACTICES = [
     ("a", "Manipulative or deceptive techniques", "Placing on the market, putting into service or using an AI system deploying subliminal, purposefully manipulative or deceptive techniques that appreciably impair informed choice and materially distort behaviour, causing a person or group to make a decision they otherwise would not make and causing or likely causing significant harm."),
     ("b", "Exploitation of vulnerabilities", "Placing on the market, putting into service or using an AI system exploiting vulnerabilities due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm."),
@@ -62,7 +90,7 @@ def main() -> None:
         parts = packed.split("|")
         for point, summary in zip(parts[::2], parts[1::2]):
             point_id = "annex_iii_" + point.lower().replace("(", "").replace(")", "")
-            add(node(point_id, "AnnexIIIPoint", f"Annex III point {point}", summary, article=f"Annex III, point {point}", point_code=point, area_code=code))
+            add(node(point_id, "AnnexIIIPoint", f"Annex III point {point}", summary, article=f"Annex III, point {point}", point_code=point, area_code=code, search_text=POINT_SEARCH_TEXT[point]))
             edge(point_id, "PART_OF", area_id)
             edge(area_id, "CLASSIFIED_AS", "high_risk_annex_iii")
             edge(point_id, "APPLIES_FROM", "date_annex_iii")
@@ -292,7 +320,7 @@ def main() -> None:
     for a, rel, b in edges:
         pass
     edges = {e for e in edges if e[0] in existing and e[2] in existing}
-    data["version"] = "2026-12-08-phase10-omnibus-dates-v8"
+    data["version"] = "2026-12-08-phase10-vector-stopword-point-search-v10"
     data["sources"]["ai_act"] = LAW
     data["sources"]["omnibus"] = "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])

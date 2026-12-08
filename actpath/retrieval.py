@@ -14,12 +14,20 @@ from actpath.audit_types import AuditProfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
-VECTOR_DIMENSIONS = 96
+VECTOR_DIMENSIONS = 512
 TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
+MIN_RELATED_TEXT_SCORE = 0.018
+STOP_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "being", "by", "for", "from", "has", "have",
+    "in", "into", "is", "it", "its", "may", "must", "of", "on", "or", "that", "the", "their", "them",
+    "there", "these", "this", "those", "to", "under", "was", "were", "which", "who", "with", "within",
+    "without", "would", "ai", "act", "annex", "iii", "point", "system", "systems", "natural", "person",
+    "persons", "people", "risk", "high", "used", "use", "using", "including", "such", "other", "only",
+}
 
 
 def _features(text: str) -> list[str]:
-    tokens = TOKEN_PATTERN.findall(text.casefold())
+    tokens = [token for token in TOKEN_PATTERN.findall(text.casefold()) if len(token) > 2 and token not in STOP_WORDS]
     return tokens + [f"{left}_{right}" for left, right in zip(tokens, tokens[1:])]
 
 
@@ -49,7 +57,7 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
             "MATCH (node:LegalNode) "
             "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $limit) SCORE AS score "
             "RETURN node.id AS id, node.kind AS label, node.title AS title, "
-            "node.summary AS summary, node.source AS source, node.article AS article, "
+            "node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article, "
             "node.effective_date AS effective_date, node.date_label AS date_label, score "
             "ORDER BY score DESC, id",
             {"embedding": vector, "limit": candidate_limit},
@@ -60,7 +68,7 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
             "MATCH (node:LegalNode) "
             "SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $limit) SCORE AS score "
             "RETURN node.id AS id, node.kind AS label, node.title AS title, "
-            "node.summary AS summary, node.source AS source, node.article AS article, "
+            "node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article, "
             "node.effective_date AS effective_date, node.date_label AS date_label, score ORDER BY score DESC, id",
             {"query": fulltext_query, "limit": candidate_limit},
         ).fetchall()
@@ -85,12 +93,35 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
         reciprocal_rank_score = (1 / (61 + vector_rank) if vector_rank is not None else 0) + (
             1 / (61 + fulltext_rank) if fulltext_rank is not None else 0
         )
-        searchable = " ".join(str(item.get(key, "")) for key in ("title", "summary", "article")).casefold()
+        searchable = " ".join(str(item.get(key, "")) for key in ("title", "summary", "article", "search_text")).casefold()
         query_tokens = TOKEN_PATTERN.findall(query.casefold())
         focused_phrases = [" ".join(pair) for pair in zip(query_tokens, query_tokens[1:]) if len(pair[0]) > 2 and len(pair[1]) > 2]
         phrase_match = any(phrase in searchable for phrase in focused_phrases)
         item["retrieval_score"] = reciprocal_rank_score + (0.03 if phrase_match else 0.0)
-    return sorted(fused.values(), key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
+        item["lexical_overlap_count"] = sum(1 for token in set(query_tokens) if len(token) > 3 and token in searchable)
+        item["lexical_match"] = item["lexical_overlap_count"] >= 2 or phrase_match
+    relevant = [item for item in fused.values()
+                if item["retrieval_score"] >= MIN_RELATED_TEXT_SCORE and item["lexical_match"]]
+    return sorted(relevant, key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
+
+
+def suggest_annex_iii_points(description: str, database: Path = DEFAULT_DATABASE, limit: int = 3) -> list[dict[str, Any]]:
+    """Return the closest concrete Annex III points using the local vector index."""
+    if not description.strip():
+        return []
+    vector = hashed_embedding(description)
+    with relate.connect(str(database), read_only=True) as connection:
+        rows = connection.execute(
+            "MATCH (node:LegalNode) "
+            "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score "
+            "WHERE node.kind = 'AnnexIIIPoint' "
+            "RETURN node.id AS id, node.kind AS label, node.point_code AS point_code, "
+            "node.title AS title, node.summary AS summary, node.search_text AS search_text, "
+            "node.article AS article, node.source AS source, score AS vector_score "
+            "ORDER BY vector_score DESC, point_code LIMIT $limit",
+            {"embedding": vector, "candidate_limit": 200, "limit": max(1, min(limit, 3))},
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:

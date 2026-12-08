@@ -80,7 +80,7 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
             properties["kind"] = node["label"]
             if node["id"] == "ai_act":
                 properties["graph_version"] = data.get("version", "unknown")
-            properties["embedding"] = hashed_embedding(" ".join((node["title"], node["summary"], node["article"])))
+            properties["embedding"] = hashed_embedding(" ".join((node["title"], node["summary"], node["article"], node.get("search_text", ""))))
             rendered = []
             for key, value in properties.items():
                 literal = cypher_literal(value)
@@ -103,7 +103,7 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
         )
         connection.execute(
             "CREATE FULLTEXT INDEX legal_node_text IF NOT EXISTS "
-            "FOR (n:LegalNode) ON EACH [n.title, n.summary] "
+            "FOR (n:LegalNode) ON EACH [n.title, n.summary, n.search_text] "
             "OPTIONS {indexConfig: {'fulltext.analyzer': 'standard-folding'}}"
         )
     return len(data["nodes"]), len(data["edges"])
