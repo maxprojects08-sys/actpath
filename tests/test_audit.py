@@ -6,8 +6,11 @@ import pytest
 
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
+from actpath.extraction import extract_with_optional_llm, suggest_from_description
 from actpath.retrieval import required_obligations, retrieve_legal_nodes, transparency_obligations
 from scripts.build_graph import create_database
+from actpath.storage import save_audit
+from actpath.what_if import compare_what_if
 
 
 @pytest.fixture
@@ -61,3 +64,38 @@ def test_possible_prohibited_practice_triggers_urgent_review(legal_database):
     result = run_audit(profile, legal_database)
     assert result.screening_status == "Urgent legal review recommended"
     assert "Potentially prohibited practice — Article 5" in result.risk_categories
+
+
+def test_local_extraction_suggests_but_does_not_decide():
+    suggestions = suggest_from_description("A chatbot for recruitment that generates text using GPT")
+    assert "employment" in suggestions["annex_iii_areas"]
+    assert suggestions["direct_human_interaction"] is True
+    assert suggestions["generates_synthetic_content"] is True
+    assert "only" in suggestions["review_note"]
+
+
+def test_llm_extraction_requires_explicit_opt_in(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    with pytest.raises(PermissionError):
+        extract_with_optional_llm("Private project text", user_opted_in=False, client=object())
+
+
+def test_what_if_reports_changed_obligations(legal_database):
+    profile = AuditProfile("Assistant", "A customer support assistant", "Answer customer questions")
+    before, after, delta = compare_what_if(
+        profile,
+        {"direct_human_interaction": True, "generates_synthetic_content": True},
+        legal_database,
+    )
+    assert not before.transparency_obligations
+    assert len(after.transparency_obligations) == 2
+    assert set(delta["added_obligations"]) == {"ai_interaction_notice", "synthetic_content_marking"}
+
+
+def test_saved_audits_use_separate_database_files(legal_database, tmp_path):
+    profile = AuditProfile("System A", "A public chatbot", "Support", direct_human_interaction=True)
+    result = run_audit(profile, legal_database)
+    first = save_audit(profile, result, tmp_path / "audits")
+    second = save_audit(profile, result, tmp_path / "audits")
+    assert first != second
+    assert first.exists() and second.exists()

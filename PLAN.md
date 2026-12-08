@@ -7,12 +7,12 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 0 — Project scaffold, instructions, dependencies, MIT license, CI, and Relate installation/smoke check.
 - [x] Phase 1 — Source-grounded EU AI Act graph data and deterministic graph builder.
 - [x] Phase 2 — Audit classification, vector retrieval, Cypher paths, and required tests.
-- [ ] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
+- [x] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
 - [ ] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [ ] Phase 5 — English README, Devpost draft, and two-minute demo script.
 
 ## Current status
-Phases 0-2 are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
+Phases 0-3 are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -22,6 +22,7 @@ Phases 0-2 are complete locally. The current Codex workspace is projectless, so 
 - Keep vector embeddings deterministic and local unless a later phase establishes a practical, documented provider. External paid LLM use remains optional and must never be needed for the demo.
 - Work locally and create one local commit per completed phase, following the user's latest instruction to leave GitHub alone for now.
 - Use a stable 96-dimensional signed feature-hash vector as a no-network lexical baseline. This is intentionally not represented as a semantic language model embedding; users should treat retrieval as discovery and verify the cited legal source.
+- Optional LLM extraction uses the OpenAI Responses API only after explicit in-app consent and only when an API key is configured; local keyword suggestions remain available without a key. Each saved audit goes into a separate ignored Relate file under `data/audits/`.
 - Use a repository-local generic Git identity (`ActPath <actpath@localhost>`) because the machine has no configured Git author; this avoids putting a personal email in commits.
 - The hackathon still requires a public repository with the `relate` topic. Defer that publication and all pushes until the user asks to resume GitHub work.
 
@@ -31,6 +32,7 @@ Phases 0-2 are complete locally. The current Codex workspace is projectless, so 
 | 0 | Complete locally | `python -m pytest -q`: 1 passed; Relate 1.5.0 installed | GitHub publication deferred by user request. |
 | 1 | Complete locally | Legal JSON validation and deterministic Relate graph build covered by tests | Official EUR-Lex consolidated text dated 27 July 2026 and Regulation (EU) 2026/1744 used for amended dates. |
 | 2 | Complete locally | `python -m pytest -q`: 8 passed | Annex III/Annex I screening, Article 50 duties, provider/deployer paths, vector and full-text retrieval. |
+| 3 | Complete locally | `python -m pytest -q`: 12 passed | Local extraction, consent-gated optional LLM, what-if comparisons, isolated audit stores. |
 
 ## Risks and follow-ups
 - Extend the legal graph as demo scope requires; this prototype does not enumerate every AI Act obligation or Annex III sector.

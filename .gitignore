@@ -9,4 +9,7 @@ htmlcov/
 !.env.example
 audits/*.rl
 audits/*.rl-*
+/data/audits/
+*.rl
+*.rl-*
 *.log
