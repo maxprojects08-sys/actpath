@@ -1,0 +1,301 @@
+"""ActPath: cited, graph-connected EU AI Act screening demo."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import streamlit as st
+
+from actpath.audit import run_audit
+from actpath.audit_types import AuditProfile
+from actpath.extraction import extract_with_optional_llm, suggest_from_description
+from actpath.storage import save_audit
+from actpath.what_if import compare_what_if
+from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database
+
+st.set_page_config(page_title="ActPath | EU AI Act screening", page_icon="⚖️", layout="wide")
+
+AREAS = {
+    "biometrics": "Biometrics (identification, categorisation, emotion recognition)",
+    "critical_infrastructure": "Critical infrastructure",
+    "education": "Education and vocational training",
+    "employment": "Employment, worker management, recruitment",
+    "essential_services": "Essential services, creditworthiness, insurance",
+    "law_enforcement": "Law enforcement",
+    "migration": "Migration, asylum, border management",
+    "justice": "Justice and democratic processes",
+}
+PROHIBITIONS = {
+    "manipulation_or_deception": "Manipulation or deception",
+    "exploitation_of_vulnerability": "Exploiting vulnerabilities",
+    "social_scoring": "Social scoring",
+    "untargeted_facial_scraping": "Untargeted facial-image scraping",
+    "emotion_workplace_or_school": "Emotion recognition at work or school",
+    "sensitive_biometric_inference": "Sensitive-trait biometric inference",
+    "real_time_remote_biometric": "Real-time remote biometric identification",
+    "predictive_crime_risk": "Individual crime-risk prediction from profiling",
+}
+
+DEMOS = {
+    "Recruitment screening": {
+        "system_name": "CandidateMatch",
+        "description": "A recruitment tool ranks job applicants and recommends interview shortlists to HR staff.",
+        "purpose": "Support recruitment and selection of job applicants.",
+        "role": "provider",
+        "annex_iii_areas": ["employment"],
+        "annex_i_product": False,
+        "possible_prohibited_practices": [],
+        "direct_human_interaction": False,
+        "generates_synthetic_content": False,
+        "emotion_recognition": False,
+        "biometric_categorisation": False,
+        "public_interest_text": False,
+        "uses_gpai_model": False,
+        "gpai_systemic_risk": False,
+    },
+    "Customer support chatbot": {
+        "system_name": "HelpDesk AI",
+        "description": "A public-facing support chatbot answers customer questions and drafts text responses.",
+        "purpose": "Provide customer support and generate conversational text.",
+        "role": "provider",
+        "annex_iii_areas": [],
+        "annex_i_product": False,
+        "possible_prohibited_practices": [],
+        "direct_human_interaction": True,
+        "generates_synthetic_content": True,
+        "emotion_recognition": False,
+        "biometric_categorisation": False,
+        "public_interest_text": False,
+        "uses_gpai_model": True,
+        "gpai_systemic_risk": False,
+    },
+    "Biometric policing scenario": {
+        "system_name": "Public Space Identifier",
+        "description": "A law-enforcement authority considers identifying people in real time using remote biometrics in a publicly accessible space.",
+        "purpose": "Support a law-enforcement identification operation.",
+        "role": "deployer",
+        "annex_iii_areas": ["law_enforcement", "biometrics"],
+        "annex_i_product": False,
+        "possible_prohibited_practices": ["real_time_remote_biometric"],
+        "direct_human_interaction": False,
+        "generates_synthetic_content": False,
+        "emotion_recognition": False,
+        "biometric_categorisation": True,
+        "public_interest_text": False,
+        "uses_gpai_model": False,
+        "gpai_systemic_risk": False,
+    },
+}
+
+
+def load_demo(name: str) -> None:
+    for key, value in DEMOS[name].items():
+        if key == "description":
+            st.session_state["intake_description"] = value
+        else:
+            st.session_state[f"form_{key}"] = value
+
+
+def show_evidence(items: list[dict], title: str) -> None:
+    if not items:
+        return
+    st.subheader(title)
+    for item in items:
+        with st.expander(f"{item.get('title', 'Legal source')} · {item.get('article', '')}"):
+            st.write(item.get("summary", ""))
+            if item.get("applies_from") or item.get("effective_date"):
+                st.caption(f"Applies from: {item.get('applies_from') or item.get('effective_date')}")
+            if item.get("source"):
+                match = re.search(r"https?://\S+", item["source"])
+                if match:
+                    st.markdown(f"[Open official source]({match.group(0)})")
+                else:
+                    st.write(item["source"])
+            if item.get("score") is not None:
+                st.caption(f"Local retrieval score: {item['score']:.3f}. Use this for discovery, then read the source text.")
+
+
+@st.cache_resource(show_spinner="Building the local legal graph…")
+def ensure_legal_database() -> str:
+    if not DEFAULT_DATABASE.exists():
+        create_database(DEFAULT_SOURCE, DEFAULT_DATABASE)
+    return str(DEFAULT_DATABASE)
+
+
+st.markdown(
+    """
+    <style>
+    .block-container {max-width: 1180px; padding-top: 2rem;}
+    [data-testid="stMetric"] {background: #f3f5f9; padding: 1rem; border-radius: 12px;}
+    .hero {padding: 1.5rem 1.7rem; border-radius: 18px; background: linear-gradient(120deg,#102548,#295c78); color: white; margin-bottom: 1rem;}
+    .hero p {color: #e3edf8; margin-bottom: 0;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown("<div class='hero'><h1>⚖️ ActPath</h1><p>Trace an AI use case to risk categories, duties, dates, and official EU sources.</p></div>", unsafe_allow_html=True)
+st.info("Screening prototype for legal information, not legal advice. A result depends on the facts supplied and must be checked by a qualified reviewer.")
+
+with st.sidebar:
+    st.header("About this demo")
+    st.write("A deterministic screening layer connected to a local Relate graph. It works without an API key or internet connection after setup.")
+    st.caption("Legal graph source: EU AI Act consolidated text as of 27 July 2026.")
+    st.markdown("[Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng)")
+    st.markdown("[Digital Omnibus on AI — Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)")
+
+st.header("1 · Describe the AI system")
+demo_name = st.selectbox("Load a demo scenario", ["Choose a demo…", *DEMOS.keys()])
+if st.button("Load scenario", disabled=demo_name == "Choose a demo…"):
+    load_demo(demo_name)
+    st.rerun()
+
+description = st.text_area(
+    "System description",
+    key="intake_description",
+    height=110,
+    placeholder="Describe what the AI does, who uses it, who is affected, and where it is deployed.",
+)
+extract_col, llm_col = st.columns(2)
+with extract_col:
+    if st.button("Suggest fields locally", use_container_width=True, disabled=not description.strip()):
+        suggestions = suggest_from_description(description)
+        for key, value in suggestions.items():
+            if key != "review_note":
+                st.session_state[f"form_{key}"] = value
+        st.session_state["local_suggestion_note"] = suggestions["review_note"]
+        st.rerun()
+with llm_col:
+    llm_opt_in = st.checkbox("I consent to send this description to OpenAI for extraction suggestions", key="llm_opt_in")
+    if st.button("Suggest fields with optional LLM", use_container_width=True, disabled=not description.strip() or not llm_opt_in):
+        try:
+            suggestions = extract_with_optional_llm(description, user_opted_in=llm_opt_in)
+            for key, value in suggestions.items():
+                st.session_state[f"form_{key}"] = value
+            st.session_state["llm_suggestion_note"] = "LLM suggestions loaded. Review every field before screening."
+            st.rerun()
+        except Exception as error:
+            st.error(str(error))
+
+if st.session_state.get("local_suggestion_note"):
+    st.caption(st.session_state.pop("local_suggestion_note"))
+if st.session_state.get("llm_suggestion_note"):
+    st.caption(st.session_state.pop("llm_suggestion_note"))
+
+st.header("2 · Confirm the facts")
+with st.form("screening_form"):
+    left, right = st.columns(2)
+    with left:
+        st.text_input("System name", key="form_system_name")
+        st.text_input("Intended purpose", key="form_purpose", placeholder="One sentence about the intended use")
+        st.selectbox("Your role", ["provider", "deployer"], key="form_role", format_func=lambda value: value.title())
+        st.multiselect(
+            "Potential Annex III use areas",
+            options=list(AREAS),
+            format_func=lambda value: AREAS[value],
+            key="form_annex_iii_areas",
+        )
+        st.checkbox("Safety component/product covered by Annex I", key="form_annex_i_product")
+        st.multiselect(
+            "Possible Article 5 prohibited practices — select only if potentially applicable",
+            options=list(PROHIBITIONS),
+            format_func=lambda value: PROHIBITIONS[value],
+            key="form_possible_prohibited_practices",
+        )
+    with right:
+        st.caption("Select every fact that may apply. These are screening prompts, not legal conclusions.")
+        st.checkbox("People interact directly with the AI", key="form_direct_human_interaction")
+        st.checkbox("System generates synthetic audio, image, video, or text", key="form_generates_synthetic_content")
+        st.checkbox("System performs emotion recognition", key="form_emotion_recognition")
+        st.checkbox("System performs biometric categorisation", key="form_biometric_categorisation")
+        st.checkbox("AI-generated text is published to inform the public on matters of public interest", key="form_public_interest_text")
+        st.checkbox("The system uses a general-purpose AI model", key="form_uses_gpai_model")
+        st.checkbox("The model may be classified as presenting systemic risk", key="form_gpai_systemic_risk")
+    save_locally = st.checkbox("Save a separate local audit file on this computer", value=False, key="save_audit_locally")
+    submitted = st.form_submit_button("Run graph-connected screening", type="primary", use_container_width=True)
+
+if submitted:
+    profile = AuditProfile(
+        system_name=st.session_state.get("form_system_name", ""),
+        system_description=description,
+        intended_purpose=st.session_state.get("form_purpose", ""),
+        annex_iii_areas=tuple(st.session_state.get("form_annex_iii_areas", [])),
+        annex_i_product=st.session_state.get("form_annex_i_product", False),
+        possible_prohibited_practices=tuple(st.session_state.get("form_possible_prohibited_practices", [])),
+        direct_human_interaction=st.session_state.get("form_direct_human_interaction", False),
+        generates_synthetic_content=st.session_state.get("form_generates_synthetic_content", False),
+        emotion_recognition=st.session_state.get("form_emotion_recognition", False),
+        biometric_categorisation=st.session_state.get("form_biometric_categorisation", False),
+        public_interest_text=st.session_state.get("form_public_interest_text", False),
+        uses_gpai_model=st.session_state.get("form_uses_gpai_model", False),
+        gpai_systemic_risk=st.session_state.get("form_gpai_systemic_risk", False),
+        role=st.session_state.get("form_role", "provider"),
+    )
+    if not profile.system_description.strip() or not profile.intended_purpose.strip():
+        st.error("Add a system description and intended purpose before running the screening.")
+    else:
+        ensure_legal_database()
+        result = run_audit(profile)
+        st.session_state["last_profile"] = profile
+        st.session_state["last_result"] = result
+        if save_locally:
+            path = save_audit(profile, result)
+            st.session_state["last_saved_path"] = str(path)
+
+if "last_result" in st.session_state:
+    profile = st.session_state["last_profile"]
+    result = st.session_state["last_result"]
+    st.header("3 · Screening result")
+    st.subheader(result.screening_status)
+    metric_col1, metric_col2, metric_col3 = st.columns(3)
+    metric_col1.metric("Risk categories", len(result.risk_categories))
+    metric_col2.metric("Graph-linked duties", len(result.obligations) + len(result.transparency_obligations))
+    metric_col3.metric("Related legal sources", len(result.related_sources))
+    for category in result.risk_categories:
+        st.markdown(f"- **{category}**")
+    for finding in result.findings:
+        st.warning(finding)
+    if result.obligations:
+        show_evidence(result.obligations, "Obligations reached through graph paths")
+    if result.transparency_obligations:
+        show_evidence(result.transparency_obligations, "Article 50 transparency duties")
+    show_evidence(result.related_sources, "Related legal text found by local retrieval")
+    with st.expander("Assumptions and limitations"):
+        for assumption in result.assumptions:
+            st.write(f"- {assumption}")
+        st.write(result.legal_notice)
+        st.write("The prototype covers selected categories and duties. It is not a full legal conformity assessment.")
+    if st.session_state.get("last_saved_path"):
+        st.success(f"Saved locally as a separate audit database: {st.session_state['last_saved_path']}")
+
+    st.header("4 · What if the facts change?")
+    with st.form("what_if_form"):
+        change_col1, change_col2 = st.columns(2)
+        with change_col1:
+            add_employment = st.checkbox("In the alternative scenario, also use this for recruitment or worker management")
+            add_interaction = st.checkbox("In the alternative scenario, people interact directly with the system")
+        with change_col2:
+            add_content = st.checkbox("In the alternative scenario, it generates synthetic content")
+            add_annex_i = st.checkbox("In the alternative scenario, it is part of an Annex I regulated product")
+        compare = st.form_submit_button("Compare scenarios")
+    if compare:
+        changes = {
+            "annex_iii_areas": tuple(sorted(set(profile.annex_iii_areas) | ({"employment"} if add_employment else set()))),
+            "direct_human_interaction": profile.direct_human_interaction or add_interaction,
+            "generates_synthetic_content": profile.generates_synthetic_content or add_content,
+            "annex_i_product": profile.annex_i_product or add_annex_i,
+        }
+        ensure_legal_database()
+        before, after, delta = compare_what_if(profile, changes, DEFAULT_DATABASE)
+        st.write("Added obligations:", ", ".join(delta["added_obligations"]) or "None")
+        st.write("Removed obligations:", ", ".join(delta["removed_obligations"]) or "None")
+        st.write("Added risk categories:", ", ".join(delta["added_risk_categories"]) or "None")
+        with st.expander("Alternative scenario details"):
+            for category in after.risk_categories:
+                st.write(f"- {category}")
+            show_evidence(after.obligations, "Alternative graph-linked duties")
+            show_evidence(after.transparency_obligations, "Alternative transparency duties")
+
+st.divider()
+st.caption("ActPath · Built with Relate · EU AI Act legal-information prototype · Verify all results against the cited official text.")

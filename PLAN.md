@@ -8,11 +8,11 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 1 — Source-grounded EU AI Act graph data and deterministic graph builder.
 - [x] Phase 2 — Audit classification, vector retrieval, Cypher paths, and required tests.
 - [x] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
-- [ ] Phase 4 — Streamlit interface, graph paths, and three demo cases.
+- [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [ ] Phase 5 — English README, Devpost draft, and two-minute demo script.
 
 ## Current status
-Phases 0-3 are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
+Phases 0-4 are complete locally. The current Codex workspace is projectless, so the project lives in the `actpath/` subdirectory.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -33,6 +33,7 @@ Phases 0-3 are complete locally. The current Codex workspace is projectless, so 
 | 1 | Complete locally | Legal JSON validation and deterministic Relate graph build covered by tests | Official EUR-Lex consolidated text dated 27 July 2026 and Regulation (EU) 2026/1744 used for amended dates. |
 | 2 | Complete locally | `python -m pytest -q`: 8 passed | Annex III/Annex I screening, Article 50 duties, provider/deployer paths, vector and full-text retrieval. |
 | 3 | Complete locally | `python -m pytest -q`: 12 passed | Local extraction, consent-gated optional LLM, what-if comparisons, isolated audit stores. |
+| 4 | Complete locally | `python -m pytest -q`: 13 passed; Streamlit AppTest loaded demo and produced result | Streamlit UI includes three scenarios, cited paths, local/optional extraction, and what-if flow. |
 
 ## Risks and follow-ups
 - Extend the legal graph as demo scope requires; this prototype does not enumerate every AI Act obligation or Annex III sector.
