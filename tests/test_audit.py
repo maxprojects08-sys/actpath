@@ -335,8 +335,8 @@ def test_third_party_gpai_model_has_information_note_not_article_53_duty(legal_d
 
 def test_local_extraction_suggests_but_does_not_decide():
     suggestions = suggest_from_description("A chatbot for recruitment that generates text using GPT")
-    assert "employment" in suggestions["annex_iii_areas"]
     assert "4(a)" in suggestions["annex_iii_points"]
+    assert "annex_iii_areas" not in suggestions
     assert suggestions["direct_human_interaction"] is True
     assert suggestions["generates_synthetic_content"] is True
     assert "only" in suggestions["review_note"]
@@ -345,6 +345,36 @@ def test_local_extraction_suggests_but_does_not_decide():
     gpai_roles = suggest_from_description("We provide a GPAI model; our system also integrates a third-party GPAI model")
     assert gpai_roles["provides_gpai_model"] is True
     assert gpai_roles["uses_third_party_gpai_model"] is True
+
+
+def test_llm_schema_only_suggests_annex_iii_points(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    captured = {}
+
+    class FakeResponses:
+        def create(self, **kwargs):
+            captured.update(kwargs)
+            output = {
+                "annex_iii_points": ["4(a)"], "annex_i_product": False,
+                "possible_prohibited_practices": [], "direct_human_interaction": False,
+                "generates_synthetic_content": False, "emotion_recognition": False,
+                "biometric_categorisation": False, "public_interest_text": False,
+                "uses_gpai_model": False, "provides_gpai_model": False,
+                "uses_third_party_gpai_model": False,
+            }
+            return SimpleNamespace(output_text=json.dumps(output))
+
+    class FakeClient:
+        responses = FakeResponses()
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    suggestions = extract_with_optional_llm("Recruitment ranking", user_opted_in=True, client=FakeClient())
+    schema = captured["text"]["format"]["schema"]
+    assert "annex_iii_areas" not in schema["properties"]
+    assert schema["properties"]["annex_iii_points"]["items"]["enum"]
+    assert suggestions["annex_iii_points"] == ["4(a)"]
 
 
 @pytest.mark.parametrize("point_code", ["1(a)", "2", "3(a)", "4(a)", "5(b)", "6(a)", "7(a)", "8(b)"])

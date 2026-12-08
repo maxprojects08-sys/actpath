@@ -8,18 +8,6 @@ import re
 from typing import Any
 
 
-AREA_KEYWORDS = {
-    "biometrics": ("biometric", "face recognition", "facial recognition"),
-    "critical_infrastructure": ("critical infrastructure", "energy grid", "water supply"),
-    "education": ("education", "school", "university", "exam scoring"),
-    "employment": ("employment", "recruitment", "hiring", "job applicant", "worker"),
-    "essential_services": ("essential service", "creditworthiness", "credit score", "insurance eligibility"),
-    "law_enforcement": ("law enforcement", "police", "crime prediction"),
-    "migration": ("migration", "asylum", "border control"),
-    "justice": ("judge", "court", "judicial", "legal research for a court"),
-    "democratic_processes": ("election", "voting", "political campaign"),
-}
-
 POINT_KEYWORDS = {
     "1(a)": ("remote biometric identification", "real-time facial identification", "identify a person from biometric data"),
     "1(b)": ("biometric categorisation", "infer sensitive traits from biometric data"),
@@ -63,11 +51,9 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     """Suggest form values from local keywords; never classify from text alone."""
     text = re.sub(r"\s+", " ", description.casefold()).strip()
     contains = lambda terms: any(term in text for term in terms)
-    areas = [area for area, terms in AREA_KEYWORDS.items() if contains(terms)]
     points = [point for point, terms in POINT_KEYWORDS.items() if contains(terms)]
     prohibitions = [code for code, terms in PROHIBITION_KEYWORDS.items() if contains(terms)]
     return {
-        "annex_iii_areas": areas,
         "annex_iii_points": points,
         "annex_i_product": contains(("safety component", "medical device", "toy safety", "vehicle type approval")),
         "possible_prohibited_practices": prohibitions,
@@ -99,7 +85,6 @@ def extract_with_optional_llm(description: str, *, user_opted_in: bool, client: 
     schema = {
         "type": "object",
         "properties": {
-            "annex_iii_areas": {"type": "array", "items": {"type": "string", "enum": list(AREA_KEYWORDS)}},
             "annex_iii_points": {"type": "array", "items": {"type": "string", "enum": list(POINT_KEYWORDS)}},
             "annex_i_product": {"type": "boolean"},
             "possible_prohibited_practices": {"type": "array", "items": {"type": "string", "enum": list(PROHIBITION_KEYWORDS)}},
@@ -113,7 +98,7 @@ def extract_with_optional_llm(description: str, *, user_opted_in: bool, client: 
             "uses_third_party_gpai_model": {"type": "boolean"},
         },
         "required": [
-            "annex_iii_areas", "annex_iii_points", "annex_i_product", "possible_prohibited_practices",
+            "annex_iii_points", "annex_i_product", "possible_prohibited_practices",
             "direct_human_interaction", "generates_synthetic_content", "emotion_recognition",
             "biometric_categorisation", "public_interest_text", "uses_gpai_model", "provides_gpai_model",
             "uses_third_party_gpai_model",
