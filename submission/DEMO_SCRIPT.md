@@ -1,31 +1,37 @@
-# ActPath — demo script (under two minutes)
+# ActPath — demo script
 
-**Target runtime: 1:55.** Show the app screen and narrate; keep each prepared graph question ready to select.
+**Target runtime: 1:55.** Keep the recruitment, chatbot, exception, Digital Omnibus, prohibited-practice, and Cypher examples prepared before recording.
 
-## 0:00–0:10 · Open with the graph
+## 0:00–0:10 · Verdict and graph
 
-“ActPath turns an AI use case into a path through EU AI Act evidence. Each conclusion shows the legal nodes, relationships, article, date, and the Cypher that returned it.”
+“ActPath turns an AI use case into a visible path through the EU AI Act. The colored verdict gives a quick screen; the graph shows the nodes, legal relationships, and source behind it.”
 
-## 0:10–0:38 · Recruitment and duties
+## 0:10–0:27 · Recruitment
 
-Load **Recruitment screening** and run it. Open the employment result path. Point to Annex III point 4(a), recruitment and selection, then the path to the high-risk category, the deployer role, Article 26, and the application date. Open **Query** briefly.
+Load **Recruitment screening** and run it. Point to the orange **HIGH-RISK** verdict and Annex III point 4(a). Open the evidence graph and the collapsed deployer duty for Article 26. Briefly show the application date and the path’s **Query**.
 
-“The result comes from Relate traversing the legal graph, so we can inspect why it reached this conclusion.”
+“This conclusion follows the hiring point through the risk category to the deployer’s duties, article, and date.”
 
-## 0:38–1:05 · Article 6(3) what-if
+## 0:27–0:48 · Article 6(3) what-if
 
-Open **What if the facts change?** Change the alternative use to “Check whether an application file is complete; a human decides every recruitment outcome.” Select no significant risk, the narrow procedural task, and that the system does not profile natural persons. Compare and show the before and after paths side by side. The high-risk path passes through the Article 6(3) exception. Select profiling and compare once more to show `OVERRIDES` restoring the high-risk result.
+Open **What if the facts change?** Enter: “The system only checks whether an application file is complete; a human makes every recruitment decision.” Select no significant risk and **Narrow procedural task**, then compare. Show the green **NOT HIGH-RISK** result and the Article 6(4)/49(2) follow-up. Briefly select profiling to show `OVERRIDES` restoring high-risk status.
 
-“A narrow procedural task with no material influence can meet the exception conditions. Profiling of natural persons overrides that exception.”
+“A qualifying limited task can change the path. Profiling of natural persons overrides this exception.”
 
-## 1:05–1:23 · Chatbot transparency
+## 0:48–1:05 · Digital Omnibus impact
 
-Open **Explore the graph** and run **What transparency duties apply to a public chatbot?** Show the Article 50 path for direct interaction and generated content.
+Show the date-impact path and point to the original and current dates: Annex III high-risk obligations moved from **2 August 2026** to **2 December 2027** under Regulation (EU) 2026/1744.
 
-## 1:23–1:45 · Prohibited practice
+## 1:05–1:20 · Chatbot and prohibited use
 
-Run **How does a potential social-scoring practice connect to Article 5?** Show Article 5(1)(c) and its application-date node.
+Load **Customer support chatbot**. Point to yellow **TRANSPARENCY**, Article 50, and the note that the third-party GPAI model provider supplies information under Article 53(1)(b). Then load **School exam emotion monitoring** and point to red **PROHIBITED**, Article 5(1)(f).
 
-## 1:45–1:55 · Close
+## 1:20–1:50 · Cypher console
 
-“ActPath makes each screening path reproducible and reviewable. Relate is the graph engine that connects the facts to the law.”
+Open **Explore the graph**. Load **Deployer obligations for hiring (Annex III 4(a))** and run the query. Show the result graph/table and schema counts, then highlight that the console is read-only.
+
+“We can inspect and rerun the Cypher that connects the use case to its legal evidence.”
+
+## 1:50–1:55 · Close
+
+“ActPath makes legal screening traceable. Relate connects the evidence.”
