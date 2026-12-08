@@ -13,9 +13,12 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven.
 - [x] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
 - [x] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
+- [ ] Phase 9 — Correct legal role assignments, Annex III point selection, Article 6(3) consequences, minimum-risk duties, and verify the full graph against the consolidated Act.
+- [ ] Phase 10 — Query the persistent Relate graph directly, save and re-evaluate audit graphs, explain Omnibus date changes, harden the read-only Cypher explorer, and improve point suggestions.
+- [ ] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–8 are complete locally. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
+Phases 0–8 are complete locally. Phase 9 is in progress; point 1 is complete. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -32,6 +35,9 @@ Phases 0–8 are complete locally. The project lives in `C:\Users\Usuario\Downlo
 - Expand the canonical JSON into explicitly typed legal nodes; keep source citations on every node and model `ApplicationDate`, `Article`, and `Role` as nodes for explainable paths.
 - Use Streamlit's built-in `st.graphviz_chart` with the small `graphviz` Python wrapper pinned; this wrapper is required by Streamlit to render DOT strings and is not a separate charting framework.
 - The Relate command-line executable is separately signed and versioned from the Python `relate-db` package; the read-only MCP smoke check expects only `get_schema` and `read_cypher`.
+- Treat Articles 9–15 as high-risk system requirements that the provider must ensure under Article 16. Never bind those obligations directly to the deployer role.
+- Represent each requested provider and deployer obligation as a distinct legal graph node with its own article citation and a role-binding edge. Article 27(1) is limited to the deployer classes and Annex III points stated in the provision; Article 86(1) is limited to affected persons and qualifying decisions.
+- Preserve application-date nodes on high-risk duties so consolidated dates have a single graph source and can be verified against the official text.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -50,6 +56,7 @@ Phases 0–8 are complete locally. The project lives in `C:\Users\Usuario\Downlo
 | Phase 7 / points 8-9 | Complete locally | Clean Python 3.11.9 venv; pinned Streamlit 1.68.0; `python -m pytest -q`: 20 passed | Fixed all runtime and test dependencies from the clean install, simplified the AppTest to avoid widget-array access, pinned optional OpenAI SDK 2.54.0, and confirmed `gpt-6.2-sol` in current OpenAI model documentation. |
 | Phase 6 follow-up / graph path coverage | Complete locally | `python -m pytest -q`: 21 passed; legal source now has 106 nodes and 240 relationships | All conclusion paths, including GPAI duties, start at selected audit facts. Split Articles 51-55 into explicit nodes and corrected the 2 August 2025 GPAI application date as distinct from the 2 August 2027 transition deadline. |
 | Phase 8 | Complete locally | `python -m pytest -q`: 21 passed; three Playwright PNGs generated | README now explains Relate, MCP, indexes, model/provider, AI tools, and legal notice. The Devpost draft and 1:55 script cover recruitment, the Article 6(3) what-if, chatbot, and prohibited-practice flows. |
+| Phase 9 / point 1 | Complete locally; point 2 will finish Annex III point-specific triggers for Articles 27 and 86 | `.venv311\\Scripts\\python.exe -m pytest -q`: 22 passed | Removed the deployer binding from provider system requirements in Articles 9–15. Added individual provider duties under Articles 17–20, 43, 47–49, 72 and 73, and individual deployer duties under Article 26(1), (2), (4), (5), (6), (7), (11), Article 27(1) and Article 86(1). Added role and applicability inputs, and a graph-source test that rejects deployer bindings to Articles 9–15. Article 27 point 5(b)/(c) and point 2 exclusions are being completed with the point-level form in point 2. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

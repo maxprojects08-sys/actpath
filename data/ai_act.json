@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase6-graph-v3",
+  "version": "2026-12-08-phase9-graph-v1",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -11,8 +11,8 @@
       "id": "accuracy_robustness_cybersecurity",
       "label": "Obligation",
       "title": "Accuracy, robustness and cybersecurity",
-      "summary": "High-risk AI systems must achieve appropriate levels of accuracy, robustness and cybersecurity and perform consistently throughout their lifecycle.",
-      "source": "Regulation (EU) 2024/1689, Article 15; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "summary": "Meet applicable accuracy, robustness and cybersecurity requirements throughout the lifecycle.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 15",
       "effective_date": "2027-12-02",
       "needs_review": false
@@ -42,7 +42,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 1(a)",
       "summary": "Remote biometric identification systems",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 1(a)",
       "needs_review": false,
       "point_code": "1(a)",
@@ -53,7 +53,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 1(b)",
       "summary": "Remote biometric identification systems intended for post-remote biometric identification",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 1(b)",
       "needs_review": false,
       "point_code": "1(b)",
@@ -64,7 +64,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 1(c)",
       "summary": "Biometric categorisation systems based on sensitive or protected characteristics or inferred characteristics",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 1(c)",
       "needs_review": false,
       "point_code": "1(c)",
@@ -75,7 +75,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 2",
       "summary": "Safety components in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 2",
       "needs_review": false,
       "point_code": "2",
@@ -86,7 +86,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 3(a)",
       "summary": "Determine access or admission or assign persons to education and vocational training institutions",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 3(a)",
       "needs_review": false,
       "point_code": "3(a)",
@@ -97,7 +97,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 3(b)",
       "summary": "Evaluate learning outcomes, including outcomes used to steer learning",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 3(b)",
       "needs_review": false,
       "point_code": "3(b)",
@@ -108,7 +108,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 3(c)",
       "summary": "Assess the appropriate level of education for an individual or materially influence access to education",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 3(c)",
       "needs_review": false,
       "point_code": "3(c)",
@@ -119,7 +119,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 3(d)",
       "summary": "Monitor and detect prohibited student behaviour during tests",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 3(d)",
       "needs_review": false,
       "point_code": "3(d)",
@@ -130,7 +130,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 4(a)",
       "summary": "Recruitment or selection, including targeted job advertisements, filtering applications and evaluating candidates",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 4(a)",
       "needs_review": false,
       "point_code": "4(a)",
@@ -141,7 +141,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 4(b)",
       "summary": "Make decisions affecting terms of work-related relationships, promotion or termination; allocate tasks based on individual behaviour or personal traits; or monitor and evaluate performance",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 4(b)",
       "needs_review": false,
       "point_code": "4(b)",
@@ -152,7 +152,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 5(a)",
       "summary": "Evaluate eligibility for essential public assistance benefits and services, including decisions to grant, reduce, revoke or reclaim them",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 5(a)",
       "needs_review": false,
       "point_code": "5(a)",
@@ -163,7 +163,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 5(b)",
       "summary": "Evaluate creditworthiness or establish a credit score, except systems used for detecting financial fraud",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 5(b)",
       "needs_review": false,
       "point_code": "5(b)",
@@ -174,7 +174,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 5(c)",
       "summary": "Evaluate risk and pricing for natural persons in life and health insurance",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 5(c)",
       "needs_review": false,
       "point_code": "5(c)",
@@ -185,7 +185,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 5(d)",
       "summary": "Evaluate and classify emergency calls, dispatch or prioritise emergency response, including police, fire, medical aid and patient triage",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 5(d)",
       "needs_review": false,
       "point_code": "5(d)",
@@ -196,7 +196,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 6(a)",
       "summary": "Assess a natural person's risk of becoming a victim of criminal offences",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 6(a)",
       "needs_review": false,
       "point_code": "6(a)",
@@ -207,7 +207,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 6(b)",
       "summary": "Polygraphs or similar tools",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 6(b)",
       "needs_review": false,
       "point_code": "6(b)",
@@ -218,7 +218,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 6(c)",
       "summary": "Evaluate the reliability of evidence during investigation or prosecution of criminal offences",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 6(c)",
       "needs_review": false,
       "point_code": "6(c)",
@@ -229,7 +229,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 6(d)",
       "summary": "Assess the risk of a natural person offending or re-offending, including profiling, subject to statutory limits",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 6(d)",
       "needs_review": false,
       "point_code": "6(d)",
@@ -240,7 +240,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 6(e)",
       "summary": "Profile natural persons in the detection, investigation or prosecution of criminal offences",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 6(e)",
       "needs_review": false,
       "point_code": "6(e)",
@@ -251,7 +251,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 7(a)",
       "summary": "Polygraphs or similar tools",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 7(a)",
       "needs_review": false,
       "point_code": "7(a)",
@@ -262,7 +262,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 7(b)",
       "summary": "Assess risks posed by a person entering or present in a Member State, including security, irregular migration or health risks",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 7(b)",
       "needs_review": false,
       "point_code": "7(b)",
@@ -273,7 +273,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 7(c)",
       "summary": "Assist examination of asylum, visa or residence applications and related complaints, including assessing evidence reliability",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 7(c)",
       "needs_review": false,
       "point_code": "7(c)",
@@ -284,7 +284,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 7(d)",
       "summary": "Detect, recognise or identify natural persons in migration, asylum or border control, except verification of travel documents",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 7(d)",
       "needs_review": false,
       "point_code": "7(d)",
@@ -295,7 +295,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 8(a)",
       "summary": "Assist a judicial authority in researching and interpreting facts or law and applying the law to a concrete set of facts",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 8(a)",
       "needs_review": false,
       "point_code": "8(a)",
@@ -306,7 +306,7 @@
       "label": "AnnexIIIPoint",
       "title": "Annex III point 8(b)",
       "summary": "Influence the outcome of an election or referendum or people's voting behaviour, excluding outputs to which people are not directly exposed",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III, point 8(b)",
       "needs_review": false,
       "point_code": "8(b)",
@@ -317,7 +317,7 @@
       "label": "AnnexIIIArea",
       "title": "Biometrics",
       "summary": "Annex III area biometrics: Biometrics.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -326,7 +326,7 @@
       "label": "AnnexIIIArea",
       "title": "Critical infrastructure",
       "summary": "Annex III area critical_infrastructure: Critical infrastructure.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -335,7 +335,7 @@
       "label": "AnnexIIIArea",
       "title": "Education and vocational training",
       "summary": "Annex III area education: Education and vocational training.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -344,7 +344,7 @@
       "label": "AnnexIIIArea",
       "title": "Employment, workers management and access to self-employment",
       "summary": "Annex III area employment: Employment, workers management and access to self-employment.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -353,7 +353,7 @@
       "label": "AnnexIIIArea",
       "title": "Access to and enjoyment of essential private and public services and benefits",
       "summary": "Annex III area essential_services: Access to and enjoyment of essential private and public services and benefits.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -362,7 +362,7 @@
       "label": "AnnexIIIArea",
       "title": "Administration of justice and democratic processes",
       "summary": "Annex III area justice: Administration of justice and democratic processes.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -371,7 +371,7 @@
       "label": "AnnexIIIArea",
       "title": "Law enforcement",
       "summary": "Annex III area law_enforcement: Law enforcement.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -380,7 +380,7 @@
       "label": "AnnexIIIArea",
       "title": "Migration, asylum and border control management",
       "summary": "Annex III area migration: Migration, asylum and border control management.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -399,7 +399,7 @@
       "label": "Article",
       "title": "Article 10",
       "summary": "Legal provisions in 10 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 10",
       "needs_review": false
     },
@@ -408,7 +408,7 @@
       "label": "Article",
       "title": "Article 11",
       "summary": "Legal provisions in 11 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 11",
       "needs_review": false
     },
@@ -417,7 +417,7 @@
       "label": "Article",
       "title": "Article 111",
       "summary": "Legal provisions in 111 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 111",
       "needs_review": false
     },
@@ -426,7 +426,7 @@
       "label": "Article",
       "title": "Article 113",
       "summary": "Legal provisions in 113 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113",
       "needs_review": false
     },
@@ -435,7 +435,7 @@
       "label": "Article",
       "title": "Article 12",
       "summary": "Legal provisions in 12 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 12",
       "needs_review": false
     },
@@ -444,7 +444,7 @@
       "label": "Article",
       "title": "Article 13",
       "summary": "Legal provisions in 13 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 13",
       "needs_review": false
     },
@@ -453,7 +453,7 @@
       "label": "Article",
       "title": "Article 14",
       "summary": "Legal provisions in 14 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 14",
       "needs_review": false
     },
@@ -462,7 +462,7 @@
       "label": "Article",
       "title": "Article 15",
       "summary": "Legal provisions in 15 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 15",
       "needs_review": false
     },
@@ -471,8 +471,44 @@
       "label": "Article",
       "title": "Article 16",
       "summary": "Legal provisions in 16 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 16",
+      "needs_review": false
+    },
+    {
+      "id": "article_17",
+      "label": "Article",
+      "title": "Article 17",
+      "summary": "Legal provisions in 17 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 17",
+      "needs_review": false
+    },
+    {
+      "id": "article_18",
+      "label": "Article",
+      "title": "Article 18",
+      "summary": "Legal provisions in 18 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 18",
+      "needs_review": false
+    },
+    {
+      "id": "article_19",
+      "label": "Article",
+      "title": "Article 19",
+      "summary": "Legal provisions in 19 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 19",
+      "needs_review": false
+    },
+    {
+      "id": "article_20",
+      "label": "Article",
+      "title": "Article 20",
+      "summary": "Legal provisions in 20 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 20",
       "needs_review": false
     },
     {
@@ -480,8 +516,53 @@
       "label": "Article",
       "title": "Article 26",
       "summary": "Legal provisions in 26 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 26",
+      "needs_review": false
+    },
+    {
+      "id": "article_27",
+      "label": "Article",
+      "title": "Article 27",
+      "summary": "Legal provisions in 27 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 27",
+      "needs_review": false
+    },
+    {
+      "id": "article_4",
+      "label": "Article",
+      "title": "Article 4",
+      "summary": "Legal provisions in 4 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 4",
+      "needs_review": false
+    },
+    {
+      "id": "article_43",
+      "label": "Article",
+      "title": "Article 43",
+      "summary": "Legal provisions in 43 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 43",
+      "needs_review": false
+    },
+    {
+      "id": "article_47",
+      "label": "Article",
+      "title": "Article 47",
+      "summary": "Legal provisions in 47 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 47",
+      "needs_review": false
+    },
+    {
+      "id": "article_48",
+      "label": "Article",
+      "title": "Article 48",
+      "summary": "Legal provisions in 48 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 48",
       "needs_review": false
     },
     {
@@ -489,7 +570,7 @@
       "label": "Article",
       "title": "Article 49",
       "summary": "Legal provisions in 49 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 49",
       "needs_review": false
     },
@@ -498,7 +579,7 @@
       "label": "Article",
       "title": "Article 5",
       "summary": "Legal provisions in 5 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5",
       "needs_review": false
     },
@@ -507,7 +588,7 @@
       "label": "Article",
       "title": "Article 50",
       "summary": "Legal provisions in 50 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 50",
       "needs_review": false
     },
@@ -516,7 +597,7 @@
       "label": "Article",
       "title": "Article 51",
       "summary": "Legal provisions in 51 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 51",
       "needs_review": false
     },
@@ -525,7 +606,7 @@
       "label": "Article",
       "title": "Article 52",
       "summary": "Legal provisions in 52 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 52",
       "needs_review": false
     },
@@ -534,7 +615,7 @@
       "label": "Article",
       "title": "Article 53",
       "summary": "Legal provisions in 53 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 53",
       "needs_review": false
     },
@@ -543,7 +624,7 @@
       "label": "Article",
       "title": "Article 54",
       "summary": "Legal provisions in 54 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 54",
       "needs_review": false
     },
@@ -552,7 +633,7 @@
       "label": "Article",
       "title": "Article 55",
       "summary": "Legal provisions in 55 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 55",
       "needs_review": false
     },
@@ -561,7 +642,7 @@
       "label": "Article",
       "title": "Article 6",
       "summary": "Legal provisions in 6 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6",
       "needs_review": false
     },
@@ -570,8 +651,35 @@
       "label": "Exception",
       "title": "Article 6(3) Annex III exception",
       "summary": "An Annex III system is not high-risk only where it poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence decision-making, and performs at least one qualifying limited task. A system profiling natural persons is always high-risk.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)",
+      "needs_review": false
+    },
+    {
+      "id": "article_72",
+      "label": "Article",
+      "title": "Article 72",
+      "summary": "Legal provisions in 72 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 72",
+      "needs_review": false
+    },
+    {
+      "id": "article_73",
+      "label": "Article",
+      "title": "Article 73",
+      "summary": "Legal provisions in 73 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 73",
+      "needs_review": false
+    },
+    {
+      "id": "article_86",
+      "label": "Article",
+      "title": "Article 86",
+      "summary": "Legal provisions in 86 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 86",
       "needs_review": false
     },
     {
@@ -579,8 +687,17 @@
       "label": "Article",
       "title": "Article 9",
       "summary": "Legal provisions in 9 of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 9",
+      "needs_review": false
+    },
+    {
+      "id": "article_95",
+      "label": "Article",
+      "title": "Article 95",
+      "summary": "Legal provisions in 95 of the EU AI Act.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 95",
       "needs_review": false
     },
     {
@@ -588,7 +705,7 @@
       "label": "Article",
       "title": "Annex III",
       "summary": "Legal provisions in Annex III of the EU AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Annex III",
       "needs_review": false
     },
@@ -596,8 +713,8 @@
       "id": "data_governance",
       "label": "Obligation",
       "title": "Data and data governance",
-      "summary": "High-risk AI training, validation and testing data sets must meet relevant quality criteria, with appropriate data governance and management practices.",
-      "source": "Regulation (EU) 2024/1689, Article 10; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "summary": "Apply the required data and data-governance practices to training, validation and testing data.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 10",
       "effective_date": "2027-12-02",
       "needs_review": false
@@ -607,7 +724,7 @@
       "label": "ApplicationDate",
       "title": "Application of Annex I product high-risk rules",
       "summary": "Application of Annex I product high-risk rules.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2028-08-02",
@@ -618,7 +735,7 @@
       "label": "ApplicationDate",
       "title": "Application of Annex III high-risk obligations",
       "summary": "Application of Annex III high-risk obligations.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2027-12-02",
@@ -629,7 +746,7 @@
       "label": "ApplicationDate",
       "title": "Compliance deadline for pre-existing Article 50(2) systems",
       "summary": "Compliance deadline for pre-existing Article 50(2) systems.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2026-12-02",
@@ -640,7 +757,7 @@
       "label": "ApplicationDate",
       "title": "Application of Article 50",
       "summary": "Application of Article 50.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2026-08-02",
@@ -651,7 +768,7 @@
       "label": "ApplicationDate",
       "title": "Application of Article 5(1)(a)-(h)",
       "summary": "Application of Article 5(1)(a)-(h).",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2025-02-02",
@@ -662,7 +779,7 @@
       "label": "ApplicationDate",
       "title": "Application of Article 5(1)(ba) and (bb)",
       "summary": "Application of Article 5(1)(ba) and (bb).",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2026-12-02",
@@ -673,7 +790,7 @@
       "label": "ApplicationDate",
       "title": "Application of GPAI model provider obligations",
       "summary": "Application of GPAI model provider obligations.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2025-08-02",
@@ -684,7 +801,7 @@
       "label": "ApplicationDate",
       "title": "Compliance deadline for pre-existing GPAI models",
       "summary": "Compliance deadline for pre-existing GPAI models.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 113 and relevant provision",
       "needs_review": false,
       "effective_date": "2027-08-02",
@@ -701,14 +818,94 @@
       "needs_review": false
     },
     {
-      "id": "deployer_obligations",
+      "id": "deployer_affected_person_notice",
       "label": "Obligation",
-      "title": "Deployer obligations",
-      "summary": "Deployers of high-risk AI systems must use them according to instructions, assign competent human oversight, monitor operation and keep logs under their control, among other duties.",
-      "source": "Regulation (EU) 2024/1689, Article 26; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
-      "article": "Article 26",
-      "effective_date": "2027-12-02",
-      "needs_review": false
+      "title": "Deployer — Article 26(11)",
+      "summary": "Inform natural persons that they are subject to the use of a high-risk AI system where the provision applies.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(11)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_explanation_right",
+      "label": "Obligation",
+      "title": "Deployer — Article 86(1)",
+      "summary": "Provide an affected person with a clear and meaningful explanation when an Annex III high-risk system output supports an adverse decision with legal or similarly significant effects, subject to the statutory scope and exceptions.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 86(1)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_fundamental_rights_assessment",
+      "label": "Obligation",
+      "title": "Deployer — Article 27(1)",
+      "summary": "Before deployment, assess fundamental-rights impacts when the deployer is a public body, a private entity providing public services, or deploys an Annex III point 5(b) or 5(c) system; the Article 27(1) exclusion for point 2 applies.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 27(1)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_human_oversight",
+      "label": "Obligation",
+      "title": "Deployer — Article 26(2)",
+      "summary": "Assign human oversight to natural persons with the necessary competence, training, authority and support.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(2)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_input_data",
+      "label": "Obligation",
+      "title": "Deployer — Article 26(4)",
+      "summary": "Ensure input data is relevant and sufficiently representative for the intended purpose, to the extent the deployer controls the data.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(4)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_log_retention",
+      "label": "Obligation",
+      "title": "Deployer — Article 26(6)",
+      "summary": "Keep automatically generated logs under the deployer's control for an appropriate period of at least six months, unless other Union or national law provides otherwise.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(6)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_monitoring_and_notice",
+      "label": "Obligation",
+      "title": "Deployer — Article 26(5)",
+      "summary": "Monitor operation in line with instructions and notify relevant parties when use may present a risk or a serious incident occurs.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(5)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_use_as_instructed",
+      "label": "Obligation",
+      "title": "Deployer — Article 26(1)",
+      "summary": "Use the high-risk AI system in accordance with its instructions for use.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(1)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "deployer_worker_notice",
+      "label": "Obligation",
+      "title": "Deployer — Article 26(7)",
+      "summary": "Inform workers and their representatives before putting a high-risk AI system to use in the workplace.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 26(7)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
     },
     {
       "id": "emotion_biometric_notice",
@@ -725,7 +922,7 @@
       "label": "ExceptionTask",
       "title": "Improve the result of a completed human activity",
       "summary": "Improve the result of a previously completed human activity.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)(a)-(d)",
       "needs_review": false
     },
@@ -734,7 +931,7 @@
       "label": "ExceptionTask",
       "title": "Narrow procedural task",
       "summary": "Perform a narrow procedural task.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)(a)-(d)",
       "needs_review": false
     },
@@ -743,7 +940,7 @@
       "label": "ExceptionCondition",
       "title": "No material influence on decisions",
       "summary": "The system does not materially influence the outcome of decision-making.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)",
       "needs_review": false
     },
@@ -752,7 +949,7 @@
       "label": "ExceptionCondition",
       "title": "No significant risk of harm",
       "summary": "The system poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence the outcome of decision-making.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)",
       "needs_review": false
     },
@@ -761,7 +958,7 @@
       "label": "ExceptionTask",
       "title": "Detect patterns or deviations",
       "summary": "Detect decision-making patterns or deviations from prior patterns and is not intended to replace or influence the previously completed human assessment without proper human review.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)(a)-(d)",
       "needs_review": false
     },
@@ -770,7 +967,7 @@
       "label": "ExceptionTask",
       "title": "Preparatory task",
       "summary": "Perform a preparatory task to an assessment relevant for Annex III use cases.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)(a)-(d)",
       "needs_review": false
     },
@@ -838,9 +1035,9 @@
     {
       "id": "human_oversight",
       "label": "Obligation",
-      "title": "Human oversight",
-      "summary": "High-risk AI systems must be designed to allow effective human oversight during use, with measures proportionate to the risks and autonomy of the system.",
-      "source": "Regulation (EU) 2024/1689, Article 14; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "title": "Human oversight (Article 14)",
+      "summary": "Human oversight: design the system and its human-machine interface so that natural persons can effectively oversee its operation.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 14",
       "effective_date": "2027-12-02",
       "needs_review": false
@@ -871,7 +1068,7 @@
       "label": "Profiling",
       "title": "Profiling of natural persons",
       "summary": "An AI system that performs profiling of natural persons within the meaning of Article 4(4) GDPR is always considered high-risk under Article 6(3), regardless of the exception conditions.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3); GDPR Article 4(4)",
       "needs_review": false
     },
@@ -880,7 +1077,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(a) — Manipulative or deceptive techniques",
       "summary": "Placing on the market, putting into service or using an AI system deploying subliminal, purposefully manipulative or deceptive techniques with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(a)",
       "needs_review": false,
       "practice_code": "a",
@@ -891,7 +1088,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(b) — Exploitation of vulnerabilities",
       "summary": "Placing on the market, putting into service or using an AI system exploiting vulnerabilities due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(b)",
       "needs_review": false,
       "practice_code": "b",
@@ -902,7 +1099,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(c) — Social scoring",
       "summary": "Evaluating or classifying natural persons or groups over time based on social behaviour or known, inferred or predicted personal characteristics, where the resulting score leads to detrimental treatment in unrelated contexts or treatment unjustified or disproportionate to the behaviour.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(c)",
       "needs_review": false,
       "practice_code": "c",
@@ -913,7 +1110,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(d) — Individual criminal-offence risk prediction",
       "summary": "Assessing or predicting the risk that a natural person will commit a criminal offence based solely on profiling or personality traits and characteristics, subject to the statutory exception for support of a human assessment based on objective and verifiable facts directly linked to criminal activity.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(d)",
       "needs_review": false,
       "practice_code": "d",
@@ -924,7 +1121,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(e) — Untargeted facial-image scraping",
       "summary": "Creating or expanding facial recognition databases through untargeted scraping of facial images from the internet or CCTV footage.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(e)",
       "needs_review": false,
       "practice_code": "e",
@@ -935,7 +1132,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(f) — Emotion inference in workplace or education",
       "summary": "Inferring emotions of a natural person in workplace or education institutions, except for medical or safety reasons.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(f)",
       "needs_review": false,
       "practice_code": "f",
@@ -946,7 +1143,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(g) — Sensitive-trait biometric categorisation",
       "summary": "Biometric categorisation to deduce or infer race, political opinions, trade-union membership, religious or philosophical beliefs, sex life or sexual orientation, subject to the statutory labelling or filtering of lawfully acquired biometric data and law-enforcement use exception.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(g)",
       "needs_review": false,
       "practice_code": "g",
@@ -957,7 +1154,7 @@
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(h) — Real-time remote biometric identification for law enforcement",
       "summary": "Using real-time remote biometric identification in publicly accessible spaces for law-enforcement purposes, unless and only to the extent strictly necessary for the listed targeted purposes and subject to authorisation and safeguards.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 5(1)(h)",
       "needs_review": false,
       "practice_code": "h",
@@ -996,6 +1193,66 @@
       "needs_review": false
     },
     {
+      "id": "provider_ce_marking",
+      "label": "Obligation",
+      "title": "Provider - Article 48",
+      "summary": "Affix the CE marking visibly, legibly and indelibly, subject to applicable rules.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 48",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_conformity_assessment",
+      "label": "Obligation",
+      "title": "Provider - Article 43",
+      "summary": "Carry out the applicable conformity assessment procedure before placing the system on the market or putting it into service.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 43",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_corrective_action",
+      "label": "Obligation",
+      "title": "Provider - Article 20",
+      "summary": "Take corrective action and provide required information and cooperation when the system is non-compliant or presents a risk.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 20",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_documentation_retention",
+      "label": "Obligation",
+      "title": "Provider - Article 18",
+      "summary": "Keep the technical documentation, conformity assessment records and EU declaration available for the required period.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 18",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_eu_declaration",
+      "label": "Obligation",
+      "title": "Provider - Article 47",
+      "summary": "Draw up a written EU declaration of conformity for each high-risk AI system.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 47",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_logs_retention",
+      "label": "Obligation",
+      "title": "Provider - Article 19",
+      "summary": "Keep automatically generated logs under the provider's control for the required period.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 19",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
       "id": "provider_obligations",
       "label": "Obligation",
       "title": "Provider obligations",
@@ -1006,11 +1263,51 @@
       "needs_review": false
     },
     {
+      "id": "provider_post_market_monitoring",
+      "label": "Obligation",
+      "title": "Provider - Article 72",
+      "summary": "Establish and document a post-market monitoring system proportionate to the technology and risks.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 72",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_quality_management",
+      "label": "Obligation",
+      "title": "Provider - Article 17",
+      "summary": "Put a documented quality management system in place.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 17",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_registration",
+      "label": "Obligation",
+      "title": "Provider - Article 49",
+      "summary": "Register the provider and high-risk AI system in the EU database where required.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 49",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
+      "id": "provider_serious_incidents",
+      "label": "Obligation",
+      "title": "Provider - Article 73",
+      "summary": "Report serious incidents to the relevant market surveillance authorities under applicable timelines.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 73",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
       "id": "record_keeping",
       "label": "Obligation",
-      "title": "Automatic logging and record-keeping",
-      "summary": "High-risk AI systems must technically allow automatic recording of events over their lifetime to support traceability and monitoring.",
-      "source": "Regulation (EU) 2024/1689, Article 12; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "title": "Automatic logging",
+      "summary": "Design the system to enable automatic event logging and retain logs under the provider's control.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 12",
       "effective_date": "2027-12-02",
       "needs_review": false
@@ -1019,8 +1316,8 @@
       "id": "risk_management",
       "label": "Obligation",
       "title": "Risk management system",
-      "summary": "Providers of high-risk AI systems must establish, implement, document and maintain a risk management system throughout the system lifecycle.",
-      "source": "Regulation (EU) 2024/1689, Article 9; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "summary": "Establish, implement, document and maintain a risk management system throughout the AI system lifecycle.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 9",
       "effective_date": "2027-12-02",
       "needs_review": false
@@ -1030,7 +1327,7 @@
       "label": "Role",
       "title": "Deployer",
       "summary": "An actor with the role of deployer under the AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 3(3)",
       "needs_review": false
     },
@@ -1039,7 +1336,7 @@
       "label": "Role",
       "title": "Provider",
       "summary": "An actor with the role of provider under the AI Act.",
-      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 3(3)",
       "needs_review": false
     },
@@ -1057,18 +1354,18 @@
       "id": "technical_documentation",
       "label": "Obligation",
       "title": "Technical documentation",
-      "summary": "Providers must draw up and keep technical documentation for high-risk AI systems before they are placed on the market or put into service.",
-      "source": "Regulation (EU) 2024/1689, Article 11 and Annex IV; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
-      "article": "Article 11; Annex IV",
+      "summary": "Draw up and keep the technical documentation required for the high-risk AI system.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 11",
       "effective_date": "2027-12-02",
       "needs_review": false
     },
     {
       "id": "transparency_instructions",
       "label": "Obligation",
-      "title": "Transparency and information for deployers",
-      "summary": "High-risk AI systems must be designed so their operation is sufficiently transparent for deployers to interpret outputs and use systems appropriately; providers supply instructions for use.",
-      "source": "Regulation (EU) 2024/1689, Article 13; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
+      "title": "Information for deployers",
+      "summary": "Provide deployers with the information and instructions needed to interpret and use the system.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 13",
       "effective_date": "2027-12-02",
       "needs_review": false
@@ -1083,17 +1380,17 @@
     {
       "from": "accuracy_robustness_cybersecurity",
       "type": "BINDS",
-      "to": "role_deployer"
-    },
-    {
-      "from": "accuracy_robustness_cybersecurity",
-      "type": "BINDS",
       "to": "role_provider"
     },
     {
       "from": "accuracy_robustness_cybersecurity",
       "type": "DEFINED_IN",
       "to": "article_15"
+    },
+    {
+      "from": "accuracy_robustness_cybersecurity",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     },
     {
       "from": "ai_act",
@@ -1203,7 +1500,52 @@
     {
       "from": "ai_act",
       "type": "HAS_PROVISION",
+      "to": "article_17"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_18"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_19"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_20"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
       "to": "article_26"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_27"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_4"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_43"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_47"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_48"
     },
     {
       "from": "ai_act",
@@ -1253,7 +1595,27 @@
     {
       "from": "ai_act",
       "type": "HAS_PROVISION",
+      "to": "article_72"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_73"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_86"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
       "to": "article_9"
+    },
+    {
+      "from": "ai_act",
+      "type": "HAS_PROVISION",
+      "to": "article_95"
     },
     {
       "from": "ai_act",
@@ -1284,11 +1646,6 @@
       "from": "ai_interaction_notice",
       "type": "APPLIES_FROM",
       "to": "date_article50"
-    },
-    {
-      "from": "ai_interaction_notice",
-      "type": "BINDS",
-      "to": "role_deployer"
     },
     {
       "from": "ai_interaction_notice",
@@ -1758,17 +2115,17 @@
     {
       "from": "data_governance",
       "type": "BINDS",
-      "to": "role_deployer"
-    },
-    {
-      "from": "data_governance",
-      "type": "BINDS",
       "to": "role_provider"
     },
     {
       "from": "data_governance",
       "type": "DEFINED_IN",
       "to": "article_10"
+    },
+    {
+      "from": "data_governance",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     },
     {
       "from": "deepfake_disclosure",
@@ -1786,17 +2143,147 @@
       "to": "article_50"
     },
     {
-      "from": "deployer_obligations",
+      "from": "deployer_affected_person_notice",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
     },
     {
-      "from": "deployer_obligations",
+      "from": "deployer_affected_person_notice",
       "type": "BINDS",
       "to": "role_deployer"
     },
     {
-      "from": "deployer_obligations",
+      "from": "deployer_affected_person_notice",
+      "type": "DEFINED_IN",
+      "to": "article_26"
+    },
+    {
+      "from": "deployer_explanation_right",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_explanation_right",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_explanation_right",
+      "type": "DEFINED_IN",
+      "to": "article_86"
+    },
+    {
+      "from": "deployer_fundamental_rights_assessment",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_fundamental_rights_assessment",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_fundamental_rights_assessment",
+      "type": "DEFINED_IN",
+      "to": "article_27"
+    },
+    {
+      "from": "deployer_fundamental_rights_assessment",
+      "type": "ONLY_WHEN",
+      "to": "annex_iii_5b"
+    },
+    {
+      "from": "deployer_fundamental_rights_assessment",
+      "type": "ONLY_WHEN",
+      "to": "annex_iii_5c"
+    },
+    {
+      "from": "deployer_human_oversight",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_human_oversight",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_human_oversight",
+      "type": "DEFINED_IN",
+      "to": "article_26"
+    },
+    {
+      "from": "deployer_input_data",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_input_data",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_input_data",
+      "type": "DEFINED_IN",
+      "to": "article_26"
+    },
+    {
+      "from": "deployer_log_retention",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_log_retention",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_log_retention",
+      "type": "DEFINED_IN",
+      "to": "article_26"
+    },
+    {
+      "from": "deployer_monitoring_and_notice",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_monitoring_and_notice",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_monitoring_and_notice",
+      "type": "DEFINED_IN",
+      "to": "article_26"
+    },
+    {
+      "from": "deployer_use_as_instructed",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_use_as_instructed",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_use_as_instructed",
+      "type": "DEFINED_IN",
+      "to": "article_26"
+    },
+    {
+      "from": "deployer_worker_notice",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_worker_notice",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_worker_notice",
       "type": "DEFINED_IN",
       "to": "article_26"
     },
@@ -1918,7 +2405,47 @@
     {
       "from": "high_risk_annex_i",
       "type": "REQUIRES",
-      "to": "deployer_obligations"
+      "to": "deployer_affected_person_notice"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_explanation_right"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_fundamental_rights_assessment"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_human_oversight"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_input_data"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_log_retention"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_monitoring_and_notice"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_use_as_instructed"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "deployer_worker_notice"
     },
     {
       "from": "high_risk_annex_i",
@@ -1928,7 +2455,57 @@
     {
       "from": "high_risk_annex_i",
       "type": "REQUIRES",
+      "to": "provider_ce_marking"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_conformity_assessment"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_corrective_action"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_documentation_retention"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_eu_declaration"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_logs_retention"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
       "to": "provider_obligations"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_post_market_monitoring"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_quality_management"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_registration"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "REQUIRES",
+      "to": "provider_serious_incidents"
     },
     {
       "from": "high_risk_annex_i",
@@ -1968,7 +2545,47 @@
     {
       "from": "high_risk_annex_iii",
       "type": "REQUIRES",
-      "to": "deployer_obligations"
+      "to": "deployer_affected_person_notice"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_explanation_right"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_fundamental_rights_assessment"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_human_oversight"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_input_data"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_log_retention"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_monitoring_and_notice"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_use_as_instructed"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_worker_notice"
     },
     {
       "from": "high_risk_annex_iii",
@@ -1978,7 +2595,57 @@
     {
       "from": "high_risk_annex_iii",
       "type": "REQUIRES",
+      "to": "provider_ce_marking"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_conformity_assessment"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_corrective_action"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_documentation_retention"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_eu_declaration"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_logs_retention"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
       "to": "provider_obligations"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_post_market_monitoring"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_quality_management"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_registration"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "provider_serious_incidents"
     },
     {
       "from": "high_risk_annex_iii",
@@ -2008,17 +2675,17 @@
     {
       "from": "human_oversight",
       "type": "BINDS",
-      "to": "role_deployer"
-    },
-    {
-      "from": "human_oversight",
-      "type": "BINDS",
       "to": "role_provider"
     },
     {
       "from": "human_oversight",
       "type": "DEFINED_IN",
       "to": "article_14"
+    },
+    {
+      "from": "human_oversight",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     },
     {
       "from": "limited_risk_transparency",
@@ -2161,6 +2828,96 @@
       "to": "prohibited_nonconsensual_intimate_material"
     },
     {
+      "from": "provider_ce_marking",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_ce_marking",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_ce_marking",
+      "type": "DEFINED_IN",
+      "to": "article_48"
+    },
+    {
+      "from": "provider_conformity_assessment",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_conformity_assessment",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_conformity_assessment",
+      "type": "DEFINED_IN",
+      "to": "article_43"
+    },
+    {
+      "from": "provider_corrective_action",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_corrective_action",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_corrective_action",
+      "type": "DEFINED_IN",
+      "to": "article_20"
+    },
+    {
+      "from": "provider_documentation_retention",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_documentation_retention",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_documentation_retention",
+      "type": "DEFINED_IN",
+      "to": "article_18"
+    },
+    {
+      "from": "provider_eu_declaration",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_eu_declaration",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_eu_declaration",
+      "type": "DEFINED_IN",
+      "to": "article_47"
+    },
+    {
+      "from": "provider_logs_retention",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_logs_retention",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_logs_retention",
+      "type": "DEFINED_IN",
+      "to": "article_19"
+    },
+    {
       "from": "provider_obligations",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
@@ -2176,14 +2933,69 @@
       "to": "article_16"
     },
     {
-      "from": "record_keeping",
+      "from": "provider_post_market_monitoring",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii"
     },
     {
-      "from": "record_keeping",
+      "from": "provider_post_market_monitoring",
       "type": "BINDS",
-      "to": "role_deployer"
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_post_market_monitoring",
+      "type": "DEFINED_IN",
+      "to": "article_72"
+    },
+    {
+      "from": "provider_quality_management",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_quality_management",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_quality_management",
+      "type": "DEFINED_IN",
+      "to": "article_17"
+    },
+    {
+      "from": "provider_registration",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_registration",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_registration",
+      "type": "DEFINED_IN",
+      "to": "article_49"
+    },
+    {
+      "from": "provider_serious_incidents",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "provider_serious_incidents",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "provider_serious_incidents",
+      "type": "DEFINED_IN",
+      "to": "article_73"
+    },
+    {
+      "from": "record_keeping",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
     },
     {
       "from": "record_keeping",
@@ -2196,14 +3008,14 @@
       "to": "article_12"
     },
     {
-      "from": "risk_management",
-      "type": "APPLIES_FROM",
-      "to": "date_annex_iii"
+      "from": "record_keeping",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     },
     {
       "from": "risk_management",
-      "type": "BINDS",
-      "to": "role_deployer"
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
     },
     {
       "from": "risk_management",
@@ -2216,14 +3028,14 @@
       "to": "article_9"
     },
     {
-      "from": "synthetic_content_marking",
-      "type": "APPLIES_FROM",
-      "to": "date_article50"
+      "from": "risk_management",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     },
     {
       "from": "synthetic_content_marking",
-      "type": "BINDS",
-      "to": "role_deployer"
+      "type": "APPLIES_FROM",
+      "to": "date_article50"
     },
     {
       "from": "synthetic_content_marking",
@@ -2243,11 +3055,6 @@
     {
       "from": "technical_documentation",
       "type": "BINDS",
-      "to": "role_deployer"
-    },
-    {
-      "from": "technical_documentation",
-      "type": "BINDS",
       "to": "role_provider"
     },
     {
@@ -2256,14 +3063,14 @@
       "to": "article_11"
     },
     {
-      "from": "transparency_instructions",
-      "type": "APPLIES_FROM",
-      "to": "date_annex_iii"
+      "from": "technical_documentation",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     },
     {
       "from": "transparency_instructions",
-      "type": "BINDS",
-      "to": "role_deployer"
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
     },
     {
       "from": "transparency_instructions",
@@ -2274,6 +3081,11 @@
       "from": "transparency_instructions",
       "type": "DEFINED_IN",
       "to": "article_13"
+    },
+    {
+      "from": "transparency_instructions",
+      "type": "ENSURED_BY",
+      "to": "provider_obligations"
     }
   ]
 }

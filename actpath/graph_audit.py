@@ -71,6 +71,11 @@ MATCH (fact:AuditFact)-[:SELECTS_AREA]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(r
       -[:REQUIRES]->(obligation:LegalNode)
       -[:BINDS]->(role:Role {id: $role_id})
 WHERE risk.id IN $risk_ids
+  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR $art27_applies)
+  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)
+  AND ((obligation.id <> 'deployer_fundamental_rights_assessment'
+        AND obligation.id <> 'deployer_explanation_right')
+       OR area.id <> 'annex_iii_area_critical_infrastructure')
 MATCH (obligation)-[:DEFINED_IN]->(article:Article)
 OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
 RETURN DISTINCT fact.id AS fact_id, area.id AS area_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
@@ -283,7 +288,12 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             if "high_risk_annex_iii" in selected_risk_ids:
                 obligation_rows.extend(
                     (dict(row), OBLIGATION_QUERY)
-                    for row in connection.execute(OBLIGATION_QUERY, {"role_id": role_id, "risk_ids": sorted(selected_risk_ids)}).fetchall()
+                    for row in connection.execute(OBLIGATION_QUERY, {
+                        "role_id": role_id,
+                        "risk_ids": sorted(selected_risk_ids),
+                        "art27_applies": profile.deployer_is_public_body or profile.deployer_provides_public_services,
+                        "art86_applies": profile.affected_person_explanation_trigger,
+                    }).fetchall()
                 )
             if "high_risk_annex_i" in selected_risk_ids:
                 obligation_rows.extend(

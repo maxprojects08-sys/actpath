@@ -255,6 +255,9 @@ with audit_tab:
             st.checkbox("AI-generated text is published to inform the public on matters of public interest", key="form_public_interest_text")
             st.checkbox("The system uses a general-purpose AI model", key="form_uses_gpai_model")
             st.checkbox("The model may be classified as presenting systemic risk", key="form_gpai_systemic_risk")
+            st.checkbox("As deployer, we are a public body", key="form_deployer_is_public_body")
+            st.checkbox("As deployer, we provide public services", key="form_deployer_provides_public_services")
+            st.checkbox("An affected person may receive an adverse, legally or similarly significant decision based on the AI output", key="form_affected_person_explanation_trigger")
         save_locally = st.checkbox("Save a separate local audit file on this computer", value=False, key="save_audit_locally")
         submitted = st.form_submit_button("Run graph-connected screening", type="primary", use_container_width=True)
 
@@ -273,6 +276,9 @@ with audit_tab:
             public_interest_text=st.session_state.get("form_public_interest_text", False),
             uses_gpai_model=st.session_state.get("form_uses_gpai_model", False),
             gpai_systemic_risk=st.session_state.get("form_gpai_systemic_risk", False),
+            deployer_is_public_body=st.session_state.get("form_deployer_is_public_body", False),
+            deployer_provides_public_services=st.session_state.get("form_deployer_provides_public_services", False),
+            affected_person_explanation_trigger=st.session_state.get("form_affected_person_explanation_trigger", False),
             role=st.session_state.get("form_role", "provider"),
         )
         if not profile.system_description.strip() or not profile.intended_purpose.strip():

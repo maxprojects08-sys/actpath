@@ -24,6 +24,9 @@ class AuditProfile:
     exception_no_material_influence: bool = False
     exception_task_codes: tuple[str, ...] = ()
     profiles_natural_persons: bool = False
+    deployer_is_public_body: bool = False
+    deployer_provides_public_services: bool = False
+    affected_person_explanation_trigger: bool = False
     role: str = "provider"
 
     @property

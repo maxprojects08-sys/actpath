@@ -41,6 +41,9 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
     """Search legal nodes using Relate vector similarity and its full-text index."""
     vector = hashed_embedding(query)
     fulltext_query = " ".join(TOKEN_PATTERN.findall(query.casefold()))
+    # Retrieve a broad candidate set before fusion so focused legal duties are not
+    # displaced by generic umbrella categories that happen to share a few tokens.
+    candidate_limit = max(limit * 5, 25)
     with relate.connect(str(database), read_only=True) as connection:
         rows = connection.execute(
             "MATCH (node:LegalNode) "
@@ -49,7 +52,7 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
             "node.summary AS summary, node.source AS source, node.article AS article, "
             "node.effective_date AS effective_date, node.date_label AS date_label, score "
             "ORDER BY score DESC, id",
-            {"embedding": vector, "limit": limit},
+            {"embedding": vector, "limit": candidate_limit},
         ).fetchall()
         vector_results = [dict(row) for row in rows]
 
@@ -59,7 +62,7 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
             "RETURN node.id AS id, node.kind AS label, node.title AS title, "
             "node.summary AS summary, node.source AS source, node.article AS article, "
             "node.effective_date AS effective_date, node.date_label AS date_label, score ORDER BY score DESC, id",
-            {"query": fulltext_query, "limit": limit},
+            {"query": fulltext_query, "limit": candidate_limit},
         ).fetchall()
     fused: dict[str, dict[str, Any]] = {}
     for rank, record in enumerate(vector_results):
@@ -79,9 +82,14 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
     for item in fused.values():
         vector_rank = item["vector_rank"]
         fulltext_rank = item["fulltext_rank"]
-        item["retrieval_score"] = (1 / (61 + vector_rank) if vector_rank is not None else 0) + (
+        reciprocal_rank_score = (1 / (61 + vector_rank) if vector_rank is not None else 0) + (
             1 / (61 + fulltext_rank) if fulltext_rank is not None else 0
         )
+        searchable = " ".join(str(item.get(key, "")) for key in ("title", "summary", "article")).casefold()
+        query_tokens = TOKEN_PATTERN.findall(query.casefold())
+        focused_phrases = [" ".join(pair) for pair in zip(query_tokens, query_tokens[1:]) if len(pair[0]) > 2 and len(pair[1]) > 2]
+        phrase_match = any(phrase in searchable for phrase in focused_phrases)
+        item["retrieval_score"] = reciprocal_rank_score + (0.03 if phrase_match else 0.0)
     return sorted(fused.values(), key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
 
 

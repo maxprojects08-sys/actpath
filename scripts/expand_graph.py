@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "ai_act.json"
-LAW = "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng"
+LAW = "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
 OMNIBUS = "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng"
 
 AREAS = [
@@ -61,6 +61,8 @@ def main() -> None:
 
     # Article 5 points, with the amended points' later application date.
     existing["provider_obligations"]["label"] = "Obligation"
+    # Replace the former umbrella duty with separate, role-specific legal duties.
+    existing.pop("deployer_obligations", None)
     old_ids = {"ba": "prohibited_nonconsensual_intimate_material", "bb": "prohibited_child_sexual_abuse_material"}
     for code, title, summary in PRACTICES:
         pid = old_ids.get(code, f"prohibited_article5_{code}")
@@ -74,7 +76,7 @@ def main() -> None:
     existing["prohibited_practices"]["label"] = "RiskCategory"
 
     # Explicit, reusable Article, Role and ApplicationDate nodes.
-    articles = ["5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "26", "49", "50", "51", "52", "53", "54", "55", "111", "113", "Annex III"]
+    articles = ["4", "5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "26", "27", "43", "47", "48", "49", "50", "51", "52", "53", "54", "55", "72", "73", "86", "95", "111", "113", "Annex III"]
     for art in articles:
         aid = "article_" + art.lower().replace(" ", "_")
         add(node(aid, "Article", f"Article {art}" if art != "Annex III" else "Annex III", f"Legal provisions in {art} of the EU AI Act.", article=f"Article {art}" if art != "Annex III" else "Annex III"))
@@ -93,6 +95,71 @@ def main() -> None:
     ]
     for did, date, title in dates:
         add(node(did, "ApplicationDate", title, title + ".", article="Article 113 and relevant provision", effective_date=date, date=date))
+
+    # High-risk system requirements are provider duties (Article 16), never deployer duties.
+    provider_duties = [
+        ("risk_management", "Article 9", "Establish, implement, document and maintain a risk management system throughout the AI system lifecycle."),
+        ("data_governance", "Article 10", "Apply the required data and data-governance practices to training, validation and testing data."),
+        ("technical_documentation", "Article 11", "Draw up and keep the technical documentation required for the high-risk AI system."),
+        ("record_keeping", "Article 12", "Design the system to enable automatic event logging and retain logs under the provider's control."),
+        ("transparency_instructions", "Article 13", "Provide deployers with the information and instructions needed to interpret and use the system."),
+        ("human_oversight", "Article 14", "Human oversight: design the system and its human-machine interface so that natural persons can effectively oversee its operation."),
+        ("accuracy_robustness_cybersecurity", "Article 15", "Meet applicable accuracy, robustness and cybersecurity requirements throughout the lifecycle."),
+        ("provider_quality_management", "Article 17", "Put a documented quality management system in place."),
+        ("provider_documentation_retention", "Article 18", "Keep the technical documentation, conformity assessment records and EU declaration available for the required period."),
+        ("provider_logs_retention", "Article 19", "Keep automatically generated logs under the provider's control for the required period."),
+        ("provider_corrective_action", "Article 20", "Take corrective action and provide required information and cooperation when the system is non-compliant or presents a risk."),
+        ("provider_conformity_assessment", "Article 43", "Carry out the applicable conformity assessment procedure before placing the system on the market or putting it into service."),
+        ("provider_eu_declaration", "Article 47", "Draw up a written EU declaration of conformity for each high-risk AI system."),
+        ("provider_ce_marking", "Article 48", "Affix the CE marking visibly, legibly and indelibly, subject to applicable rules."),
+        ("provider_registration", "Article 49", "Register the provider and high-risk AI system in the EU database where required."),
+        ("provider_post_market_monitoring", "Article 72", "Establish and document a post-market monitoring system proportionate to the technology and risks."),
+        ("provider_serious_incidents", "Article 73", "Report serious incidents to the relevant market surveillance authorities under applicable timelines."),
+    ]
+    display_titles = {
+        "risk_management": "Risk management system",
+        "data_governance": "Data and data governance",
+        "technical_documentation": "Technical documentation",
+        "record_keeping": "Automatic logging",
+        "transparency_instructions": "Information for deployers",
+        "human_oversight": "Human oversight (Article 14)",
+        "accuracy_robustness_cybersecurity": "Accuracy, robustness and cybersecurity",
+    }
+    for duty_id, article, summary in provider_duties:
+        article_no = article.split()[-1]
+        current = existing.get(duty_id, node(duty_id, "Obligation", f"Provider — {article}", summary, article=article))
+        current.update({"label": "Obligation", "title": display_titles.get(duty_id, f"Provider - {article}"), "summary": summary,
+                        "article": article, "source": LAW, "effective_date": "2027-12-02"})
+        add(current)
+        edge(duty_id, "BINDS", "role_provider")
+        edge(duty_id, "DEFINED_IN", "article_" + article_no)
+        edge("high_risk_annex_iii", "REQUIRES", duty_id)
+        edge("high_risk_annex_i", "REQUIRES", duty_id)
+        if 9 <= int(article_no) <= 15:
+            edge(duty_id, "ENSURED_BY", "provider_obligations")
+
+    # Deployer duties are separated by paragraph so every conclusion can cite its own rule.
+    deployer_duties = [
+        ("deployer_use_as_instructed", "Article 26(1)", "Use the high-risk AI system in accordance with its instructions for use."),
+        ("deployer_human_oversight", "Article 26(2)", "Assign human oversight to natural persons with the necessary competence, training, authority and support."),
+        ("deployer_input_data", "Article 26(4)", "Ensure input data is relevant and sufficiently representative for the intended purpose, to the extent the deployer controls the data."),
+        ("deployer_monitoring_and_notice", "Article 26(5)", "Monitor operation in line with instructions and notify relevant parties when use may present a risk or a serious incident occurs."),
+        ("deployer_log_retention", "Article 26(6)", "Keep automatically generated logs under the deployer's control for an appropriate period of at least six months, unless other Union or national law provides otherwise."),
+        ("deployer_worker_notice", "Article 26(7)", "Inform workers and their representatives before putting a high-risk AI system to use in the workplace."),
+        ("deployer_affected_person_notice", "Article 26(11)", "Inform natural persons that they are subject to the use of a high-risk AI system where the provision applies."),
+        ("deployer_fundamental_rights_assessment", "Article 27(1)", "Before deployment, assess fundamental-rights impacts when the deployer is a public body, a private entity providing public services, or deploys an Annex III point 5(b) or 5(c) system; the Article 27(1) exclusion for point 2 applies."),
+        ("deployer_explanation_right", "Article 86(1)", "Provide an affected person with a clear and meaningful explanation when an Annex III high-risk system output supports an adverse decision with legal or similarly significant effects, subject to the statutory scope and exceptions."),
+    ]
+    for duty_id, article, summary in deployer_duties:
+        article_no = article.split("(")[0].split()[-1]
+        add(node(duty_id, "Obligation", f"Deployer — {article}", summary, article=article, effective_date="2027-12-02"))
+        edge(duty_id, "BINDS", "role_deployer")
+        edge(duty_id, "DEFINED_IN", "article_" + article_no)
+        edge("high_risk_annex_iii", "REQUIRES", duty_id)
+        edge("high_risk_annex_i", "REQUIRES", duty_id)
+    for point_code in ("5(b)", "5(c)"):
+        point_id = "annex_iii_" + point_code.lower().replace("(", "").replace(")", "")
+        edge("deployer_fundamental_rights_assessment", "ONLY_WHEN", point_id)
 
     # Article 6(3) exception: all safety conditions and at least one task condition.
     add(node("article_6_3_exception", "Exception", "Article 6(3) Annex III exception", "An Annex III system is not high-risk only where it poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence decision-making, and performs at least one qualifying limited task. A system profiling natural persons is always high-risk.", article="Article 6(3)"))
@@ -115,14 +182,13 @@ def main() -> None:
     edge("profiling_natural_persons", "OVERRIDES", "article_6_3_exception")
     edge("article_6_3_exception", "DEFINED_IN", "article_6")
 
-    # Make the existing duties bind explicit actor roles and provisions.
+    # Rebuild role bindings from the audited duty definitions; discard legacy umbrella links.
+    edges = {item for item in edges if item[1] != "BINDS"}
+    # Make the duties bind explicit actor roles and provisions.
     for duty_id in [n["id"] for n in existing.values() if n["label"] == "Obligation"]:
         duty = existing[duty_id]
         article_text = duty.get("article", "")
         if duty_id.startswith("deployer") or duty_id == "emotion_biometric_notice" or ("Article 26" in article_text) or ("Article 50(3)" in article_text) or ("Article 50(4)" in article_text):
-            edge(duty_id, "BINDS", "role_deployer")
-        elif duty_id not in {"provider_obligations", "gpai_documentation", "gpai_systemic_risk"}:
-            # System requirements from Articles 9-15 also shape deployer obligations under Article 26.
             edge(duty_id, "BINDS", "role_deployer")
         else:
             edge(duty_id, "BINDS", "role_provider")
@@ -147,7 +213,8 @@ def main() -> None:
         edge(source_id, "HAS_TRANSITION_DATE", date_id)
     for a, rel, b in edges:
         pass
-    data["version"] = "2026-12-08-phase6-graph-v3"
+    edges = {e for e in edges if e[0] in existing and e[2] in existing}
+    data["version"] = "2026-12-08-phase9-graph-v1"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
     data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
     SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

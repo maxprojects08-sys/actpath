@@ -32,7 +32,7 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     points = [node for node in data["nodes"] if node["label"] == "AnnexIIIPoint"]
     areas = [node for node in data["nodes"] if node["label"] == "AnnexIIIArea"]
     practices = [node for node in data["nodes"] if node["label"] == "ProhibitedPractice"]
-    assert 80 <= len(data["nodes"]) <= 120
+    assert 80 <= len(data["nodes"]) <= 150
     assert len(areas) == 8
     assert len(points) == 25
     assert {node["practice_code"] for node in practices} >= {"a", "b", "c", "d", "e", "f", "g", "h", "ba", "bb"}
@@ -40,8 +40,25 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert all((point["id"], "PART_OF", f"annex_iii_area_{point['area_code']}") in relations for point in points)
     assert ("article_6_3_exception", "MAY_EXEMPT", "annex_iii_4a") in relations
     assert ("profiling_natural_persons", "OVERRIDES", "article_6_3_exception") in relations
-    assert ("deployer_obligations", "BINDS", "role_deployer") in relations
-    assert ("deployer_obligations", "DEFINED_IN", "article_26") in relations
+    assert ("deployer_use_as_instructed", "BINDS", "role_deployer") in relations
+    assert ("deployer_use_as_instructed", "DEFINED_IN", "article_26") in relations
+    assert not any(
+        edge["type"] == "BINDS" and edge["to"] == "role_deployer"
+        and by_id[edge["from"]].get("article", "").split("(")[0] in {
+            "Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15"
+        }
+        for edge in data["edges"]
+    )
+    expected_role_duties = {
+        "provider_quality_management", "provider_documentation_retention", "provider_logs_retention",
+        "provider_corrective_action", "provider_conformity_assessment", "provider_eu_declaration",
+        "provider_ce_marking", "provider_registration", "provider_post_market_monitoring",
+        "provider_serious_incidents", "deployer_use_as_instructed", "deployer_human_oversight",
+        "deployer_input_data", "deployer_monitoring_and_notice", "deployer_log_retention",
+        "deployer_worker_notice", "deployer_affected_person_notice", "deployer_fundamental_rights_assessment",
+        "deployer_explanation_right",
+    }
+    assert expected_role_duties <= set(by_id)
     assert "date_article5_new" in by_id
     assert all(node["source"].startswith("Regulation (EU) 2024/1689") for node in points + practices)
 

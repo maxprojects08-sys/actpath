@@ -31,7 +31,8 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     )
     result = run_audit(profile, legal_database)
     assert any("high-risk" in category for category in result.risk_categories)
-    assert {item["article"] for item in result.obligations} >= {"Article 9", "Article 14", "Article 26"}
+    assert {item["article"] for item in result.obligations} >= {"Article 26(1)", "Article 26(2)"}
+    assert not any(item["article"] in {f"Article {number}" for number in range(9, 16)} for item in result.obligations)
     assert "Articles 16-21" not in {item["article"] for item in result.obligations}
     assert all(item["source"].startswith("Regulation (EU) 2024/1689") for item in result.obligations)
     assert result.paths
@@ -47,6 +48,29 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     assert "MATCH (fact:AuditFact)" in duty_path["query"]
     fact_node = next(node for node in result.paths[0]["nodes"] if node["type"] == "AuditFact")
     assert "Employment candidate selection" in fact_node["title"]
+
+
+def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(legal_database):
+    base = AuditProfile("Hiring ranker", "Ranks job applicants", "Recruitment selection", annex_iii_areas=("employment",), role="deployer")
+    ordinary_deployer = run_audit(base, legal_database)
+    articles = {item["article"] for item in ordinary_deployer.obligations}
+    assert not any(article in {f"Article {number}" for number in range(9, 16)} for article in articles)
+    assert "Article 27(1)" not in articles
+    assert "Article 86(1)" not in articles
+
+    qualified_deployer = run_audit(AuditProfile(
+        **{**base.__dict__, "deployer_is_public_body": True, "affected_person_explanation_trigger": True}
+    ), legal_database)
+    qualified_articles = {item["article"] for item in qualified_deployer.obligations}
+    assert "Article 27(1)" in qualified_articles
+    assert "Article 86(1)" in qualified_articles
+
+    provider = run_audit(AuditProfile(
+        "Hiring ranker", "Ranks job applicants", "Recruitment selection", annex_iii_areas=("employment",), role="provider"
+    ), legal_database)
+    provider_articles = {item["article"] for item in provider.obligations}
+    assert {"Article 9", "Article 14", "Article 17", "Article 43", "Article 73"} <= provider_articles
+    assert not any(article.startswith("Article 26") for article in provider_articles)
 
 
 def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):
@@ -96,10 +120,11 @@ def test_annex_i_system_includes_provider_and_deployer_paths(legal_database):
     deployer_duties = run_audit(AuditProfile(
         "Medical device AI", "AI safety component", "Support a regulated medical device", annex_i_product=True, role="deployer"
     ), legal_database).obligations
-    assert {item["article"] for item in graph_duties} >= {"Article 13", "Articles 16-21", "Article 26"}
+    assert {item["article"] for item in graph_duties} >= {"Article 13", "Articles 16-21", "Article 26(1)"}
     assert {item["article"] for item in provider_duties} >= {"Article 13", "Articles 16-21"}
     assert "Article 26" not in {item["article"] for item in provider_duties}
-    assert "Article 26" in {item["article"] for item in deployer_duties}
+    assert "Article 26(1)" in {item["article"] for item in deployer_duties}
+    assert not any(item["article"] in {f"Article {number}" for number in range(9, 16)} for item in deployer_duties)
 
 
 def test_vector_retrieval_returns_cited_sources(legal_database):
