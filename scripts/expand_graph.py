@@ -163,6 +163,17 @@ def main() -> None:
 
     # Article 6(3) exception: all safety conditions and at least one task condition.
     add(node("article_6_3_exception", "Exception", "Article 6(3) Annex III exception", "An Annex III system is not high-risk only where it poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence decision-making, and performs at least one qualifying limited task. A system profiling natural persons is always high-risk.", article="Article 6(3)"))
+    exception_follow_up = [
+        ("article_6_4_assessment_record", "Article 6(4)", "Document the provider's Article 6(3) assessment before placing the system on the market or putting it into service."),
+        ("article_49_2_exception_registration", "Article 49(2)", "Before placing on the market or putting into service, register the provider and an Annex III system the provider has classified as not high-risk under Article 6(3)."),
+    ]
+    for duty_id, article, summary in exception_follow_up:
+        article_no = article.split("(")[0].split()[-1]
+        add(node(duty_id, "Obligation", f"Provider — {article}", summary, article=article, effective_date="2027-12-02"))
+        edge("article_6_3_exception", "REQUIRES", duty_id)
+        edge(duty_id, "BINDS", "role_provider")
+        edge(duty_id, "DEFINED_IN", "article_" + article_no)
+        edge(duty_id, "APPLIES_FROM", "date_annex_iii")
     add(node("exception_no_significant_risk", "ExceptionCondition", "No significant risk of harm", "The system poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence the outcome of decision-making.", article="Article 6(3)"))
     add(node("exception_no_material_influence", "ExceptionCondition", "No material influence on decisions", "The system does not materially influence the outcome of decision-making.", article="Article 6(3)"))
     tasks = [
@@ -214,7 +225,7 @@ def main() -> None:
     for a, rel, b in edges:
         pass
     edges = {e for e in edges if e[0] in existing and e[2] in existing}
-    data["version"] = "2026-12-08-phase9-graph-v1"
+    data["version"] = "2026-12-08-phase9-graph-v2"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
     data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
     SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

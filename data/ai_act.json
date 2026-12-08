@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-08-phase9-graph-v1",
+  "version": "2026-12-08-phase9-graph-v2",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -575,6 +575,16 @@
       "needs_review": false
     },
     {
+      "id": "article_49_2_exception_registration",
+      "label": "Obligation",
+      "title": "Provider — Article 49(2)",
+      "summary": "Before placing on the market or putting into service, register the provider and an Annex III system the provider has classified as not high-risk under Article 6(3).",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 49(2)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
+    },
+    {
       "id": "article_5",
       "label": "Article",
       "title": "Article 5",
@@ -654,6 +664,16 @@
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 6(3)",
       "needs_review": false
+    },
+    {
+      "id": "article_6_4_assessment_record",
+      "label": "Obligation",
+      "title": "Provider — Article 6(4)",
+      "summary": "Document the provider's Article 6(3) assessment before placing the system on the market or putting it into service.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 6(4)",
+      "needs_review": false,
+      "effective_date": "2027-12-02"
     },
     {
       "id": "article_72",
@@ -1948,6 +1968,21 @@
       "to": "high_risk_annex_iii"
     },
     {
+      "from": "article_49_2_exception_registration",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "article_49_2_exception_registration",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "article_49_2_exception_registration",
+      "type": "DEFINED_IN",
+      "to": "article_49"
+    },
+    {
       "from": "article_6_3_exception",
       "type": "DEFINED_IN",
       "to": "article_6"
@@ -2079,6 +2114,16 @@
     },
     {
       "from": "article_6_3_exception",
+      "type": "REQUIRES",
+      "to": "article_49_2_exception_registration"
+    },
+    {
+      "from": "article_6_3_exception",
+      "type": "REQUIRES",
+      "to": "article_6_4_assessment_record"
+    },
+    {
+      "from": "article_6_3_exception",
       "type": "REQUIRES_ALL",
       "to": "exception_no_material_influence"
     },
@@ -2106,6 +2151,21 @@
       "from": "article_6_3_exception",
       "type": "REQUIRES_ANY",
       "to": "exception_preparatory"
+    },
+    {
+      "from": "article_6_4_assessment_record",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "article_6_4_assessment_record",
+      "type": "BINDS",
+      "to": "role_provider"
+    },
+    {
+      "from": "article_6_4_assessment_record",
+      "type": "DEFINED_IN",
+      "to": "article_6"
     },
     {
       "from": "data_governance",

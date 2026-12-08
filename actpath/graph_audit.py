@@ -68,6 +68,21 @@ RETURN fact.id AS fact_id, area.id AS area_id, area.title AS area_title, area.so
 ORDER BY area.id, point.id
 """.strip()
 
+EXCEPTION_FOLLOW_UP_QUERY = """
+MATCH (fact:AuditFact)-[:SELECTS_POINT]->(point:AnnexIIIPoint)
+MATCH (exception:Exception)-[:MAY_EXEMPT]->(point)
+MATCH (exception)-[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {id: 'role_provider'})
+MATCH (obligation)-[:DEFINED_IN]->(article:Article)
+MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+WHERE point.id = $point_id
+RETURN fact.id AS fact_id, point.id AS point_id, exception.id AS exception_id,
+       obligation.id AS obligation_id, obligation.title AS title, obligation.summary AS summary,
+       obligation.article AS article_text, obligation.source AS source,
+       role.id AS role_id, article.id AS article_id, date.id AS date_id,
+       date.effective_date AS applies_from
+ORDER BY obligation.article
+""".strip()
+
 OBLIGATION_QUERY = """
 MATCH (fact:AuditFact)-[:SELECTS_POINT]->(point:AnnexIIIPoint)-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
       -[:REQUIRES]->(obligation:LegalNode)
@@ -285,6 +300,31 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                         rels.extend([("audit_facts", "ASSERTS", "audit_profiling"), ("audit_profiling", "OVERRIDES", ex["id"])])
                 output["paths"].append(_path(nodes, rels, CLASSIFICATION_QUERY, conclusion="High-risk Annex III classification" if is_high else "Article 6(3) exception conditions met", high_risk=is_high))
                 output["risks"].append({"id": row["risk_id"], "risk_id": row["risk_id"], "title": row["risk_title"], "source": row["risk_source"], "article": row["risk_article"], "is_high_risk": is_high, "area_id": row["area_id"], "point_id": row["point_id"], "point_code": row["point_code"]})
+                if not is_high and row["exception_conditions_met"] and not row["profiling_override"]:
+                    follow_ups = connection.execute(EXCEPTION_FOLLOW_UP_QUERY, {"point_id": row["point_id"]}).fetchall()
+                    for record in follow_ups:
+                        duty_row = dict(record)
+                        duty = next(n for n in source_data["nodes"] if n["id"] == duty_row["obligation_id"])
+                        provider = next(n for n in source_data["nodes"] if n["id"] == duty_row["role_id"])
+                        article_node = next(n for n in source_data["nodes"] if n["id"] == duty_row["article_id"])
+                        date_node = next(n for n in source_data["nodes"] if n["id"] == duty_row["date_id"])
+                        exception_node = next(n for n in source_data["nodes"] if n["id"] == duty_row["exception_id"])
+                        point_node = next(n for n in source_data["nodes"] if n["id"] == duty_row["point_id"])
+                        follow_nodes = [fact | {"type": "AuditFact"}, point_node | {"type": "AnnexIIIPoint"}, exception_node | {"type": "Exception"}, duty | {"type": "Obligation"}, provider | {"type": "Role"}, article_node | {"type": "Article"}, date_node | {"type": "ApplicationDate"}]
+                        follow_rels = [
+                            ("audit_facts", "SELECTS_POINT", point_node["id"]),
+                            (exception_node["id"], "MAY_EXEMPT", point_node["id"]),
+                            (exception_node["id"], "REQUIRES", duty["id"]),
+                            (duty["id"], "BINDS", provider["id"]),
+                            (duty["id"], "DEFINED_IN", article_node["id"]),
+                            (duty["id"], "APPLIES_FROM", date_node["id"]),
+                        ]
+                        output["paths"].append(_path(follow_nodes, follow_rels, EXCEPTION_FOLLOW_UP_QUERY, conclusion="Article 6(3) provider follow-up obligation"))
+                        output["obligations"].append({
+                            "id": duty_row["obligation_id"], "label": "Obligation", "obligation_id": duty_row["obligation_id"],
+                            "title": duty_row["title"], "summary": duty_row["summary"], "article": duty_row["article_text"],
+                            "source": duty_row["source"], "applies_from": duty_row["applies_from"], "role_id": duty_row["role_id"],
+                        })
 
         selected_risk_ids = set(annex_high_ids)
         if profile.annex_i_product:

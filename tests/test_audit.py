@@ -104,8 +104,11 @@ def test_article_63_exception_changes_cypher_classification_and_profiling_overri
     exempted = run_audit(exception_profile, legal_database)
     assert "Potential high-risk AI system — Article 6(2) and Annex III" not in exempted.risk_categories
     assert any(path["high_risk"] is False for path in exempted.paths if path.get("conclusion", "").startswith("Article 6(3)"))
-    assert not exempted.obligations
+    assert {item["article"] for item in exempted.obligations} >= {"Article 6(4)", "Article 49(2)"}
+    assert {item["role_id"] for item in exempted.obligations} == {"role_provider"}
+    assert {path["conclusion"] for path in exempted.paths} >= {"Article 6(3) provider follow-up obligation"}
     assert any("a human decides every recruitment outcome" in node["title"] for path in exempted.paths for node in path["nodes"])
+    assert not any("profil" in finding.casefold() for finding in exempted.findings)
 
     profiled = run_audit(AuditProfile(**{**exception_profile.__dict__, "profiles_natural_persons": True}), legal_database)
     assert "Potential high-risk AI system — Article 6(2) and Annex III" in profiled.risk_categories
@@ -113,6 +116,8 @@ def test_article_63_exception_changes_cypher_classification_and_profiling_overri
         rel["type"] == "OVERRIDES"
         for path in profiled.paths for rel in path["relationships"]
     )
+    assert any("profiles natural persons" in finding for finding in profiled.findings)
+    assert not any(item["article"] == "Article 6(4)" for item in profiled.obligations)
 
 
 def test_transparency_profile_returns_article_50_paths(legal_database):
