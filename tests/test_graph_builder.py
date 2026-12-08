@@ -40,6 +40,9 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert all((point["id"], "PART_OF", f"annex_iii_area_{point['area_code']}") in relations for point in points)
     assert ("article_6_3_exception", "MAY_EXEMPT", "annex_iii_4a") in relations
     assert ("profiling_natural_persons", "OVERRIDES", "article_6_3_exception") in relations
+    assert ("article_6_3_exception", "REQUIRES_ALL", "exception_no_significant_risk") in relations
+    assert ("article_6_3_exception", "CONSIDERED_WITH", "exception_no_material_influence") in relations
+    assert ("article_6_3_exception", "REQUIRES_ALL", "exception_no_material_influence") not in relations
     assert ("deployer_use_as_instructed", "BINDS", "role_deployer") in relations
     assert ("deployer_use_as_instructed", "DEFINED_IN", "article_26") in relations
     assert not any(
@@ -61,6 +64,28 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert expected_role_duties <= set(by_id)
     assert "date_article5_new" in by_id
     assert all(node["source"].startswith("Regulation (EU) 2024/1689") for node in points + practices)
+    point_by_code = {node["point_code"]: node for node in points}
+    assert "biometric categorisation" in point_by_code["1(b)"]["summary"].casefold()
+    assert "emotion-recognition" in point_by_code["1(c)"]["summary"].casefold()
+    assert "verify" in point_by_code["1(a)"]["summary"].casefold()
+    assert "not solely" in point_by_code["6(d)"]["summary"].casefold()
+    assert "healthcare" in point_by_code["5(a)"]["summary"].casefold()
+    assert "alternative dispute resolution" in point_by_code["8(a)"]["summary"].casefold()
+    assert all("/2026-07-27/oj/eng" not in node["source"] for node in data["nodes"])
+    practice_by_code = {node["practice_code"]: node for node in practices}
+    assert "informed choice" in practice_by_code["a"]["summary"].casefold()
+    assert "freely given, specific, informed, unambiguous and explicit consent" in practice_by_code["ba"]["summary"].casefold()
+    assert "without-right defence" in practice_by_code["bb"]["summary"].casefold()
+    assert "reasonably foreseeable" in practice_by_code["ba"]["summary"].casefold()
+    dates = {node["id"]: node for node in data["nodes"] if node["label"] == "ApplicationDate"}
+    assert dates["date_annex_iii"]["effective_date"] == "2027-12-02"
+    assert "Article 113" in dates["date_annex_iii"]["article"]
+    assert "2026/1744" in dates["date_annex_iii"]["source"]
+    assert dates["date_article4"]["effective_date"] == "2025-02-02"
+    assert dates["date_article4_amended"]["effective_date"] == "2026-07-27"
+    duties = {node["id"]: node for node in data["nodes"] if node["label"] == "Obligation"}
+    assert duties["provider_obligations"]["article"] == "Article 16"
+    assert duties["provider_authority_cooperation"]["article"] == "Article 21"
 
 
 def test_builder_creates_queryable_graph(tmp_path):

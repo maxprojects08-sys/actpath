@@ -21,9 +21,9 @@ AREA_KEYWORDS = {
 }
 
 POINT_KEYWORDS = {
-    "1(a)": ("remote biometric identification", "real-time facial identification"),
-    "1(b)": ("post-remote biometric identification", "identify a person after an event"),
-    "1(c)": ("biometric categorisation", "infer sensitive traits from biometric data"),
+    "1(a)": ("remote biometric identification", "real-time facial identification", "identify a person from biometric data"),
+    "1(b)": ("biometric categorisation", "infer sensitive traits from biometric data"),
+    "1(c)": ("emotion recognition", "emotion detection"),
     "2": ("critical infrastructure", "electricity grid", "water supply"),
     "3(a)": ("admission to school", "access to education", "student admission"),
     "3(b)": ("evaluate learning outcomes", "grade students", "steer learning"),

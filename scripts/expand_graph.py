@@ -8,30 +8,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "ai_act.json"
 LAW = "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
-OMNIBUS = "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng"
+OMNIBUS = "Regulation (EU) 2024/1689, Article 5(1), points (ba) and (bb), as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"
 
 AREAS = [
-    ("biometrics", "Biometrics", "1(a)|Remote biometric identification systems|1(b)|Remote biometric identification systems intended for post-remote biometric identification|1(c)|Biometric categorisation systems based on sensitive or protected characteristics or inferred characteristics"),
+    ("biometrics", "Biometrics", "1(a)|Remote biometric identification systems, excluding systems used solely to verify that a person is who they claim to be|1(b)|Biometric categorisation systems that infer sensitive or protected attributes or characteristics from biometric data|1(c)|Emotion-recognition systems; this area applies only insofar as the use is permitted by relevant Union or national law"),
     ("critical_infrastructure", "Critical infrastructure", "2|Safety components in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity"),
-    ("education", "Education and vocational training", "3(a)|Determine access or admission or assign persons to education and vocational training institutions|3(b)|Evaluate learning outcomes, including outcomes used to steer learning|3(c)|Assess the appropriate level of education for an individual or materially influence access to education|3(d)|Monitor and detect prohibited student behaviour during tests"),
-    ("employment", "Employment, workers management and access to self-employment", "4(a)|Recruitment or selection, including targeted job advertisements, filtering applications and evaluating candidates|4(b)|Make decisions affecting terms of work-related relationships, promotion or termination; allocate tasks based on individual behaviour or personal traits; or monitor and evaluate performance"),
-    ("essential_services", "Access to and enjoyment of essential private and public services and benefits", "5(a)|Evaluate eligibility for essential public assistance benefits and services, including decisions to grant, reduce, revoke or reclaim them|5(b)|Evaluate creditworthiness or establish a credit score, except systems used for detecting financial fraud|5(c)|Evaluate risk and pricing for natural persons in life and health insurance|5(d)|Evaluate and classify emergency calls, dispatch or prioritise emergency response, including police, fire, medical aid and patient triage"),
-    ("law_enforcement", "Law enforcement", "6(a)|Assess a natural person's risk of becoming a victim of criminal offences|6(b)|Polygraphs or similar tools|6(c)|Evaluate the reliability of evidence during investigation or prosecution of criminal offences|6(d)|Assess the risk of a natural person offending or re-offending, including profiling, subject to statutory limits|6(e)|Profile natural persons in the detection, investigation or prosecution of criminal offences"),
-    ("migration", "Migration, asylum and border control management", "7(a)|Polygraphs or similar tools|7(b)|Assess risks posed by a person entering or present in a Member State, including security, irregular migration or health risks|7(c)|Assist examination of asylum, visa or residence applications and related complaints, including assessing evidence reliability|7(d)|Detect, recognise or identify natural persons in migration, asylum or border control, except verification of travel documents"),
-    ("justice", "Administration of justice and democratic processes", "8(a)|Assist a judicial authority in researching and interpreting facts or law and applying the law to a concrete set of facts|8(b)|Influence the outcome of an election or referendum or people's voting behaviour, excluding outputs to which people are not directly exposed"),
+    ("education", "Education and vocational training", "3(a)|Determine access or admission or assign natural persons to education and vocational-training institutions at all levels|3(b)|Evaluate learning outcomes, including outcomes used to steer a person's learning process at an education or vocational-training institution|3(c)|Assess the appropriate level of education an individual will receive or can access in an education or vocational-training institution|3(d)|Monitor and detect prohibited student behaviour during tests in an education or vocational-training institution"),
+    ("employment", "Employment, workers management and access to self-employment", "4(a)|Recruit or select natural persons, including targeted job advertisements, analysing or filtering applications, and evaluating candidates|4(b)|Make decisions affecting work-related terms, promotion or termination; allocate tasks based on individual behaviour or personal traits; or monitor and evaluate people's performance and behaviour in work relationships"),
+    ("essential_services", "Access to and enjoyment of essential private and public services and benefits", "5(a)|Used by or on behalf of public authorities to assess eligibility for essential public assistance benefits and services, including healthcare, and to grant, reduce, revoke or reclaim them|5(b)|Evaluate a natural person's creditworthiness or establish a credit score, except systems used for financial-fraud detection|5(c)|Assess risk and set prices for natural persons for life or health insurance|5(d)|Evaluate and classify emergency calls, dispatch or prioritise emergency first-response services, or triage emergency healthcare patients"),
+    ("law_enforcement", "Law enforcement", "6(a)|Used by or on behalf of law-enforcement authorities to assess a natural person's risk of becoming a crime victim|6(b)|Used by or on behalf of law-enforcement authorities as a polygraph or similar tool|6(c)|Used by or on behalf of law-enforcement authorities to evaluate evidence reliability during investigation or prosecution|6(d)|Assess offending or re-offending risk not solely from profiling, or assess personality traits, characteristics or past criminal behaviour of people or groups|6(e)|Profile natural persons under Directive (EU) 2016/680 Article 3(4) during criminal-offence detection, investigation or prosecution; this area applies only insofar as use is legally permitted"),
+    ("migration", "Migration, asylum and border control management", "7(a)|Used by or on behalf of competent public authorities as a polygraph or similar tool|7(b)|Assess a security, irregular-migration or health risk posed by a person intending to enter or present in a Member State|7(c)|Assist competent authorities examining asylum, visa or residence applications and related complaints, including eligibility and evidence reliability|7(d)|Detect, recognise or identify natural persons in migration, asylum or border control, except to verify travel documents; this area applies only insofar as use is legally permitted"),
+    ("justice", "Administration of justice and democratic processes", "8(a)|Assist a judicial authority in researching and interpreting facts or law and applying law to concrete facts, or assist in a similar way in alternative dispute resolution|8(b)|Influence election or referendum outcomes or natural persons' voting behaviour; excludes systems whose output people are not directly exposed to, such as administrative or logistical campaign tools"),
 ]
 
 PRACTICES = [
-    ("a", "Manipulative or deceptive techniques", "Placing on the market, putting into service or using an AI system deploying subliminal, purposefully manipulative or deceptive techniques with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm."),
+    ("a", "Manipulative or deceptive techniques", "Placing on the market, putting into service or using an AI system deploying subliminal, purposefully manipulative or deceptive techniques that appreciably impair informed choice and materially distort behaviour, causing a person or group to make a decision they otherwise would not make and causing or likely causing significant harm."),
     ("b", "Exploitation of vulnerabilities", "Placing on the market, putting into service or using an AI system exploiting vulnerabilities due to age, disability or a specific social or economic situation, with the objective or effect of materially distorting behaviour and causing or being reasonably likely to cause significant harm."),
     ("c", "Social scoring", "Evaluating or classifying natural persons or groups over time based on social behaviour or known, inferred or predicted personal characteristics, where the resulting score leads to detrimental treatment in unrelated contexts or treatment unjustified or disproportionate to the behaviour."),
     ("d", "Individual criminal-offence risk prediction", "Assessing or predicting the risk that a natural person will commit a criminal offence based solely on profiling or personality traits and characteristics, subject to the statutory exception for support of a human assessment based on objective and verifiable facts directly linked to criminal activity."),
     ("e", "Untargeted facial-image scraping", "Creating or expanding facial recognition databases through untargeted scraping of facial images from the internet or CCTV footage."),
     ("f", "Emotion inference in workplace or education", "Inferring emotions of a natural person in workplace or education institutions, except for medical or safety reasons."),
     ("g", "Sensitive-trait biometric categorisation", "Biometric categorisation to deduce or infer race, political opinions, trade-union membership, religious or philosophical beliefs, sex life or sexual orientation, subject to the statutory labelling or filtering of lawfully acquired biometric data and law-enforcement use exception."),
-    ("h", "Real-time remote biometric identification for law enforcement", "Using real-time remote biometric identification in publicly accessible spaces for law-enforcement purposes, unless and only to the extent strictly necessary for the listed targeted purposes and subject to authorisation and safeguards."),
-    ("ba", "Non-consensual intimate material", "Placing on the market, putting into service or using an AI system that generates or manipulates image, audio or video content constituting pornographic or intimate material depicting an identifiable real person without that person's consent."),
-    ("bb", "Child sexual abuse material", "Placing on the market, putting into service or using an AI system that generates or manipulates image, audio or video content constituting child sexual abuse material within the cited Directive, subject to the statutory defence and safeguards."),
+    ("h", "Real-time remote biometric identification for law enforcement", "Use in publicly accessible spaces for law-enforcement purposes is prohibited except to the extent strictly necessary for a specified search for victims or missing persons, prevention of a specific serious and imminent threat or terrorist threat, or locating a suspect in a qualifying serious offence; prior authorisation and statutory safeguards apply."),
+    ("ba", "Non-consensual intimate material", "Generating or manipulating realistic material depicting an identifiable natural person's intimate parts or sexually explicit activity without that person's freely given, specific, informed, unambiguous and explicit consent. For providers, the prohibition covers intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; a deployer is prohibited when using the system for that purpose."),
+    ("bb", "Child sexual abuse material", "Generating or manipulating material or a performance within Article 2(c) or (e) of Directive 2011/93/EU, except where a without-right defence applies under national law. For providers, the prohibition covers intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; a deployer is prohibited when using the system for that purpose."),
 ]
 
 def node(id: str, label: str, title: str, summary: str, source: str = LAW, article: str = "", **extra):
@@ -40,6 +40,8 @@ def node(id: str, label: str, title: str, summary: str, source: str = LAW, artic
 def main() -> None:
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
     existing = {n["id"]: n for n in data["nodes"]}
+    for item in existing.values():
+        item["source"] = item.get("source", "").replace("/2026-07-27/oj/eng", "/2026-07-27/eng")
     edges = {(e["from"], e["type"], e["to"]) for e in data["edges"]}
     def add(n):
         existing[n["id"]] = n
@@ -49,7 +51,8 @@ def main() -> None:
     # Exact Annex III point texts, attached to their eight statutory areas.
     for code, title, packed in AREAS:
         area_id = f"annex_iii_area_{code}"
-        add(node(area_id, "AnnexIIIArea", title, f"Annex III area {code}: {title}.", article="Annex III"))
+        legal_scope = " This area applies only insofar as its use is permitted by relevant Union or national law." if code in {"biometrics", "law_enforcement", "migration"} else ""
+        add(node(area_id, "AnnexIIIArea", title, f"Annex III area {code}: {title}.{legal_scope}", article="Annex III"))
         edge("ai_act", "DEFINES", area_id)
         parts = packed.split("|")
         for point, summary in zip(parts[::2], parts[1::2]):
@@ -69,14 +72,14 @@ def main() -> None:
         date = "date_article5_new" if code in {"ba", "bb"} else "date_article5_general"
         source = OMNIBUS if code in {"ba", "bb"} else LAW
         article = f"Article 5(1)({code})" + ({"ba": ", (1a)", "bb": ", (1b)"}.get(code, ""))
-        add(node(pid, "ProhibitedPractice", f"Article 5(1)({code}) — {title}", summary, source, article, practice_code=code, effective_date="2026-12-02" if code in {"ba", "bb"} else "2025-02-02"))
+        add(node(pid, "ProhibitedPractice", f"Article 5(1)({code}): {title}", summary, source, article, practice_code=code, effective_date="2026-12-02" if code in {"ba", "bb"} else "2025-02-02"))
         edge("prohibited_practices", "INCLUDES", pid)
         edge(pid, "APPLIES_FROM", date)
     # Reclassify the generic umbrella to avoid treating it as an actual point.
     existing["prohibited_practices"]["label"] = "RiskCategory"
 
     # Explicit, reusable Article, Role and ApplicationDate nodes.
-    articles = ["4", "5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "26", "27", "43", "47", "48", "49", "50", "51", "52", "53", "54", "55", "72", "73", "86", "95", "111", "113", "Annex III"]
+    articles = ["4", "5", "6", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "26", "27", "43", "47", "48", "49", "50", "51", "52", "53", "54", "55", "72", "73", "86", "95", "111", "113", "Annex III"]
     for art in articles:
         aid = "article_" + art.lower().replace(" ", "_")
         add(node(aid, "Article", f"Article {art}" if art != "Annex III" else "Annex III", f"Legal provisions in {art} of the EU AI Act.", article=f"Article {art}" if art != "Annex III" else "Annex III"))
@@ -84,6 +87,8 @@ def main() -> None:
     for role, name in [("provider", "Provider"), ("deployer", "Deployer")]:
         add(node("role_" + role, "Role", name, f"An actor with the role of {name.lower()} under the AI Act.", article="Article 3(3)"))
     dates = [
+        ("date_article4", "2025-02-02", "Application of Article 4 AI literacy measures"),
+        ("date_article4_amended", "2026-07-27", "Digital Omnibus amendment to Article 4 enters into force"),
         ("date_article4", "2025-02-02", "Application of Article 4 AI literacy measures"),
         ("date_article5_general", "2025-02-02", "Application of Article 5(1)(a)-(h)"),
         ("date_article5_new", "2026-12-02", "Application of Article 5(1)(ba) and (bb)"),
@@ -96,6 +101,17 @@ def main() -> None:
     ]
     for did, date, title in dates:
         add(node(did, "ApplicationDate", title, title + ".", article="Article 113 and relevant provision", effective_date=date, date=date))
+    for date_id in ("date_annex_iii", "date_annex_i", "date_article5_new", "date_art50_transition", "date_article4_amended"):
+        existing[date_id]["source"] = OMNIBUS
+    date_articles = {
+        "date_annex_iii": "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
+        "date_annex_i": "Article 113, third paragraph, point (c)(ii), as amended by Regulation (EU) 2026/1744",
+        "date_article5_new": "Article 113, third paragraph, point (a), as amended by Regulation (EU) 2026/1744",
+        "date_art50_transition": "Article 111(4), as amended by Regulation (EU) 2026/1744",
+        "date_article4_amended": "Article 4(1), as replaced, and Article 7, Regulation (EU) 2026/1744",
+    }
+    for date_id, citation in date_articles.items():
+        existing[date_id]["article"] = citation
 
     add(node("minimal_risk_baseline", "RiskCategory", "Minimum-risk screening baseline", "No selected high-risk, prohibited or Article 50 trigger. This baseline does not exempt an AI system from the Act's scope or other applicable law.", article="Articles 4 and 95"))
     add(node("ai_literacy", "Obligation", "Support AI literacy (Article 4)", "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual.", article="Article 4(1)", effective_date="2025-02-02"))
@@ -104,9 +120,26 @@ def main() -> None:
     edge("minimal_risk_baseline", "OFFERS_OPTIONAL_CODE", "voluntary_ai_codes")
     edge("ai_literacy", "DEFINED_IN", "article_4")
     edge("ai_literacy", "APPLIES_FROM", "date_article4")
+    edge("ai_literacy", "AMENDED_FROM", "date_article4_amended")
     edge("voluntary_ai_codes", "DEFINED_IN", "article_95")
 
     # High-risk system requirements are provider duties (Article 16), never deployer duties.
+    existing["provider_obligations"].update({
+        "title": "Provider responsibility to ensure high-risk system compliance",
+        "summary": "The provider must ensure that the high-risk AI system complies with the requirements in Chapter III, Section 2, and must meet the provider obligations listed in Article 16.",
+        "article": "Article 16",
+        "source": LAW,
+        "effective_date": "2027-12-02",
+    })
+    edge("provider_obligations", "APPLIES_FROM", "date_annex_i")
+    existing["ai_act"]["effective_date"] = "2024-08-01"
+    existing["ai_act"]["article"] = "Article 113"
+    existing["prohibited_practices"].pop("effective_date", None)
+    existing["high_risk_annex_i"].update({
+        "summary": "High-risk classification under Article 6(1) requires a product or safety component covered by Annex I and a required third-party conformity assessment. Article 6(1a)-(1c) exclude certain solely non-safety uses unless system failure would endanger health or safety, and exclude conformity assessment required solely for risks unrelated to health or safety.",
+        "article": "Article 6(1), (1a)-(1c), (113); Annex I",
+        "source": LAW,
+    })
     provider_duties = [
         ("risk_management", "Article 9", "Establish, implement, document and maintain a risk management system throughout the AI system lifecycle."),
         ("data_governance", "Article 10", "Apply the required data and data-governance practices to training, validation and testing data."),
@@ -119,6 +152,7 @@ def main() -> None:
         ("provider_documentation_retention", "Article 18", "Keep the technical documentation, conformity assessment records and EU declaration available for the required period."),
         ("provider_logs_retention", "Article 19", "Keep automatically generated logs under the provider's control for the required period."),
         ("provider_corrective_action", "Article 20", "Take corrective action and provide required information and cooperation when the system is non-compliant or presents a risk."),
+        ("provider_authority_cooperation", "Article 21", "Upon a reasoned request, provide the competent authority with the information and documentation needed to demonstrate compliance, in an accessible form, and cooperate with the authority's action."),
         ("provider_conformity_assessment", "Article 43", "Carry out the applicable conformity assessment procedure before placing the system on the market or putting it into service."),
         ("provider_eu_declaration", "Article 47", "Draw up a written EU declaration of conformity for each high-risk AI system."),
         ("provider_ce_marking", "Article 48", "Affix the CE marking visibly, legibly and indelibly, subject to applicable rules."),
@@ -137,7 +171,7 @@ def main() -> None:
     }
     for duty_id, article, summary in provider_duties:
         article_no = article.split()[-1]
-        current = existing.get(duty_id, node(duty_id, "Obligation", f"Provider — {article}", summary, article=article))
+        current = existing.get(duty_id, node(duty_id, "Obligation", f"Provider - {article}", summary, article=article))
         current.update({"label": "Obligation", "title": display_titles.get(duty_id, f"Provider - {article}"), "summary": summary,
                         "article": article, "source": LAW, "effective_date": "2027-12-02"})
         add(current)
@@ -145,6 +179,7 @@ def main() -> None:
         edge(duty_id, "DEFINED_IN", "article_" + article_no)
         edge("high_risk_annex_iii", "REQUIRES", duty_id)
         edge("high_risk_annex_i", "REQUIRES", duty_id)
+        edge(duty_id, "APPLIES_FROM", "date_annex_i")
         if 9 <= int(article_no) <= 15:
             edge(duty_id, "ENSURED_BY", "provider_obligations")
 
@@ -162,24 +197,27 @@ def main() -> None:
     ]
     for duty_id, article, summary in deployer_duties:
         article_no = article.split("(")[0].split()[-1]
-        add(node(duty_id, "Obligation", f"Deployer — {article}", summary, article=article, effective_date="2027-12-02"))
+        add(node(duty_id, "Obligation", f"Deployer - {article}", summary, article=article, effective_date="2027-12-02"))
         edge(duty_id, "BINDS", "role_deployer")
         edge(duty_id, "DEFINED_IN", "article_" + article_no)
         edge("high_risk_annex_iii", "REQUIRES", duty_id)
-        edge("high_risk_annex_i", "REQUIRES", duty_id)
+        if duty_id not in {"deployer_fundamental_rights_assessment", "deployer_explanation_right"}:
+            edge("high_risk_annex_i", "REQUIRES", duty_id)
+            edge(duty_id, "APPLIES_FROM", "date_annex_i")
     for point_code in ("5(b)", "5(c)"):
         point_id = "annex_iii_" + point_code.lower().replace("(", "").replace(")", "")
         edge("deployer_fundamental_rights_assessment", "ONLY_WHEN", point_id)
 
     # Article 6(3) exception: all safety conditions and at least one task condition.
-    add(node("article_6_3_exception", "Exception", "Article 6(3) Annex III exception", "An Annex III system is not high-risk only where it poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence decision-making, and performs at least one qualifying limited task. A system profiling natural persons is always high-risk.", article="Article 6(3)"))
+    edges.discard(("article_6_3_exception", "REQUIRES_ALL", "exception_no_material_influence"))
+    add(node("article_6_3_exception", "Exception", "Article 6(3) Annex III exception", "An Annex III system may qualify as not high-risk only where it poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence decision-making, and performs at least one qualifying limited task.", article="Article 6(3)"))
     exception_follow_up = [
         ("article_6_4_assessment_record", "Article 6(4)", "Document the provider's Article 6(3) assessment before placing the system on the market or putting it into service."),
         ("article_49_2_exception_registration", "Article 49(2)", "Before placing on the market or putting into service, register the provider and an Annex III system the provider has classified as not high-risk under Article 6(3)."),
     ]
     for duty_id, article, summary in exception_follow_up:
         article_no = article.split("(")[0].split()[-1]
-        add(node(duty_id, "Obligation", f"Provider — {article}", summary, article=article, effective_date="2027-12-02"))
+        add(node(duty_id, "Obligation", f"Provider - {article}", summary, article=article, effective_date="2027-12-02"))
         edge("article_6_3_exception", "REQUIRES", duty_id)
         edge(duty_id, "BINDS", "role_provider")
         edge(duty_id, "DEFINED_IN", "article_" + article_no)
@@ -196,7 +234,7 @@ def main() -> None:
         add(node(tid, "ExceptionTask", title, summary, article="Article 6(3)(a)-(d)"))
         edge("article_6_3_exception", "REQUIRES_ANY", tid)
     edge("article_6_3_exception", "REQUIRES_ALL", "exception_no_significant_risk")
-    edge("article_6_3_exception", "REQUIRES_ALL", "exception_no_material_influence")
+    edge("article_6_3_exception", "CONSIDERED_WITH", "exception_no_material_influence")
     for aid in [n["id"] for n in existing.values() if n["label"] == "AnnexIIIPoint"]:
         edge("article_6_3_exception", "MAY_EXEMPT", aid)
     add(node("profiling_natural_persons", "Profiling", "Profiling of natural persons", "An AI system that performs profiling of natural persons within the meaning of Article 4(4) GDPR is always considered high-risk under Article 6(3), regardless of the exception conditions.", article="Article 6(3); GDPR Article 4(4)"))
@@ -233,12 +271,15 @@ def main() -> None:
 
     for rid, cat, date_id in [("high_risk_annex_iii", "RiskCategory", "date_annex_iii"), ("high_risk_annex_i", "RiskCategory", "date_annex_i"), ("limited_risk_transparency", "RiskCategory", "date_article50")]:
         edge(rid, "APPLIES_FROM", date_id)
+    edges = {e for e in edges if not (e[0] == "high_risk_annex_i" and e[1] == "REQUIRES" and e[2] == "provider_registration")}
     for source_id, date_id in [("gpai_model", "date_gpai_transition"), ("limited_risk_transparency", "date_art50_transition")]:
         edge(source_id, "HAS_TRANSITION_DATE", date_id)
     for a, rel, b in edges:
         pass
     edges = {e for e in edges if e[0] in existing and e[2] in existing}
-    data["version"] = "2026-12-08-phase9-graph-v3"
+    data["version"] = "2026-12-08-phase9-graph-v7"
+    data["sources"]["ai_act"] = LAW
+    data["sources"]["omnibus"] = "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng"
     data["nodes"] = sorted(existing.values(), key=lambda n: n["id"])
     data["edges"] = [{"from": a, "type": rel, "to": b} for a, rel, b in sorted(edges)]
     SOURCE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

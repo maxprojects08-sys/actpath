@@ -13,12 +13,12 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven.
 - [x] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain.
 - [x] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
-- [ ] Phase 9 — Correct legal role assignments, Annex III point selection, Article 6(3) consequences, minimum-risk duties, and verify the full graph against the consolidated Act.
+- [x] Phase 9 — Correct legal role assignments, Annex III point selection, Article 6(3) consequences, minimum-risk duties, and verify the full graph against the consolidated Act.
 - [ ] Phase 10 — Query the persistent Relate graph directly, save and re-evaluate audit graphs, explain Omnibus date changes, harden the read-only Cypher explorer, and improve point suggestions.
 - [ ] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–8 are complete locally. Phase 9 is in progress; point 1 is complete. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
+Phases 0–9 are complete locally. Phase 10 is next. The project lives in `C:\Users\Usuario\Downloads\ActPath`; no GitHub remote was supplied, so all commits remain local.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -41,6 +41,9 @@ Phases 0–8 are complete locally. Phase 9 is in progress; point 1 is complete. 
 - Make Annex III point codes, rather than broad areas, the canonical user-selected facts and the first legal node reached by a classification or obligation path. Keep area-based input as a compatibility adapter that expands to its statutory points.
 - When the provider classifies an Annex III system as non-high-risk under Article 6(3), return the separate Article 6(4) assessment-record duty and Article 49(2) registration duty. Do not return this exception branch when profiling overrides the exception.
 - Article 4 remains a baseline obligation for providers and deployers after the Digital Omnibus amendment, but the Act does not require guaranteeing a specific AI-literacy level for each individual. Article 95 is modeled as a voluntary code pathway, never as a mandatory duty.
+- Annex I classification requires both a listed product/safety component and the relevant third-party conformity assessment. Apply Article 6(1a)-(1c): exclude solely non-safety uses unless failure endangers health or safety, and do not count assessments required only for non-health/safety risks.
+- Article 6(3)'s controlling test is no significant risk; “including by not materially influencing” is explanatory evidence for that test, not a second conjunctive condition. Profiling by or on behalf of a deployer remains high-risk.
+- Keep high-risk application dates category-specific: Annex III from 2 December 2027 and Annex I from 2 August 2028. The earlier baseline provisions (including Article 4) and the amended Article 4 date are separate legal nodes.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -63,8 +66,10 @@ Phases 0–8 are complete locally. Phase 9 is in progress; point 1 is complete. 
 | Phase 9 / point 2 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 31 passed | The form accepts individual Annex III points and Cypher paths run from the selected point. Legacy area inputs remain supported for existing callers. Added `democratic_processes` as an alias for Annex III area 8 and verified point 8(b); one point from each of the eight areas has a high-risk path. Article 27(1) is limited to points 5(b)/(c) or qualifying public deployers, and Articles 27(1)/86(1) exclude point 2. |
 | Phase 9 / point 3 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 31 passed | An Article 6(3) non-high-risk what-if now returns provider follow-up obligations and cited paths for Article 6(4) assessment documentation and Article 49(2) registration. Profiling keeps the system high-risk and suppresses the non-high-risk follow-up; profiling-specific text is only shown when the profile fact is selected. |
 | Phase 9 / point 4 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 32 passed | Added an Article 4 baseline obligation for the selected provider/deployer role, including the amended rule that no individual literacy level must be guaranteed. Added an explicitly voluntary Article 95 code node covering its statutory themes. Every audit now has a baseline graph path, and a profile with no selected higher-risk trigger receives a visible minimum-risk screening result. |
+| Phase 9 / point 5 | Complete locally | `.venv311\\Scripts\\python.exe -m pytest -q`: 33 passed | Reviewed the curated graph against the EUR-Lex consolidated text dated 27 July 2026 and Regulation (EU) 2026/1744. Corrected Annex III 1(a)-(c), 5(a), 6(d)-(e), 8(a)-(b), and clarifying scope in other area summaries; corrected Article 5(a), (ba), (bb) and the new safeguards; corrected Annex I Article 6(1a)-(1c) conditions; split Article 16 from provider duties and Article 21; removed Annex III point 2 from Articles 27/49(1)/86 where excluded; corrected baseline and category-specific application dates and source URLs. Added regression checks for these distinctions. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
+- Article 49(3) public-deployer registration and the Annex I Section A/Section B product-by-product inventory are not yet modeled; the current Annex I input is a user-confirmed eligibility screen, not an exhaustive product catalogue.
 - Claude Code final review is planned for the submission workflow and has not run in this workspace.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.

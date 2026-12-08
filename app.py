@@ -235,7 +235,10 @@ with audit_tab:
                 format_func=lambda value: ANNEX_III_POINTS[value],
                 key="form_annex_iii_points",
             )
-            st.checkbox("Safety component/product covered by Annex I", key="form_annex_i_product")
+            st.checkbox("Meets both Annex I criteria: regulated safety component/product and required third-party conformity assessment", key="form_annex_i_product")
+            st.checkbox("System is used only for non-safety assistance, optimisation, efficiency, automation, convenience or quality control", key="form_annex_i_non_safety_only_use")
+            st.checkbox("Failure or malfunction of this system would endanger health or safety", key="form_annex_i_failure_endangers_safety")
+            st.checkbox("Third-party assessment is required solely for risks other than health or safety", key="form_annex_i_conformity_assessment_only_non_safety_risks")
             st.multiselect(
                 "Possible Article 5 prohibited practices — select only if potentially applicable",
                 options=list(PROHIBITIONS),
@@ -265,6 +268,9 @@ with audit_tab:
             annex_iii_areas=tuple(st.session_state.get("form_annex_iii_areas", [])),
             annex_iii_points=tuple(st.session_state.get("form_annex_iii_points", [])),
             annex_i_product=st.session_state.get("form_annex_i_product", False),
+            annex_i_non_safety_only_use=st.session_state.get("form_annex_i_non_safety_only_use", False),
+            annex_i_failure_endangers_safety=st.session_state.get("form_annex_i_failure_endangers_safety", False),
+            annex_i_conformity_assessment_only_non_safety_risks=st.session_state.get("form_annex_i_conformity_assessment_only_non_safety_risks", False),
             possible_prohibited_practices=tuple(st.session_state.get("form_possible_prohibited_practices", [])),
             direct_human_interaction=st.session_state.get("form_direct_human_interaction", False),
             generates_synthetic_content=st.session_state.get("form_generates_synthetic_content", False),

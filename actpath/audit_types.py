@@ -13,6 +13,9 @@ class AuditProfile:
     annex_iii_areas: tuple[str, ...] = ()
     annex_iii_points: tuple[str, ...] = ()
     annex_i_product: bool = False
+    annex_i_non_safety_only_use: bool = False
+    annex_i_failure_endangers_safety: bool = False
+    annex_i_conformity_assessment_only_non_safety_risks: bool = False
     possible_prohibited_practices: tuple[str, ...] = ()
     direct_human_interaction: bool = False
     generates_synthetic_content: bool = False
@@ -35,9 +38,18 @@ class AuditProfile:
         categories: list[str] = []
         if self.annex_iii_areas or self.annex_iii_points:
             categories.append("high_risk_annex_iii")
-        if self.annex_i_product:
+        if self.annex_i_eligible:
             categories.append("high_risk_annex_i")
         return tuple(categories)
+
+    @property
+    def annex_i_eligible(self) -> bool:
+        """Apply Article 6(1a)-(1c) exclusions to the two Article 6(1) criteria."""
+        return (
+            self.annex_i_product
+            and not self.annex_i_conformity_assessment_only_non_safety_risks
+            and (not self.annex_i_non_safety_only_use or self.annex_i_failure_endangers_safety)
+        )
 
     @property
     def transparency_ids(self) -> tuple[str, ...]:

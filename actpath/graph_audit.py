@@ -93,8 +93,11 @@ WHERE risk.id IN $risk_ids
        OR $art27_applies OR point.point_code IN $art27_points)
   AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')
   AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')
+  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')
 MATCH (obligation)-[:DEFINED_IN]->(article:Article)
-OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+WHERE (risk.id = 'high_risk_annex_iii' AND date.id = 'date_annex_iii')
+   OR (risk.id = 'high_risk_annex_i' AND date.id = 'date_annex_i')
 RETURN DISTINCT fact.id AS fact_id, point.id AS point_id, point.point_code AS point_code,
        point.title AS point_title, point.source AS point_source, point.article AS point_article,
        area.id AS area_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
@@ -112,7 +115,7 @@ MATCH (fact:AuditFact)-[:SELECTS_CATEGORY]->(risk:RiskCategory)-[:REQUIRES]->(ob
       -[:BINDS]->(role:Role {id: $role_id})
 WHERE risk.id = 'high_risk_annex_i'
 MATCH (obligation)-[:DEFINED_IN]->(article:Article)
-OPTIONAL MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_annex_i'})
 RETURN DISTINCT fact.id AS fact_id, risk.id AS risk_id, risk.title AS risk_title, risk.source AS risk_source,
        obligation.id AS obligation_id, obligation.title AS title, obligation.summary AS summary,
        obligation.source AS source, obligation.article AS article_text,
@@ -177,11 +180,13 @@ MATCH (fact:AuditFact)-[:SCREENED_AS]->(category:RiskCategory {id: 'minimal_risk
 MATCH (category)-[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {id: $role_id})
 MATCH (obligation)-[:DEFINED_IN]->(article:Article)
 MATCH (obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
+MATCH (obligation)-[:AMENDED_FROM]->(amendment:ApplicationDate)
 MATCH (category)-[:OFFERS_OPTIONAL_CODE]->(code:VoluntaryCode)-[:DEFINED_IN]->(code_article:Article)
 RETURN fact.id AS fact_id, category.id AS category_id, obligation.id AS obligation_id,
        obligation.title AS title, obligation.summary AS summary, obligation.source AS source,
        obligation.article AS article_text, role.id AS role_id, article.id AS article_id,
        date.id AS date_id, date.effective_date AS applies_from,
+       amendment.id AS amendment_date_id, amendment.effective_date AS amendment_date,
        code.id AS code_id, code.title AS code_title, code.summary AS code_summary,
        code.source AS code_source, code.article AS code_article, code_article.id AS code_article_id
 """.strip()
@@ -254,7 +259,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
             practice_id = PROHIBITION_IDS.get(prohibition)
             if practice_id:
                 _relationship(connection, "audit_facts", "SELECTS_PRACTICE", practice_id)
-        if profile.annex_i_product:
+        if profile.annex_i_eligible:
             _relationship(connection, "audit_facts", "SELECTS_CATEGORY", "high_risk_annex_i")
         if profile.direct_human_interaction:
             _relationship(connection, "audit_facts", "TRIGGERS", "ai_interaction_notice")
@@ -307,7 +312,9 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                     for cid in row["confirmed_ids"] or []:
                         condition = next(n for n in source_data["nodes"] if n["id"] == cid)
                         nodes.append(condition | {"type": condition["label"]})
-                        reltype = "REQUIRES_ANY" if condition["label"] == "ExceptionTask" else "REQUIRES_ALL"
+                        reltype = "REQUIRES_ANY" if condition["label"] == "ExceptionTask" else (
+                            "CONSIDERED_WITH" if cid == "exception_no_material_influence" else "REQUIRES_ALL"
+                        )
                         rels.extend([(ex["id"], reltype, cid), ("audit_facts", "CONFIRMS", cid)])
                     if row["profiling_override"]:
                         profiling_node = {"id": "audit_profiling", "label": "Profiling", "type": "Profiling", "title": "The system profiles natural persons", "source": "User-provided screening facts", "article": "Article 6(3)"}
@@ -342,12 +349,13 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
                         })
 
         selected_risk_ids = set(annex_high_ids)
-        if profile.annex_i_product:
+        if profile.annex_i_eligible:
             selected_risk_ids.add("high_risk_annex_i")
             category = next(n for n in source_data["nodes"] if n["id"] == "high_risk_annex_i")
             dateid = "date_annex_i"
             date = next(n for n in source_data["nodes"] if n["id"] == dateid)
             output["paths"].append(_path([fact | {"type": "AuditFact"}, category | {"type": "RiskCategory"}, date | {"type": "ApplicationDate"}], [("audit_facts", "SELECTS_CATEGORY", category["id"]), (category["id"], "APPLIES_FROM", dateid)], CLASSIFICATION_QUERY, conclusion="High-risk Annex I product classification", high_risk=True))
+            output["risks"].append({"id": category["id"], "risk_id": category["id"], "title": category["title"], "source": category["source"], "article": category["article"], "is_high_risk": True})
 
         if selected_risk_ids:
             obligation_rows: list[tuple[dict[str, Any], str]] = []
@@ -444,15 +452,17 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_SOURCE) -> dict[
         baseline_role = next(n for n in source_data["nodes"] if n["id"] == baseline["role_id"])
         literacy_article = next(n for n in source_data["nodes"] if n["id"] == baseline["article_id"])
         literacy_date = next(n for n in source_data["nodes"] if n["id"] == baseline["date_id"])
+        amendment_date = next(n for n in source_data["nodes"] if n["id"] == baseline["amendment_date_id"])
         voluntary_code = next(n for n in source_data["nodes"] if n["id"] == baseline["code_id"])
         code_article = next(n for n in source_data["nodes"] if n["id"] == baseline["code_article_id"])
-        baseline_nodes = [fact | {"type": "AuditFact"}, baseline_category | {"type": "RiskCategory"}, literacy | {"type": "Obligation"}, baseline_role | {"type": "Role"}, literacy_article | {"type": "Article"}, literacy_date | {"type": "ApplicationDate"}, voluntary_code | {"type": "VoluntaryCode"}, code_article | {"type": "Article"}]
+        baseline_nodes = [fact | {"type": "AuditFact"}, baseline_category | {"type": "RiskCategory"}, literacy | {"type": "Obligation"}, baseline_role | {"type": "Role"}, literacy_article | {"type": "Article"}, literacy_date | {"type": "ApplicationDate"}, amendment_date | {"type": "ApplicationDate"}, voluntary_code | {"type": "VoluntaryCode"}, code_article | {"type": "Article"}]
         baseline_rels = [
             ("audit_facts", "SCREENED_AS", baseline_category["id"]),
             (baseline_category["id"], "REQUIRES", literacy["id"]),
             (literacy["id"], "BINDS", baseline_role["id"]),
             (literacy["id"], "DEFINED_IN", literacy_article["id"]),
             (literacy["id"], "APPLIES_FROM", literacy_date["id"]),
+            (literacy["id"], "AMENDED_FROM", amendment_date["id"]),
             (baseline_category["id"], "OFFERS_OPTIONAL_CODE", voluntary_code["id"]),
             (voluntary_code["id"], "DEFINED_IN", code_article["id"]),
         ]

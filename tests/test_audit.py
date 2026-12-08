@@ -78,12 +78,17 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
     critical_articles = {item["article"] for item in critical_infrastructure.obligations}
     assert "Article 27(1)" not in critical_articles
     assert "Article 86(1)" not in critical_articles
+    provider_critical_infrastructure = run_audit(AuditProfile(
+        "Infrastructure provider", "Manages a power grid", "Critical infrastructure control",
+        annex_iii_points=("2",), role="provider",
+    ), legal_database)
+    assert "Article 49" not in {item["article"] for item in provider_critical_infrastructure.obligations}
 
     provider = run_audit(AuditProfile(
         "Hiring ranker", "Ranks job applicants", "Recruitment selection", annex_iii_areas=("employment",), role="provider"
     ), legal_database)
     provider_articles = {item["article"] for item in provider.obligations}
-    assert {"Article 9", "Article 14", "Article 17", "Article 43", "Article 73"} <= provider_articles
+    assert {"Article 9", "Article 14", "Article 16", "Article 17", "Article 21", "Article 43", "Article 49", "Article 73"} <= provider_articles
     assert not any(article.startswith("Article 26") for article in provider_articles)
 
 
@@ -109,6 +114,11 @@ def test_article_63_exception_changes_cypher_classification_and_profiling_overri
     assert {path["conclusion"] for path in exempted.paths} >= {"Article 6(3) provider follow-up obligation"}
     assert any("a human decides every recruitment outcome" in node["title"] for path in exempted.paths for node in path["nodes"])
     assert not any("profil" in finding.casefold() for finding in exempted.findings)
+
+    no_materiality_fact_required = run_audit(AuditProfile(
+        **{**base.__dict__, "exception_no_significant_risk": True, "exception_task_codes": ("narrow_procedural",)}
+    ), legal_database)
+    assert "Potential high-risk AI system — Article 6(2) and Annex III" not in no_materiality_fact_required.risk_categories
 
     profiled = run_audit(AuditProfile(**{**exception_profile.__dict__, "profiles_natural_persons": True}), legal_database)
     assert "Potential high-risk AI system — Article 6(2) and Annex III" in profiled.risk_categories
@@ -139,11 +149,34 @@ def test_annex_i_system_includes_provider_and_deployer_paths(legal_database):
     deployer_duties = run_audit(AuditProfile(
         "Medical device AI", "AI safety component", "Support a regulated medical device", annex_i_product=True, role="deployer"
     ), legal_database).obligations
-    assert {item["article"] for item in graph_duties} >= {"Article 13", "Articles 16-21", "Article 26(1)"}
-    assert {item["article"] for item in provider_duties} >= {"Article 13", "Articles 16-21"}
+    assert {item["article"] for item in graph_duties} >= {"Article 13", "Article 16", "Article 26(1)"}
+    assert {item["article"] for item in provider_duties} >= {"Article 13", "Article 16", "Article 21"}
     assert "Article 26" not in {item["article"] for item in provider_duties}
+    assert {item["applies_from"] for item in provider_duties if item["obligation_id"] != "ai_literacy" and item["applies_from"]} == {"2028-08-02"}
+    assert next(item["applies_from"] for item in provider_duties if item["obligation_id"] == "ai_literacy") == "2025-02-02"
+    assert "Article 49" not in {item["article"] for item in provider_duties}
     assert "Article 26(1)" in {item["article"] for item in deployer_duties}
     assert not any(item["article"] in {f"Article {number}" for number in range(9, 16)} for item in deployer_duties)
+    assert "Article 27(1)" not in {item["article"] for item in deployer_duties}
+    assert "Article 86(1)" not in {item["article"] for item in deployer_duties}
+
+
+def test_annex_i_classification_checks_omnibus_safety_and_assessment_exclusions(legal_database):
+    base = AuditProfile("Regulated AI", "Supports a regulated product", "Product safety function", annex_i_product=True)
+    excluded = AuditProfile(**{**base.__dict__, "annex_i_non_safety_only_use": True})
+    assert not excluded.annex_i_eligible
+    assert "Potential high-risk product AI — Article 6(1) and Annex I" not in run_audit(excluded, legal_database).risk_categories
+
+    safety_failure = AuditProfile(**{
+        **base.__dict__, "annex_i_non_safety_only_use": True, "annex_i_failure_endangers_safety": True
+    })
+    assert safety_failure.annex_i_eligible
+    assert "Potential high-risk product AI — Article 6(1) and Annex I" in run_audit(safety_failure, legal_database).risk_categories
+
+    other_risk_assessment = AuditProfile(**{
+        **base.__dict__, "annex_i_conformity_assessment_only_non_safety_risks": True
+    })
+    assert not other_risk_assessment.annex_i_eligible
 
 
 def test_vector_retrieval_returns_cited_sources(legal_database):
@@ -248,8 +281,10 @@ def test_minimum_risk_screening_always_has_article_4_and_voluntary_article_95_pa
     baseline_path = next(path for path in result.paths if path["conclusion"].startswith("Article 4 AI literacy"))
     assert any(node["article"] == "Article 95(1)-(3)" and node["type"] == "VoluntaryCode" for node in baseline_path["nodes"])
     assert any(rel["type"] == "OFFERS_OPTIONAL_CODE" for rel in baseline_path["relationships"])
+    assert {node.get("effective_date") for node in baseline_path["nodes"] if node["type"] == "ApplicationDate"} == {"2025-02-02", "2026-07-27"}
     assert any("Article 95" in item["article"] for item in result.related_sources if item["label"] == "VoluntaryCode")
     assert not any("profil" in finding.casefold() for finding in result.findings)
+    assert not any("profil" in (str(item.get("title", "")) + " " + str(item.get("summary", ""))).casefold() for item in result.related_sources)
 
 
 def test_llm_extraction_requires_explicit_opt_in(monkeypatch):
