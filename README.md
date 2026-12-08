@@ -27,7 +27,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python scripts/build_graph.py
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 Open the local URL printed by Streamlit, usually `http://localhost:8501`. The app builds the legal graph automatically the first time, so `python scripts/build_graph.py` is optional. On a machine with Python 3.11, use `py -3.11` instead.
@@ -39,7 +39,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/build_graph.py
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 ## Try a demo
@@ -60,7 +60,7 @@ The form, local keyword suggestions, graph, and audit work without an LLM. To en
 python -m pip install -r requirements-llm.txt
 $env:OPENAI_API_KEY = "your-api-key"
 $env:ACTPATH_LLM_MODEL = "gpt-6.2-sol"
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 The app shows a separate consent checkbox before sending the description to the OpenAI API for extraction suggestions. Do not enter sensitive personal or confidential information. The model suggests form values only; review them before screening. The saved audit is still local and separate. API usage may incur charges under the account's current plan.
