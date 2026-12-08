@@ -79,6 +79,16 @@ def test_documented_builder_command_runs_from_project_root(tmp_path):
     assert database.exists()
 
 
+def test_read_only_mcp_smoke_when_relate_cli_is_installed(tmp_path):
+    from scripts.check_mcp import check_mcp, find_relate
+
+    if not find_relate():
+        pytest.skip("Relate CLI is an optional system binary; scripts/check_mcp.py verifies it when installed.")
+    database = tmp_path / "mcp.rl"
+    create_database(DATA_FILE, database)
+    assert set(check_mcp(database)) == {"get_schema", "read_cypher"}
+
+
 def test_validation_rejects_dangling_edges(tmp_path):
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     data["edges"].append({"from": "missing", "to": "ai_act", "type": "LINKS"})

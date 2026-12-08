@@ -10,8 +10,8 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 3 — Structured extraction, no-key form, optional LLM, what-if, and isolated audit stores.
 - [x] Phase 4 — Streamlit interface, graph paths, and three demo cases.
 - [x] Phase 5 — English README, Devpost draft, and two-minute demo script.
-- [ ] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven. (In progress: legal graph and Cypher-backed paths complete; UI what-if remains.)
-- [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain. (In progress: path charts, Article 6(3) visual what-if, and Explore tab complete.)
+- [x] Phase 6 — Expand the legal graph to structured Annex III points, Article 5 prohibitions, Article 6(3) exceptions, roles, articles, and application dates; make classification and what-if results graph-path driven.
+- [ ] Phase 7 — Visualize evidence paths in Streamlit, add a Cypher graph explorer, document MCP serving, and pin/test the toolchain. (In progress: paths, what-if, Explore and MCP verification complete; exact Python 3.11 pins tested.)
 - [ ] Phase 8 — Refresh the README, submission draft, screenshots, and final demo script.
 
 ## Current status
@@ -31,6 +31,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 - The hackathon still requires a public repository with the `relate` topic. Defer that publication and all pushes until the user asks to resume GitHub work.
 - Expand the canonical JSON into 101 explicitly typed legal nodes; keep source citations on every node and model `ApplicationDate`, `Article`, and `Role` as nodes for explainable paths.
 - Use Streamlit's built-in `st.graphviz_chart` with the small `graphviz` Python wrapper pinned; this wrapper is required by Streamlit to render DOT strings and is not a separate charting framework.
+- The Relate command-line executable is separately signed and versioned from the Python `relate-db` package; the read-only MCP smoke check expects only `get_schema` and `read_cypher`.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -45,6 +46,8 @@ All six planned phases are complete locally. The current Codex workspace is proj
 | Phase 6 / point 1 | Complete locally | `python -m pytest -q`: 20 passed; source expands to 101 nodes and 216 relationships | Added all 25 Annex III points, Article 5(1)(a)-(h), (ba), and (bb), Article 6(3) conditions and profiling override, explicit articles, roles, dates, and typed legal relationships. |
 | Phase 6 / points 2-3 | In progress | `python -m pytest -q`: 21 passed | Facts are materialized in an ephemeral Relate graph; Cypher returns classifications, obligations, articles, dates, and serialized evidence paths. API-level tests cover Article 6(3) exception and profiling override; add user-facing controls and visual comparison next. |
 | Phase 6 / points 2-3 and Phase 7 / points 5-6 | In progress | `python -m pytest -q`: 21 passed | App now draws each result path and its Cypher query, compares Article 6(3) what-if paths side by side, and exposes prepared graph questions for deployer duties, chatbots, and Article 5. |
+| Phase 7 / point 7 | Complete locally | `python scripts/check_mcp.py`: passed against Relate CLI 1.6.0; read-only tool list is `read_cypher`, `get_schema` | The Python package `relate-db==1.5.0` and the signed CLI are distinct installs. Added a reusable stdio JSON-RPC checker and an integration test that skips when the system CLI is absent. |
+| Phase 7 / points 8-9 | Complete locally | Clean Python 3.11.9 venv; pinned Streamlit 1.68.0; `python -m pytest -q`: 20 passed | Fixed all runtime and test dependencies from the clean install, simplified the AppTest to avoid widget-array access, pinned optional OpenAI SDK 2.54.0, and confirmed `gpt-6.2-sol` in current OpenAI model documentation. |
 
 ## Risks and follow-ups
 - Continue graph-first screening and what-if paths in phase 6. The legal graph now enumerates all 25 Annex III points and all ten Article 5(1) lettered practices.
