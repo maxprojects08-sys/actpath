@@ -72,6 +72,20 @@ python -m streamlit run app.py
 
 Open the local URL printed by Streamlit, usually `http://localhost:8501`. Dependencies, including Streamlit 1.68.0 and `relate-db` 1.5.0, are pinned in `requirements.txt`.
 
+## Deploy to Streamlit Community Cloud
+
+The repository is prepared for Community Cloud, but it has not been published or deployed. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
+
+1. Publish this project to a GitHub repository and grant Community Cloud access.
+2. In your Community Cloud workspace choose **Create app**, then select the repository, `main` branch, and `app.py` entry point.
+3. Open **Advanced settings** and choose **Python 3.11**, the version line used for local testing. Python is selected at deployment; changing it later requires deleting and redeploying the app.
+4. Choose **Deploy**. On first startup, ActPath creates `data/ai_act.rl` from the tracked `data/ai_act.json`; the generated graph is not committed.
+5. To enable the optional LLM, add `OPENAI_API_KEY` in the app's Community Cloud **Secrets** settings. Never commit the key. The app also works without this secret.
+
+Community Cloud runs on Linux and copies the files in the GitHub repository into the app environment. Its local filesystem is not guaranteed to persist; treat saved `.rl` audits as temporary in a hosted demo and download any checklist you need to keep.
+
+References: [Community Cloud dependencies and Python versions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [select Python during deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/upgrade-python), [local storage persistence limits](https://docs.streamlit.io/develop/concepts/connections/connecting-to-data), and [`relate-db` Linux wheels](https://pypi.org/project/relate-db/1.5.0/).
+
 ## Optional OpenAI extraction
 
 The structured form, graph, local point suggestions, and audits work without an API key. To use the optional extraction helper, install `requirements-llm.txt`, set `OPENAI_API_KEY`, and opt in at the form. It sends the description to OpenAI only after consent and returns factual point suggestions; it does not classify risk. The provider is OpenAI and the default model is [`gpt-6.2-sol`](https://developers.openai.com/api/docs/models/gpt-6.2-sol). Optional SDK version: `openai==2.54.0`.

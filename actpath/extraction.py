@@ -36,6 +36,18 @@ POINT_KEYWORDS = {
     "8(b)": ("election", "referendum", "voting behaviour", "electoral microtargeting"),
 }
 
+
+def _configured_openai_key() -> str | None:
+    """Read an optional key from the process environment or Streamlit secrets."""
+    key = os.getenv("OPENAI_API_KEY")
+    if key:
+        return key
+    try:
+        import streamlit as st
+        return st.secrets.get("OPENAI_API_KEY")
+    except Exception:
+        return None
+
 PROHIBITION_KEYWORDS = {
     "social_scoring": ("social scoring", "social score"),
     "untargeted_facial_scraping": ("scrape facial images", "untargeted facial scraping"),
@@ -73,14 +85,15 @@ def extract_with_optional_llm(description: str, *, user_opted_in: bool, client: 
     """Use OpenAI Responses to suggest structured fields only after explicit opt-in."""
     if not user_opted_in:
         raise PermissionError("LLM extraction requires an explicit user opt-in.")
-    if not os.getenv("OPENAI_API_KEY"):
+    api_key = _configured_openai_key()
+    if not api_key:
         raise RuntimeError("Set OPENAI_API_KEY to enable optional LLM extraction.")
     if client is None:
         try:
             from openai import OpenAI
         except ImportError as error:
             raise RuntimeError("Install the optional dependency with `pip install -r requirements-llm.txt`.") from error
-        client = OpenAI()
+        client = OpenAI(api_key=api_key)
 
     schema = {
         "type": "object",

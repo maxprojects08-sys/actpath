@@ -54,6 +54,7 @@ Phases 0–10 are complete locally. Phase 11 is in progress. The project lives i
 - Show Article 26(7) only for an employer deploying a system for workplace use; Annex III 4(a)/4(b) indicates workplace use, and an explicit workplace fact can also establish it.
 - Local and optional LLM intake suggestions select Annex III point codes only. They never preselect an entire Annex III area.
 - Keep `tests/golden_cases.json` as a compact, reproducible evaluation set with one expected highest-level verdict and selected article/source assertions per scenario; report the tested pass rate rather than a qualitative claim.
+- For Community Cloud, select Python 3.11 in the deployment settings, install pinned dependencies from `requirements.txt`, and let app startup build the ignored `.rl` graph. Treat local audit files in the cloud container as temporary; Cloud deployment waits for a GitHub repository URL and username from the user.
 
 ## Phase log
 | Phase | Status | Verification | Notes |
@@ -88,6 +89,7 @@ Phases 0–10 are complete locally. Phase 11 is in progress. The project lives i
 | Phase 11 / point 14 | In progress | `.venv311\\Scripts\\python.exe -m pytest tests/test_golden_cases.py tests/test_app.py -q`: 2 passed; the golden test evaluates 15 scenarios | Added school and workplace emotion prohibitions, credit scoring, public-interest deepfakes, electoral microtargeting, and minimal spam-filter demos. The 15-case golden suite checks verdicts, required and excluded articles, and the downstream GPAI information note. |
 | Phase 11 / point 16 | In progress | Documentation review; full suite run before commit | Rewrote README, Devpost draft, and the 1:55 demo script to describe native graph evidence, 15/15 evaluation, color verdicts, the Article 6(3) what-if, Digital Omnibus date impact, chatbot and prohibited examples, and the read-only Cypher console. |
 | Phase 11 / point 13 | In progress | Streamlit 1.68.0 signature inspection and full suite run before commit | Added `.streamlit/config.toml` with telemetry disabled, minimal toolbar, and the app color theme; replaced every deprecated `use_container_width` argument with `width="stretch"`. |
+| Phase 11 / point 15 | In progress | Verified current Streamlit Community Cloud setup and PyPI Linux wheels; full suite run before commit | Documented Python 3.11 selection, root `app.py`, pinned dependencies, graph creation at startup, optional Cloud secrets, and non-persistent local storage. `relate-db==1.5.0` has Linux manylinux wheels; deployment itself waits for the user's GitHub repository. |
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
