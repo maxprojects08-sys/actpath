@@ -6,12 +6,17 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
 from typing import Any
 
 import relate
-from actpath.retrieval import VECTOR_DIMENSIONS, hashed_embedding
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from actpath.retrieval import VECTOR_DIMENSIONS, hashed_embedding
+
 DEFAULT_SOURCE = ROOT / "data" / "ai_act.json"
 DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
 SAFE_IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -73,6 +78,8 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
         for node in data["nodes"]:
             properties = {key: value for key, value in node.items() if key != "label"}
             properties["kind"] = node["label"]
+            if node["id"] == "ai_act":
+                properties["graph_version"] = data.get("version", "unknown")
             properties["embedding"] = hashed_embedding(" ".join((node["title"], node["summary"], node["article"])))
             rendered = []
             for key, value in properties.items():
@@ -100,6 +107,21 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
             "OPTIONS {indexConfig: {'fulltext.analyzer': 'standard-folding'}}"
         )
     return len(data["nodes"]), len(data["edges"])
+
+
+def database_matches_source(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_DATABASE) -> bool:
+    """Return whether an existing database was built from this legal source version."""
+    if not destination.exists():
+        return False
+    expected_version = load_graph_data(source).get("version")
+    try:
+        with relate.connect(str(destination), read_only=True) as connection:
+            row = connection.execute(
+                "MATCH (law:Law {id: 'ai_act'}) RETURN law.graph_version AS version"
+            ).single()
+        return bool(row) and row["version"] == expected_version
+    except relate.Error:
+        return False
 
 
 def main() -> None:

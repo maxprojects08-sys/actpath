@@ -23,6 +23,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 - Work locally and create one local commit per completed phase, following the user's latest instruction to leave GitHub alone for now.
 - Use a stable 96-dimensional signed feature-hash vector as a no-network lexical baseline. This is intentionally not represented as a semantic language model embedding; users should treat retrieval as discovery and verify the cited legal source.
 - Optional LLM extraction uses the OpenAI Responses API only after explicit in-app consent and only when an API key is configured; local keyword suggestions remain available without a key. Each saved audit goes into a separate ignored Relate file under `data/audits/`.
+- Keep the data review date (`version`) separate from the EUR-Lex consolidation date in the source citations. The final legal review also captures Article 5 provisions added in Regulation (EU) 2026/1744 and the relevant Article 111 transition dates.
 - Use a repository-local generic Git identity (`ActPath <actpath@localhost>`) because the machine has no configured Git author; this avoids putting a personal email in commits.
 - The hackathon still requires a public repository with the `relate` topic. Defer that publication and all pushes until the user asks to resume GitHub work.
 
@@ -35,6 +36,7 @@ All six planned phases are complete locally. The current Codex workspace is proj
 | 3 | Complete locally | `python -m pytest -q`: 12 passed | Local extraction, consent-gated optional LLM, what-if comparisons, isolated audit stores. |
 | 4 | Complete locally | `python -m pytest -q`: 13 passed; Streamlit AppTest loaded demo and produced result | Streamlit UI includes three scenarios, cited paths, local/optional extraction, and what-if flow. |
 | 5 | Complete locally | README run instructions reviewed; source and demo drafts included | Devpost materials are drafts; public repository, demo recording, and deployment remain intentionally unpublished. |
+| Final review | Complete locally | `python -m pytest -q`: 19 passed; `python scripts/build_graph.py` generated a current 26-node, 36-relationship graph | Added coverage for Article 5 provisions applicable from 2 December 2026, Article 111 transitions, Annex I provider/deployer paths, hybrid retrieval, and the documented CLI invocation. |
 
 ## Risks and follow-ups
 - Extend the legal graph as demo scope requires; this prototype does not enumerate every AI Act obligation or Annex III sector.

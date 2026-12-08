@@ -26,6 +26,8 @@ PROHIBITION_KEYWORDS = {
     "emotion_workplace_or_school": ("emotion recognition at work", "emotion recognition in school"),
     "real_time_remote_biometric": ("real-time remote biometric identification",),
     "predictive_crime_risk": ("predict crime risk from profiling",),
+    "nonconsensual_intimate_material": ("non-consensual intimate", "without consent intimate material"),
+    "child_sexual_abuse_material_generation": ("generate child sexual abuse material", "generate csam"),
 }
 
 

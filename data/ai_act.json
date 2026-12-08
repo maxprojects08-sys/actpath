@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-07-27",
+  "version": "2026-12-08",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026: https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -8,7 +8,9 @@
   },
   "nodes": [
     {"id":"ai_act","label":"Law","title":"EU Artificial Intelligence Act","summary":"The EU's risk-based harmonised framework for artificial intelligence systems and general-purpose AI models.","source":"Regulation (EU) 2024/1689, Articles 1 and 2; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Articles 1-2","effective_date":"2026-08-02","needs_review":false},
-    {"id":"prohibited_practices","label":"RiskCategory","title":"Prohibited AI practices","summary":"Certain AI practices are prohibited, including specified manipulative, exploitative, social-scoring, biometric, and emotion-recognition uses, subject to the Article 5 wording and exceptions.","source":"Regulation (EU) 2024/1689, Article 5; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 5","effective_date":"2025-02-02","needs_review":false},
+    {"id":"prohibited_practices","label":"RiskCategory","title":"Prohibited AI practices","summary":"Certain AI practices are prohibited, including specified manipulative, exploitative, social-scoring, biometric, and emotion-recognition uses, subject to the Article 5 wording and exceptions. New points (ba) and (bb) have a separate application date of 2 December 2026.","source":"Regulation (EU) 2024/1689, Article 5 and Article 113 as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 5","effective_date":"2025-02-02","needs_review":false},
+    {"id":"prohibited_nonconsensual_intimate_material","label":"RiskCategory","title":"Non-consensual intimate material generation or manipulation","summary":"Article 5 prohibits placing on the market, putting into service, or using an AI system that generates or manipulates realistic intimate material of an identifiable person without that person's explicit consent, subject to the statutory scope and exceptions.","source":"Regulation (EU) 2024/1689, Article 5(1), first subparagraph, point (ba), and Article 113 as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 5(1)(ba), (1a)","effective_date":"2026-12-02","needs_review":false},
+    {"id":"prohibited_child_sexual_abuse_material","label":"RiskCategory","title":"AI generation or manipulation of child sexual abuse material","summary":"Article 5 prohibits placing on the market, putting into service, or using an AI system that generates or manipulates material covered by the cited child-protection directive, subject to the statutory defence and exceptions.","source":"Regulation (EU) 2024/1689, Article 5(1), first subparagraph, point (bb), and Article 113 as amended by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 5(1)(bb), (1b)","effective_date":"2026-12-02","needs_review":false},
     {"id":"high_risk_annex_iii","label":"RiskCategory","title":"High-risk AI systems listed in Annex III","summary":"AI systems used in the Annex III areas are high-risk, subject to the Act's detailed classification rules and exceptions.","source":"Regulation (EU) 2024/1689, Article 6(2) and Annex III; Article 113 as amended by Regulation (EU) 2026/1744. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Articles 6(2), 113; Annex III","effective_date":"2027-12-02","needs_review":false},
     {"id":"high_risk_annex_i","label":"RiskCategory","title":"High-risk AI systems embedded in regulated products","summary":"AI systems that are products or safety components listed in Annex I may be high-risk under Article 6(1), together with the relevant product legislation and conformity assessment rules.","source":"Regulation (EU) 2024/1689, Article 6(1), Annex I and Article 113 as amended by Regulation (EU) 2026/1744. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Articles 6(1), 113; Annex I","effective_date":"2028-08-02","needs_review":false},
     {"id":"limited_risk_transparency","label":"RiskCategory","title":"Transparency obligations for certain AI systems","summary":"Some AI systems trigger transparency duties even where they are not classified as high-risk, including specific human-facing interactions and generated or manipulated content.","source":"Regulation (EU) 2024/1689, Article 50; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 50","effective_date":"2026-08-02","needs_review":false},
@@ -28,11 +30,17 @@
     {"id":"deepfake_disclosure","label":"Obligation","title":"Disclose deepfakes and certain AI-generated public-interest text","summary":"Deployers must disclose deepfake content and label certain AI-generated or manipulated text published to inform the public on matters of public interest, with statutory exceptions.","source":"Regulation (EU) 2024/1689, Article 50(4); European Commission Article 50 FAQ, updated 24 July 2026. https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act","article":"Article 50(4)","effective_date":"2026-08-02","needs_review":false},
     {"id":"gpai_documentation","label":"Obligation","title":"GPAI provider documentation and downstream information","summary":"Providers of general-purpose AI models must prepare technical documentation and provide specified information to downstream providers, subject to statutory scope and exemptions.","source":"Regulation (EU) 2024/1689, Article 53; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 53","effective_date":"2025-08-02","needs_review":false},
     {"id":"gpai_systemic_risk","label":"Obligation","title":"Additional duties for GPAI models with systemic risk","summary":"Providers of general-purpose AI models classified as presenting systemic risk must meet additional evaluation, risk mitigation, incident reporting and cybersecurity duties.","source":"Regulation (EU) 2024/1689, Articles 51-55; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Articles 51-55","effective_date":"2025-08-02","needs_review":false},
+    {"id":"gpai_preexisting_model_transition","label":"Transition","title":"Transition for pre-existing GPAI models","summary":"Providers of general-purpose AI models placed on the market before 2 August 2025 must take the necessary steps to comply with the applicable AI Act obligations by 2 August 2027.","source":"Regulation (EU) 2024/1689, Article 111(3); consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 111(3)","effective_date":"2027-08-02","date_label":"Compliance deadline","needs_review":false},
+    {"id":"preexisting_synthetic_content_transition","label":"Transition","title":"Transition for pre-existing synthetic-content systems","summary":"Providers of systems generating synthetic audio, image, video, or text content that were placed on the market before 2 August 2026 must take the necessary steps to comply with Article 50(2) by 2 December 2026.","source":"Regulation (EU) 2024/1689, Article 111(4), inserted by Regulation (EU) 2026/1744; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 111(4)","effective_date":"2026-12-02","date_label":"Compliance deadline","needs_review":false},
     {"id":"application_scope","label":"Scope","title":"Territorial and material scope","summary":"The Act applies to specified providers, deployers, importers, distributors, product manufacturers and affected persons, including certain actors outside the EU where system outputs are used in the Union; exclusions also apply.","source":"Regulation (EU) 2024/1689, Article 2; consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng","article":"Article 2","effective_date":"2024-08-01","needs_review":false}
   ],
   "edges": [
     {"from":"ai_act","to":"application_scope","type":"DEFINES_SCOPE"},
     {"from":"ai_act","to":"prohibited_practices","type":"PROHIBITS"},
+    {"from":"ai_act","to":"prohibited_nonconsensual_intimate_material","type":"PROHIBITS"},
+    {"from":"ai_act","to":"prohibited_child_sexual_abuse_material","type":"PROHIBITS"},
+    {"from":"prohibited_practices","to":"prohibited_nonconsensual_intimate_material","type":"INCLUDES"},
+    {"from":"prohibited_practices","to":"prohibited_child_sexual_abuse_material","type":"INCLUDES"},
     {"from":"ai_act","to":"high_risk_annex_iii","type":"CLASSIFIES"},
     {"from":"ai_act","to":"high_risk_annex_i","type":"CLASSIFIES"},
     {"from":"ai_act","to":"limited_risk_transparency","type":"REQUIRES"},
@@ -50,6 +58,9 @@
     {"from":"high_risk_annex_i","to":"record_keeping","type":"REQUIRES"},
     {"from":"high_risk_annex_i","to":"human_oversight","type":"REQUIRES"},
     {"from":"high_risk_annex_i","to":"accuracy_robustness_cybersecurity","type":"REQUIRES"},
+    {"from":"high_risk_annex_i","to":"transparency_instructions","type":"REQUIRES"},
+    {"from":"high_risk_annex_i","to":"provider_obligations","type":"REQUIRES"},
+    {"from":"high_risk_annex_i","to":"deployer_obligations","type":"REQUIRES"},
     {"from":"high_risk_annex_iii","to":"provider_obligations","type":"REQUIRES"},
     {"from":"high_risk_annex_iii","to":"deployer_obligations","type":"REQUIRES"},
     {"from":"limited_risk_transparency","to":"ai_interaction_notice","type":"INCLUDES"},
@@ -57,6 +68,8 @@
     {"from":"limited_risk_transparency","to":"emotion_biometric_notice","type":"INCLUDES"},
     {"from":"limited_risk_transparency","to":"deepfake_disclosure","type":"INCLUDES"},
     {"from":"gpai_model","to":"gpai_documentation","type":"REQUIRES"},
-    {"from":"gpai_model","to":"gpai_systemic_risk","type":"MAY_REQUIRE"}
+    {"from":"gpai_model","to":"gpai_systemic_risk","type":"MAY_REQUIRE"},
+    {"from":"gpai_model","to":"gpai_preexisting_model_transition","type":"HAS_TRANSITION"},
+    {"from":"limited_risk_transparency","to":"preexisting_synthetic_content_transition","type":"HAS_TRANSITION"}
   ]
 }

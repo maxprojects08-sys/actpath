@@ -40,13 +40,14 @@ def hashed_embedding(text: str) -> list[float]:
 def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: int = 5) -> list[dict[str, Any]]:
     """Search legal nodes using Relate vector similarity and its full-text index."""
     vector = hashed_embedding(query)
+    fulltext_query = " ".join(TOKEN_PATTERN.findall(query.casefold()))
     with relate.connect(str(database), read_only=True) as connection:
         rows = connection.execute(
             "MATCH (node:LegalNode) "
             "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $limit) SCORE AS score "
             "RETURN node.id AS id, node.kind AS label, node.title AS title, "
             "node.summary AS summary, node.source AS source, node.article AS article, "
-            "node.effective_date AS effective_date, score "
+            "node.effective_date AS effective_date, node.date_label AS date_label, score "
             "ORDER BY score DESC, id",
             {"embedding": vector, "limit": limit},
         ).fetchall()
@@ -57,8 +58,8 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
             "SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $limit) SCORE AS score "
             "RETURN node.id AS id, node.kind AS label, node.title AS title, "
             "node.summary AS summary, node.source AS source, node.article AS article, "
-            "node.effective_date AS effective_date, score ORDER BY score DESC, id",
-            {"query": query, "limit": limit},
+            "node.effective_date AS effective_date, node.date_label AS date_label, score ORDER BY score DESC, id",
+            {"query": fulltext_query, "limit": limit},
         ).fetchall()
     fused: dict[str, dict[str, Any]] = {}
     for rank, record in enumerate(vector_results):
@@ -98,6 +99,42 @@ def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABAS
             "obligation.title AS title, obligation.summary AS summary, "
             "obligation.article AS article, obligation.source AS source "
             "ORDER BY applies_from, article, title",
+            {"category_ids": category_ids},
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def nodes_by_id(node_ids: list[str], database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
+    """Fetch exact legal graph nodes when an input selects a specific statutory issue."""
+    if not node_ids:
+        return []
+    with relate.connect(str(database), read_only=True) as connection:
+        rows = connection.execute(
+            "MATCH (node:LegalNode) WHERE node.id IN $ids "
+            "RETURN node.id AS id, node.kind AS label, node.title AS title, "
+            "node.summary AS summary, node.source AS source, node.article AS article, "
+            "node.effective_date AS effective_date, node.date_label AS date_label ORDER BY node.article, node.id",
+            {"ids": sorted(set(node_ids))},
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def transition_sources(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
+    """Follow explicit graph paths to transition dates relevant to the selected facts."""
+    category_ids: list[str] = []
+    if profile.uses_gpai_model:
+        category_ids.append("gpai_model")
+    if profile.generates_synthetic_content:
+        category_ids.append("limited_risk_transparency")
+    if not category_ids:
+        return []
+    with relate.connect(str(database), read_only=True) as connection:
+        rows = connection.execute(
+            "MATCH (category:LegalNode)-[:HAS_TRANSITION]->(transition:Transition) "
+            "WHERE category.id IN $category_ids "
+            "RETURN transition.id AS id, transition.kind AS label, transition.title AS title, "
+            "transition.summary AS summary, transition.source AS source, transition.article AS article, "
+            "transition.effective_date AS effective_date, transition.date_label AS date_label ORDER BY effective_date, id",
             {"category_ids": category_ids},
         ).fetchall()
     return [dict(row) for row in rows]

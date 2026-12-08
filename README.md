@@ -88,7 +88,7 @@ Generated legal and audit `.rl` files, virtual environments, API keys, and local
 
 ## Legal source and date basis
 
-The source data is pinned to EUR-Lex's consolidated Regulation (EU) 2024/1689 text dated 27 July 2026. Regulation (EU) 2026/1744 amended the AI Act and entered into force on that date. Under the amended timeline represented here, selected Annex III high-risk rules apply from 2 December 2027, selected Annex I product rules from 2 August 2028, and Article 50 transparency rules from 2 August 2026. This is a demo's curated subset; users should check the current Official Journal text for their exact case.
+The source data is pinned to EUR-Lex's consolidated Regulation (EU) 2024/1689 text dated 27 July 2026. Regulation (EU) 2026/1744 amended the AI Act and entered into force on that date. Under the amended timeline represented here, selected Annex III high-risk rules apply from 2 December 2027, selected Annex I product rules from 2 August 2028, and Article 50 transparency rules from 2 August 2026. Two added Article 5 prohibitions on specified non-consensual intimate material and child sexual abuse material apply from 2 December 2026. The same date is the Article 111(4) compliance deadline for pre-existing synthetic-content systems covered by that transition. Providers of pre-existing GPAI models covered by Article 111(3) have until 2 August 2027. This is a demo's curated subset; users should check the current Official Journal text for their exact case.
 
 ## Known limitations
 

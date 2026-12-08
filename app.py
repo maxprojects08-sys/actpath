@@ -12,7 +12,7 @@ from actpath.audit_types import AuditProfile
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
 from actpath.storage import save_audit
 from actpath.what_if import compare_what_if
-from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database
+from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database, database_matches_source
 
 st.set_page_config(page_title="ActPath | EU AI Act screening", page_icon="⚖️", layout="wide")
 
@@ -35,6 +35,8 @@ PROHIBITIONS = {
     "sensitive_biometric_inference": "Sensitive-trait biometric inference",
     "real_time_remote_biometric": "Real-time remote biometric identification",
     "predictive_crime_risk": "Individual crime-risk prediction from profiling",
+    "nonconsensual_intimate_material": "Intimate material generated/manipulated without consent (applies 2 Dec 2026)",
+    "child_sexual_abuse_material_generation": "AI-generated or manipulated child sexual abuse material (applies 2 Dec 2026)",
 }
 
 DEMOS = {
@@ -105,7 +107,8 @@ def show_evidence(items: list[dict], title: str) -> None:
         with st.expander(f"{item.get('title', 'Legal source')} · {item.get('article', '')}"):
             st.write(item.get("summary", ""))
             if item.get("applies_from") or item.get("effective_date"):
-                st.caption(f"Applies from: {item.get('applies_from') or item.get('effective_date')}")
+                date_label = item.get("date_label") or ("Applies from" if item.get("applies_from") else "Application date")
+                st.caption(f"{date_label}: {item.get('applies_from') or item.get('effective_date')}")
             if item.get("source"):
                 match = re.search(r"https?://\S+", item["source"])
                 if match:
@@ -120,7 +123,7 @@ def show_evidence(items: list[dict], title: str) -> None:
 
 @st.cache_resource(show_spinner="Building the local legal graph…")
 def ensure_legal_database() -> str:
-    if not DEFAULT_DATABASE.exists():
+    if not database_matches_source(DEFAULT_SOURCE, DEFAULT_DATABASE):
         create_database(DEFAULT_SOURCE, DEFAULT_DATABASE)
     return str(DEFAULT_DATABASE)
 

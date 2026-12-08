@@ -2,11 +2,13 @@
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 import relate
 
-from scripts.build_graph import create_database, load_graph_data
+from scripts.build_graph import create_database, database_matches_source, load_graph_data
 
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
@@ -18,6 +20,10 @@ def test_legal_data_has_sources_and_valid_relationships():
     assert len(node_ids) == len(data["nodes"])
     assert all(node["source"] and node["article"] for node in data["nodes"])
     assert all(edge["from"] in node_ids and edge["to"] in node_ids for edge in data["edges"])
+    new_prohibitions = {node["id"]: node for node in data["nodes"]}
+    assert new_prohibitions["prohibited_nonconsensual_intimate_material"]["effective_date"] == "2026-12-02"
+    assert new_prohibitions["prohibited_child_sexual_abuse_material"]["effective_date"] == "2026-12-02"
+    assert new_prohibitions["preexisting_synthetic_content_transition"]["effective_date"] == "2026-12-02"
 
 
 def test_builder_creates_queryable_graph(tmp_path):
@@ -37,6 +43,20 @@ def test_builder_creates_queryable_graph(tmp_path):
     assert edge_count > 0
     assert rule["applies"] == "2027-12-02"
     assert rule["article"] == "Article 14"
+    assert database_matches_source(DATA_FILE, database)
+
+
+def test_documented_builder_command_runs_from_project_root(tmp_path):
+    database = tmp_path / "cli.rl"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "build_graph.py"
+    completed = subprocess.run(
+        [sys.executable, str(script), "--source", str(DATA_FILE), "--output", str(database)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "nodes and" in completed.stdout
+    assert database.exists()
 
 
 def test_validation_rejects_dangling_edges(tmp_path):

@@ -32,6 +32,7 @@ def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     result = run_audit(profile, legal_database)
     assert any("high-risk" in category for category in result.risk_categories)
     assert {item["article"] for item in result.obligations} >= {"Article 9", "Article 14", "Article 26"}
+    assert "Articles 16-21" not in {item["article"] for item in result.obligations}
     assert all(item["source"].startswith("Regulation (EU) 2024/1689") for item in result.obligations)
 
 
@@ -45,6 +46,19 @@ def test_transparency_profile_returns_article_50_paths(legal_database):
     )
     duties = transparency_obligations(profile, legal_database)
     assert {item["article"] for item in duties} == {"Article 50(1)", "Article 50(2)"}
+
+
+def test_annex_i_system_includes_provider_and_deployer_paths(legal_database):
+    profile = AuditProfile("Medical device AI", "AI safety component", "Support a regulated medical device", annex_i_product=True)
+    graph_duties = required_obligations(profile, legal_database)
+    provider_duties = run_audit(profile, legal_database).obligations
+    deployer_duties = run_audit(AuditProfile(
+        "Medical device AI", "AI safety component", "Support a regulated medical device", annex_i_product=True, role="deployer"
+    ), legal_database).obligations
+    assert {item["article"] for item in graph_duties} >= {"Article 13", "Articles 16-21", "Article 26"}
+    assert {item["article"] for item in provider_duties} >= {"Article 13", "Articles 16-21"}
+    assert "Article 26" not in {item["article"] for item in provider_duties}
+    assert "Article 26" in {item["article"] for item in deployer_duties}
 
 
 def test_vector_retrieval_returns_cited_sources(legal_database):
@@ -64,6 +78,32 @@ def test_possible_prohibited_practice_triggers_urgent_review(legal_database):
     result = run_audit(profile, legal_database)
     assert result.screening_status == "Urgent legal review recommended"
     assert "Potentially prohibited practice — Article 5" in result.risk_categories
+
+
+def test_new_article_5_prohibition_includes_effective_date_and_citation(legal_database):
+    profile = AuditProfile(
+        "Synthetic media tool",
+        "Generates realistic intimate material without consent",
+        "Create synthetic media",
+        possible_prohibited_practices=("nonconsensual_intimate_material",),
+    )
+    result = run_audit(profile, legal_database)
+    specific = next(item for item in result.related_sources if item["id"] == "prohibited_nonconsensual_intimate_material")
+    assert specific["effective_date"] == "2026-12-02"
+    assert specific["article"] == "Article 5(1)(ba), (1a)"
+
+
+def test_preexisting_system_transitions_are_retrieved_by_graph_path(legal_database):
+    profile = AuditProfile(
+        "Content model",
+        "Generates synthetic text with a general-purpose AI model",
+        "Draft text",
+        generates_synthetic_content=True,
+        uses_gpai_model=True,
+    )
+    result = run_audit(profile, legal_database)
+    transition_ids = {item["id"] for item in result.related_sources if item["label"] == "Transition"}
+    assert transition_ids == {"gpai_preexisting_model_transition", "preexisting_synthetic_content_transition"}
 
 
 def test_local_extraction_suggests_but_does_not_decide():

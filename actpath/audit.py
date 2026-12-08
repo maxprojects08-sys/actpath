@@ -5,7 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 from actpath.audit_types import AuditProfile, AuditResult
-from actpath.retrieval import DEFAULT_DATABASE, required_obligations, retrieve_legal_nodes, transparency_obligations
+from actpath.retrieval import (
+    DEFAULT_DATABASE,
+    nodes_by_id,
+    required_obligations,
+    retrieve_legal_nodes,
+    transparency_obligations,
+    transition_sources,
+)
 
 PROHIBITED_LABELS = {
     "manipulation_or_deception": "Potentially prohibited manipulative or deceptive practice selected.",
@@ -16,6 +23,8 @@ PROHIBITED_LABELS = {
     "sensitive_biometric_inference": "Potentially prohibited sensitive-trait biometric categorisation selected.",
     "real_time_remote_biometric": "Potentially prohibited real-time remote biometric identification selected.",
     "predictive_crime_risk": "Potentially prohibited individual crime-risk prediction based solely on profiling selected.",
+    "nonconsensual_intimate_material": "Potentially prohibited generation or manipulation of realistic intimate material without the depicted person's consent selected (Article 5(1)(ba), applicable from 2 December 2026).",
+    "child_sexual_abuse_material_generation": "Potentially prohibited generation or manipulation of child sexual abuse material selected (Article 5(1)(bb), applicable from 2 December 2026).",
 }
 
 
@@ -31,6 +40,12 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
         result.findings.append(PROHIBITED_LABELS[code])
     if selected_prohibitions:
         result.risk_categories.append("Potentially prohibited practice — Article 5")
+        legal_ids = {"prohibited_practices"}
+        if "nonconsensual_intimate_material" in selected_prohibitions:
+            legal_ids.add("prohibited_nonconsensual_intimate_material")
+        if "child_sexual_abuse_material_generation" in selected_prohibitions:
+            legal_ids.add("prohibited_child_sexual_abuse_material")
+        result.related_sources.extend(nodes_by_id(sorted(legal_ids), database))
 
     if profile.annex_iii_areas:
         result.risk_categories.append("Potential high-risk AI system — Article 6(2) and Annex III")
@@ -49,12 +64,19 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
         )
 
     result.obligations = required_obligations(profile, database)
+    if profile.role.lower() == "provider":
+        result.obligations = [item for item in result.obligations if item["obligation_id"] != "deployer_obligations"]
+    elif profile.role.lower() == "deployer":
+        result.obligations = [item for item in result.obligations if item["obligation_id"] != "provider_obligations"]
     result.transparency_obligations = transparency_obligations(profile, database)
     if profile.uses_gpai_model:
         result.findings.append("A general-purpose AI model is used; assess downstream system duties and the model provider's separate Articles 53-55 duties.")
-        result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation and systemic risk duties Article 53 55", database, 4))
+        result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5))
     if profile.gpai_systemic_risk:
         result.findings.append("The model was flagged as having systemic risk; this screening does not verify the statutory classification criteria.")
+    if profile.generates_synthetic_content:
+        result.related_sources.extend(retrieve_legal_nodes("synthetic content Article 50(2) pre-existing systems transition deadline 2 December 2026 Article 111(4)", database, 4))
+    result.related_sources.extend(transition_sources(profile, database))
     if profile.role.lower() == "deployer":
         result.related_sources.extend(retrieve_legal_nodes("deployer responsibilities instructions monitoring logs Article 26", database, 3))
     else:
