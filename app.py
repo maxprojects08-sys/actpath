@@ -42,6 +42,8 @@ DEMOS = {
         "purpose": "Support recruitment and selection of job applicants.",
         "role": "deployer",
         "annex_iii_points": ["4(a)"],
+        "deployer_is_employer": True,
+        "used_at_workplace": True,
         "annex_i_product": False,
         "possible_prohibited_practices": [],
         "direct_human_interaction": False,
@@ -300,6 +302,8 @@ with audit_tab:
             st.checkbox("My system is built on a third-party GPAI model", key="form_uses_third_party_gpai_model")
             st.checkbox("The model may be classified as presenting systemic risk", key="form_gpai_systemic_risk")
             st.checkbox("As deployer, we are a public body", key="form_deployer_is_public_body")
+            st.checkbox("As deployer, we are the employer using this system in the workplace", key="form_deployer_is_employer")
+            st.checkbox("The system is used at the workplace", key="form_used_at_workplace")
             st.checkbox("As deployer, we provide public services", key="form_deployer_provides_public_services")
             st.checkbox("An affected person may receive an adverse, legally or similarly significant decision based on the AI output", key="form_affected_person_explanation_trigger")
         save_locally = st.checkbox("Save a separate local audit file on this computer", value=False, key="save_audit_locally")
@@ -330,6 +334,8 @@ with audit_tab:
             uses_third_party_gpai_model=st.session_state.get("form_uses_third_party_gpai_model", False),
             gpai_systemic_risk=st.session_state.get("form_gpai_systemic_risk", False),
             deployer_is_public_body=st.session_state.get("form_deployer_is_public_body", False),
+            deployer_is_employer=st.session_state.get("form_deployer_is_employer", False),
+            used_at_workplace=st.session_state.get("form_used_at_workplace", False),
             deployer_provides_public_services=st.session_state.get("form_deployer_provides_public_services", False),
             affected_person_explanation_trigger=st.session_state.get("form_affected_person_explanation_trigger", False),
             role=st.session_state.get("form_role", "provider"),

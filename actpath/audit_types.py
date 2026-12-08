@@ -31,6 +31,8 @@ class AuditProfile:
     exception_task_codes: tuple[str, ...] = ()
     profiles_natural_persons: bool = False
     deployer_is_public_body: bool = False
+    deployer_is_employer: bool = False
+    used_at_workplace: bool = False
     deployer_provides_public_services: bool = False
     affected_person_explanation_trigger: bool = False
     role: str = "provider"

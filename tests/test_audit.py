@@ -81,6 +81,7 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
         "Credit score", "Evaluates creditworthiness", "Credit scoring", annex_iii_points=("5(b)",), role="deployer"
     ), legal_database)
     assert "Article 27(1)" in {item["article"] for item in credit_deployer.obligations}
+    assert "Article 26(7)" not in {item["article"] for item in credit_deployer.obligations}
     critical_infrastructure = run_audit(AuditProfile(
         "Infrastructure system", "Manages a power grid", "Critical infrastructure control",
         annex_iii_points=("2",), role="deployer", deployer_is_public_body=True,
@@ -106,6 +107,27 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
         and path["nodes"][-1]["id"] == "article_16"
         for path in provider.paths
     )
+
+
+def test_article_26_7_requires_employer_and_workplace_context(legal_database):
+    hiring = run_audit(AuditProfile(
+        "Hiring ranker", "Ranks job applicants", "Recruitment selection",
+        annex_iii_points=("4(a)",), role="deployer", deployer_is_employer=True,
+    ), legal_database)
+    assert "Article 26(7)" in {item["article"] for item in hiring.obligations}
+
+    non_employer = run_audit(AuditProfile(
+        "Hiring ranker", "Ranks job applicants", "Recruitment selection",
+        annex_iii_points=("4(a)",), role="deployer", deployer_is_employer=False,
+    ), legal_database)
+    assert "Article 26(7)" not in {item["article"] for item in non_employer.obligations}
+
+    explicit_workplace = run_audit(AuditProfile(
+        "Internal assistant", "Used at workplace", "Assist workplace tasks",
+        annex_iii_points=("4(a)",), role="deployer", deployer_is_employer=True,
+        used_at_workplace=True,
+    ), legal_database)
+    assert "Article 26(7)" in {item["article"] for item in explicit_workplace.obligations}
 
 
 def test_article_63_exception_changes_cypher_classification_and_profiling_overrides(legal_database):

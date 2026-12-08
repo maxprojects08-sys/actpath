@@ -63,6 +63,8 @@ MATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:C
       -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})
 WHERE risk.id = 'high_risk_annex_iii'
   AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)
+  AND (obligation.id <> 'deployer_worker_notice' OR
+       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))
   AND (obligation.id <> 'deployer_fundamental_rights_assessment'
        OR $art27_applies OR point.point_code IN $art27_points)
   AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')
@@ -88,6 +90,7 @@ MATCH p=(risk:RiskCategory {id: 'high_risk_annex_i'})-[:REQUIRES]->(obligation:L
       -[:BINDS]->(role:Role {id: $role_id})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_annex_i'})
+WHERE obligation.id <> 'deployer_worker_notice' OR ($deployer_is_employer AND $used_at_workplace)
 RETURN p, article_path, date_path, risk, obligation, role, article, date
 ORDER BY obligation.article, obligation.id
 """.strip()
@@ -331,6 +334,8 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                     "point_ids": point_ids, "role_id": role_id,
                     "art27_applies": profile.deployer_is_public_body or profile.deployer_provides_public_services,
                     "art86_applies": profile.affected_person_explanation_trigger,
+                    "deployer_is_employer": profile.deployer_is_employer,
+                    "used_at_workplace": profile.used_at_workplace,
                     "art27_points": sorted((set(profile.annex_iii_points) or {
                         row["point"]["point_code"] for row in annex_result_rows
                     }) & {"5(b)", "5(c)"}) if not (profile.deployer_is_public_body or profile.deployer_provides_public_services)
@@ -357,7 +362,10 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                         _append_path(output, row, "p", PROVIDER_ARTICLE_16_QUERY,
                                      "Provider responsibility under Article 16")
             if "high_risk_annex_i" in selected_risk_ids:
-                for row in connection.execute(ANNEX_I_OBLIGATION_QUERY, {"role_id": role_id}).fetchall():
+                for row in connection.execute(ANNEX_I_OBLIGATION_QUERY, {
+                    "role_id": role_id, "deployer_is_employer": profile.deployer_is_employer,
+                    "used_at_workplace": profile.used_at_workplace,
+                }).fetchall():
                     obligation = _record_node(row, "obligation")
                     risk = _record_node(row, "risk")
                     role = _record_node(row, "role")
