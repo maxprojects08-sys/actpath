@@ -41,6 +41,35 @@ flowchart LR
   T[Third-party GPAI model] --> I[Article 53(1)(b) downstream information]
 ```
 
+## Why Relate
+
+ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
+
+| Relate feature | Where it is in the code | Why it matters |
+| --- | --- | --- |
+| Local `.rl` files & `read_only=True` connections | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py), [`actpath/storage.py`](actpath/storage.py) | Embeds the legal graph in `data/ai_act.rl` with zero external database setup and enforces read-only isolation during audits, Explorer queries, and saved-audit scans. |
+| Native Cypher paths (`relate.Path`) | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`_native_path`, `_combined_native_path`), [`actpath/explorer.py`](actpath/explorer.py) | Returns connected `AnnexIIIPoint` -> `RiskCategory` -> `Obligation` -> `Role` -> `Article` -> `ApplicationDate` chains and variable-length `[ *1..5 ]` paths directly for visual explanation. |
+| Parameterized Cypher queries | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py) (`EXPLAIN_CONCLUSION_QUERY`) | Passes user facts (`$point_ids`, `$role_id`, `$confirmed_ids`, `$code`) as bound parameters so user inputs never mutate or inject Cypher into the legal database. |
+| Single-query hybrid vector + full-text search | [`actpath/retrieval.py`](actpath/retrieval.py) (`HYBRID_RETRIEVAL_QUERY`, `retrieve_legal_nodes`), [`scripts/build_graph.py`](scripts/build_graph.py) | Combines `VECTOR INDEX legal_node_embedding` and `FULLTEXT INDEX legal_node_text` via `CALL { ... UNION ALL ... }`, computes Reciprocal Rank Fusion in Cypher, and follows `SUPERSEDED_BY` to current provisions. |
+| Uniqueness constraints per legal label | [`scripts/build_graph.py`](scripts/build_graph.py) (`create_database`) | Enforces `CREATE CONSTRAINT ... REQUIRE n.id IS UNIQUE` on `LegalNode` and every legal node label so duplicate legal IDs fail at the database boundary. |
+| Explicit transactions (`commit` / `rollback`) | [`actpath/storage.py`](actpath/storage.py) (`save_audit`), [`actpath/law_updates.py`](actpath/law_updates.py) (`_apply_migration`) | Writes each audit snapshot and migration atomically with `autocommit = False`, rolling back and cleaning up if any step fails so partial `.rl` files are never left behind. |
+| Bitemporal legal time | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`APPLICATION_VERSION_QUERY`, `OMNIBUS_DATE_IMPACT_QUERY`), [`data/ai_act.json`](data/ai_act.json) | Separates `recorded_from` (publication) from `valid_from` (effective date) and links original deadlines via `SUPERSEDED_BY` to reproduce historical vs. Omnibus legal schedules. |
+| Migration rehearsal & graph fingerprinting | [`actpath/law_updates.py`](actpath/law_updates.py) (`rehearse_digital_omnibus`), [`data/migrations/2026_1744.json`](data/migrations/2026_1744.json) | Reconstructs a disposable pre-amendment copy, applies the Omnibus migration transactionally, compares SHA-256 fingerprints for undeclared losses, and flags affected saved audits read-only. |
+| `QueryRun` provenance graph | [`actpath/query_log.py`](actpath/query_log.py) (`record_query_run`), [`actpath/storage.py`](actpath/storage.py) (`save_audit`, `find_audits_using_article`) | Records every Cypher query executed by `run_audit` as `(:Audit)-[:RAN]->(:QueryRun)-[:TOUCHED]->(:LegalRef)` inside each audit `.rl`, powering timelines and cross-audit "Which saved audits used Article X?" queries. |
+| Read-only MCP server | [`scripts/check_mcp.py`](scripts/check_mcp.py), `relate serve --mcp stdio --read-only` | Exposes only `get_schema` and `read_cypher` over `data/ai_act.rl` or any `data/audits/*.rl` snapshot for external AI agents without write access. |
+
+```mermaid
+flowchart LR
+  UI["Streamlit UI (app.py)"] --> INTAKE["Intake & Fact Extraction (actpath/intake.py, extraction.py)"]
+  INTAKE --> AUDIT["run_audit (actpath/audit.py, graph_audit.py, retrieval.py, query_log.py)"]
+  AUDIT -->|"read_only=True Cypher + hybrid SEARCH"| AIACT["data/ai_act.rl (Canonical legal graph)"]
+  UI -->|"read_only=True Explorer & Law updates"| AIACT
+  AUDIT -->|"save_audit (explicit commit/rollback + QueryRun)"| AUDITS["data/audits/*.rl (Isolated audit graphs)"]
+  UI -->|"Saved audits & Article X scan (read_only=True)"| AUDITS
+  MCP["AI Agent / MCP Client (get_schema, read_cypher)"] -->|"relate serve --mcp stdio --read-only"| AIACT
+  MCP -->|"relate serve --mcp stdio --read-only"| AUDITS
+```
+
 ## Evaluation
 
 The reproducible golden set contains 15 curated structured scenarios spanning prohibited practices, high-risk Annex III uses, transparency, minimal-risk screening, GPAI provider scope, workplace duties, and the Article 6(3) exception. The offline, no-key intake set contains nine natural-language descriptions covering every demo, including the separate GPAI model-provider flow. Both sets are run by `python -m pytest -q`; their expected verdicts are checked against the graph-backed audit. These authored regression examples are not an independent legal benchmark or proof of legal completeness.
