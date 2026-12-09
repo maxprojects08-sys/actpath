@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-09-bitemporal-law-v13",
+  "version": "2026-12-09-bitemporal-law-v14-plain-obligations",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -17,7 +17,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Keep the system accurate, robust and secure",
+      "plain_summary": "Meet applicable accuracy, robustness and cybersecurity requirements throughout the lifecycle."
     },
     {
       "id": "ai_act",
@@ -41,7 +43,9 @@
       "effective_date": "2026-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Tell people when they interact with AI",
+      "plain_summary": "Providers must design direct human-facing AI interactions so people are informed they are interacting with an AI system, unless this is obvious in context."
     },
     {
       "id": "ai_literacy",
@@ -53,7 +57,9 @@
       "needs_review": false,
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Help staff build practical AI literacy",
+      "plain_summary": "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual."
     },
     {
       "id": "annex_iii_1a",
@@ -746,7 +752,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Register an Annex III system classified as not high-risk",
+      "plain_summary": "Before placing on the market or putting into service, register the provider and an Annex III system the provider has classified as not high-risk under Article 6(3)."
     },
     {
       "id": "article_5",
@@ -857,7 +865,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Record the Article 6(3) assessment before launch",
+      "plain_summary": "Document the provider's Article 6(3) assessment before placing the system on the market or putting it into service."
     },
     {
       "id": "article_72",
@@ -935,7 +945,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Use suitable data for training and testing",
+      "plain_summary": "Apply the required data and data-governance practices to training, validation and testing data."
     },
     {
       "id": "date_annex_i",
@@ -1111,7 +1123,9 @@
       "effective_date": "2026-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Disclose deepfakes and certain public-interest text",
+      "plain_summary": "Deployers must disclose deepfake content and label certain AI-generated or manipulated text published to inform the public on matters of public interest, with statutory exceptions."
     },
     {
       "id": "deployer_affected_person_notice",
@@ -1123,7 +1137,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Tell people when high-risk AI is used on them",
+      "plain_summary": "Inform natural persons that they are subject to the use of a high-risk AI system where the provision applies."
     },
     {
       "id": "deployer_explanation_right",
@@ -1135,7 +1151,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Explain significant adverse decisions supported by AI",
+      "plain_summary": "Provide an affected person with a clear and meaningful explanation when an Annex III high-risk system output supports an adverse decision with legal or similarly significant effects, subject to the statutory scope and exceptions."
     },
     {
       "id": "deployer_fundamental_rights_assessment",
@@ -1147,7 +1165,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Assess fundamental-rights impacts before deployment",
+      "plain_summary": "Before deployment, assess fundamental-rights impacts when the deployer is a public body, a private entity providing public services, or deploys an Annex III point 5(b) or 5(c) system; the Article 27(1) exclusion for point 2 applies."
     },
     {
       "id": "deployer_human_oversight",
@@ -1159,7 +1179,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Assign competent people to oversee the AI",
+      "plain_summary": "Assign human oversight to natural persons with the necessary competence, training, authority and support."
     },
     {
       "id": "deployer_input_data",
@@ -1171,7 +1193,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Check input data when you control it",
+      "plain_summary": "Ensure input data is relevant and sufficiently representative for the intended purpose, to the extent the deployer controls the data."
     },
     {
       "id": "deployer_log_retention",
@@ -1183,7 +1207,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Keep system logs for at least six months",
+      "plain_summary": "Keep automatically generated logs under the deployer's control for an appropriate period of at least six months, unless other Union or national law provides otherwise."
     },
     {
       "id": "deployer_monitoring_and_notice",
@@ -1195,7 +1221,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Monitor the system and report risks or incidents",
+      "plain_summary": "Monitor operation in line with instructions and notify relevant parties when use may present a risk or a serious incident occurs."
     },
     {
       "id": "deployer_use_as_instructed",
@@ -1207,7 +1235,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Use the system according to its instructions",
+      "plain_summary": "Use the high-risk AI system in accordance with its instructions for use."
     },
     {
       "id": "deployer_worker_notice",
@@ -1219,7 +1249,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Tell workers before workplace use of high-risk AI",
+      "plain_summary": "Inform workers and their representatives before putting a high-risk AI system to use in the workplace."
     },
     {
       "id": "emotion_biometric_notice",
@@ -1231,7 +1263,9 @@
       "effective_date": "2026-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Inform people exposed to emotion or biometric categorisation",
+      "plain_summary": "Deployers of emotion recognition or biometric categorisation systems must inform natural persons exposed to their operation, subject to the Act's scope and exceptions."
     },
     {
       "id": "exception_improve_human_work",
@@ -1310,7 +1344,9 @@
       "effective_date": "2025-08-02",
       "transition_date": "2027-08-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Meet the GPAI model-provider duties in Article 53",
+      "plain_summary": "The provider of a general-purpose AI model must meet the applicable Article 53(1) duties. For models placed on the market before 2 August 2025, the necessary compliance steps are due by 2 August 2027."
     },
     {
       "id": "gpai_downstream_information_right",
@@ -1358,7 +1394,9 @@
       "effective_date": "2025-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Take extra steps for a GPAI model with systemic risk",
+      "plain_summary": "Providers of GPAI models classified as presenting systemic risk must meet the additional model-level obligations in Article 55, including model evaluation, risk assessment and mitigation, serious incident reporting, and cybersecurity."
     },
     {
       "id": "high_risk_annex_i",
@@ -1394,7 +1432,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Design effective human oversight",
+      "plain_summary": "Human oversight: design the system and its human-machine interface so that natural persons can effectively oversee its operation."
     },
     {
       "id": "limited_risk_transparency",
@@ -1594,7 +1634,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Cooperate with competent authorities",
+      "plain_summary": "Upon a reasoned request, provide the competent authority with the information and documentation needed to demonstrate compliance, in an accessible form, and cooperate with the authority's action."
     },
     {
       "id": "provider_ce_marking",
@@ -1606,7 +1648,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Affix the CE marking",
+      "plain_summary": "Affix the CE marking visibly, legibly and indelibly, subject to applicable rules."
     },
     {
       "id": "provider_conformity_assessment",
@@ -1618,7 +1662,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Complete the required conformity assessment",
+      "plain_summary": "Carry out the applicable conformity assessment procedure before placing the system on the market or putting it into service."
     },
     {
       "id": "provider_corrective_action",
@@ -1630,7 +1676,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Fix non-compliant or risky systems",
+      "plain_summary": "Take corrective action and provide required information and cooperation when the system is non-compliant or presents a risk."
     },
     {
       "id": "provider_documentation_retention",
@@ -1642,7 +1690,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Keep technical and conformity records",
+      "plain_summary": "Keep the technical documentation, conformity assessment records and EU declaration available for the required period."
     },
     {
       "id": "provider_eu_declaration",
@@ -1654,7 +1704,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Issue an EU declaration of conformity",
+      "plain_summary": "Draw up a written EU declaration of conformity for each high-risk AI system."
     },
     {
       "id": "provider_logs_retention",
@@ -1666,7 +1718,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Keep provider-controlled system logs",
+      "plain_summary": "Keep automatically generated logs under the provider's control for the required period."
     },
     {
       "id": "provider_obligations",
@@ -1678,7 +1732,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Ensure the high-risk system meets its requirements",
+      "plain_summary": "The provider must ensure that the high-risk AI system complies with the requirements in Chapter III, Section 2, and must meet the provider obligations listed in Article 16."
     },
     {
       "id": "provider_post_market_monitoring",
@@ -1690,7 +1746,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Monitor the system after it reaches the market",
+      "plain_summary": "Establish and document a post-market monitoring system proportionate to the technology and risks."
     },
     {
       "id": "provider_quality_management",
@@ -1702,7 +1760,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Maintain a quality-management system",
+      "plain_summary": "Put a documented quality management system in place."
     },
     {
       "id": "provider_registration",
@@ -1714,7 +1774,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Register the provider and high-risk system",
+      "plain_summary": "Register the provider and high-risk AI system in the EU database where required."
     },
     {
       "id": "provider_serious_incidents",
@@ -1726,7 +1788,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Report serious incidents",
+      "plain_summary": "Report serious incidents to the relevant market surveillance authorities under applicable timelines."
     },
     {
       "id": "record_keeping",
@@ -1738,7 +1802,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Enable automatic event logging",
+      "plain_summary": "Design the system to enable automatic event logging and retain logs under the provider's control."
     },
     {
       "id": "risk_management",
@@ -1750,7 +1816,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Manage risks throughout the system lifecycle",
+      "plain_summary": "Establish, implement, document and maintain a risk management system throughout the AI system lifecycle."
     },
     {
       "id": "role_deployer",
@@ -1784,7 +1852,9 @@
       "effective_date": "2026-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Mark AI-generated or altered outputs",
+      "plain_summary": "Providers of systems generating synthetic audio, image, video or text content must ensure outputs are marked in a machine-readable format and detectable, subject to statutory scope and exceptions."
     },
     {
       "id": "technical_documentation",
@@ -1796,7 +1866,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Prepare and maintain technical documentation",
+      "plain_summary": "Draw up and keep the technical documentation required for the high-risk AI system."
     },
     {
       "id": "third_party_gpai_model",
@@ -1819,7 +1891,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Give deployers clear instructions",
+      "plain_summary": "Provide deployers with the information and instructions needed to interpret and use the system."
     },
     {
       "id": "voluntary_ai_codes",
@@ -1865,7 +1939,9 @@
       "needs_review": false,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "plain_title": "Register qualifying public-sector use of high-risk AI",
+      "plain_summary": "Before putting into service or using a high-risk AI system listed in Annex III (with the exception of point 2), deployers that are public authorities, Union institutions, bodies, offices or agencies, or persons acting on their behalf, shall register themselves, select the system and register its use in the EU database referred to in Article 71."
     }
   ],
   "edges": [

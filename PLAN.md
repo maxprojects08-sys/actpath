@@ -18,7 +18,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushed. G8 was checked and stopped because the available Relate WASM cannot open the required `.rl` file. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
+Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushed. G8 was checked and stopped because the available Relate WASM cannot open the required `.rl` file. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. The 330-project competitor inventory and 15-project analysis are on `main` (`cd40fd2`). The current sprint is implementing the guided four-step wizard; refresh the screenshots after the UI is stable. Video and cover generation remain out of scope.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -72,6 +72,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 | Phase | Status | Verification | Notes |
 |---|---|---|---|
 | Prompt 10 / Step 0 baseline (9 Dec 2026) | Complete | Ruff clean; mypy clean (33 source files); `pytest -q`: 106 passed; `python -m scripts.run_eval`: 30/30 verdicts, 0/17 traps, 922/922 graph-proof claims, 45/45 reference-rule parity | Clean baseline at canonical commit `8318ae1`; pytest emits one non-failing `pydantic_settings` warning for an unresolved `lifespan` annotation. Offline keyword evaluation: 12/30 verdicts (40%), 9/30 article matches (30%), 0/30 dates. |
+| Prompt 11 / Priority 1 data foundation | In progress | 38 obligation nodes now carry `plain_title` and `plain_summary`; `data/ai_act.rl` rebuilt at 153 nodes / 480 relationships | Graph version bumped to `2026-12-09-bitemporal-law-v14-plain-obligations`; wizard and result-screen implementation/tests remain in progress. |
 | 0 | Complete locally | `python -m pytest -q`: 1 passed; Relate 1.5.0 installed | GitHub publication deferred by user request. |
 | 1 | Complete locally | Legal JSON validation and deterministic Relate graph build covered by tests | Official EUR-Lex consolidated text dated 27 July 2026 and Regulation (EU) 2026/1744 used for amended dates. |
 | 2 | Complete locally | `python -m pytest -q`: 8 passed | Annex III/Annex I screening, Article 50 duties, provider/deployer paths, vector and full-text retrieval. |

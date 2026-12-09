@@ -213,8 +213,8 @@ def _node(node: Any) -> dict[str, Any]:
     labels = [label for label in node.labels if label != "LegalNode"]
     data = {
         key: props[key]
-        for key in ("id", "title", "name", "source", "article", "effective_date", "recorded_from",
-                    "recorded_to", "valid_from", "valid_to", "schedule")
+        for key in ("id", "title", "name", "plain_title", "plain_summary", "source", "article",
+                    "effective_date", "recorded_from", "recorded_to", "valid_from", "valid_to", "schedule")
         if key in props
     }
     if "title" not in data and "name" in data:

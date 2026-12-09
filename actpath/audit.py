@@ -77,6 +77,16 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
 
     result.obligations = list({item["obligation_id"]: item for item in graph["obligations"]}.values())
     result.transparency_obligations = list({item["obligation_id"]: item for item in graph["transparency"]}.values())
+    graph_obligations = {
+        node["id"]: node
+        for path in result.paths
+        for node in path.get("nodes", [])
+        if node.get("type") == "Obligation"
+    }
+    for item in [*result.obligations, *result.transparency_obligations]:
+        node = graph_obligations.get(item["obligation_id"], {})
+        item["plain_title"] = node.get("plain_title", item["title"])
+        item["plain_summary"] = node.get("plain_summary", item["summary"])
     result.related_sources.extend(result.obligations)
     result.related_sources.extend(result.transparency_obligations)
     result.related_sources.extend(graph["related_sources"])

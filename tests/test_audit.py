@@ -77,6 +77,7 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
     qualified_articles = {item["article"] for item in qualified_deployer.obligations}
     assert "Article 27(1)" in qualified_articles
     assert "Article 86(1)" in qualified_articles
+    assert all(item.get("plain_title") and item.get("plain_summary") for item in qualified_deployer.obligations)
 
     credit_deployer = run_audit(AuditProfile(
         "Credit score", "Evaluates creditworthiness", "Credit scoring", annex_iii_points=("5(b)",), role="deployer"

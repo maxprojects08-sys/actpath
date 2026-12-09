@@ -26,6 +26,15 @@ def test_legal_data_has_sources_and_valid_relationships():
     assert new_prohibitions["preexisting_synthetic_content_transition"]["effective_date"] == "2026-12-02"
 
 
+def test_every_obligation_has_a_plain_language_title_and_summary():
+    data = load_graph_data(DATA_FILE)
+    obligations = [node for node in data["nodes"] if node["label"] == "Obligation"]
+    assert len(obligations) == 38
+    assert all(node.get("plain_title", "").strip() for node in obligations)
+    assert all(node.get("plain_summary", "").strip() for node in obligations)
+    assert len({node["plain_title"] for node in obligations}) == len(obligations)
+
+
 def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths():
     data = load_graph_data(DATA_FILE)
     by_id = {node["id"]: node for node in data["nodes"]}
