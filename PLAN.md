@@ -18,7 +18,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with G1 evaluation and G2 evidence verification. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
+Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G5 are complete and pushed; G6 is in progress. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -52,6 +52,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 - Store each saved screening as an isolated `.rl` snapshot of input facts, conclusions, native paths and referenced legal IDs. Re-evaluation reads the file only, reruns the saved facts against the current canonical graph, and compares conclusions, duties and citation metadata.
 - The Explorer console accepts a single read query, rejects write clauses/procedures, caps rows at 200, applies a statement timeout and connects to Relate in read-only mode; the database engine remains the final write barrier.
 - Keep custom MCP proposal storage in `data/proposals.rl`, separate from `data/ai_act.rl`; proposals are inert until a human records an approval/rejection in the UI, and previously rejected exact repeats stay blocked.
+- Use Relate 1.5.0's Python driver for `SHORTEST 1`, `shortestPath()`, quantified path patterns, and read-only `PROFILE` execution. Its DB-API cursor does not expose a plan object, so the optional Explorer plan view calls the separately installed Relate CLI in read-only envelope mode. The local CLI is v1.6.0 and exposes `clone` and `info`; auditor export uses those commands when installed, with byte-copy fallback otherwise. Keep this CLI/Python version distinction explicit.
 - Use a 512-dimensional signed token/bigram lexical index with common AI Act boilerplate removed; add source-neutral synonyms/examples per Annex III point. Display only top-three vector matches for confirmation, and require multiple lexical overlaps or a matched phrase before showing related legal text.
 - Article 53 duties bind the provider of the GPAI model. A downstream system integrating a third-party model receives the information described in Article 53(1)(b); represent it as a cited note. Keep the Article 53 obligation as one result with its 2 August 2025 application date and the Article 111(3) transition deadline of 2 August 2027 for pre-existing models.
 - Return one composite evidence record per conclusion from native Relate paths, combining connected classification, role, article and date path components. The UI shows one unique-node evidence graph and keeps individual conclusion paths collapsed below it.
@@ -127,6 +128,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 | Prompt 9 / G3 independent rules | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 96 passed; Ruff, mypy, and `git diff --check` clean | Added `actpath/eval/reference_rules.py`, a pure-Python evaluator sourced directly from `data/ai_act.json`; `scripts/run_eval.py` compares it with Relate on 30 evaluation cases and 15 golden cases and writes any discrepancies to `submission/eval_results.md`. Parity is 45/45 verdicts, exact article sets, and key dates. |
 | Prompt 9 / G4 complete provenance | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 97 passed; Ruff, mypy, and `git diff --check` clean | QueryRun events carry success/rollback status; failed Cypher calls persist separately with error text, and Ask ActPath uses `ToolCall -> QueryRun -> TOUCHED`. ToolCall/QueryRun IDs have uniqueness constraints. Tests verify a failed query has no partial audit graph writes. |
 | Prompt 9 / G5 ActPath MCP and proposals | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 101 passed; Ruff, mypy, `pip check`, and `git diff --check` clean | Added a Python MCP server with seven read-only legal/portfolio/audit tools and two human-gated proposal tools. Proposals live in a separate Relate database; exact rejected duplicates are blocked. Added the Proposals review tab, Claude Code/Codex setup skill, and tool/proposal tests. MCP/Pydantic emits one non-failing unresolved `lifespan` annotation warning at import. |
+| Prompt 9 / G6 Cypher and auditor package | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 104 passed; Ruff, mypy, and `git diff --check` clean | Verified `SHORTEST 1`, `shortestPath()`, quantified path patterns, and PROFILE query execution through relate-db 1.5.0. Python DB-API does not expose plan details, so Explorer obtains the plan from the available Relate CLI v1.6.0 in read-only mode. Added the shortest system-to-obligation-reference example, PROFILE toggle, and a Saved audits ZIP export with an `.rl` clone/copy plus SHA-256, graph version, profile, and replay queries. `clone`/`info` are CLI commands, not Python module APIs. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -151,7 +153,8 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 - [x] G3: 45/45 independent reference-rule parity (verdict, articles, and dates) across eval and golden cases.
 - [x] G4: complete QueryRun provenance, rollback status/error persistence, agent query paths, and ID constraints.
 - [x] G5: custom read-only ActPath MCP tools, isolated proposal queue, human approve/reject UI, repeat-rejection block, agent setup skill, and tests.
-- [ ] G6-G8: continue in the requested order after G5.
+- [x] G6: advanced Cypher, PROFILE plan, and auditor package.
+- [ ] G7-G8: continue in the requested order after G6.
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

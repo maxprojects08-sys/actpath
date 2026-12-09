@@ -8,6 +8,7 @@ from pathlib import Path
 import relate
 import streamlit as st
 
+from actpath.auditor_package import build_auditor_package
 from actpath.storage import (
     find_audits_using_article,
     list_saved_audits,
@@ -41,6 +42,31 @@ def render_saved_audits_tab() -> None:
         if saved is not None:
             st.caption(f"Saved as an isolated Relate database: {selected_path}")
             st.write(f"**Original screening:** {saved['status']}")
+            if st.button("Export auditor package", key=f"export_auditor_{saved['id']}"):
+                try:
+                    filename, package_bytes, manifest = build_auditor_package(Path(selected_path))
+                except (FileNotFoundError, relate.Error, ValueError, OSError, RuntimeError) as exc:
+                    st.error(friendly_error_message(exc))
+                else:
+                    st.session_state["auditor_package"] = {
+                        "audit_id": saved["id"], "filename": filename,
+                        "data": package_bytes, "manifest": manifest,
+                    }
+            package_state = st.session_state.get("auditor_package")
+            if package_state and package_state["audit_id"] == saved["id"]:
+                st.download_button(
+                    "Download auditor package",
+                    data=package_state["data"],
+                    file_name=package_state["filename"],
+                    mime="application/zip",
+                    key=f"download_auditor_{saved['id']}",
+                )
+                st.caption(
+                    f"Includes the audit .rl and manifest.json · clone method: "
+                    f"{package_state['manifest']['clone_method']}"
+                )
+                with st.expander("Inspect auditor package manifest"):
+                    st.json(package_state["manifest"])
             with st.expander("Saved facts and conclusions"):
                 st.json(saved["profile"].__dict__)
                 st.write(saved["snapshot"].get("risk_categories", []))

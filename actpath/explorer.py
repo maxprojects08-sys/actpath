@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,12 @@ LIMIT 25
 PORTFOLIO_DEPENDENCY_QUERY = """
 MATCH p=(s:AISystem)-[:DEPENDS_ON*1..3]->(up)
 RETURN p, s.name AS system, up.name AS upstream_system
+LIMIT 25
+""".strip()
+SHORTEST_SYSTEM_OBLIGATION_QUERY = """
+MATCH p = SHORTEST 1
+  (system:AISystem {name: 'CandidateMatch'})-[:APPLIES_RULE]->(obligation:LegalRef {kind: 'Obligation'})
+RETURN p, system.name AS system, obligation.title AS obligation, obligation.article AS article
 LIMIT 25
 """.strip()
 _FORBIDDEN = re.compile(r"\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|ALTER|TRUNCATE|LOAD|CALL|FOREACH)\b", re.I)
@@ -107,6 +115,35 @@ def run_read_only_query(
         unique_paths[tuple(node["id"] for node in path["nodes"])] = path
     return {"query": safe_query, "columns": columns, "rows": rows, "paths": list(unique_paths.values()),
             "truncated": len(rows) >= MAX_QUERY_ROWS}
+
+
+def profile_read_only_query(query: str, database: Path = DEFAULT_DATABASE) -> dict[str, Any]:
+    """Return Relate's execution plan from its CLI while enforcing read-only mode."""
+    executable = shutil.which("relate")
+    if not executable:
+        raise FileNotFoundError("The Relate CLI is required to show PROFILE plans; install it and reopen the app.")
+    safe_query = prepare_read_only_query(query)
+    completed = subprocess.run(
+        [
+            executable, "--database", str(Path(database).resolve()), "--read-only",
+            "--mode", "envelope", "--timeout", "5s", "-c", f"PROFILE {safe_query}",
+        ],
+        capture_output=True, text=True, timeout=10, check=False,
+    )
+    if completed.returncode != 0:
+        message = completed.stderr.strip() or completed.stdout.strip() or "Relate PROFILE failed."
+        raise RuntimeError(message)
+    try:
+        payload = json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("The Relate CLI did not return a valid PROFILE envelope.") from exc
+    if not isinstance(payload.get("plan"), dict):
+        raise RuntimeError("This Relate CLI did not include a PROFILE plan in its response.")
+    return {
+        "plan": payload["plan"],
+        "timings": payload.get("timings", {}),
+        "query_type": payload.get("queryType", ""),
+    }
 
 
 def explain_conclusion(point_code: str, database: Path = DEFAULT_DATABASE) -> dict[str, Any]:

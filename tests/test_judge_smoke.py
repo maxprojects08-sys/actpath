@@ -59,6 +59,23 @@ assert impact_rows, 'Law updates should show the affected portfolio systems.'
 impact_types = set().union(*(set(rows['impact_type']) for rows in impact_rows))
 assert 'direct' in impact_types
 assert 'downstream' in impact_types
+
+explorer_example = next(item for item in app.selectbox if item.label == 'Example Cypher queries')
+explorer_example.set_value('Shortest path from AI system to obligation')
+app.run(timeout=60)
+target = next(item for item in app.radio if item.label == 'Target Relate database')
+assert target.value == 'Company portfolio (portfolio.rl)'
+if __import__('shutil').which('relate'):
+    next(item for item in app.toggle if item.label == 'PROFILE execution plan').set_value(True)
+    app.run(timeout=60)
+next(item for item in app.button if item.label == 'Run read-only query').click()
+app.run(timeout=60)
+assert not app.exception
+assert not app.error
+assert any(
+    'obligation' in frame.value.columns and len(frame.value) > 0
+    for frame in app.dataframe
+)
 """
     environment = os.environ.copy()
     completed = subprocess.run(

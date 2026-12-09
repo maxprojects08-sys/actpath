@@ -1,13 +1,16 @@
 """Tests for the bounded read-only Cypher console."""
 
 from pathlib import Path
+import shutil
 
 import pytest
 
 from actpath.explorer import (
+    SHORTEST_SYSTEM_OBLIGATION_QUERY,
     explain_conclusion,
     graph_schema,
     portfolio_dependency_chains,
+    profile_read_only_query,
     prepare_read_only_query,
     run_read_only_query,
 )
@@ -86,6 +89,48 @@ def test_explorer_runs_variable_length_dependency_query_on_portfolio_read_only(l
         rel["type"] == "DEPENDS_ON"
         for path in result["paths"] for rel in path["relationships"]
     )
+
+
+def test_shortest_path_and_quantified_patterns_run_on_the_portfolio_graph(legal_database, tmp_path):
+    from actpath.demo_workspace import seed_demo_workspace
+
+    portfolio_db = tmp_path / "portfolio.rl"
+    seed_demo_workspace(tmp_path / "audits", portfolio_db, legal_database)
+    shortest = run_read_only_query(SHORTEST_SYSTEM_OBLIGATION_QUERY, portfolio_db)
+    assert shortest["rows"] and shortest["paths"]
+    assert all(
+        len(path["relationships"]) == 1 and path["relationships"][0]["type"] == "APPLIES_RULE"
+        for path in shortest["paths"]
+    )
+
+    shortest_function = run_read_only_query(
+        "MATCH p = shortestPath((s:AISystem {name: 'CandidateMatch'})"
+        "-[:APPLIES_RULE]->(r:LegalRef {kind: 'Obligation'})) "
+        "RETURN p, r.article AS article LIMIT 5",
+        portfolio_db,
+    )
+    assert shortest_function["rows"] and shortest_function["paths"]
+
+    quantified = run_read_only_query(
+        "MATCH p=(s:AISystem {name: 'CandidateMatch'})-[:APPLIES_RULE]->{1,3}"
+        "(r:LegalRef {kind: 'Obligation'}) RETURN p, r.article AS article LIMIT 5",
+        portfolio_db,
+    )
+    assert quantified["rows"] and quantified["paths"]
+
+
+def test_profile_statement_runs_read_only_and_cli_returns_plan(legal_database):
+    import relate
+
+    with relate.connect(str(legal_database.resolve()), read_only=True) as connection:
+        rows = connection.execute("PROFILE MATCH (n:LegalNode) RETURN n.id AS id LIMIT 2").fetchall()
+    assert len(rows) == 2
+    if not shutil.which("relate"):
+        pytest.skip("Relate CLI is not installed; Python Relate still executes PROFILE read-only.")
+    profile = profile_read_only_query("MATCH (n:LegalNode) RETURN n.id AS id LIMIT 2", legal_database)
+    assert profile["query_type"] == "r"
+    assert profile["plan"]["operatorType"]
+    assert profile["timings"]["elapsed_ms"] >= 0
 
 
 def test_friendly_error_messages_cover_missing_corrupt_and_invalid_cypher(tmp_path):

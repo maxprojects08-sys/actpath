@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+
 import relate
 import streamlit as st
 
@@ -11,7 +13,9 @@ from actpath.explorer import (
     PORTFOLIO_DEPENDENCY_QUERY,
     explain_conclusion,
     graph_schema,
+    profile_read_only_query,
     run_read_only_query,
+    SHORTEST_SYSTEM_OBLIGATION_QUERY,
 )
 from actpath.portfolio import DEFAULT_PORTFOLIO_DATABASE
 from actpath.ui.common import (
@@ -41,6 +45,7 @@ LIMIT 50""",
 RETURN p, pt.point_code AS point_code, d.effective_date AS effective_date, d.title AS date_title
 LIMIT 25""",
     "Portfolio dependency chain (portfolio.rl)": PORTFOLIO_DEPENDENCY_QUERY,
+    "Shortest path from AI system to obligation": SHORTEST_SYSTEM_OBLIGATION_QUERY,
 }
 
 
@@ -49,7 +54,7 @@ def load_explorer_example() -> None:
     st.session_state["explorer_cypher_query"] = QUERY_EXAMPLES[selected]
     st.session_state["explorer_database_target"] = (
         "Company portfolio (portfolio.rl)"
-        if selected == "Portfolio dependency chain (portfolio.rl)"
+        if selected in {"Portfolio dependency chain (portfolio.rl)", "Shortest path from AI system to obligation"}
         else "Legal graph (data/ai_act.rl)"
     )
 
@@ -90,9 +95,20 @@ def render_explorer_tab() -> None:
         st.session_state["explorer_cypher_query"] = next(iter(QUERY_EXAMPLES.values()))
     st.selectbox("Example Cypher queries", list(QUERY_EXAMPLES), key="explorer_example", on_change=load_explorer_example)
     cypher_query = st.text_area("Read-only Cypher", key="explorer_cypher_query", height=150)
+    profile_available = shutil.which("relate") is not None
+    if not profile_available:
+        st.caption("Install the Relate CLI to enable PROFILE plans; ordinary read-only queries remain available.")
+    profile_enabled = st.toggle(
+        "PROFILE execution plan",
+        help="Runs the same bounded read query with PROFILE using the Relate CLI in read-only mode.",
+        disabled=not profile_available,
+        key="explorer_profile_enabled",
+    )
     if st.button("Run read-only query", type="primary"):
         try:
             st.session_state["explorer_cypher_result"] = run_read_only_query(cypher_query, target_db)
+            if profile_enabled:
+                st.session_state["explorer_cypher_result"]["profile"] = profile_read_only_query(cypher_query, target_db)
             st.session_state.pop("explorer_cypher_error", None)
         except Exception as exc:
             st.session_state["explorer_cypher_error"] = friendly_error_message(exc, context="explorer")
@@ -101,6 +117,10 @@ def render_explorer_tab() -> None:
     if "explorer_cypher_result" in st.session_state:
         cypher_result = st.session_state["explorer_cypher_result"]
         st.caption(f"Returned {len(cypher_result['rows'])} row(s). Maximum: 200. No data was written.")
+        if "profile" in cypher_result:
+            st.subheader("PROFILE plan")
+            st.caption(f"Query type: {cypher_result['profile']['query_type']} · Timings: {cypher_result['profile']['timings']}")
+            st.json(cypher_result["profile"]["plan"])
         st.dataframe(cypher_result["rows"], hide_index=True, width="stretch")
         if cypher_result["truncated"]:
             st.info("The result reached the 200-row limit. Add a smaller LIMIT to inspect a narrower result.")

@@ -53,6 +53,9 @@ Measured local timings in Python 3.11.9 (`data/ai_act.rl`, 152 nodes and 475 rel
 | --- | --- | --- |
 | Local `.rl` files & `read_only=True` connections | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py), [`actpath/storage.py`](actpath/storage.py) | Embeds the legal graph in `data/ai_act.rl` with zero external database setup and enforces read-only isolation during audits, Explorer queries, and saved-audit scans. |
 | Native Cypher paths (`relate.Path`) | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`_native_path`, `_combined_native_path`), [`actpath/explorer.py`](actpath/explorer.py) | Returns connected `AnnexIIIPoint` -> `RiskCategory` -> `Obligation` -> `Role` -> `Article` -> `ApplicationDate` chains and variable-length `[ *1..5 ]` paths directly for visual explanation. |
+| Shortest paths and quantified path patterns | [`actpath/explorer.py`](actpath/explorer.py) (`SHORTEST_SYSTEM_OBLIGATION_QUERY`), [`actpath/ui/explorer.py`](actpath/ui/explorer.py) | The prepared portfolio query uses `SHORTEST 1` from an AI system to an applied obligation reference. `shortestPath()` and quantified path patterns were also executed against Relate 1.5.0 in the regression tests. |
+| `PROFILE` query plans | [`actpath/explorer.py`](actpath/explorer.py) (`profile_read_only_query`), [`actpath/ui/explorer.py`](actpath/ui/explorer.py) | The Explorer can show a bounded query's execution plan. The Python `relate-db==1.5.0` API executes `PROFILE` but does not expose the plan object; ActPath obtains it from the separately installed Relate CLI in read-only envelope mode. |
+| Relate `clone` and `info` for auditor exports | [`actpath/auditor_package.py`](actpath/auditor_package.py), [`actpath/ui/saved_audits.py`](actpath/ui/saved_audits.py) | The Saved audits tab exports a ZIP containing a cloned `.rl` audit and a manifest with SHA-256 hashes, legal graph version, profile, and replay queries. The optional CLI supplies `clone` and `info`; without the CLI, the audit file is copied and its manifest still contains the integrity metadata. |
 | Parameterized Cypher queries | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py) (`EXPLAIN_CONCLUSION_QUERY`) | Passes user facts (`$point_ids`, `$role_id`, `$confirmed_ids`, `$code`) as bound parameters so user inputs never mutate or inject Cypher into the legal database. |
 | Single-query hybrid vector + full-text search | [`actpath/retrieval.py`](actpath/retrieval.py) (`HYBRID_RETRIEVAL_QUERY`, `retrieve_legal_nodes`), [`scripts/build_graph.py`](scripts/build_graph.py) | Combines `VECTOR INDEX legal_node_embedding` and `FULLTEXT INDEX legal_node_text` via `CALL { ... UNION ALL ... }`, computes Reciprocal Rank Fusion in Cypher, and follows `SUPERSEDED_BY` to current provisions. |
 | Uniqueness constraints per legal label | [`scripts/build_graph.py`](scripts/build_graph.py) (`create_database`) | Enforces `CREATE CONSTRAINT ... REQUIRE n.id IS UNIQUE` on `LegalNode` and every legal node label so duplicate legal IDs fail at the database boundary. |
@@ -61,6 +64,7 @@ Measured local timings in Python 3.11.9 (`data/ai_act.rl`, 152 nodes and 475 rel
 | Migration rehearsal & graph fingerprinting | [`actpath/law_updates.py`](actpath/law_updates.py) (`rehearse_digital_omnibus`), [`data/migrations/2026_1744.json`](data/migrations/2026_1744.json) | Reconstructs a disposable pre-amendment copy, applies the Omnibus migration transactionally, compares SHA-256 fingerprints for undeclared losses, and flags affected saved audits read-only. |
 | `QueryRun` provenance graph | [`actpath/query_log.py`](actpath/query_log.py) (`record_query_run`), [`actpath/storage.py`](actpath/storage.py) (`save_audit`, `find_audits_using_article`) | Records every Cypher query executed by `run_audit` as `(:Audit)-[:RAN]->(:QueryRun)-[:TOUCHED]->(:LegalRef)` inside each audit `.rl`, powering timelines and cross-audit "Which saved audits used Article X?" queries. |
 | Read-only MCP server | [`scripts/check_mcp.py`](scripts/check_mcp.py), `relate serve --mcp stdio --read-only` | Exposes only `get_schema` and `read_cypher` over `data/ai_act.rl` or any `data/audits/*.rl` snapshot for external AI agents without write access. |
+| ActPath MCP tools and human-gated proposals | [`scripts/actpath_mcp.py`](scripts/actpath_mcp.py), [`actpath/proposals.py`](actpath/proposals.py) | Adds seven read-only ActPath tools and two proposal tools. Proposals are kept outside the legal database and require an explicit human decision in the UI. |
 
 ```mermaid
 flowchart LR
@@ -70,8 +74,11 @@ flowchart LR
   UI -->|"read_only=True Explorer & Law updates"| AIACT
   AUDIT -->|"save_audit (explicit commit/rollback + QueryRun)"| AUDITS["data/audits/*.rl (Isolated audit graphs)"]
   UI -->|"Saved audits & Article X scan (read_only=True)"| AUDITS
-  MCP["AI Agent / MCP Client (get_schema, read_cypher)"] -->|"relate serve --mcp stdio --read-only"| AIACT
+  MCP["Relate MCP Client (get_schema, read_cypher)"] -->|"relate serve --mcp stdio --read-only"| AIACT
   MCP -->|"relate serve --mcp stdio --read-only"| AUDITS
+  ACTPATH_MCP["ActPath MCP tools"] -->|"read_only=True"| AIACT
+  ACTPATH_MCP -->|"verify / search read-only"| AUDITS
+  ACTPATH_MCP -->|"pending proposals only"| PROPOSALS["data/proposals.rl"]
 ```
 
 ## Evaluation
@@ -113,7 +120,7 @@ Use **Law updates** and **Rehearse Digital Omnibus migration** to apply the Anne
 
 ## Query provenance and Ask ActPath
 
-The screening result displays **“Answered by N Relate Cypher queries”**, where `N` is measured for that specific screening, and opens a per-query table with duration, rows, and touched legal references. Saved audits store query status and provenance as `QueryRun` nodes. Failed Cypher calls are recorded in a separate ignored `.rl` file with status `rolled_back` and the error text; they do not write into the canonical legal graph.
+The screening result displays **“Answered by N Relate Cypher queries”**, where `N` is measured for that specific screening, and opens a per-query table with duration, rows, and touched legal references. Saved audits store query status and provenance as `QueryRun` nodes. Failed Cypher calls are recorded in a separate ignored `.rl` file with status `rolled_back` and the error text; they do not write into the canonical legal graph. In **Saved audits**, **Export auditor package** creates a ZIP with a cloned audit `.rl` (or a file copy if the Relate CLI is unavailable) and a JSON manifest containing audit/legal graph hashes, the legal data version, saved facts, and ordered Cypher/parameter records for replay.
 
 The **Ask ActPath** tab routes common questions offline to screening, legal-graph lookup, portfolio impact, or saved-audit search. For example, “What are the dates for Annex III point 4(a)?” routes to the read-only Explorer; a system description such as “We deploy an AI tool at work to rank job applicants” routes to `run_audit`. Each response appends `AgentSession -> ToolCall -> QueryRun -> TOUCHED -> LegalRef` provenance to a session `.rl` file and renders the trajectory in the tab. Failed tool steps carry status `rolled_back` and the error. ToolCall and QueryRun IDs have uniqueness constraints. Optional OpenAI routing is disabled unless the user opts in and a key is configured.
 
