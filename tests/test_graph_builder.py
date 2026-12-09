@@ -134,13 +134,18 @@ def test_documented_builder_command_runs_from_project_root(tmp_path):
 
 
 def test_read_only_mcp_smoke_when_relate_cli_is_installed(tmp_path):
-    from scripts.check_mcp import check_mcp, find_relate
+    import json
+
+    from scripts.check_mcp import check_mcp, find_relate, read_cypher_via_mcp
 
     if not find_relate():
         pytest.skip("Relate CLI is an optional system binary; scripts/check_mcp.py verifies it when installed.")
     database = tmp_path / "mcp.rl"
     create_database(DATA_FILE, database)
     assert set(check_mcp(database)) == {"get_schema", "read_cypher"}
+    response = read_cypher_via_mcp(database, "MATCH (article:Article {id:'article_4'}) RETURN article.title AS title LIMIT 1")
+    payload = json.loads(response["content"][0]["text"])
+    assert payload["rows"] and "Article 4" in payload["rows"][0]["title"]
 
 
 def test_validation_rejects_dangling_edges(tmp_path):

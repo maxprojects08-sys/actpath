@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Recruitment screening",
+    "description": "We deploy an AI system at work to rank job applicants and recommend interview shortlists. HR staff make the final decision.",
+    "expected_category": "HIGH-RISK"
+  },
+  {
+    "name": "Customer support chatbot",
+    "description": "We provide a customer support chatbot built on a third-party GPT model that answers customers and generates replies.",
+    "expected_category": "TRANSPARENCY"
+  },
+  {
+    "name": "Biometric policing scenario",
+    "description": "A law-enforcement authority uses real-time remote biometric identification to identify people in public spaces.",
+    "expected_category": "PROHIBITED"
+  },
+  {
+    "name": "School exam emotion monitoring",
+    "description": "A school uses AI emotion recognition to monitor students taking examinations.",
+    "expected_category": "PROHIBITED"
+  },
+  {
+    "name": "Credit scoring",
+    "description": "A bank deploys AI to score consumer creditworthiness for a personal loan.",
+    "expected_category": "HIGH-RISK"
+  },
+  {
+    "name": "Deepfake generator for public-interest content",
+    "description": "We provide software that generates a realistic synthetic video to inform the public about an election.",
+    "expected_category": "TRANSPARENCY"
+  },
+  {
+    "name": "Electoral microtargeting",
+    "description": "A campaign uses AI to target voters with personalized messages to influence their election choices.",
+    "expected_category": "HIGH-RISK"
+  },
+  {
+    "name": "Spam filter",
+    "description": "We use an AI filter to classify unwanted email as junk.",
+    "expected_category": "MINIMAL"
+  },
+  {
+    "name": "General-purpose AI model provider",
+    "description": "We provide a general-purpose AI model used to build language applications.",
+    "expected_category": "GPAI"
+  }
+]

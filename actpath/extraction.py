@@ -33,7 +33,7 @@ POINT_KEYWORDS = {
     "7(c)": ("asylum application", "visa application assessment", "residence permit"),
     "7(d)": ("border biometric identification", "identify migrants biometrically"),
     "8(a)": ("judicial research", "legal research for a court", "assist a judge"),
-    "8(b)": ("election", "referendum", "voting behaviour", "electoral microtargeting"),
+    "8(b)": ("referendum", "voting behaviour", "electoral microtargeting", "microtargeting voters", "influence election choices", "target voters"),
 }
 
 
@@ -48,10 +48,15 @@ def _configured_openai_key() -> str | None:
     except Exception:
         return None
 
+
+def openai_key_available() -> bool:
+    """Return only whether a key is configured; never expose or store its value."""
+    return bool(_configured_openai_key())
+
 PROHIBITION_KEYWORDS = {
     "social_scoring": ("social scoring", "social score"),
     "untargeted_facial_scraping": ("scrape facial images", "untargeted facial scraping"),
-    "emotion_workplace_or_school": ("emotion recognition at work", "emotion recognition in school"),
+    "emotion_workplace_or_school": ("emotion recognition at work", "emotion recognition in school", "school exam emotion recognition", "school uses ai emotion recognition"),
     "real_time_remote_biometric": ("real-time remote biometric identification",),
     "predictive_crime_risk": ("predict crime risk from profiling",),
     "nonconsensual_intimate_material": ("non-consensual intimate", "without consent intimate material"),
@@ -65,18 +70,36 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     contains = lambda terms: any(term in text for term in terms)
     points = [point for point, terms in POINT_KEYWORDS.items() if contains(terms)]
     prohibitions = [code for code, terms in PROHIBITION_KEYWORDS.items() if contains(terms)]
+    provider_language = contains(("we build", "we built", "we develop", "we provide", "we offer", "our model is", "our system is built"))
+    deployer_language = contains(("we deploy", "we use", "we are using", "our bank deploys", "a bank deploys", "a school uses", "the school uses", "a campaign uses", "the authority uses", "an authority uses", "law-enforcement authority uses", "authority uses"))
+    role = "provider" if provider_language and not deployer_language else "deployer" if deployer_language and not provider_language else None
+    human_final_decision = (
+        True if contains(("human makes the final decision", "a human makes the final decision", "human decision", "hr makes the final decision", "hr staff make the final decision", "a person makes the final decision"))
+        else False if contains(("no human makes the final decision", "no human decision", "without human review", "fully automated decision"))
+        else None
+    )
+    narrow_procedural = contains(("only checks whether", "only checks if", "checks whether the application file is complete", "checks application files for completeness", "checks that a form is complete", "only verifies that a file is complete"))
     return {
         "annex_iii_points": points,
+        "role": role,
+        "role_unclear": role is None,
+        "human_final_decision": human_final_decision,
+        "exception_task_codes": ["narrow_procedural"] if narrow_procedural else [],
+        "exception_no_significant_risk": narrow_procedural and human_final_decision is True,
+        "exception_no_material_influence": narrow_procedural and human_final_decision is True,
+        "profiles_natural_persons": contains(("profiles natural persons", "profiles people", "profiles applicants", "profiling people")),
         "annex_i_product": contains(("safety component", "medical device", "toy safety", "vehicle type approval")),
         "possible_prohibited_practices": prohibitions,
         "direct_human_interaction": contains(("chatbot", "chat bot", "virtual assistant", "talks to users", "conversational")),
-        "generates_synthetic_content": contains(("generate text", "generates text", "generated text", "generative", "synthetic audio", "generate image", "deepfake")),
+        "generates_synthetic_content": contains(("generate text", "generates text", "generated text", "generates replies", "drafts responses", "generative", "synthetic audio", "synthetic video", "synthetic image", "synthetic text", "generate image", "deepfake")),
         "emotion_recognition": contains(("emotion recognition", "emotion detection")),
         "biometric_categorisation": contains(("biometric categorisation", "biometric categorization")),
         "public_interest_text": contains(("public interest", "public news", "inform the public")),
         "uses_gpai_model": contains(("gpt", "llama", "foundation model", "general-purpose model", "general purpose model")),
-        "provides_gpai_model": contains(("we provide a general-purpose model", "we provide a gpai model", "our model is a general-purpose model")),
-        "uses_third_party_gpai_model": contains(("third-party gpai", "third party gpai", "third-party general-purpose model", "third party general-purpose model")),
+        "provides_gpai_model": contains(("we provide a general-purpose model", "we provide a general-purpose ai model", "we provide a gpai model", "our model is a general-purpose model")),
+        "uses_third_party_gpai_model": contains(("third-party gpai", "third party gpai", "third-party gpt", "third party gpt", "third-party general-purpose model", "third party general-purpose model")),
+        "deployer_is_employer": contains(("at work", "at the workplace", "employee", "worker")),
+        "used_at_workplace": contains(("at work", "at the workplace", "employee", "worker")),
         "review_note": "These are local keyword suggestions only. Review every field; missing matches do not establish that a legal duty is absent.",
     }
 

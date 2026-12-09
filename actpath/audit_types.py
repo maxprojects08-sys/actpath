@@ -35,6 +35,7 @@ class AuditProfile:
     used_at_workplace: bool = False
     deployer_provides_public_services: bool = False
     affected_person_explanation_trigger: bool = False
+    human_final_decision: bool | None = None
     role: str = "provider"
 
     @property
