@@ -17,6 +17,7 @@ from actpath.extraction import extract_with_optional_llm, openai_key_available
 from actpath.explorer import explain_conclusion, graph_schema, run_read_only_query
 from actpath.intake import suggest_analysis_facts
 from actpath.law_updates import rehearse_digital_omnibus
+from actpath.portfolio import law_change_blast_radius, list_portfolio_systems, register_system_in_portfolio
 from actpath.storage import find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from actpath.presentation import key_application_date, verdict_for_result
@@ -625,8 +626,16 @@ with audit_tab:
             metric_col2.metric("Graph-linked duties", len(result.obligations) + len(result.transparency_obligations))
             metric_col3.metric("Related legal sources", len(result.related_sources))
             st.download_button("Download compliance checklist", data=build_compliance_checklist(profile, result), file_name="actpath-compliance-checklist.md", mime="text/markdown", key="download_compliance_checklist")
-            if st.button("Save audit locally as .rl"):
+            save_col, portfolio_col = st.columns(2)
+            if save_col.button("Save audit locally as .rl"):
                 st.session_state["last_saved_path"] = str(save_audit(profile, result))
+            if portfolio_col.button("Add to company AI inventory (portfolio .rl)"):
+                system_id = register_system_in_portfolio(
+                    profile,
+                    result,
+                    audit_path=st.session_state.get("last_saved_path", ""),
+                )
+                st.session_state["last_portfolio_system_id"] = system_id
             for finding in result.findings:
                 st.warning(finding)
             if result.obligations:
@@ -642,6 +651,8 @@ with audit_tab:
                 st.write("The prototype covers selected categories and duties. It is not a full legal conformity assessment.")
             if st.session_state.get("last_saved_path"):
                 st.success(f"Saved locally as a separate audit database: {st.session_state['last_saved_path']}")
+            if st.session_state.get("last_portfolio_system_id"):
+                st.success(f"Registered in company AI inventory (portfolio.rl) as: {st.session_state['last_portfolio_system_id']}")
 
             st.header("What if the facts change?")
             with st.form("what_if_form"):
@@ -881,3 +892,16 @@ with law_updates_tab:
             st.dataframe(report["affected_audits"], hide_index=True, width="stretch")
         else:
             st.info("No saved audits refer to the changed application-date nodes.")
+        st.subheader("Company AI inventory blast radius")
+        changed_ids = sorted(set(report["actual_changed_nodes"]) | set(report["actual_added_nodes"]))
+        blast_radius = law_change_blast_radius(changed_ids)
+        if blast_radius:
+            st.dataframe(blast_radius, hide_index=True, width="stretch")
+        else:
+            st.info("No registered systems in the company AI inventory (portfolio.rl) are affected by this migration.")
+    portfolio_systems = list_portfolio_systems()
+    st.subheader("Company AI inventory (portfolio.rl)")
+    if portfolio_systems:
+        st.dataframe(portfolio_systems, hide_index=True, width="stretch")
+    else:
+        st.caption("No AI systems registered yet. Screen a system and select 'Add to company AI inventory (portfolio .rl)'.")
