@@ -649,6 +649,30 @@ with audit_tab:
                 f"<div style='font-size:1.2rem;font-weight:700'>{escape(headline)}</div></div>",
                 unsafe_allow_html=True,
             )
+            query_count = len(result.query_runs)
+            query_ms = sum(float(run.get("duration_ms", 0.0)) for run in result.query_runs)
+            st.caption(f"Answered by {query_count} Relate Cypher queries in {query_ms:.1f} ms (read-only, data/ai_act.rl)")
+            with st.expander("Query provenance", expanded=False):
+                if result.query_runs:
+                    provenance_rows = []
+                    for run in result.query_runs:
+                        refs_meta = run.get("touched_refs", {})
+                        articles = sorted({
+                            meta["article"]
+                            for meta in refs_meta.values()
+                            if meta.get("article")
+                        })
+                        if not articles:
+                            articles = list(run.get("touched_ids", []))
+                        provenance_rows.append({
+                            "name": run["name"],
+                            "rows": run["row_count"],
+                            "ms": round(float(run["duration_ms"]), 2),
+                            "articles touched": ", ".join(articles) if articles else "—",
+                        })
+                    st.dataframe(provenance_rows, hide_index=True, width="stretch")
+                else:
+                    st.caption("No Cypher queries recorded for this screening.")
             key_date = key_application_date(result, today=st.session_state["legal_as_of_date"])
             if key_date:
                 st.info(key_date)

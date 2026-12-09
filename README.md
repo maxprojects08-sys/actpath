@@ -45,6 +45,10 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
+Measured local timings in Python 3.11.9 (`data/ai_act.rl`, 152 nodes and 475 relationships with per-label uniqueness constraints and vector/full-text indexes):
+- **Initial graph build (`scripts/build_graph.py`):** `1813.4 ms` (~1.81 s; cached once per Streamlit session via `@st.cache_resource`).
+- **Full screening (`run_audit` on Recruitment screening):** `150.5 ms` end-to-end across **7 read-only Relate Cypher queries** (`24.3 ms` total Cypher execution time).
+
 | Relate feature | Where it is in the code | Why it matters |
 | --- | --- | --- |
 | Local `.rl` files & `read_only=True` connections | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py), [`actpath/storage.py`](actpath/storage.py) | Embeds the legal graph in `data/ai_act.rl` with zero external database setup and enforces read-only isolation during audits, Explorer queries, and saved-audit scans. |
