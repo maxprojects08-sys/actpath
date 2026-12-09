@@ -9,11 +9,15 @@ def test_checklist_contains_obligations_citations_dates_and_graph_evidence():
     result = AuditResult(
         system_name="Hiring ranker",
         screening_status="Screening complete",
+        as_of_date="2026-12-09",
+        as_known_on="2026-12-09",
         risk_categories=["Potential high-risk AI system — Annex III"],
         obligations=[{
             "id": "deployer_human_oversight", "obligation_id": "deployer_human_oversight",
             "title": "Competent human oversight", "summary": "Assign competent human oversight.",
             "article": "Article 26(2)", "applies_from": "2027-12-02", "role_id": "role_deployer",
+            "risk_id": "high_risk_annex_iii",
+            "applicability_status": "not yet applicable",
             "source": "Regulation (EU) 2024/1689",
         }],
         paths=[{
@@ -37,6 +41,10 @@ def test_checklist_contains_obligations_citations_dates_and_graph_evidence():
     assert "Competent human oversight" in markdown
     assert "Article 26(2)" in markdown
     assert "2027-12-02" in markdown
+    assert "**Status:** HIGH-RISK — Screening complete" in markdown
+    assert "**Key deadline:** Key date: 2 December 2027" in markdown
+    assert "Status: not yet applicable" in markdown
+    assert "Deadline: 2027-12-02 (358 days remaining)" in markdown
     assert "Annex III, point 4(a)" in markdown
     assert "MATCH p RETURN p" in markdown
     assert "deployer_human_oversight" not in markdown
