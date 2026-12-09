@@ -102,11 +102,11 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | ActPath graph-backed claims | 922/922 | 100% | `python -m scripts.run_eval` |
 | Keyword JSON baseline verdicts | 12/30 | 40% | `python -m scripts.run_eval` |
 | Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 | 100% | `python -m scripts.run_eval` |
-| Natural-language descriptions, no API key | 9/9 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
+| Natural-language descriptions, no API key (9 demo + 30 reworded variants) | 39/39 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
 
 The evaluation tests enforce at least 29/30 correct ActPath cases, zero fallen traps, graph evidence for every reported conclusion claim, and exact parity from a pure-Python rules engine that reads `data/ai_act.json` without Relate. The two independent verdict paths, article sets, and dates match across all 30 evaluation and 15 golden profiles. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
 
-The nine natural-language descriptions cover: recruitment screening (HIGH-RISK), customer support chatbot (TRANSPARENCY), biometric policing (PROHIBITED), school exam emotion monitoring (PROHIBITED), credit scoring (HIGH-RISK), public-interest deepfake generator (TRANSPARENCY), electoral microtargeting (HIGH-RISK), spam filter (MINIMAL), and GPAI model provider (GPAI). The tests clear `OPENAI_API_KEY`; local keyword extraction and thresholded point suggestions produce these results without a network call.
+The original nine natural-language descriptions cover each prepared demo. Thirty additional, differently worded scenarios cover Annex III employment, education, credit, benefits, elections, justice, biometrics, infrastructure, emergency response and migration; prohibited practices; transparency; third-party GPAI; a model provider; and minimal-risk use. The downstream customer-service tool intentionally remains a minimal-risk result for its deployer while showing the Article 53(1)(b) information reference: Article 50 provider duties are not incorrectly assigned to an organization that merely uses a third-party system. The tests clear `OPENAI_API_KEY`; local keyword extraction and thresholded point suggestions produce the results without network calls. This authored regression set is not an independent benchmark.
 
 ## Demos
 
@@ -268,7 +268,7 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 - **Keyword-based local extraction:** Local fact extraction uses deterministic keyword rules, and vector retrieval uses a 512-dimensional lexical baseline—not semantic legal reasoning or automatic classification.
 - **Selected, non-exhaustive obligations:** The graph models key high-risk, Article 5, Article 50, GPAI, and baseline duties (including Article 49(3) public-authority registration), not an exhaustive transcription of every article, exemption, or national rule.
 - **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.
-- **Evaluation scope:** The 15 golden scenarios and 9 natural-language descriptions verify prototype regression behavior, not legal completeness.
+- **Evaluation scope:** The 15 golden scenarios and 39 natural-language descriptions verify prototype regression behavior, not legal completeness.
 - **Browser WASM storage:** `@relate/relate-wasm@1.5.0` is published, but its browser API opens only in-memory stores or `opfs://` stores; it cannot load this project's `data/ai_act.rl` bundle. ActPath therefore has no GitHub Pages graph explorer. See the [Relate browser guide](https://relatedb.ai/docs/get-started/browser/) and [WASM package](https://www.npmjs.com/package/@relate/relate-wasm).
 
 ## Legal source and dates
