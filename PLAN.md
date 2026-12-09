@@ -100,15 +100,32 @@ Phases 0–11 are complete. The project lives in `C:\Users\Usuario\Downloads\Act
 | Prompt 5 / intake and presentation code | Complete locally | Focused suite: 23 passed; clean Python 3.11.9 install following README: 68 passed | Added local-first natural-language intake, editable fact confirmation, role/human-decision questions, optional consent-gated OpenAI extraction, dedicated GPAI verdict, date/article ordering, missing-graph startup, and tested Graphviz line breaks. The user deferred video and screenshot work to Friday; generated media is not part of this code commit. |
 | Prompt 6 / A1 bitemporal legal time | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 75 passed; `git diff --check` clean | Added recorded and valid dates to legal graph nodes, original and Omnibus application schedules, version paths, `As of date` and `As known on` inputs, historical date-boundary tests, stale canonical graph rebuilding, and test discovery isolation. |
 | Prompt 6 / A2 amendment rehearsal | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 77 passed; focused migration tests: 2 passed; [GitHub Actions passed](https://github.com/maxprojects08-sys/actpath/actions/runs/48279506918) | Added the Omnibus migration JSON, a disposable pre-amendment Relate snapshot, explicit transactional migration apply, before/after SHA-256 graph fingerprints, declared-change checks, unexpected-loss detection, and the `Law updates` interface with saved-audit impact reasons. |
+| Prompt 6 / Step 0 cleanup | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 77 passed; `git diff --check` clean (`e22dc7e`) | Moved generated video/cover artifacts to `work/`, added `*.mp4` and `*.webm` to `.gitignore`, restored `01-recruitment-evidence-path.png` as the README hero image while preserving new MCP/evaluation/intake sections, and updated `DEMO_SCRIPT.md` and `DEVPOST_DRAFT.md` to mark demo video as recorded Friday. |
+| Prompt 6 / A3 hybrid Cypher recall | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 78 passed; `git diff --check` clean (`295247f`) | Combined vector (`legal_node_embedding`) and full-text (`legal_node_text`) `SEARCH` inside one `CALL { ... UNION ALL ... }` Cypher query with in-Cypher RRF scoring and `OPTIONAL MATCH (node)-[:SUPERSEDED_BY*1..3]->(current)`, preserving lexical overlap filters, testing original Annex III date supersession lookup, and showing `superseded by ...` in the UI. |
+| Prompt 6 / A6 constraints and Cypher | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 81 passed; `git diff --check` clean (`6bf9fd9`) | Added per-label uniqueness constraints on `id` (`CREATE CONSTRAINT IF NOT EXISTS FOR (n:Label) REQUIRE n.id IS UNIQUE`) and duplicate-ID rejection test; added `Explain this conclusion` variable-length `[ *1..5 ]` point-to-date query in Explorer; wrapped `save_audit` in explicit `commit`/`rollback` transactions with partial-file cleanup and rollback test. |
+| Prompt 6 / A4 QueryRun provenance | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 82 passed; `git diff --check` clean (`7688936`) | Recorded every Cypher execution during `run_audit` as `(:Audit)-[:RAN {order}]->(:QueryRun)-[:TOUCHED]->(:LegalRef {id})` with `id`, `name`, `cypher`, `params_json`, `started_at`, `duration_ms`, `row_count`, and `error`; added chronological QueryRun provenance table and read-only `"Which saved audits used Article X?"` cross-audit search in Saved audits. |
+| Prompt 6 / A9 README Why Relate | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 82 passed; `git diff --check` clean (`0a91ffb`) | Added the **Why Relate** feature comparison table (with exact code references and rationale) and the full architecture Mermaid diagram (`UI`, `intake`, `run_audit`, `data/ai_act.rl`, `data/audits/*.rl`, `MCP`). |
+| Prompt 6 / A5 portfolio graph | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 83 passed; `git diff --check` clean (`129aaf2`) | Added `actpath/portfolio.py` (`portfolio.rl` storing `AISystem`, `APPLIES_RULE -> LegalRef`, `USES_MODEL`, `DEPENDS_ON`), UI controls in Screen AI system and Law updates, and `law_change_blast_radius` detecting direct and downstream impacted systems. |
+| Prompt 6 / C2 Ruff in CI | Complete | `ruff check`: All checks passed; `.venv311\Scripts\python.exe -m pytest -q`: 83 passed (`2b95f15`) | Added `pyproject.toml` (`E4`, `E7`, `E9`, `F`), fixed 6 lint findings across `actpath/`, `scripts/`, `tests/`, and `app.py`, and added `ruff check` to `.github/workflows/tests.yml`. |
+| Prompt 6 / D1 checklist status & deadlines | Complete | `ruff check`: All checks passed; `.venv311\Scripts\python.exe -m pytest -q`: 83 passed (`9cd03ca`) | Added verdict/screening status, evaluation dates, key deadline, and per-obligation applicability status and deadline countdowns to `actpath/checklist.py` and `tests/test_checklist.py`. |
+| Prompt 6 / clean README install | Complete | Clean Python 3.11.9 clone in `work/clean-install-final`: `scripts/build_graph.py` built 152 nodes / 475 relationships; `pytest -q`: 83 passed in 97.03s | Verified clean installation from scratch following `README.md`. |
 
 ## Prompt 6 handoff — remaining work
-- [ ] A3 hybrid recall: combine vector and full-text results in one Cypher query and follow `SUPERSEDED_BY` to the current provision; test and commit/push.
-- [ ] A4 query provenance: persist each audit query as `QueryRun` nodes with parameters, timing, row counts/errors, `TOUCHED` edges, timeline, and “which audits used this article?” search.
-- [ ] A6 constraints and Cypher: unique legal IDs, duplicate rejection test, real variable-length traversal and `CALL {}` query, explicit transactions on audit writes.
-- [ ] A9 README: Why Relate comparison table and requested architecture diagram.
-- [ ] A5 portfolio, C1–C3 code quality, B1 optional agent, D1 checklist status/deadline, A7 MCP skill install/demo, D2 legal limitations.
-- [ ] A8 browser-only version is optional and last.
-- [ ] Final clean install from README, complete tests, update this plan, push. Do not generate or commit video/screenshots until Friday.
+- [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
+- [x] A3 hybrid recall: combine vector and full-text results in one Cypher query and follow `SUPERSEDED_BY` to the current provision; test and commit/push.
+- [x] A4 query provenance: persist each audit query as `QueryRun` nodes with parameters, timing, row counts/errors, `TOUCHED` edges, timeline, and “Which saved audits used Article X?” search.
+- [x] A6 constraints and Cypher: unique legal IDs, duplicate rejection test, real variable-length traversal and `CALL {}` query, explicit transactions on audit writes.
+- [x] A9 README: Why Relate comparison table and requested architecture diagram.
+- [x] A5 company AI portfolio (`portfolio.rl`) and law-change blast radius.
+- [x] C2 Ruff lint check in GitHub Actions CI.
+- [x] D1 status and deadline in exported compliance checklist.
+- [x] Clean install from README and complete tests (`83 passed` in Python 3.11.9).
+- [ ] C1 / C3 code quality follow-ups (remaining style/typing/refactoring polish if desired beyond `E4/E7/E9/F`).
+- [ ] B1 optional agentic workflow / helper beyond current intake + MCP.
+- [ ] A7 MCP skill install / live demo walkthrough.
+- [ ] D2 expanded legal limitations documentation / expert review notes.
+- [ ] A8 browser-only version (optional and last).
+- [ ] Friday submission tasks: record final demo video, regenerate final screenshots/cover if needed, run Claude Code review, deploy to Community Cloud once repo/hosting details are finalized.
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
