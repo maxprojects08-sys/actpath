@@ -29,7 +29,7 @@ def graphviz_for_path(path: dict) -> str:
         'edge [fontname="Arial", fontsize="9", color="#64748b", arrowsize="0.75"];',
     ]
     for node in path.get("nodes", []):
-        title = "\n".join(wrap(str(node.get("title", node["id"])), width=28))
+        title = "\n".join(wrap(str(node.get("plain_title") or node.get("title", node["id"])), width=28))
         citation = str(node.get("article", ""))
         label = f"{title}\n{citation}" if citation and citation.casefold() not in title.casefold() else title
         color = NODE_COLORS.get(node.get("type", ""), "#e2e8f0")

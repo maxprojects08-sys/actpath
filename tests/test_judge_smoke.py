@@ -36,7 +36,10 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 app = AppTest.from_file(Path('app.py'), default_timeout=60).run(timeout=60)
-expected = ['Screen AI system', 'Explore the graph', 'Saved audits', 'Law updates', 'AI portfolio', 'Ask ActPath', 'Proposals']
+expected = [
+    'Screen AI system', 'Explore the graph', 'Ask ActPath', 'Advanced',
+    'Saved audits', 'Law updates', 'AI portfolio', 'Proposals',
+]
 assert [tab.label for tab in app.tabs] == expected
 assert not app.exception
 assert not app.error

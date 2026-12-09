@@ -42,11 +42,12 @@ st.markdown(
 st.info("Screening prototype for legal information, not legal advice. A result depends on the facts supplied and must be checked by a qualified reviewer.")
 
 with st.sidebar:
-    st.header("About this demo")
-    st.write("A deterministic screening layer connected to a local Relate graph. It works without an API key or internet connection after setup.")
-    st.subheader("Try a demo")
+    st.header("How to use ActPath")
+    st.write("1. Describe the AI system.\n2. Confirm its role and facts.\n3. Follow the evidence graph and duties.")
+    st.caption("Local screening works without an API key or internet connection after setup.")
+    st.subheader("Jump to a demo result")
     demo_name = st.selectbox("Choose a demo scenario", ["Choose a demo…", *DEMOS.keys()], key="selected_demo")
-    st.button("Load demo", disabled=demo_name == "Choose a demo…", on_click=load_demo, args=(demo_name,))
+    st.button("Load demo result", disabled=demo_name == "Choose a demo…", on_click=load_demo, args=(demo_name,))
     st.subheader("Demo workspace")
     if st.button("Load demo workspace"):
         try:
@@ -68,22 +69,26 @@ try:
     ensure_demo_workspace()
 except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
     st.error(friendly_error_message(exc))
-audit_tab, explore_tab, saved_tab, law_updates_tab, portfolio_tab, agent_tab, proposals_tab = st.tabs(
-    ["Screen AI system", "Explore the graph", "Saved audits", "Law updates", "AI portfolio", "Ask ActPath", "Proposals"]
+screening_tab, explore_tab, agent_tab, advanced_tab = st.tabs(
+    ["Screen AI system", "Explore the graph", "Ask ActPath", "Advanced"]
 )
-with audit_tab:
+with screening_tab:
     render_screening_tab()
     st.divider()
     st.caption("ActPath · Built with Relate · EU AI Act legal-information prototype · Verify all results against the cited official text.")
 with explore_tab:
     render_explorer_tab()
-with saved_tab:
-    render_saved_audits_tab()
-with law_updates_tab:
-    render_law_updates_tab()
-with portfolio_tab:
-    render_portfolio_tab(st.session_state.get("law_update_report"))
 with agent_tab:
     render_agent_tab()
-with proposals_tab:
-    render_proposals_tab()
+with advanced_tab:
+    saved_tab, law_updates_tab, portfolio_tab, proposals_tab = st.tabs(
+        ["Saved audits", "Law updates", "AI portfolio", "Proposals"]
+    )
+    with saved_tab:
+        render_saved_audits_tab()
+    with law_updates_tab:
+        render_law_updates_tab()
+    with portfolio_tab:
+        render_portfolio_tab(st.session_state.get("law_update_report"))
+    with proposals_tab:
+        render_proposals_tab()
