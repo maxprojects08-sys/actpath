@@ -85,9 +85,10 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | ActPath 30-case evaluation | 30/30 | 100% | `python -m scripts.run_eval` |
 | ActPath graph-backed claims | 922/922 | 100% | `python -m scripts.run_eval` |
 | Keyword JSON baseline verdicts | 12/30 | 40% | `python -m scripts.run_eval` |
+| Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 | 100% | `python -m scripts.run_eval` |
 | Natural-language descriptions, no API key | 9/9 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
 
-The evaluation test enforces at least 29/30 correct ActPath cases, zero fallen traps, and graph evidence for every reported conclusion claim. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
+The evaluation tests enforce at least 29/30 correct ActPath cases, zero fallen traps, graph evidence for every reported conclusion claim, and exact parity from a pure-Python rules engine that reads `data/ai_act.json` without Relate. The two independent verdict paths, article sets, and dates match across all 30 evaluation and 15 golden profiles. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
 
 The nine natural-language descriptions cover: recruitment screening (HIGH-RISK), customer support chatbot (TRANSPARENCY), biometric policing (PROHIBITED), school exam emotion monitoring (PROHIBITED), credit scoring (HIGH-RISK), public-interest deepfake generator (TRANSPARENCY), electoral microtargeting (HIGH-RISK), spam filter (MINIMAL), and GPAI model provider (GPAI). The tests clear `OPENAI_API_KEY`; local keyword extraction and thresholded point suggestions produce these results without a network call.
 
