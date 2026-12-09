@@ -18,7 +18,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushed; G8 feasibility is being checked. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
+Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushed. G8 was checked and stopped because the available Relate WASM cannot open the required `.rl` file. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -54,6 +54,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 - Keep custom MCP proposal storage in `data/proposals.rl`, separate from `data/ai_act.rl`; proposals are inert until a human records an approval/rejection in the UI, and previously rejected exact repeats stay blocked.
 - Use Relate 1.5.0's Python driver for `SHORTEST 1`, `shortestPath()`, quantified path patterns, and read-only `PROFILE` execution. Its DB-API cursor does not expose a plan object, so the optional Explorer plan view calls the separately installed Relate CLI in read-only envelope mode. The local CLI is v1.6.0 and exposes `clone` and `info`; auditor export uses those commands when installed, with byte-copy fallback otherwise. Keep this CLI/Python version distinction explicit.
 - Keep clean CI's development tools pinned (`ruff==0.17.6`, `mypy==2.4.1`) and make graph build, full tests, evaluation, and all-tab AppTest separate workflow steps so Linux setup failures are easy to locate.
+- The published `@relate/relate-wasm@1.5.0` exists, but its API only constructs an in-memory graph or opens `opfs://<name>` in a worker. It has no `.rl` bundle import/open API. Direct file-URI and filesystem-path opens were both rejected, so do not ship a browser page that implies it is reading the canonical `.rl`; revisit only if Relate adds bundle loading or the requirement changes to a separately generated portable graph source.
 - Use a 512-dimensional signed token/bigram lexical index with common AI Act boilerplate removed; add source-neutral synonyms/examples per Annex III point. Display only top-three vector matches for confirmation, and require multiple lexical overlaps or a matched phrase before showing related legal text.
 - Article 53 duties bind the provider of the GPAI model. A downstream system integrating a third-party model receives the information described in Article 53(1)(b); represent it as a cited note. Keep the Article 53 obligation as one result with its 2 August 2025 application date and the Article 111(3) transition deadline of 2 August 2027 for pre-existing models.
 - Return one composite evidence record per conclusion from native Relate paths, combining connected classification, role, article and date path components. The UI shows one unique-node evidence graph and keeps individual conclusion paths collapsed below it.
@@ -131,6 +132,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 | Prompt 9 / G5 ActPath MCP and proposals | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 101 passed; Ruff, mypy, `pip check`, and `git diff --check` clean | Added a Python MCP server with seven read-only legal/portfolio/audit tools and two human-gated proposal tools. Proposals live in a separate Relate database; exact rejected duplicates are blocked. Added the Proposals review tab, Claude Code/Codex setup skill, and tool/proposal tests. MCP/Pydantic emits one non-failing unresolved `lifespan` annotation warning at import. |
 | Prompt 9 / G6 Cypher and auditor package | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 104 passed; Ruff, mypy, and `git diff --check` clean | Verified `SHORTEST 1`, `shortestPath()`, quantified path patterns, and PROFILE query execution through relate-db 1.5.0. Python DB-API does not expose plan details, so Explorer obtains the plan from the available Relate CLI v1.6.0 in read-only mode. Added the shortest system-to-obligation-reference example, PROFILE toggle, and a Saved audits ZIP export with an `.rl` clone/copy plus SHA-256, graph version, profile, and replay queries. `clone`/`info` are CLI commands, not Python module APIs. |
 | Prompt 9 / G7 clean Ubuntu CI | Complete (`8bd6cda`) | Local README sequence: `pip check` clean; graph built at 153 nodes / 480 relationships; 104 tests passed; run_eval 30/30 and 45/45 parity; all-tab AppTest passed; Ruff and mypy clean. [GitHub Actions run](https://github.com/maxprojects08-sys/actpath/actions/runs/48314262358): success on Ubuntu/Python 3.11, including dependency install, graph build, 104 tests, evaluation, and all-tab AppTest. | Extended the CI job to install pinned requirements and dev tools on a clean Ubuntu/Python 3.11 runner, build the graph, run checks/evaluation, and run the all-tab AppTest explicitly. |
+| Prompt 9 / G8 browser WASM feasibility | Checked; stopped per scope | `@relate/relate-wasm@1.5.0` exists. Official browser guide and package declarations show only `new RelateDb()` (in-memory) and `RelateDb.open('opfs://…')`; two direct `.rl` open attempts failed with “OPFS open requires an opfs://name URI”. | No GitHub Pages explorer was added because it could not meet the required condition: loading `data/ai_act.rl` in read-only mode. Avoid presenting a rebuilt/different graph as that file. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -157,10 +159,11 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 - [x] G5: custom read-only ActPath MCP tools, isolated proposal queue, human approve/reject UI, repeat-rejection block, agent setup skill, and tests.
 - [x] G6: advanced Cypher, PROFILE plan, and auditor package.
 - [x] G7: clean Ubuntu CI passed on commit `8bd6cda` (all steps successful).
-- [ ] G8: browser-only Relate/WASM explorer, only after G7 passes.
+- [x] G8 feasibility checked after G7; no browser explorer shipped because WASM 1.5.0 cannot load `.rl` bundles (two direct-open attempts failed).
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
 - The Annex I input is a user-confirmed eligibility screen, not an exhaustive product-by-product catalogue for Sections A and B.
 - Claude Code final review is planned for the submission workflow and has not run in this workspace.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.
+- A browser-only graph viewer remains blocked by Relate WASM's lack of `.rl` bundle loading; see the G8 phase log before changing the requested storage source.
