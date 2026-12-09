@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -101,6 +102,45 @@ def save_audit(profile: AuditProfile, result: AuditResult, directory: Path = DEF
                         "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:HAS_FINDING]->(:AuditFinding {text: $text})",
                         {"id": audit_id, "text": finding},
                     )
+                refs_by_id = _legal_references(result)
+                for order, run in enumerate(result.query_runs, start=1):
+                    connection.execute(
+                        "MATCH (audit:Audit {id: $id}) "
+                        "CREATE (audit)-[:RAN {order: $order}]->(qr:QueryRun {id: $qr_id, name: $name, cypher: $cypher, "
+                        "params_json: $params_json, started_at: $started_at, duration_ms: $duration_ms, "
+                        "row_count: $row_count, error: $error})",
+                        {
+                            "id": audit_id,
+                            "order": order,
+                            "qr_id": run["id"],
+                            "name": run["name"],
+                            "cypher": run["cypher"],
+                            "params_json": run["params_json"],
+                            "started_at": run["started_at"],
+                            "duration_ms": float(run["duration_ms"]),
+                            "row_count": int(run["row_count"]),
+                            "error": run.get("error"),
+                        },
+                    )
+                    run_refs = run.get("touched_refs", {})
+                    for legal_id in run.get("touched_ids", []):
+                        meta = run_refs.get(legal_id) or refs_by_id.get(legal_id) or {}
+                        connection.execute(
+                            "MATCH (qr:QueryRun {id: $qr_id}) "
+                            "MERGE (ref:LegalRef {id: $legal_id}) "
+                            "ON CREATE SET ref.article = $article, ref.title = $title, ref.kind = $kind "
+                            "SET ref.article = CASE WHEN coalesce(ref.article, '') = '' THEN $article ELSE ref.article END, "
+                            "ref.title = CASE WHEN coalesce(ref.title, '') = '' THEN $title ELSE ref.title END, "
+                            "ref.kind = CASE WHEN coalesce(ref.kind, '') = '' THEN $kind ELSE ref.kind END "
+                            "CREATE (qr)-[:TOUCHED]->(ref)",
+                            {
+                                "qr_id": run["id"],
+                                "legal_id": legal_id,
+                                "article": meta.get("article", ""),
+                                "title": meta.get("title", ""),
+                                "kind": meta.get("kind", meta.get("type", "")),
+                            },
+                        )
                 connection.commit()
             except Exception:
                 connection.rollback()
@@ -139,14 +179,92 @@ def read_saved_audit(path: Path) -> dict[str, Any]:
             "audit.system_name AS system_name, audit.profile_json AS profile_json, "
             "audit.snapshot_json AS snapshot_json, audit.status AS status LIMIT 1"
         ).single()
+        query_rows = connection.execute(
+            "MATCH (audit:Audit)-[ran:RAN]->(qr:QueryRun) "
+            "OPTIONAL MATCH (qr)-[:TOUCHED]->(ref:LegalRef) "
+            "RETURN ran.order AS query_order, qr.id AS id, qr.name AS name, qr.cypher AS cypher, "
+            "qr.params_json AS params_json, qr.started_at AS started_at, qr.duration_ms AS duration_ms, "
+            "qr.row_count AS row_count, qr.error AS error, collect(DISTINCT ref.id) AS touched_ids "
+            "ORDER BY query_order, started_at"
+        ).fetchall()
     profile_values = json.loads(row["profile_json"])
     for key in ("annex_iii_areas", "annex_iii_points", "possible_prohibited_practices", "exception_task_codes"):
         profile_values[key] = tuple(profile_values.get(key, ()))
+    query_runs = [
+        {
+            "order": item["query_order"],
+            "id": item["id"],
+            "name": item["name"],
+            "cypher": item["cypher"],
+            "params_json": item["params_json"],
+            "started_at": item["started_at"],
+            "duration_ms": item["duration_ms"],
+            "row_count": item["row_count"],
+            "error": item["error"],
+            "touched_ids": sorted(ref_id for ref_id in item["touched_ids"] if ref_id),
+        }
+        for item in query_rows
+    ]
     return {
         "id": row["id"], "created_at": row["created_at"], "system_name": row["system_name"],
         "profile": AuditProfile(**profile_values),
         "snapshot": json.loads(row["snapshot_json"]), "status": row["status"], "path": str(path),
+        "query_runs": query_runs,
     }
+
+
+def find_audits_using_article(article_query: str, directory: Path = DEFAULT_AUDIT_DIRECTORY) -> list[dict[str, Any]]:
+    """Scan saved audit .rl files read-only for QueryRun provenance touching Article X."""
+    raw = article_query.strip()
+    if not raw or not directory.exists():
+        return []
+    norm = raw.casefold()
+    short = norm[len("article "):].strip() if norm.startswith("article ") else norm
+    if short.startswith("article_"):
+        short = short[len("article_"):].replace("_", " ").strip()
+    exact_article = f"article {short}"
+    exact_id = "article_" + re.sub(r"[^a-z0-9]+", "_", short).strip("_")
+    params = {
+        "exact_id": exact_id,
+        "exact_article": exact_article,
+        "prefix_paren": f"{exact_article}(",
+        "prefix_space": f"{exact_article} ",
+        "prefix_comma": f"{exact_article},",
+    }
+    matches: list[dict[str, Any]] = []
+    for path in sorted(directory.glob("*.rl"), key=lambda item: item.stat().st_mtime, reverse=True):
+        try:
+            with relate.connect(str(path.resolve()), read_only=True) as connection:
+                rows = connection.execute(
+                    "MATCH (audit:Audit)-[ran:RAN]->(qr:QueryRun)-[:TOUCHED]->(ref:LegalRef) "
+                    "WHERE toLower(ref.id) = $exact_id "
+                    "   OR toLower(coalesce(ref.article, '')) = $exact_article "
+                    "   OR toLower(coalesce(ref.article, '')) STARTS WITH $prefix_paren "
+                    "   OR toLower(coalesce(ref.article, '')) STARTS WITH $prefix_space "
+                    "   OR toLower(coalesce(ref.article, '')) STARTS WITH $prefix_comma "
+                    "   OR toLower(coalesce(ref.title, '')) = $exact_article "
+                    "RETURN audit.id AS audit_id, audit.system_name AS system_name, "
+                    "       audit.created_at AS created_at, audit.status AS status, "
+                    "       qr.name AS query_name, ref.id AS ref_id, ref.article AS ref_article "
+                    "ORDER BY ran.order, ref.id",
+                    params,
+                ).fetchall()
+        except relate.Error:
+            continue
+        if not rows:
+            continue
+        first = rows[0]
+        matches.append({
+            "path": str(path),
+            "audit_id": first["audit_id"],
+            "system_name": first["system_name"],
+            "created_at": first["created_at"],
+            "status": first["status"],
+            "queries": sorted({row["query_name"] for row in rows}),
+            "matched_refs": sorted({row["ref_id"] for row in rows}),
+            "matched_articles": sorted({row["ref_article"] for row in rows if row["ref_article"]}),
+        })
+    return matches
 
 
 def reevaluate_saved_audit(path: Path, legal_database: Path) -> dict[str, Any]:

@@ -17,7 +17,7 @@ from actpath.extraction import extract_with_optional_llm, openai_key_available
 from actpath.explorer import explain_conclusion, graph_schema, run_read_only_query
 from actpath.intake import suggest_analysis_facts
 from actpath.law_updates import rehearse_digital_omnibus
-from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
+from actpath.storage import find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from actpath.presentation import key_application_date, verdict_for_result
 from actpath.retrieval import suggest_annex_iii_points
@@ -787,6 +787,32 @@ with saved_tab:
             st.write(saved["snapshot"].get("risk_categories", []))
             st.write(saved["snapshot"].get("obligations", []))
             st.write(f"Legal references saved: {len(saved['snapshot'].get('references', []))}")
+        st.subheader("Query provenance")
+        query_runs = saved.get("query_runs", [])
+        if query_runs:
+            st.dataframe(
+                [
+                    {
+                        "Order": run["order"],
+                        "Query": run["name"],
+                        "Started at": run["started_at"],
+                        "Duration (ms)": run["duration_ms"],
+                        "Rows": run["row_count"],
+                        "Touched legal IDs": ", ".join(run["touched_ids"]),
+                        "Error": run["error"] or "",
+                    }
+                    for run in query_runs
+                ],
+                hide_index=True,
+                width="stretch",
+            )
+            with st.expander("Inspect QueryRun Cypher and parameters"):
+                for run in query_runs:
+                    st.markdown(f"**{run['order']}. {run['name']}** (`{run['id']}`)")
+                    st.code(run["cypher"], language="cypher")
+                    st.caption(f"Params: {run['params_json']}")
+        else:
+            st.caption("No QueryRun provenance recorded in this saved audit.")
         if st.button("Open and re-evaluate against the current graph", type="primary"):
             ensure_legal_database()
             comparison = reevaluate_saved_audit(Path(selected_path), DEFAULT_DATABASE)
@@ -802,6 +828,33 @@ with saved_tab:
             current_result = comparison["result"]
             show_evidence(current_result.obligations + current_result.transparency_obligations, "Current graph obligations")
             show_graph_paths(current_result.paths, "Current graph paths")
+
+    st.subheader("Which saved audits used Article X?")
+    article_search = st.text_input(
+        "Article",
+        placeholder="e.g. Article 26, Article 4, Article 50(1)",
+        key="saved_audit_article_search",
+    )
+    if article_search.strip():
+        article_matches = find_audits_using_article(article_search)
+        if article_matches:
+            st.dataframe(
+                [
+                    {
+                        "System": item["system_name"],
+                        "Created at": item["created_at"],
+                        "Status": item["status"],
+                        "Queries": ", ".join(item["queries"]),
+                        "Touched refs": ", ".join(item["matched_refs"]),
+                        "File": item["path"],
+                    }
+                    for item in article_matches
+                ],
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.info(f"No saved audits touched {article_search.strip()}.")
 
 with law_updates_tab:
     st.header("Law updates")

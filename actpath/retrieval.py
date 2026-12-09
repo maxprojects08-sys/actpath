@@ -11,6 +11,7 @@ from typing import Any
 import relate
 
 from actpath.audit_types import AuditProfile
+from actpath.query_log import record_query_run
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
@@ -85,7 +86,13 @@ ORDER BY rrf_score DESC, id
 """.strip()
 
 
-def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: int = 5) -> list[dict[str, Any]]:
+def retrieve_legal_nodes(
+    query: str,
+    database: Path = DEFAULT_DATABASE,
+    limit: int = 5,
+    *,
+    query_runs: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Search legal nodes in one hybrid Cypher query with RRF fusion and supersession lookup."""
     query_tokens = TOKEN_PATTERN.findall(query.casefold())
     fulltext_query = " ".join(query_tokens)
@@ -96,10 +103,13 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
     # displaced by generic umbrella categories that happen to share a few tokens.
     candidate_limit = max(limit * 5, 25)
     with relate.connect(str(database), read_only=True) as connection:
-        rows = connection.execute(
+        rows = record_query_run(
+            connection,
+            "hybrid_retrieval",
             HYBRID_RETRIEVAL_QUERY,
             {"embedding": vector, "query": fulltext_query, "candidate_limit": candidate_limit},
-        ).fetchall()
+            query_runs,
+        )
     focused_phrases = [" ".join(pair) for pair in zip(query_tokens, query_tokens[1:]) if len(pair[0]) > 2 and len(pair[1]) > 2]
     unique_query_tokens = {token for token in query_tokens if len(token) > 3}
     relevant: list[dict[str, Any]] = []
@@ -113,7 +123,37 @@ def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: i
         item["lexical_match"] = item["lexical_overlap_count"] >= 2 or phrase_match
         if item["retrieval_score"] >= MIN_RELATED_TEXT_SCORE and item["lexical_match"]:
             relevant.append(item)
-    return sorted(relevant, key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
+    selected = sorted(relevant, key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
+    if query_runs is not None and query_runs:
+        kept_ids: list[str] = []
+        kept_refs: dict[str, dict[str, str]] = {}
+        for item in selected:
+            entries = [(
+                item["id"],
+                {
+                    "id": item["id"],
+                    "article": str(item.get("article") or ""),
+                    "title": str(item.get("title") or ""),
+                    "kind": str(item.get("label") or ""),
+                },
+            )]
+            if item.get("current_id"):
+                entries.append((
+                    item["current_id"],
+                    {
+                        "id": item["current_id"],
+                        "article": "",
+                        "title": str(item.get("current_title") or ""),
+                        "kind": "",
+                    },
+                ))
+            for ref_id, ref_meta in entries:
+                if ref_id not in kept_refs:
+                    kept_ids.append(ref_id)
+                kept_refs[ref_id] = ref_meta
+        query_runs[-1]["touched_ids"] = kept_ids
+        query_runs[-1]["touched_refs"] = kept_refs
+    return selected
 
 
 def suggest_annex_iii_points(description: str, database: Path = DEFAULT_DATABASE, limit: int = 3) -> list[dict[str, Any]]:
@@ -169,7 +209,12 @@ def nodes_by_id(node_ids: list[str], database: Path = DEFAULT_DATABASE) -> list[
     return [dict(row) for row in rows]
 
 
-def transition_sources(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
+def transition_sources(
+    profile: AuditProfile,
+    database: Path = DEFAULT_DATABASE,
+    *,
+    query_runs: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Follow explicit graph paths to transition dates relevant to the selected facts."""
     category_ids: list[str] = []
     if profile.uses_gpai_model:
@@ -179,14 +224,17 @@ def transition_sources(profile: AuditProfile, database: Path = DEFAULT_DATABASE)
     if not category_ids:
         return []
     with relate.connect(str(database), read_only=True) as connection:
-        rows = connection.execute(
+        rows = record_query_run(
+            connection,
+            "transition_sources",
             "MATCH (category:LegalNode)-[:HAS_TRANSITION]->(transition:Transition) "
             "WHERE category.id IN $category_ids "
             "RETURN transition.id AS id, transition.kind AS label, transition.title AS title, "
             "transition.summary AS summary, transition.source AS source, transition.article AS article, "
             "transition.effective_date AS effective_date, transition.date_label AS date_label ORDER BY effective_date, id",
             {"category_ids": category_ids},
-        ).fetchall()
+            query_runs,
+        )
     return [dict(row) for row in rows]
 
 

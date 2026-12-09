@@ -10,7 +10,7 @@ from actpath.audit_types import AuditProfile
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
 from actpath.retrieval import required_obligations, retrieve_legal_nodes, suggest_annex_iii_points, transparency_obligations
 from scripts.build_graph import create_database
-from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
+from actpath.storage import find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 
 
@@ -529,3 +529,69 @@ def test_save_audit_rolls_back_and_leaves_no_partial_file_on_error(legal_databas
     with pytest.raises(RuntimeError, match="Simulated failure mid-transaction"):
         save_audit(profile, result, audit_dir)
     assert list(audit_dir.glob("*")) == []
+
+
+def test_saved_audit_persists_query_run_provenance_and_article_search(legal_database, tmp_path):
+    from actpath.query_log import record_query_run
+
+    audit_dir = tmp_path / "audits"
+    hiring_profile = AuditProfile(
+        "CandidateMatch", "Ranks job applicants", "Recruitment",
+        annex_iii_points=("4(a)",), role="deployer", deployer_is_employer=True,
+    )
+    chatbot_profile = AuditProfile(
+        "HelpDesk AI", "Public chatbot", "Customer support",
+        direct_human_interaction=True, role="provider",
+    )
+    hiring_result = run_audit(hiring_profile, legal_database)
+    chatbot_result = run_audit(chatbot_profile, legal_database)
+
+    assert hiring_result.query_runs
+    assert all(
+        {"id", "name", "cypher", "params_json", "started_at", "duration_ms", "row_count", "error", "touched_ids"} <= run.keys()
+        for run in hiring_result.query_runs
+    )
+
+    hiring_file = save_audit(hiring_profile, hiring_result, audit_dir)
+    chatbot_file = save_audit(chatbot_profile, chatbot_result, audit_dir)
+    assert chatbot_file.exists()
+
+    with relate.connect(str(hiring_file), read_only=True) as connection:
+        ran_rows = connection.execute(
+            "MATCH (:Audit)-[ran:RAN]->(qr:QueryRun) "
+            "RETURN ran.order AS query_order, qr.id AS id, qr.name AS name, qr.cypher AS cypher, "
+            "qr.params_json AS params_json, qr.started_at AS started_at, qr.duration_ms AS duration_ms, "
+            "qr.row_count AS row_count, qr.error AS error ORDER BY query_order"
+        ).fetchall()
+        assert len(ran_rows) == len(hiring_result.query_runs)
+        assert [row["query_order"] for row in ran_rows] == list(range(1, len(ran_rows) + 1))
+        assert all(row["duration_ms"] >= 0 and row["started_at"] and row["cypher"] for row in ran_rows)
+        touched_rows = connection.execute(
+            "MATCH (:QueryRun)-[:TOUCHED]->(ref:LegalRef) RETURN DISTINCT ref.id AS id"
+        ).fetchall()
+        assert {"annex_iii_4a", "article_26", "article_4"} <= {row["id"] for row in touched_rows}
+
+    saved_hiring = read_saved_audit(hiring_file)
+    assert len(saved_hiring["query_runs"]) == len(hiring_result.query_runs)
+    assert saved_hiring["query_runs"][0]["order"] == 1
+
+    art26_matches = find_audits_using_article("Article 26", audit_dir)
+    assert [item["system_name"] for item in art26_matches] == ["CandidateMatch"]
+    assert "article_26" in art26_matches[0]["matched_refs"]
+
+    art50_1_matches = find_audits_using_article("Article 50(1)", audit_dir)
+    assert [item["system_name"] for item in art50_1_matches] == ["HelpDesk AI"]
+
+    art4_matches = find_audits_using_article("Article 4", audit_dir)
+    assert {item["system_name"] for item in art4_matches} == {"CandidateMatch", "HelpDesk AI"}
+
+    assert find_audits_using_article("Article 2", audit_dir) == []
+
+    # Verify failed queries record error text in QueryRun provenance.
+    error_runs: list[dict] = []
+    with relate.connect(str(legal_database), read_only=True) as connection:
+        with pytest.raises(relate.Error):
+            record_query_run(connection, "broken_query", "MATCH (n INVALID SYNTAX", {}, error_runs)
+    assert len(error_runs) == 1
+    assert error_runs[0]["error"]
+    assert error_runs[0]["row_count"] == 0

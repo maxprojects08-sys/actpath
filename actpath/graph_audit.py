@@ -9,6 +9,7 @@ from typing import Any
 import relate
 
 from actpath.audit_types import AuditProfile
+from actpath.query_log import record_query_run
 from scripts.build_graph import DEFAULT_DATABASE
 
 AREA_CODES = {
@@ -253,7 +254,11 @@ def _record_node(row: Any, name: str) -> dict[str, Any]:
     return _node(row[name])
 
 
-def _selected_point_ids(profile: AuditProfile, connection: Any) -> list[str]:
+def _selected_point_ids(
+    profile: AuditProfile,
+    connection: Any,
+    query_runs: list[dict[str, Any]] | None = None,
+) -> list[str]:
     """Resolve selected point or legacy area inputs using parameterized Cypher."""
     if profile.annex_iii_points:
         point_codes = sorted(set(profile.annex_iii_points))
@@ -261,15 +266,21 @@ def _selected_point_ids(profile: AuditProfile, connection: Any) -> list[str]:
         requested_areas = sorted({AREA_CODES[code] for code in profile.annex_iii_areas if code in AREA_CODES})
         if not requested_areas:
             return []
-        rows = connection.execute(
+        rows = record_query_run(
+            connection,
+            "resolve_annex_iii_areas",
             "MATCH (point:AnnexIIIPoint) WHERE point.area_code IN $area_codes RETURN point.id AS id ORDER BY point.id",
             {"area_codes": requested_areas},
-        ).fetchall()
+            query_runs,
+        )
         return [row["id"] for row in rows]
-    rows = connection.execute(
+    rows = record_query_run(
+        connection,
+        "resolve_annex_iii_points",
         "MATCH (point:AnnexIIIPoint) WHERE point.point_code IN $point_codes RETURN point.id AS id ORDER BY point.id",
         {"point_codes": point_codes},
-    ).fetchall()
+        query_runs,
+    )
     return [row["id"] for row in rows]
 
 
@@ -280,7 +291,8 @@ def _append_path(output: dict[str, Any], row: Any, column: str, query: str,
 
 def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 as_of_date: dt_date | str | None = None,
-                as_known_on: dt_date | str | None = None) -> dict[str, Any]:
+                as_known_on: dt_date | str | None = None,
+                query_runs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Query the canonical on-disk Relate graph in read-only mode.
 
     User facts remain query parameters (for example ``UNWIND $point_ids``); they
@@ -290,10 +302,11 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         raise ValueError("Audits require a built Relate .rl database; build it once with scripts/build_graph.py")
     as_of = dt_date.fromisoformat(as_of_date) if isinstance(as_of_date, str) else as_of_date or dt_date.today()
     known_on = dt_date.fromisoformat(as_known_on) if isinstance(as_known_on, str) else as_known_on or as_of
+    runs = query_runs if query_runs is not None else []
     output: dict[str, Any] = {
         "paths": [], "risks": [], "obligations": [], "transparency": [],
         "prohibitions": [], "related_sources": [], "exception_applies": False,
-        "application_versions": [],
+        "application_versions": [], "query_runs": runs,
     }
     role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
     confirmed_ids = []
@@ -306,7 +319,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
     selected_transparency = list(profile.transparency_ids)
 
     with relate.connect(str(database.resolve()), read_only=True) as connection:
-        point_ids = _selected_point_ids(profile, connection)
+        point_ids = _selected_point_ids(profile, connection, runs)
         selected_dates: dict[str, dict[str, Any]] = {}
         requested_schedules = []
         if point_ids:
@@ -314,10 +327,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         if profile.annex_i_eligible:
             requested_schedules.append("annex_i")
         for schedule in requested_schedules:
-            version_row = connection.execute(APPLICATION_VERSION_QUERY, {
-                "schedule": schedule, "as_of": as_of.isoformat(),
-                "as_known_on": known_on.isoformat(),
-            }).single()
+            version_row = record_query_run(
+                connection,
+                f"application_version_{schedule}",
+                APPLICATION_VERSION_QUERY,
+                {"schedule": schedule, "as_of": as_of.isoformat(), "as_known_on": known_on.isoformat()},
+                runs,
+                single=True,
+            )
             if not version_row:
                 raise ValueError(f"No legal schedule is recorded for {schedule} as of {as_of} and as known on {known_on}.")
             version = _record_node(version_row, "version")
@@ -340,12 +357,18 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         annex_high_ids: set[str] = set()
         annex_exempt_point_ids: list[str] = []
         classification_components: list[Any] = []
-        annex_result_rows = connection.execute(CLASSIFICATION_QUERY, {
-            "point_ids": point_ids,
-            "annex_iii_date_id": annex_iii_date_id,
-            "confirmed_ids": sorted(set(confirmed_ids)),
-            "profiling": bool(profile.profiles_natural_persons),
-        }).fetchall() if point_ids else []
+        annex_result_rows = record_query_run(
+            connection,
+            "annex_iii_classification",
+            CLASSIFICATION_QUERY,
+            {
+                "point_ids": point_ids,
+                "annex_iii_date_id": annex_iii_date_id,
+                "confirmed_ids": sorted(set(confirmed_ids)),
+                "profiling": bool(profile.profiles_natural_persons),
+            },
+            runs,
+        ) if point_ids else []
         for row in annex_result_rows:
             risk = _record_node(row, "risk")
             point = _record_node(row, "point")
@@ -363,17 +386,26 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 "is_high_risk": is_high, "area_id": area["id"],
                 "point_id": point["id"], "point_code": row["point"]["point_code"],
             })
-        exception_evidence_rows = connection.execute(EXCEPTION_CLASSIFICATION_QUERY, {
-            "point_ids": annex_exempt_point_ids or point_ids,
-            "confirmed_ids": sorted(set(confirmed_ids)),
-        }).fetchall() if confirmed_ids and point_ids else []
+        exception_evidence_rows = record_query_run(
+            connection,
+            "exception_classification",
+            EXCEPTION_CLASSIFICATION_QUERY,
+            {"point_ids": annex_exempt_point_ids or point_ids, "confirmed_ids": sorted(set(confirmed_ids))},
+            runs,
+        ) if confirmed_ids and point_ids else []
         classification_components.extend(
             component
             for evidence_row in exception_evidence_rows
             for component in (evidence_row["p"], evidence_row["condition_path"])
         )
         if profile.profiles_natural_persons and point_ids:
-            override_rows = connection.execute(PROFILING_CLASSIFICATION_QUERY, {"point_ids": point_ids}).fetchall()
+            override_rows = record_query_run(
+                connection,
+                "profiling_override",
+                PROFILING_CLASSIFICATION_QUERY,
+                {"point_ids": point_ids},
+                runs,
+            )
             classification_components.extend(row["p"] for row in override_rows)
 
         if classification_components:
@@ -391,7 +423,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         selected_risk_ids = set(annex_high_ids)
         if profile.annex_i_eligible:
             selected_risk_ids.add("high_risk_annex_i")
-            row = connection.execute(ANNEX_I_CLASSIFICATION_QUERY, {"annex_i_date_id": annex_i_date_id}).single()
+            row = record_query_run(
+                connection,
+                "annex_i_classification",
+                ANNEX_I_CLASSIFICATION_QUERY,
+                {"annex_i_date_id": annex_i_date_id},
+                runs,
+                single=True,
+            )
             risk = _record_node(row, "risk")
             output["paths"].append(_native_path(row["p"], ANNEX_I_CLASSIFICATION_QUERY,
                                                 conclusion="High-risk Annex I application date", high_risk=True))
@@ -406,9 +445,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             selected_version = selected_dates[schedule]["version"]["id"]
             if selected_version != "law_version_omnibus_2026":
                 continue
-            impact_row = connection.execute(OMNIBUS_DATE_IMPACT_QUERY, {
-                "risk_id": risk_id, "original_date_id": original_date_id,
-            }).single()
+            impact_row = record_query_run(
+                connection,
+                f"omnibus_date_impact_{schedule}",
+                OMNIBUS_DATE_IMPACT_QUERY,
+                {"risk_id": risk_id, "original_date_id": original_date_id},
+                runs,
+                single=True,
+            )
             original = _record_node(impact_row, "original")
             current = _record_node(impact_row, "current")
             impact_path = _native_path(impact_row["p"], OMNIBUS_DATE_IMPACT_QUERY,
@@ -437,7 +481,13 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                     }) & {"5(b)", "5(c)"}) if not (profile.deployer_is_public_body or profile.deployer_provides_public_services)
                     else sorted(set(profile.annex_iii_points) - {"2"}),
                 }
-                obligation_rows = connection.execute(OBLIGATION_QUERY, parameters).fetchall()
+                obligation_rows = record_query_run(
+                    connection,
+                    "annex_iii_obligations",
+                    OBLIGATION_QUERY,
+                    parameters,
+                    runs,
+                )
                 seen_annex_obligations: set[str] = set()
                 for row in obligation_rows:
                     obligation = _record_node(row, "obligation")
@@ -460,7 +510,13 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                         "applies_from": date.get("effective_date"), "risk_id": risk["id"], "role_id": role["id"],
                     })
                 if role_id == "role_provider":
-                    provider_16_rows = connection.execute(PROVIDER_ARTICLE_16_QUERY, {"point_ids": point_ids}).fetchall()
+                    provider_16_rows = record_query_run(
+                        connection,
+                        "provider_article_16",
+                        PROVIDER_ARTICLE_16_QUERY,
+                        {"point_ids": point_ids},
+                        runs,
+                    )
                     if provider_16_rows:
                         output["paths"].append(_combined_native_path(
                             [row["p"] for row in provider_16_rows], PROVIDER_ARTICLE_16_QUERY,
@@ -469,10 +525,16 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                         ))
             if "high_risk_annex_i" in selected_risk_ids:
                 seen_annex_i_obligations: set[str] = set()
-                for row in connection.execute(ANNEX_I_OBLIGATION_QUERY, {
-                    "role_id": role_id, "deployer_is_employer": profile.deployer_is_employer,
-                    "used_at_workplace": profile.used_at_workplace, "annex_i_date_id": annex_i_date_id,
-                }).fetchall():
+                for row in record_query_run(
+                    connection,
+                    "annex_i_obligations",
+                    ANNEX_I_OBLIGATION_QUERY,
+                    {
+                        "role_id": role_id, "deployer_is_employer": profile.deployer_is_employer,
+                        "used_at_workplace": profile.used_at_workplace, "annex_i_date_id": annex_i_date_id,
+                    },
+                    runs,
+                ):
                     obligation = _record_node(row, "obligation")
                     if obligation["id"] in seen_annex_i_obligations:
                         continue
@@ -494,9 +556,13 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
 
         if annex_exempt_point_ids and not profile.profiles_natural_persons:
             seen_exception_obligations: set[str] = set()
-            for row in connection.execute(EXCEPTION_FOLLOW_UP_QUERY, {
-                "point_ids": annex_exempt_point_ids, "annex_iii_date_id": annex_iii_date_id,
-            }).fetchall():
+            for row in record_query_run(
+                connection,
+                "exception_follow_up",
+                EXCEPTION_FOLLOW_UP_QUERY,
+                {"point_ids": annex_exempt_point_ids, "annex_iii_date_id": annex_iii_date_id},
+                runs,
+            ):
                 obligation = _record_node(row, "obligation")
                 if obligation["id"] in seen_exception_obligations:
                     continue
@@ -515,9 +581,11 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 })
 
         if profile.provides_gpai_model:
-            for query, conclusion in ((GPAI_QUERY, "Applicable GPAI provider obligation"),
-                                     *(([(GPAI_SYSTEMIC_QUERY, "Systemic-risk GPAI provider obligation")] if profile.gpai_systemic_risk else []))):
-                for row in connection.execute(query).fetchall():
+            gpai_queries = [("gpai_obligations", GPAI_QUERY, "Applicable GPAI provider obligation")]
+            if profile.gpai_systemic_risk:
+                gpai_queries.append(("gpai_systemic_obligations", GPAI_SYSTEMIC_QUERY, "Systemic-risk GPAI provider obligation"))
+            for q_name, query, conclusion in gpai_queries:
+                for row in record_query_run(connection, q_name, query, None, runs):
                     obligation = _record_node(row, "obligation")
                     date = row["date"]
                     output["paths"].append(_combined_native_path(
@@ -535,7 +603,13 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                     })
 
         if profile.uses_gpai_model or profile.uses_third_party_gpai_model:
-            for row in connection.execute(GPAI_DOWNSTREAM_INFORMATION_QUERY).fetchall():
+            for row in record_query_run(
+                connection,
+                "gpai_downstream_information",
+                GPAI_DOWNSTREAM_INFORMATION_QUERY,
+                None,
+                runs,
+            ):
                 model = _record_node(row, "model")
                 note = _record_node(row, "note")
                 date = _record_node(row, "date")
@@ -551,7 +625,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 })
 
         prohibition_components = []
-        for row in connection.execute(PROHIBITION_QUERY, {"practice_ids": selected_practices}).fetchall() if selected_practices else []:
+        prohibition_rows = record_query_run(
+            connection,
+            "prohibited_practices",
+            PROHIBITION_QUERY,
+            {"practice_ids": selected_practices},
+            runs,
+        ) if selected_practices else []
+        for row in prohibition_rows:
             practice = _record_node(row, "practice")
             prohibition_components.append(row["p"])
             output["prohibitions"].append({
@@ -568,7 +649,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 group_title="Potentially prohibited practices",
             ))
 
-        for row in connection.execute(TRANSPARENCY_QUERY, {"obligation_ids": selected_transparency, "role_id": role_id}).fetchall() if selected_transparency else []:
+        transparency_rows = record_query_run(
+            connection,
+            "transparency_obligations",
+            TRANSPARENCY_QUERY,
+            {"obligation_ids": selected_transparency, "role_id": role_id},
+            runs,
+        ) if selected_transparency else []
+        for row in transparency_rows:
             obligation = _record_node(row, "obligation")
             date = row["date"]
             output["paths"].append(_combined_native_path(
@@ -584,7 +672,14 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 "applies_from": date.properties.get("effective_date") if date else None,
             })
 
-        baseline = connection.execute(MINIMAL_BASELINE_QUERY, {"role_id": role_id}).single()
+        baseline = record_query_run(
+            connection,
+            "minimal_baseline",
+            MINIMAL_BASELINE_QUERY,
+            {"role_id": role_id},
+            runs,
+            single=True,
+        )
         literacy = _record_node(baseline, "obligation")
         date = _record_node(baseline, "date")
         code = _record_node(baseline, "code")

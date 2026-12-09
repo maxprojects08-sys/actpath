@@ -27,7 +27,8 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             )
     as_of = _coerce_day(as_of_date or profile.as_of_date) or date.today()
     known_on = _coerce_day(as_known_on or profile.as_known_on) or as_of
-    graph = graph_audit(profile, database, as_of_date=as_of, as_known_on=known_on)
+    query_runs: list[dict] = []
+    graph = graph_audit(profile, database, as_of_date=as_of, as_known_on=known_on, query_runs=query_runs)
     result = AuditResult(
         system_name=profile.system_name.strip() or "Unnamed AI system",
         screening_status="Urgent legal review recommended" if graph["prohibitions"] else "Screening complete — verify with a qualified reviewer",
@@ -35,6 +36,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         as_of_date=as_of.isoformat(),
         as_known_on=known_on.isoformat(),
         application_versions=graph.get("application_versions", []),
+        query_runs=query_runs,
     )
     result.assumptions.append(
         "Classification is returned by Cypher paths over the legal graph and facts supplied by the user; it does not independently verify the deployment context."
@@ -94,13 +96,13 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         )
 
     if profile.uses_gpai_model:
-        result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5))
+        result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5, query_runs=query_runs))
     if profile.generates_synthetic_content:
-        result.related_sources.extend(retrieve_legal_nodes("synthetic content Article 50(2) pre-existing systems transition deadline 2 December 2026 Article 111(4)", database, 4))
-    result.related_sources.extend(transition_sources(profile, database))
+        result.related_sources.extend(retrieve_legal_nodes("synthetic content Article 50(2) pre-existing systems transition deadline 2 December 2026 Article 111(4)", database, 4, query_runs=query_runs))
+    result.related_sources.extend(transition_sources(profile, database, query_runs=query_runs))
 
     query = " ".join((profile.intended_purpose, profile.system_description, "EU AI Act risk obligations"))
-    result.related_sources.extend(retrieve_legal_nodes(query, database, 5))
+    result.related_sources.extend(retrieve_legal_nodes(query, database, 5, query_runs=query_runs))
     seen: set[str] = set()
     result.related_sources = [item for item in result.related_sources if not (item["id"] in seen or seen.add(item["id"]))]
     result.obligations.sort(key=article_sort_key)
