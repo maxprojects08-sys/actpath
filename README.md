@@ -43,7 +43,14 @@ flowchart LR
 
 ## Evaluation
 
-The reproducible golden set contains 15 curated scenarios spanning prohibited practices, high-risk Annex III uses, transparency, minimal-risk screening, GPAI provider scope, workplace duties, and the Article 6(3) exception. The current result is **15/15 cases (100%)** in `tests/test_golden_cases.py`; the full Python 3.11.9 suite passes with one optional Relate CLI check skipped when the CLI is unavailable. These cases are regression examples authored for this prototype, not an independent legal benchmark or proof of legal completeness.
+The reproducible golden set contains 15 curated structured scenarios spanning prohibited practices, high-risk Annex III uses, transparency, minimal-risk screening, GPAI provider scope, workplace duties, and the Article 6(3) exception. The offline, no-key intake set contains nine natural-language descriptions covering every demo, including the separate GPAI model-provider flow. Both sets are run by `python -m pytest -q`; their expected verdicts are checked against the graph-backed audit. These authored regression examples are not an independent legal benchmark or proof of legal completeness.
+
+| Evaluation set | Correct | Accuracy | Command |
+| --- | ---: | ---: | --- |
+| Curated structured cases | 15/15 | 100% | `python -m pytest -q tests/test_golden_cases.py` |
+| Natural-language descriptions, no API key | 9/9 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
+
+The nine natural-language descriptions cover: recruitment screening (HIGH-RISK), customer support chatbot (TRANSPARENCY), biometric policing (PROHIBITED), school exam emotion monitoring (PROHIBITED), credit scoring (HIGH-RISK), public-interest deepfake generator (TRANSPARENCY), electoral microtargeting (HIGH-RISK), spam filter (MINIMAL), and GPAI model provider (GPAI). The tests clear `OPENAI_API_KEY`; local keyword extraction and thresholded point suggestions produce these results without a network call.
 
 ## Demos
 
@@ -86,6 +93,10 @@ Community Cloud runs on Linux and copies the files in the GitHub repository into
 
 References: [Community Cloud dependencies and Python versions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [select Python during deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/upgrade-python), [local storage persistence limits](https://docs.streamlit.io/develop/concepts/connections/connecting-to-data), and [`relate-db` Linux wheels](https://pypi.org/project/relate-db/1.5.0/).
 
+## Describe and analyze
+
+The first screen starts with **System name**, **Describe your AI system**, **Role**, optional Annex III points, and **Analyze**. The app extracts local facts and suggests up to three nearby Annex III points; it only auto-selects an exact keyword match or a similarity score of at least 0.72. Review and edit the **What I understood** labels, then use **Adjust all facts** to open the Transparency, GPAI, Deployer context, Annex I product, Article 5 red flags, and Article 6(3) exception sections. If the role or a decisive human-decision fact is unclear, the app asks at most two short questions. The optional OpenAI path requires a configured key and explicit consent; it does not store or display the key.
+
 ## Optional OpenAI extraction
 
 The structured form, graph, local point suggestions, and audits work without an API key. To use the optional extraction helper, install `requirements-llm.txt`, set `OPENAI_API_KEY`, and opt in at the form. It sends the description to OpenAI only after consent and returns factual point suggestions; it does not classify risk. The provider is OpenAI and the default model is [`gpt-6.2-sol`](https://developers.openai.com/api/docs/models/gpt-6.2-sol). Optional SDK version: `openai==2.54.0`.
@@ -106,6 +117,24 @@ claude mcp add actpath -- relate serve --mcp stdio --database ./data/ai_act.rl -
 ```
 
 The MCP server exposes only `get_schema` and `read_cypher`. `python scripts/check_mcp.py` checks the local CLI and read-only server setup.
+
+## Use the ActPath graph from an AI agent (MCP)
+
+The following questions were sent through the Relate CLI's MCP `read_cypher` tool against `data/ai_act.rl`; answers below are the rows returned by the database, not hand-written sample output.
+
+1. **Which deployer duties are connected to Annex III point 4(a)?** The actual `read_cypher` rows were `Deployer - Article 26(7)`, `Deployer - Article 26(1)`, `Deployer - Article 26(5)`, `Deployer - Article 26(6)`, `Deployer - Article 26(4)`, `Deployer - Article 26(2)`, and `Deployer - Article 26(11)`. Article 26(7) is conditional on the deployer being the employer using the system at work; confirm that context in the screening.
+2. **What is the current Annex III high-risk application date?** The returned row was `original_date: 2026-08-02`, `current_date: 2027-12-02`, `source: Application of Annex III high-risk obligations`.
+3. **What information does a downstream provider get for a third-party GPAI model?** The returned row was `Information from the GPAI model provider`, `Article 53`, `applies_from: 2025-08-02` (the graph citation is Article 53(1)(b)).
+
+Example read-only MCP session for an individual saved audit file (replace the path with the filename shown in **Saved audits**):
+
+```powershell
+relate serve --mcp stdio --database .\data\audits\<audit-name>.rl --read-only
+```
+
+Point a compatible MCP client at that command to inspect the saved snapshot with `get_schema` and `read_cypher`. The canonical graph and each saved audit are separate databases; open the audit file itself when you want the agent to inspect its saved facts and conclusions.
+
+To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (risk:RiskCategory {id: 'high_risk_annex_iii'})-[:APPLIES_FROM]->(current:ApplicationDate) OPTIONAL MATCH (old:ApplicationDate)-[:SUPERSEDED_BY]->(current) RETURN old.date AS original_date, current.date AS current_date, current.title AS source"` from the project root. Other example query text is in `submission/DEVPOST_DRAFT.md` and the graph audit module.
 
 ## Limitations
 
@@ -134,6 +163,17 @@ Screenshots are stored in [`submission/screenshots/`](submission/screenshots/) a
 
 - OpenAI Codex — project development.
 - Claude Code — final review planned before submission; it has not yet been run in this workspace.
+
+## Reproducible tests
+
+From a clean Python 3.11 environment, follow the setup above, then build the graph and run all tests:
+
+```powershell
+python scripts/build_graph.py
+python -m pytest -q
+```
+
+The default audit builds `data/ai_act.rl` automatically when it is missing. `PLAN.md` records the clean-install test result and the exact Python version used.
 
 ## Project layout
 

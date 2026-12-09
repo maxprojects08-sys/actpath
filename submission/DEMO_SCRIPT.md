@@ -1,37 +1,34 @@
-# ActPath — demo script
+# ActPath — recorded demo walkthrough
 
-**Target runtime: 1:55.** Keep the recruitment, chatbot, exception, Digital Omnibus, prohibited-practice, and Cypher examples prepared before recording.
+**Demo video:** recorded Friday.
+**Runtime:** 1:12 (under the 1:55 target). Type the opening sentence, select **Analyze**, and show the verdict and graph before moving to the other examples.
 
-## 0:00–0:10 · Verdict and graph
+## 0:00–0:17 · Describe → Analyze → verdict and graph
 
-“ActPath turns an AI use case into a visible path through the EU AI Act. The colored verdict gives a quick screen; the graph shows the nodes, legal relationships, and source behind it.”
+Type into **Describe your AI system**: “We deploy an AI system at work to rank job applicants and recommend interview shortlists. HR staff make the final decision.” Select **Analyze**. The orange **HIGH-RISK** result appears, followed by the evidence graph connecting Annex III point 4(a), the risk category, the deployer duties, and the current application date.
 
-## 0:10–0:27 · Recruitment
+**Narration/caption:** “Describe the system in one sentence. ActPath returns an orange high-risk screen and a path through the law, so you can inspect why it reached that result.”
 
-Load **Recruitment screening** and run it. Point to the orange **HIGH-RISK** verdict and Annex III point 4(a). Open the evidence graph and the collapsed deployer duty for Article 26. Briefly show the application date and the path’s **Query**.
+## 0:17–0:34 · Evidence and Digital Omnibus date
 
-“This conclusion follows the hiring point through the risk category to the deployer’s duties, article, and date.”
+Scroll to **Evidence graph** and show the connected point, category, duty, role, article, and date nodes. Show the date-impact path from 2 August 2026 to 2 December 2027 under Regulation (EU) 2026/1744.
 
-## 0:27–0:48 · Article 6(3) what-if
+**Narration/caption:** “The evidence graph connects the hiring point to its duties. The date path also shows the original date and the amended Annex III date.”
 
-Open **What if the facts change?** Enter: “The system only checks whether an application file is complete; a human makes every recruitment decision.” Select no significant risk and **Narrow procedural task**, then compare. Show the green **NOT HIGH-RISK** result and the Article 6(4)/49(2) follow-up. Briefly select profiling to show `OVERRIDES` restoring high-risk status.
+## 0:34–0:48 · Article 6(3) what-if
 
-“A qualifying limited task can change the path. Profiling of natural persons overrides this exception.”
+In **What if the facts change?**, enter that the system only checks whether an application file is complete and a human makes every hiring decision. Select **No significant risk of harm (including no material influence on the decision)** and **Narrow procedural task**, then press **Compare scenarios**. Show the green **NOT HIGH-RISK** result, the Article 6(4)/49(2) follow-up, and the before/after paths.
 
-## 0:48–1:05 · Digital Omnibus impact
+**Narration/caption:** “When the limited-task exception conditions are met, the path changes. The system still records the assessment and registration duties.”
 
-Show the date-impact path and point to the original and current dates: Annex III high-risk obligations moved from **2 August 2026** to **2 December 2027** under Regulation (EU) 2026/1744.
+## 0:48–1:01 · Transparency and prohibition
 
-## 1:05–1:20 · Chatbot and prohibited use
+Use the **Choose a demo scenario** picker and **Load demo** for **Customer support chatbot**, then select **Analyze**. Show the yellow **TRANSPARENCY** result and the Article 53(1)(b) note for a third-party GPAI model. Load **School exam emotion monitoring** and analyze it to show the red **PROHIBITED** verdict under Article 5(1)(f).
 
-Load **Customer support chatbot**. Point to yellow **TRANSPARENCY**, Article 50, and the note that the third-party GPAI model provider supplies information under Article 53(1)(b). Then load **School exam emotion monitoring** and point to red **PROHIBITED**, Article 5(1)(f).
+**Narration/caption:** “The chatbot gets a transparency screen and a third-party model information note. Emotion monitoring in a school exam is marked prohibited.”
 
-## 1:20–1:50 · Cypher console
+## 1:01–1:12 · Read-only Cypher and close
 
-Open **Explore the graph**. Load **Deployer obligations for hiring (Annex III 4(a))** and run the query. Show the result graph/table and schema counts, then highlight that the console is read-only.
+Open the **Explore the graph** tab, then press **Run read-only query**. Show its graph, table, and schema counts.
 
-“We can inspect and rerun the Cypher that connects the use case to its legal evidence.”
-
-## 1:50–1:55 · Close
-
-“ActPath makes legal screening traceable. Relate connects the evidence.”
+**Narration/caption:** “The graph is inspectable with read-only Cypher. ActPath makes legal screening traceable; Relate connects the evidence.”

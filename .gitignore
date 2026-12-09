@@ -15,3 +15,5 @@ audits/*.rl-*
 *.rl
 *.rl-*
 *.log
+*.mp4
+*.webm
