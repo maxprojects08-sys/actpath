@@ -8,13 +8,34 @@ ActPath is a local-first screening demo built with Python, Streamlit, and Relate
 
 ## Try it in 60 seconds
 
-After the commands below, open the [local ActPath demo](http://localhost:8501) and load **Recruitment screening**. A public hosted demo link will be added after Community Cloud deployment.
+Requires Python 3.11. The Relate store `data/ai_act.rl` is committed, so no build step is needed. After the commands below, open the [local ActPath demo](http://localhost:8501) and load **Recruitment screening**.
+
+**macOS / Linux**
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
+```
+
+**Windows (PowerShell)**
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+## Relate at a glance
+
+| Question | Answer |
+|---|---|
+| Relate mode | **Single file**, embedded through `relate-db==1.5.0` (no server) |
+| Where the data lives | `data/ai_act.rl` — the canonical legal graph, committed to this repository; source of truth: `data/ai_act.json` |
+| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, and original vs. Digital Omnibus application dates (153 nodes, 480 relationships) |
+| Other Relate files | `data/audits/*.rl` (one per saved screening), `data/audits/portfolio.rl`, `data/proposals.rl`, and Ask ActPath session graphs — all created locally on demand |
+| Inspect it without the app | `relate serve --mcp stdio --database ./data/ai_act.rl --read-only`, or the **Explore the graph** tab |
+| Freshness check | On startup the app compares the stored `graph_version` and the SHA-256 of `ai_act.json` with the file and rebuilds only if they differ |
 
 ## How ActPath uses Relate
 
@@ -45,7 +66,7 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
-Measured local timings in Python 3.11.9 (`data/ai_act.rl`, 152 nodes and 475 relationships with per-label uniqueness constraints and vector/full-text indexes):
+Measured local timings in Python 3.11.9 (`data/ai_act.rl`, 153 nodes and 480 relationships with per-label uniqueness constraints and vector/full-text indexes):
 - **Initial graph build (`scripts/build_graph.py`):** `1813.4 ms` (~1.81 s; cached once per Streamlit session via `@st.cache_resource`).
 - **Full screening (`run_audit` on Recruitment screening):** `150.5 ms` end-to-end across **7 read-only Relate Cypher queries** (`24.3 ms` total Cypher execution time).
 
@@ -128,7 +149,7 @@ For eligible deployers that are public authorities (and the other public bodies 
 
 ## Run locally
 
-Use the tested Python 3.11 environment. The app builds the legal graph on first startup; the standalone build command is optional.
+Use the tested Python 3.11 environment. The committed `data/ai_act.rl` is used as-is; the standalone build command only regenerates it from `data/ai_act.json`.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -162,7 +183,7 @@ The repository is public on GitHub, but the Community Cloud app has not been dep
 1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) and authorize access to [`maxprojects08-sys/actpath`](https://github.com/maxprojects08-sys/actpath).
 2. In your Community Cloud workspace choose **Create app**, then select the repository, `main` branch, and `app.py` entry point.
 3. Open **Advanced settings** and choose **Python 3.11**, the version line used for local testing. Python is selected at deployment; changing it later requires deleting and redeploying the app.
-4. Choose **Deploy**. On first startup, ActPath creates `data/ai_act.rl` from the tracked `data/ai_act.json`; the generated graph is not committed.
+4. Choose **Deploy**. ActPath opens the committed `data/ai_act.rl`; it rebuilds the file from `data/ai_act.json` only if the source fingerprint differs.
 5. To enable the optional LLM, add `OPENAI_API_KEY` in the app's Community Cloud **Secrets** settings. Never commit the key. The app also works without this secret.
 
 Community Cloud runs on Linux and copies the files in the GitHub repository into the app environment. Its local filesystem is not guaranteed to persist; treat saved `.rl` audits as temporary in a hosted demo and download any checklist you need to keep.
@@ -277,13 +298,13 @@ python scripts/build_graph.py
 python -m pytest -q
 ```
 
-The default audit builds `data/ai_act.rl` automatically when it is missing. `PLAN.md` records the clean-install test result and the exact Python version used.
+The default audit rebuilds `data/ai_act.rl` automatically when it is missing or does not match `data/ai_act.json`. `PLAN.md` records the clean-install test result and the exact Python version used.
 
 ## Project layout
 
 ```text
 actpath/       Screening, graph audit, retrieval, and audit storage
-data/          Legal source JSON; generated .rl graph is ignored by Git
+data/          Legal source JSON and the committed canonical Relate graph (ai_act.rl)
 scripts/       Graph expansion/build and optional MCP smoke check
 tests/         Unit, AppTest, and 15 golden evaluation cases
 submission/    Devpost and demo drafts, plus screenshots
@@ -291,7 +312,7 @@ app.py         Streamlit user interface
 PLAN.md        Phases, decisions, and local progress log
 ```
 
-Generated `.rl` files, virtual environments, API keys, and local secrets are excluded from Git. Audit saving is optional and creates a separate file per audit.
+Apart from the canonical `data/ai_act.rl`, generated `.rl` files (audits, portfolio, proposals, sessions), virtual environments, API keys, and local secrets are excluded from Git. Audit saving is optional and creates a separate file per audit.
 
 ## License
 

@@ -1,29 +1,37 @@
-# ActPath — live demo walkthrough
+# ActPath — demo video script
 
-**Target runtime:** approximately 2:45 including the closing line (under three minutes). This is a spoken walkthrough script; it does not include or claim a recorded video.
+**Target runtime:** 1:50 (the Relate hackathon requires a video of 1 to 2 minutes). Record at 1080p, browser zoom 110%, demo workspace already loaded. Speak slowly; each block is about 25 words per 10 seconds.
 
-## 0:00–0:35 · Sentence → Analyze → verdict and graph
+## 0:00–0:10 · Hook
 
-In **Screen AI system**, type into **Describe your AI system**: “We deploy an AI system at work to rank job applicants and recommend interview shortlists. HR staff make the final decision.” Select **Analyze**. Show the orange **HIGH-RISK** verdict and the Evidence graph connecting Annex III point 4(a), the risk category, deployer duties, articles, and the current application date.
+Show the **Screen AI system** tab, empty.
 
-**Narration:** “I describe the system in one sentence and select Analyze. ActPath returns an orange high-risk screen and an evidence graph that connects the hiring use to its duties and dates.”
+**Narration:** "The EU AI Act is hundreds of cross-referenced rules. ActPath turns one sentence about your AI system into a traceable path through that law, stored in Relate."
 
-## 0:35–0:55 · Query provenance
+## 0:10–0:40 · Sentence → verdict → evidence graph
 
-Point to the line **Answered by N Relate Cypher queries**; `N` is the count for this screening. Open **Query provenance** and show query names, returned rows, elapsed milliseconds, and touched legal references. Mention that qualifying public deployers also have an Article 49(3) registration duty in the graph.
+Type: "We deploy an AI system at work to rank job applicants and recommend interview shortlists. HR staff make the final decision." Select **Analyze**. Show the orange **HIGH-RISK** card, then scroll to the evidence graph.
 
-**Narration:** “The verdict tells me how many read-only Relate queries answered it. I can open the query provenance and see which legal references each query touched. The graph also models Article 49(3) for qualifying public deployers.”
+**Narration:** "It flags this as high-risk. Every conclusion comes from a Cypher path in a single Relate file: hiring use, Annex III point 4(a), risk category, deployer duties, articles, and the date each duty applies."
 
-## 0:55–1:45 · Law updates and portfolio chain
+## 0:40–0:55 · Proof, not a guess
 
-Open **Law updates** and select **Rehearse Digital Omnibus migration**. Show the before/after graph fingerprints and the direct and downstream impact table/graph. In the demo portfolio, CandidateMatch, CreditLens, and VoteReach are direct Annex III date impacts; HelpDesk AI and InboxGuard are downstream through CreditLens.
+Point to **Answered by N Relate Cypher queries** and open **Query provenance**.
 
-**Narration:** “Law updates rehearses the Omnibus date change on a disposable graph. CandidateMatch, CreditLens, and VoteReach are direct impacts. The dependency links carry the effect onward to HelpDesk AI and InboxGuard. The live legal graph and saved audit files are not changed by the rehearsal.”
+**Narration:** "The answer tells me how many read-only queries produced it, and which legal nodes each one touched. Each claim is re-checked against its path before it is shown."
 
-## 1:45–2:45 · Ask ActPath
+## 0:55–1:25 · Law changes → blast radius
 
-Open **Ask ActPath** and ask: “What are the dates for Annex III point 4(a)?” Show that it routes to `read_only_explorer`, returns the point-to-date rows, and displays the saved Relate session trajectory. Briefly point out that a system description instead routes to `run_audit`.
+Open **Law updates** → **Rehearse Digital Omnibus migration**. Show the before/after fingerprints and the impact graph.
 
-**Narration:** “I can ask a legal question in plain language. This date question goes to the read-only Explorer, while a description of an AI system goes through the audit tool. ActPath saves the tool call and its touched legal references in a Relate session graph.”
+**Narration:** "When the law changes, ActPath replays the amendment on a disposable copy of the graph. Three systems in the portfolio are hit directly, and dependency paths carry the impact to two more."
 
-**Close:** “ActPath makes each screening traceable from user facts to connected legal evidence, with Relate storing the graph and the query history.”
+## 1:25–1:45 · Ask the graph
+
+Open **Ask ActPath** and ask: "What are the dates for Annex III point 4(a)?" Show the returned rows and the saved session trajectory.
+
+**Narration:** "I can also just ask. The question is routed to a read-only Cypher query, and the tool call itself is saved as a Relate graph."
+
+## 1:45–1:50 · Close
+
+**Narration:** "ActPath: from one sentence to a provable path through the EU AI Act. Legal information, not legal advice."

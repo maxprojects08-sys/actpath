@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -52,6 +53,12 @@ def load_graph_data(path: Path = DEFAULT_SOURCE) -> dict[str, Any]:
     return data
 
 
+def source_fingerprint(path: Path = DEFAULT_SOURCE) -> str:
+    """Return a SHA-256 of the legal JSON, line endings normalised for Windows/Linux checkouts."""
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def cypher_literal(value: Any) -> str:
     """Return a safe Cypher literal for the JSON scalar types used in this graph."""
     if value is None:
@@ -85,6 +92,7 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
             properties["kind"] = node["label"]
             if node["id"] == "ai_act":
                 properties["graph_version"] = data.get("version", "unknown")
+                properties["source_sha256"] = source_fingerprint(source)
             properties["embedding"] = hashed_embedding(" ".join((node["title"], node["summary"], node["article"], node.get("search_text", ""))))
             rendered = []
             for key, value in properties.items():
@@ -115,16 +123,26 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
 
 
 def database_matches_source(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_DATABASE) -> bool:
-    """Return whether an existing database was built from this legal source version."""
+    """Return whether an existing database was built from exactly this legal source.
+
+    Both the declared data version and a SHA-256 of the JSON must match, so a
+    committed `.rl` file can never silently drift from an edited source.
+    """
     if not destination.exists():
         return False
     expected_version = load_graph_data(source).get("version")
+    expected_hash = source_fingerprint(source)
     try:
         with relate.connect(str(destination), read_only=True) as connection:
             row = connection.execute(
-                "MATCH (law:Law {id: 'ai_act'}) RETURN law.graph_version AS version"
+                "MATCH (law:Law {id: 'ai_act'}) "
+                "RETURN law.graph_version AS version, law.source_sha256 AS source_sha256"
             ).single()
-        return bool(row) and row["version"] == expected_version
+        return (
+            bool(row)
+            and row["version"] == expected_version
+            and row["source_sha256"] == expected_hash
+        )
     except relate.Error:
         return False
 

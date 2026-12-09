@@ -1,0 +1,2 @@
+*.rl binary
+data/ai_act.json text eol=lf

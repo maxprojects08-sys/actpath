@@ -14,6 +14,8 @@ audits/*.rl-*
 /data/audits/
 *.rl
 *.rl-*
+# The canonical legal graph is committed so judges can inspect the Relate store directly.
+!/data/ai_act.rl
 *.log
 *.mp4
 *.webm

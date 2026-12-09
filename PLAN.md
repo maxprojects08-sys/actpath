@@ -133,6 +133,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 | Prompt 9 / G6 Cypher and auditor package | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 104 passed; Ruff, mypy, and `git diff --check` clean | Verified `SHORTEST 1`, `shortestPath()`, quantified path patterns, and PROFILE query execution through relate-db 1.5.0. Python DB-API does not expose plan details, so Explorer obtains the plan from the available Relate CLI v1.6.0 in read-only mode. Added the shortest system-to-obligation-reference example, PROFILE toggle, and a Saved audits ZIP export with an `.rl` clone/copy plus SHA-256, graph version, profile, and replay queries. `clone`/`info` are CLI commands, not Python module APIs. |
 | Prompt 9 / G7 clean Ubuntu CI | Complete (`8bd6cda`) | Local README sequence: `pip check` clean; graph built at 153 nodes / 480 relationships; 104 tests passed; run_eval 30/30 and 45/45 parity; all-tab AppTest passed; Ruff and mypy clean. [GitHub Actions run](https://github.com/maxprojects08-sys/actpath/actions/runs/48314262358): success on Ubuntu/Python 3.11, including dependency install, graph build, 104 tests, evaluation, and all-tab AppTest. | Extended the CI job to install pinned requirements and dev tools on a clean Ubuntu/Python 3.11 runner, build the graph, run checks/evaluation, and run the all-tab AppTest explicitly. |
 | Prompt 9 / G8 browser WASM feasibility | Checked; stopped per scope | `@relate/relate-wasm@1.5.0` exists. Official browser guide and package declarations show only `new RelateDb()` (in-memory) and `RelateDb.open('opfs://…')`; two direct `.rl` open attempts failed with “OPFS open requires an opfs://name URI”. | No GitHub Pages explorer was added because it could not meet the required condition: loading `data/ai_act.rl` in read-only mode. Avoid presenting a rebuilt/different graph as that file. |
+| Final review (Claude) / submission readiness | Complete locally | Python 3.11 clean venv on Linux: Ruff and mypy clean; `pytest -q`: 104 passed, 2 skipped (Relate CLI not installed); `run_eval` passed; committed graph hash unchanged after the full suite | Checked against the Relate hackathon rules. Committed `data/ai_act.rl` so the persistent store is in the repo; added a `source_sha256` fingerprint so a stale committed graph is rebuilt; `.gitattributes` keeps `.rl` binary and the JSON LF. README: macOS/Linux quick start and a Relate-at-a-glance table (mode, data location, model). Demo script cut to 1:50 to meet the 1–2 minute video rule. Devpost draft counts and next steps updated. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -149,7 +150,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 - [ ] A7 MCP skill install / live demo walkthrough.
 - [x] D2 Article 49(3) public-deployer registration and honest legal limitations in README (Prompt 8, commit `bddbed4`); expert legal review remains a follow-up.
 - [ ] A8 browser-only version (optional and last).
-- [ ] Friday submission tasks: record final demo video, regenerate final screenshots/cover if needed, run Claude Code review, deploy to Community Cloud once repo/hosting details are finalized.
+- [ ] Friday submission tasks: record the 1:50 demo video from `submission/DEMO_SCRIPT.md`, upload it to YouTube, add a repo description, optionally deploy to Community Cloud, submit on Devpost before 11 Dec 18:00 PST (12 Dec 03:00 Barcelona). Claude review done (see phase log).
 
 ## Prompt 9 handoff — remaining work
 - [x] G1: 30-case evaluation, keyword JSON baseline, path-proof metric, and checked-in results report.
@@ -164,6 +165,5 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
 - The Annex I input is a user-confirmed eligibility screen, not an exhaustive product-by-product catalogue for Sections A and B.
-- Claude Code final review is planned for the submission workflow and has not run in this workspace.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.
 - A browser-only graph viewer remains blocked by Relate WASM's lack of `.rl` bundle loading; see the G8 phase log before changing the requested storage source.

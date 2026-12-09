@@ -1,6 +1,6 @@
 # ActPath — Devpost draft
 
-**Status:** Draft for owner review. The public source repository is available; the Community Cloud app has not been deployed. No demo video is included in this work.
+**Status:** Final draft. Before submitting on Friday: paste the YouTube demo link (1–2 min) and the hosted demo link if deployed, then delete this line.
 
 ![ActPath evidence graph](screenshots/01-recruitment-evidence-path.png)
 
@@ -26,7 +26,7 @@ A clean local demo workspace contains five saved audit graphs and five AI portfo
 
 ## How we built it
 
-- **Relate** stores the curated legal graph in one embedded `.rl` database and answers Cypher path queries for risk classification, obligations, articles, and dates.
+- **Relate (single-file mode)** stores the curated legal graph in one embedded `.rl` database (`data/ai_act.rl`, committed so judges can open it directly) and answers Cypher path queries for risk classification, obligations, articles, and dates.
 - **Python** builds the legal graph, prepares deterministic local feature-hash vectors, extracts facts locally, and writes separately opted-in audit files.
 - **Streamlit** displays the natural-language intake, colored verdicts, role-grouped obligations, evidence graph, dates, and a downloadable Markdown checklist. It also runs an Article 6(3) before/after comparison and a bounded read-only Cypher console.
 - **Demo workspace and company portfolio** exercise five saved audits, shared components, and direct/downstream blast-radius queries over `DEPENDS_ON` paths.
@@ -42,7 +42,7 @@ A clean local demo workspace contains five saved audit graphs and five AI portfo
 
 ## Accomplishments
 
-- Built a 152-node curated graph with all eight Annex III areas and their 25 points, lettered Article 5(1) practices, exception conditions, roles, articles, and application dates.
+- Built a 153-node, 480-relationship curated graph with all eight Annex III areas and their 25 points, lettered Article 5(1) practices, exception conditions, roles, articles, and application dates.
 - Made Relate Cypher paths the source of the audit conclusions and displayed those paths in a combined evidence graph.
 - Added five reproducible audit/portfolio demos, a direct and downstream law-change chain, per-query provenance, and an Ask ActPath Relate memory graph.
 - Added the conditional Article 49(3) public-deployer registration path and a clean-checkout AppTest that verifies all six tabs, seeded demo data, and direct/downstream migration impact.
@@ -55,9 +55,8 @@ An answer is easier to review when a user can follow the path from an input fact
 ## What's next
 
 - Ask AI Act experts to review the curated legal nodes, citations, and fact-dependent rules.
-- Run a final independent Claude Code review before submission.
-- Deploy the existing public repository to Streamlit Community Cloud and gather human feedback on the wording and usefulness of the screening results.
-- Collect human feedback on the wording and usefulness of the screening results.
+- Collect feedback from compliance teams and startups on the wording and usefulness of the screening results.
+- Load the Relate graph in the browser once Relate WASM can open `.rl` bundles, so the screen runs with no install.
 
 ## Built with
 

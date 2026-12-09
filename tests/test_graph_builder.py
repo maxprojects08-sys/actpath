@@ -165,3 +165,23 @@ def test_uniqueness_constraints_reject_duplicate_legal_ids(tmp_path):
             connection.execute("CREATE (:Article:LegalNode {id: 'article_4', title: 'Duplicate'})")
         with pytest.raises(relate.IntegrityError, match="ConstraintValidationFailed"):
             connection.execute("CREATE (:ApplicationDate:LegalNode {id: 'date_annex_iii', title: 'Duplicate'})")
+
+
+def test_database_is_stale_when_source_json_changes_without_version_bump(tmp_path):
+    source = tmp_path / "ai_act.json"
+    source.write_text(DATA_FILE.read_text(encoding="utf-8"), encoding="utf-8")
+    database = tmp_path / "graph.rl"
+    create_database(source, database)
+    assert database_matches_source(source, database)
+
+    data = json.loads(source.read_text(encoding="utf-8"))
+    data["nodes"][0]["summary"] += " (edited)"
+    source.write_text(json.dumps(data), encoding="utf-8")
+    assert not database_matches_source(source, database)
+
+
+def test_committed_canonical_graph_matches_source():
+    from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE
+
+    assert DEFAULT_DATABASE.is_file(), "data/ai_act.rl must be committed for judges"
+    assert database_matches_source(DEFAULT_SOURCE, DEFAULT_DATABASE)
