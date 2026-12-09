@@ -6,6 +6,7 @@ import relate
 import streamlit as st
 
 from actpath.demo_workspace import seed_demo_workspace
+from actpath.ui.agent import render_agent_tab
 from actpath.ui.common import (
     DEMOS,
     ensure_demo_workspace,
@@ -66,8 +67,8 @@ try:
     ensure_demo_workspace()
 except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
     st.error(friendly_error_message(exc))
-audit_tab, explore_tab, saved_tab, law_updates_tab, portfolio_tab = st.tabs(
-    ["Screen AI system", "Explore the graph", "Saved audits", "Law updates", "AI portfolio"]
+audit_tab, explore_tab, saved_tab, law_updates_tab, portfolio_tab, agent_tab = st.tabs(
+    ["Screen AI system", "Explore the graph", "Saved audits", "Law updates", "AI portfolio", "Ask ActPath"]
 )
 with audit_tab:
     render_screening_tab()
@@ -81,3 +82,5 @@ with law_updates_tab:
     render_law_updates_tab()
 with portfolio_tab:
     render_portfolio_tab(st.session_state.get("law_update_report"))
+with agent_tab:
+    render_agent_tab()
