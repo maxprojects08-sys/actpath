@@ -13,12 +13,13 @@ import streamlit as st
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.checklist import build_compliance_checklist
+from actpath.demo_workspace import seed_demo_workspace
 from actpath.extraction import extract_with_optional_llm, openai_key_available
 from actpath.explorer import explain_conclusion, graph_schema, run_read_only_query
 from actpath.intake import suggest_analysis_facts
 from actpath.law_updates import rehearse_digital_omnibus
-from actpath.portfolio import law_change_blast_radius, list_portfolio_systems, register_system_in_portfolio
-from actpath.storage import find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
+from actpath.portfolio import DEFAULT_PORTFOLIO_DATABASE, law_change_blast_radius, list_portfolio_systems, register_system_in_portfolio
+from actpath.storage import DEFAULT_AUDIT_DIRECTORY, find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from actpath.presentation import key_application_date, verdict_for_result
 from actpath.visualization import graphviz_for_path
@@ -292,6 +293,13 @@ def ensure_legal_database() -> str:
     return str(DEFAULT_DATABASE)
 
 
+@st.cache_resource(show_spinner="Preparing demo workspace…")
+def ensure_demo_workspace() -> None:
+    if not list_saved_audits(DEFAULT_AUDIT_DIRECTORY):
+        ensure_legal_database()
+        seed_demo_workspace(DEFAULT_AUDIT_DIRECTORY, DEFAULT_PORTFOLIO_DATABASE, DEFAULT_DATABASE)
+
+
 def mark_intake_dirty() -> None:
     st.session_state["analysis_ready"] = False
     st.session_state.pop("last_result", None)
@@ -397,10 +405,21 @@ with st.sidebar:
     st.subheader("Try a demo")
     demo_name = st.selectbox("Choose a demo scenario", ["Choose a demo…", *DEMOS.keys()], key="selected_demo")
     st.button("Load demo", disabled=demo_name == "Choose a demo…", on_click=load_demo, args=(demo_name,))
+    st.subheader("Demo workspace")
+    if st.button("Load demo workspace"):
+        ensure_legal_database()
+        summary = seed_demo_workspace()
+        st.session_state["demo_workspace_notice"] = (
+            f"Demo workspace ready: {summary['total_audits']} saved audits, "
+            f"{summary['total_systems']} portfolio systems."
+        )
+    if st.session_state.get("demo_workspace_notice"):
+        st.caption(st.session_state["demo_workspace_notice"])
     st.caption("Legal graph source: EU AI Act consolidated text as of 27 July 2026.")
     st.markdown("[Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng)")
     st.markdown("[Digital Omnibus on AI — Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)")
 
+ensure_demo_workspace()
 audit_tab, explore_tab, saved_tab, law_updates_tab = st.tabs(["Screen AI system", "Explore the graph", "Saved audits", "Law updates"])
 with audit_tab:
     st.header("Describe your AI system")

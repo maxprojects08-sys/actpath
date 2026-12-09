@@ -164,6 +164,8 @@ def list_saved_audits(directory: Path = DEFAULT_AUDIT_DIRECTORY) -> list[dict[st
                     "MATCH (audit:Audit) RETURN audit.id AS id, audit.created_at AS created_at, "
                     "audit.system_name AS system_name, audit.status AS status LIMIT 1"
                 ).single()
+            if not row:
+                continue
             audits.append({"path": str(path), "id": row["id"], "created_at": row["created_at"],
                            "system_name": row["system_name"], "status": row["status"]})
         except relate.Error:
