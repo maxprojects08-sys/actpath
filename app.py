@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 import json
-from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from actpath.extraction import extract_with_optional_llm, suggest_from_descripti
 from actpath.explorer import graph_schema, run_read_only_query
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
+from actpath.presentation import key_application_date, verdict_for_result
 from actpath.retrieval import suggest_annex_iii_points
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database, database_matches_source
 
@@ -216,41 +216,6 @@ def show_role_grouped_evidence(items: list[dict], title: str) -> None:
     unassigned = [item for item in items if item.get("role_id") not in {"role_provider", "role_deployer"}]
     if unassigned:
         show_evidence(unassigned, "Applicable operator")
-
-
-def verdict_for_result(result) -> tuple[str, str, str]:
-    categories = " ".join(result.risk_categories).casefold()
-    if "prohibited" in categories:
-        return "PROHIBITED", "#b91c1c", "#fee2e2"
-    if "not high-risk under article 6(3)" in categories:
-        return "NOT HIGH-RISK", "#15803d", "#dcfce7"
-    if "high-risk" in categories or "high risk" in categories:
-        return "HIGH-RISK", "#c2410c", "#ffedd5"
-    if "transparency" in categories or result.transparency_obligations:
-        return "TRANSPARENCY", "#a16207", "#fef9c3"
-    return "MINIMAL", "#15803d", "#dcfce7"
-
-
-def key_application_date(result) -> str | None:
-    candidates = []
-    items = result.obligations + result.transparency_obligations + result.related_sources
-    for item in items:
-        value = item.get("applies_from") or item.get("effective_date") or item.get("transition_date")
-        if value:
-            try:
-                candidates.append(date.fromisoformat(value))
-            except ValueError:
-                continue
-    if not candidates:
-        return None
-    today = date.today()
-    upcoming = sorted(item for item in candidates if item >= today)
-    selected = upcoming[0] if upcoming else max(candidates)
-    formatted = f"{selected.day} {selected.strftime('%B %Y')}"
-    if selected > today:
-        remaining = (selected - today).days
-        return f"Key date: {formatted} · {remaining} days remaining"
-    return f"Key date: {formatted} · already in force"
 
 
 NODE_COLORS = {

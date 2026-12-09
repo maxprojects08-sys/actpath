@@ -6,11 +6,21 @@ from pathlib import Path
 
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.graph_audit import graph_audit
+from actpath.presentation import article_sort_key
 from actpath.retrieval import DEFAULT_DATABASE, retrieve_legal_nodes, transition_sources
+from scripts.build_graph import DEFAULT_SOURCE, create_database
 
 
 def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> AuditResult:
     """Pass selected facts as Cypher parameters and derive conclusions from Relate paths."""
+    database = Path(database)
+    if not database.is_file():
+        if database.resolve() == DEFAULT_DATABASE.resolve():
+            create_database(DEFAULT_SOURCE, database)
+        else:
+            raise FileNotFoundError(
+                f"Relate database not found: {database}. Build it with `python scripts/build_graph.py` first."
+            )
     graph = graph_audit(profile, database)
     result = AuditResult(
         system_name=profile.system_name.strip() or "Unnamed AI system",
@@ -39,6 +49,9 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
         result.risk_categories.append("Potential high-risk product AI — Article 6(1) and Annex I")
         result.findings.append("The system was marked as a safety component or product covered by Annex I. Verify applicable product legislation and conformity route.")
 
+    if profile.provides_gpai_model:
+        result.risk_categories.append("General-purpose AI model provider — Chapter V")
+
     if not result.risk_categories:
         if graph.get("exception_applies"):
             result.risk_categories.append(
@@ -66,4 +79,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
     result.related_sources.extend(retrieve_legal_nodes(query, database, 5))
     seen: set[str] = set()
     result.related_sources = [item for item in result.related_sources if not (item["id"] in seen or seen.add(item["id"]))]
+    result.obligations.sort(key=article_sort_key)
+    result.transparency_obligations.sort(key=article_sort_key)
+    result.related_sources.sort(key=article_sort_key)
     return result
