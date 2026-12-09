@@ -16,6 +16,7 @@ from actpath.checklist import build_compliance_checklist
 from actpath.extraction import extract_with_optional_llm, openai_key_available
 from actpath.explorer import graph_schema, run_read_only_query
 from actpath.intake import suggest_analysis_facts
+from actpath.law_updates import rehearse_digital_omnibus
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from actpath.presentation import key_application_date, verdict_for_result
@@ -391,7 +392,7 @@ with st.sidebar:
     st.markdown("[Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng)")
     st.markdown("[Digital Omnibus on AI — Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)")
 
-audit_tab, explore_tab, saved_tab = st.tabs(["Screen AI system", "Explore the graph", "Saved audits"])
+audit_tab, explore_tab, saved_tab, law_updates_tab = st.tabs(["Screen AI system", "Explore the graph", "Saved audits", "Law updates"])
 with audit_tab:
     st.header("Describe your AI system")
     st.session_state.setdefault("form_system_name", "")
@@ -782,3 +783,29 @@ with saved_tab:
             current_result = comparison["result"]
             show_evidence(current_result.obligations + current_result.transparency_obligations, "Current graph obligations")
             show_graph_paths(current_result.paths, "Current graph paths")
+
+with law_updates_tab:
+    st.header("Law updates")
+    st.write("Rehearse Regulation (EU) 2026/1744 on a disposable copy of the pre-amendment legal graph.")
+    st.caption("The live legal graph and saved audit files are read-only during this rehearsal.")
+    if st.button("Rehearse Digital Omnibus migration", type="primary"):
+        with st.spinner("Building a copy and checking the declared migration…"):
+            st.session_state["law_update_report"] = rehearse_digital_omnibus()
+    report = st.session_state.get("law_update_report")
+    if report:
+        st.markdown(f"**{report['title']}** — {report['source']}")
+        st.write("Migration result:", "Passed — no undeclared losses" if report["passed"] else "Review required")
+        st.json({
+            "before fingerprint": report["before_fingerprint"],
+            "after fingerprint": report["after_fingerprint"],
+            "changed node IDs": report["actual_changed_nodes"],
+            "added node IDs": report["actual_added_nodes"],
+            "added relationships": report["actual_added_relationships"],
+            "unexpected losses": report["unexpected_losses"],
+            "declared-change mismatches": report["mismatches"],
+        })
+        st.subheader("Saved audits affected")
+        if report["affected_audits"]:
+            st.dataframe(report["affected_audits"], hide_index=True, width="stretch")
+        else:
+            st.info("No saved audits refer to the changed application-date nodes.")

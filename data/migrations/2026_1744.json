@@ -1,0 +1,83 @@
+{
+  "id": "digital_omnibus_2026_1744",
+  "title": "Digital Omnibus application-date amendment",
+  "source": "Regulation (EU) 2026/1744, Article 1(40)(b), amending Article 113(3)(c) of Regulation (EU) 2024/1689",
+  "baseline": {
+    "date_annex_iii": "date_annex_iii_original",
+    "date_annex_i": "date_annex_i_original"
+  },
+  "operations": [
+    {
+      "op": "set_properties",
+      "node_id": "date_annex_iii",
+      "properties": {
+        "title": "Application of Annex III high-risk obligations",
+        "summary": "Application of Annex III high-risk obligations.",
+        "source": "Regulation (EU) 2026/1744, Article 1(40)(b), amending Article 113(3)(c)(i) of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+        "article": "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
+        "effective_date": "2027-12-02",
+        "date": "2027-12-02",
+        "recorded_from": "2026-07-24",
+        "valid_from": "2026-07-27",
+        "schedule": "annex_iii"
+      }
+    },
+    {
+      "op": "set_properties",
+      "node_id": "date_annex_i",
+      "properties": {
+        "title": "Application of Annex I product high-risk rules",
+        "summary": "Application of Annex I product high-risk rules.",
+        "source": "Regulation (EU) 2026/1744, Article 1(40)(b), amending Article 113(3)(c)(ii) of Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+        "article": "Article 113, third paragraph, point (c)(ii), as amended by Regulation (EU) 2026/1744",
+        "effective_date": "2028-08-02",
+        "date": "2028-08-02",
+        "recorded_from": "2026-07-24",
+        "valid_from": "2026-07-27",
+        "schedule": "annex_i"
+      }
+    },
+    {
+      "op": "create_node",
+      "label": "LegalVersion",
+      "properties": {
+        "id": "law_version_omnibus_2026",
+        "kind": "LegalVersion",
+        "title": "AI Act as amended by the Digital Omnibus",
+        "source": "Regulation (EU) 2026/1744, published 24 July 2026 and in force from 27 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+        "article": "Regulation (EU) 2026/1744",
+        "recorded_from": "2026-07-24",
+        "valid_from": "2026-07-27"
+      }
+    },
+    {
+      "op": "create_relationship",
+      "type": "GOVERNS_APPLICATION",
+      "from": "law_version_omnibus_2026",
+      "to": "date_annex_iii"
+    },
+    {
+      "op": "create_relationship",
+      "type": "GOVERNS_APPLICATION",
+      "from": "law_version_omnibus_2026",
+      "to": "date_annex_i"
+    },
+    {
+      "op": "create_relationship",
+      "type": "SUPERSEDED_BY",
+      "from": "law_version_ai_act_2024",
+      "to": "law_version_omnibus_2026"
+    }
+  ],
+  "expected": {
+    "updated_nodes": ["date_annex_i", "date_annex_iii"],
+    "added_nodes": ["law_version_omnibus_2026"],
+    "removed_nodes": [],
+    "added_relationships": [
+      ["law_version_omnibus_2026", "GOVERNS_APPLICATION", "date_annex_i"],
+      ["law_version_omnibus_2026", "GOVERNS_APPLICATION", "date_annex_iii"],
+      ["law_version_ai_act_2024", "SUPERSEDED_BY", "law_version_omnibus_2026"]
+    ],
+    "removed_relationships": []
+  }
+}
