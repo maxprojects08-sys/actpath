@@ -18,7 +18,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–11 are complete. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured and pushed as `maxprojects08-sys`, and the Python 3.11 Actions workflow passes. Prompt 6 work is in progress; video and screenshots are deferred until Friday.
+Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Prompt 8 work is in progress. Video, cover, and screenshot generation are excluded from this work and remain deferred.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -109,6 +109,13 @@ Phases 0–11 are complete. The project lives in `C:\Users\Usuario\Downloads\Act
 | Prompt 6 / C2 Ruff in CI | Complete | `ruff check`: All checks passed; `.venv311\Scripts\python.exe -m pytest -q`: 83 passed (`2b95f15`) | Added `pyproject.toml` (`E4`, `E7`, `E9`, `F`), fixed 6 lint findings across `actpath/`, `scripts/`, `tests/`, and `app.py`, and added `ruff check` to `.github/workflows/tests.yml`. |
 | Prompt 6 / D1 checklist status & deadlines | Complete | `ruff check`: All checks passed; `.venv311\Scripts\python.exe -m pytest -q`: 83 passed (`9cd03ca`) | Added verdict/screening status, evaluation dates, key deadline, and per-obligation applicability status and deadline countdowns to `actpath/checklist.py` and `tests/test_checklist.py`. |
 | Prompt 6 / clean README install | Complete | Clean Python 3.11.9 clone in `work/clean-install-final`: `scripts/build_graph.py` built 152 nodes / 475 relationships; `pytest -q`: 83 passed in 97.03s | Verified clean installation from scratch following `README.md`. |
+| Prompt 8 / E1 demo workspace | Complete | Commit `ba6be19` | Added a reproducible local demo workspace with five saved audits and a five-system AI portfolio. |
+| Prompt 8 / E2 portfolio graph and blast radius | Complete | Commit `1b6200f` | Added shared components and dependency edges so legal/model changes can affect direct and downstream portfolio systems. |
+| Prompt 8 / E3 query provenance | Complete | Commit `7ce44ae` | Displays query count, timings, and query provenance under the screening verdict. |
+| Prompt 8 / C1 modular UI | Complete | Commit `283f853` | Split the Streamlit tabs into `actpath/ui` modules while preserving behavior. |
+| Prompt 8 / C3 clear UI errors | Complete | Commit `b43607e` | Added helpful error messages for invalid input, stale/corrupt graphs, and bounded slow queries without displaying Python tracebacks. |
+| Prompt 8 / D2 legal limitations | Complete | Commit `bddbed4` | Added Article 49(3) public-deployer registration and corrected README limitations; the Annex I catalogue is still a user-confirmed eligibility screen, not an exhaustive product inventory. |
+| Prompt 8 / B1 Ask ActPath | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 90 passed; `ruff check` and `mypy --ignore-missing-imports actpath` clean; commit `13a8149` | Added offline-first tool routing, read-only legal lookup for article/point/date questions, saved Relate session trajectory, and AppTest coverage for the Ask ActPath tab. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -120,8 +127,8 @@ Phases 0–11 are complete. The project lives in `C:\Users\Usuario\Downloads\Act
 - [x] C2 Ruff lint check in GitHub Actions CI.
 - [x] D1 status and deadline in exported compliance checklist.
 - [x] Clean install from README and complete tests (`83 passed` in Python 3.11.9).
-- [ ] C1 / C3 code quality follow-ups (remaining style/typing/refactoring polish if desired beyond `E4/E7/E9/F`).
-- [ ] B1 optional agentic workflow / helper beyond current intake + MCP.
+- [x] C1 modular UI and C3 clear UI errors (Prompt 8, commits `283f853`, `b43607e`).
+- [x] B1 Ask ActPath with Relate session memory (Prompt 8, commit `13a8149`).
 - [ ] A7 MCP skill install / live demo walkthrough.
 - [ ] D2 expanded legal limitations documentation / expert review notes.
 - [ ] A8 browser-only version (optional and last).
@@ -129,6 +136,6 @@ Phases 0–11 are complete. The project lives in `C:\Users\Usuario\Downloads\Act
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.
-- Article 49(3) public-deployer registration and the Annex I Section A/Section B product-by-product inventory are not yet modeled; the current Annex I input is a user-confirmed eligibility screen, not an exhaustive product catalogue.
+- The Annex I input is a user-confirmed eligibility screen, not an exhaustive product-by-product catalogue for Sections A and B.
 - Claude Code final review is planned for the submission workflow and has not run in this workspace.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.
