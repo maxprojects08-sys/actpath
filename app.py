@@ -213,6 +213,12 @@ def show_evidence(items: list[dict], title: str) -> None:
             if item.get("applies_from") or item.get("effective_date"):
                 date_label = item.get("date_label") or ("Applies from" if item.get("applies_from") else "Application date")
                 st.caption(f"{date_label}: {item.get('applies_from') or item.get('effective_date')}")
+            if item.get("superseded"):
+                replacement = item.get("current_title") or item.get("current_id") or "a newer provision"
+                if item.get("current_title") and item.get("current_id"):
+                    st.caption(f"Status: superseded by {replacement} ({item['current_id']}).")
+                else:
+                    st.caption(f"Status: superseded by {replacement}.")
             if item.get("applicability_status"):
                 st.caption(f"Status on {st.session_state.get('legal_as_of_date', date.today()).isoformat()}: {item['applicability_status']}")
             if item.get("transition_date"):

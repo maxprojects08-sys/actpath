@@ -251,6 +251,16 @@ def test_vector_retrieval_returns_cited_sources(legal_database):
     assert results
     assert any("Article 14" in result["article"] for result in results)
     assert all(result["source"].startswith(("Regulation (EU) 2024/1689", "Regulation (EU) 2026/1744")) for result in results)
+    assert all("superseded" in result and "current_id" in result and "current_title" in result for result in results)
+
+
+def test_hybrid_retrieval_follows_superseded_by_to_current_omnibus_date(legal_database):
+    results = retrieve_legal_nodes("Original Article 113 date for Annex III high-risk obligations 2 August 2026", legal_database, limit=5)
+    original = next(item for item in results if item["id"] == "date_annex_iii_original")
+    assert original["superseded"] is True
+    assert original["current_id"] == "date_annex_iii"
+    assert original["current_title"] == "Application of Annex III high-risk obligations"
+    assert original["rrf_score"] > 0
 
 
 def test_vector_search_suggests_three_point_level_matches_and_filters_irrelevant_text(legal_database):

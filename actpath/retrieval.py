@@ -45,63 +45,74 @@ def hashed_embedding(text: str) -> list[float]:
     return vector
 
 
+HYBRID_RETRIEVAL_QUERY = """
+CALL {
+  MATCH (node:LegalNode)
+  SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score
+  WITH node, score ORDER BY score DESC, node.id
+  WITH collect({node: node, score: score}) AS items
+  UNWIND CASE WHEN size(items) = 0 THEN [] ELSE range(0, size(items) - 1) END AS idx
+  RETURN items[idx].node AS node, idx AS vector_rank, items[idx].score AS vector_score,
+         null AS fulltext_rank, null AS fulltext_score
+  UNION ALL
+  MATCH (node:LegalNode)
+  SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $candidate_limit) SCORE AS score
+  WITH node, score ORDER BY score DESC, node.id
+  WITH collect({node: node, score: score}) AS items
+  UNWIND CASE WHEN size(items) = 0 THEN [] ELSE range(0, size(items) - 1) END AS idx
+  RETURN items[idx].node AS node, null AS vector_rank, null AS vector_score,
+         idx AS fulltext_rank, items[idx].score AS fulltext_score
+}
+WITH node,
+     min(vector_rank) AS vector_rank,
+     max(vector_score) AS vector_score,
+     min(fulltext_rank) AS fulltext_rank,
+     max(fulltext_score) AS fulltext_score
+WITH node, vector_rank, vector_score, fulltext_rank, fulltext_score,
+     (CASE WHEN vector_rank IS NOT NULL THEN 1.0 / (61 + vector_rank) ELSE 0.0 END) +
+     (CASE WHEN fulltext_rank IS NOT NULL THEN 1.0 / (61 + fulltext_rank) ELSE 0.0 END) AS rrf_score
+OPTIONAL MATCH (node)-[:SUPERSEDED_BY*1..3]->(current)
+WHERE NOT (current)-[:SUPERSEDED_BY]->()
+WITH node, vector_rank, vector_score, fulltext_rank, fulltext_score, rrf_score,
+     head(collect(current)) AS current
+RETURN node.id AS id, node.kind AS label, node.title AS title,
+       node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article,
+       node.effective_date AS effective_date, node.date_label AS date_label,
+       vector_rank, vector_score, fulltext_rank, fulltext_score, rrf_score,
+       current.id AS current_id, current.title AS current_title,
+       (current IS NOT NULL) AS superseded
+ORDER BY rrf_score DESC, id
+""".strip()
+
+
 def retrieve_legal_nodes(query: str, database: Path = DEFAULT_DATABASE, limit: int = 5) -> list[dict[str, Any]]:
-    """Search legal nodes using Relate vector similarity and its full-text index."""
+    """Search legal nodes in one hybrid Cypher query with RRF fusion and supersession lookup."""
+    query_tokens = TOKEN_PATTERN.findall(query.casefold())
+    fulltext_query = " ".join(query_tokens)
+    if not fulltext_query:
+        return []
     vector = hashed_embedding(query)
-    fulltext_query = " ".join(TOKEN_PATTERN.findall(query.casefold()))
     # Retrieve a broad candidate set before fusion so focused legal duties are not
     # displaced by generic umbrella categories that happen to share a few tokens.
     candidate_limit = max(limit * 5, 25)
     with relate.connect(str(database), read_only=True) as connection:
         rows = connection.execute(
-            "MATCH (node:LegalNode) "
-            "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $limit) SCORE AS score "
-            "RETURN node.id AS id, node.kind AS label, node.title AS title, "
-            "node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article, "
-            "node.effective_date AS effective_date, node.date_label AS date_label, score "
-            "ORDER BY score DESC, id",
-            {"embedding": vector, "limit": candidate_limit},
+            HYBRID_RETRIEVAL_QUERY,
+            {"embedding": vector, "query": fulltext_query, "candidate_limit": candidate_limit},
         ).fetchall()
-        vector_results = [dict(row) for row in rows]
-
-        fulltext_rows = connection.execute(
-            "MATCH (node:LegalNode) "
-            "SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $limit) SCORE AS score "
-            "RETURN node.id AS id, node.kind AS label, node.title AS title, "
-            "node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article, "
-            "node.effective_date AS effective_date, node.date_label AS date_label, score ORDER BY score DESC, id",
-            {"query": fulltext_query, "limit": candidate_limit},
-        ).fetchall()
-    fused: dict[str, dict[str, Any]] = {}
-    for rank, record in enumerate(vector_results):
+    focused_phrases = [" ".join(pair) for pair in zip(query_tokens, query_tokens[1:]) if len(pair[0]) > 2 and len(pair[1]) > 2]
+    unique_query_tokens = {token for token in query_tokens if len(token) > 3}
+    relevant: list[dict[str, Any]] = []
+    for record in rows:
         item = dict(record)
-        item["vector_rank"] = rank
-        item["vector_score"] = item.pop("score")
-        item["fulltext_rank"] = None
-        item["fulltext_score"] = None
-        fused[item["id"]] = item
-    for rank, record in enumerate(fulltext_rows):
-        item = fused.setdefault(record["id"], dict(record))
-        item.setdefault("vector_rank", None)
-        item.setdefault("vector_score", None)
-        item["fulltext_rank"] = rank
-        item["fulltext_score"] = record["score"]
-        item.pop("score", None)
-    for item in fused.values():
-        vector_rank = item["vector_rank"]
-        fulltext_rank = item["fulltext_rank"]
-        reciprocal_rank_score = (1 / (61 + vector_rank) if vector_rank is not None else 0) + (
-            1 / (61 + fulltext_rank) if fulltext_rank is not None else 0
-        )
-        searchable = " ".join(str(item.get(key, "")) for key in ("title", "summary", "article", "search_text")).casefold()
-        query_tokens = TOKEN_PATTERN.findall(query.casefold())
-        focused_phrases = [" ".join(pair) for pair in zip(query_tokens, query_tokens[1:]) if len(pair[0]) > 2 and len(pair[1]) > 2]
+        item["superseded"] = bool(item.get("superseded"))
+        searchable = " ".join(str(item.get(key, "") or "") for key in ("title", "summary", "article", "search_text")).casefold()
         phrase_match = any(phrase in searchable for phrase in focused_phrases)
-        item["retrieval_score"] = reciprocal_rank_score + (0.03 if phrase_match else 0.0)
-        item["lexical_overlap_count"] = sum(1 for token in set(query_tokens) if len(token) > 3 and token in searchable)
+        item["retrieval_score"] = float(item["rrf_score"]) + (0.03 if phrase_match else 0.0)
+        item["lexical_overlap_count"] = sum(1 for token in unique_query_tokens if token in searchable)
         item["lexical_match"] = item["lexical_overlap_count"] >= 2 or phrase_match
-    relevant = [item for item in fused.values()
-                if item["retrieval_score"] >= MIN_RELATED_TEXT_SCORE and item["lexical_match"]]
+        if item["retrieval_score"] >= MIN_RELATED_TEXT_SCORE and item["lexical_match"]:
+            relevant.append(item)
     return sorted(relevant, key=lambda item: (-item["retrieval_score"], item["id"]))[:limit]
 
 
