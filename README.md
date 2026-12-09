@@ -140,6 +140,21 @@ python -m streamlit run app.py
 
 Open the local URL printed by Streamlit, usually `http://localhost:8501`. Dependencies, including Streamlit 1.68.0 and `relate-db` 1.5.0, are pinned in `requirements.txt`.
 
+## Reproduce the clean CI checks
+
+From a fresh Python 3.11 environment, the GitHub Actions job installs the same project dependencies, builds the legal graph from `data/ai_act.json`, runs the test suite, evaluation, and all-tab Streamlit AppTest. To repeat the checks locally from the repository root:
+
+```powershell
+python -m pip install -r requirements.txt ruff==0.17.6 mypy==2.4.1
+python -m pip check
+python scripts/build_graph.py
+python -m ruff check actpath scripts tests app.py
+python -m mypy --ignore-missing-imports actpath
+python -m pytest -q
+python -m scripts.run_eval
+python -m pytest -q tests/test_judge_smoke.py
+```
+
 ## Deploy to Streamlit Community Cloud
 
 The repository is public on GitHub, but the Community Cloud app has not been deployed. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
