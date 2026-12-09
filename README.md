@@ -6,25 +6,13 @@
 
 ActPath is a local-first screening demo built with Python, Streamlit, and Relate. It returns an inspectable evidence graph and the Cypher that produced each conclusion. This is a curated legal-information prototype, not legal advice or a conformity assessment.
 
-## Try it in 60 seconds
+## Try it in under 30 seconds of reading
 
-Requires Python 3.11. The Relate store `data/ai_act.rl` is committed, so no build step is needed. After the commands below, open the [local ActPath demo](http://localhost:8501) and load **Recruitment screening**.
+1. Install Python 3.11 or newer (tested on 3.11.9; Python 3.13 is supported by the pinned packages, including Relate's stable-ABI wheel).
+2. From the project folder run `./run.sh` on macOS/Linux, or `powershell -ExecutionPolicy Bypass -File .\run.ps1` on Windows. The script creates `.venv`, installs the pinned dependencies when needed, and starts the app.
+3. Open [localhost:8501](http://localhost:8501), choose **Recruitment screening**, and follow the evidence graph.
 
-**macOS / Linux**
-
-```bash
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m streamlit run app.py
-```
-
-**Windows (PowerShell)**
-
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+The legal Relate file `data/ai_act.rl` is included, so the first run does not rebuild the graph. The optional OpenAI extraction is not needed to use the app.
 
 ## Relate at a glance
 
@@ -149,7 +137,19 @@ For eligible deployers that are public authorities (and the other public bodies 
 
 ## Run locally
 
-Use the tested Python 3.11 environment. The committed `data/ai_act.rl` is used as-is; the standalone build command only regenerates it from `data/ai_act.json`.
+Use the one-command launcher for your operating system:
+
+```bash
+./run.sh
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+Both launchers require Python 3.11 or newer, create a local `.venv`, install the pinned dependencies when missing, and start Streamlit. The committed `data/ai_act.rl` is used as-is; the standalone build command only regenerates it from `data/ai_act.json`.
+
+For manual setup, use Python 3.11:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -168,6 +168,7 @@ From a fresh Python 3.11 environment, the GitHub Actions job installs the same p
 ```powershell
 python -m pip install -r requirements.txt ruff==0.17.6 mypy==2.4.1
 python -m pip check
+python -m scripts.check_cloud_readiness
 python scripts/build_graph.py
 python -m ruff check actpath scripts tests app.py
 python -m mypy --ignore-missing-imports actpath
@@ -178,11 +179,11 @@ python -m pytest -q tests/test_judge_smoke.py
 
 ## Deploy to Streamlit Community Cloud
 
-The repository is public on GitHub, but the Community Cloud app has not been deployed. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
+The repository is public on GitHub, but the Community Cloud app has not been deployed. The `python -m scripts.check_cloud_readiness` check verifies pinned dependencies, the Windows-only package marker, the committed Relate file, and Linux CI configuration; it does not deploy or test a live Cloud instance. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
 
 1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) and authorize access to [`maxprojects08-sys/actpath`](https://github.com/maxprojects08-sys/actpath).
 2. In your Community Cloud workspace choose **Create app**, then select the repository, `main` branch, and `app.py` entry point.
-3. Open **Advanced settings** and choose **Python 3.11**, the version line used for local testing. Python is selected at deployment; changing it later requires deleting and redeploying the app.
+3. Open **Advanced settings** and choose **Python 3.11** (tested) or **Python 3.13**. Python is selected at deployment; changing it later requires deleting and redeploying the app.
 4. Choose **Deploy**. ActPath opens the committed `data/ai_act.rl`; it rebuilds the file from `data/ai_act.json` only if the source fingerprint differs.
 5. To enable the optional LLM, add `OPENAI_API_KEY` in the app's Community Cloud **Secrets** settings. Never commit the key. The app also works without this secret.
 
@@ -192,7 +193,7 @@ References: [Community Cloud dependencies and Python versions](https://docs.stre
 
 ## Describe and analyze
 
-The first screen starts with **System name**, **Describe your AI system**, **Role**, optional Annex III points, and **Analyze**. The app extracts local facts and suggests up to three nearby Annex III points; it only auto-selects an exact keyword match or a similarity score of at least 0.72. Review and edit the **What I understood** labels, then use **Adjust all facts** to open the Transparency, GPAI, Deployer context, Annex I product, Article 5 red flags, and Article 6(3) exception sections. If the role or a decisive human-decision fact is unclear, the app asks at most two short questions. The optional OpenAI path requires a configured key and explicit consent; it does not store or display the key.
+The **Screen AI system** tab guides a reviewer through four steps: describe the AI use, confirm the provider/deployer role, review point-level Annex III suggestions and relevant context questions, then analyze. The result starts with a color-coded risk verdict, plain-language duties, the key application date, and one evidence graph. **What if? Change facts and compare** shows paths for an alternative scenario; **For experts** contains query provenance, full paths and Cypher, legal dates, and assumptions. The sidebar can open any of the nine prepared results directly or seed the judge demo workspace.
 
 ## Optional OpenAI extraction
 
