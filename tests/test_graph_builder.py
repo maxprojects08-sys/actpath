@@ -155,3 +155,13 @@ def test_validation_rejects_dangling_edges(tmp_path):
     invalid_file.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match="unknown node"):
         load_graph_data(invalid_file)
+
+
+def test_uniqueness_constraints_reject_duplicate_legal_ids(tmp_path):
+    database = tmp_path / "unique.rl"
+    create_database(DATA_FILE, database)
+    with relate.connect(str(database)) as connection:
+        with pytest.raises(relate.IntegrityError, match="ConstraintValidationFailed"):
+            connection.execute("CREATE (:Article:LegalNode {id: 'article_4', title: 'Duplicate'})")
+        with pytest.raises(relate.IntegrityError, match="ConstraintValidationFailed"):
+            connection.execute("CREATE (:ApplicationDate:LegalNode {id: 'date_annex_iii', title: 'Duplicate'})")

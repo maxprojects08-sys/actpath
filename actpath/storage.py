@@ -59,45 +59,56 @@ def save_audit(profile: AuditProfile, result: AuditResult, directory: Path = DEF
     audit_id = str(uuid4())
     destination = directory / f"{audit_id}.rl"
     snapshot = _snapshot(result)
-    with relate.connect(str(destination)) as connection:
-        connection.execute(
-            "CREATE (audit:Audit {id: $id, created_at: $created_at, system_name: $system_name, "
-            "profile_json: $profile_json, snapshot_json: $snapshot_json, status: $status, legal_notice: $legal_notice})",
-            {
-                "id": audit_id,
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "system_name": result.system_name,
-                "profile_json": json.dumps(asdict(profile), sort_keys=True),
-                "snapshot_json": json.dumps(snapshot, ensure_ascii=False, sort_keys=True),
-                "status": result.screening_status,
-                "legal_notice": result.legal_notice,
-            },
-        )
-        for index, path in enumerate(result.paths):
-            connection.execute(
-                "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:HAS_PATH]->(:AuditPath {index: $index, "
-                "conclusion: $conclusion, query: $query, nodes_json: $nodes, relationships_json: $relationships})",
-                {
-                    "id": audit_id, "index": index, "conclusion": path.get("conclusion", ""),
-                    "query": path.get("query", ""),
-                    "nodes": json.dumps(path.get("nodes", []), ensure_ascii=False, sort_keys=True),
-                    "relationships": json.dumps(path.get("relationships", []), ensure_ascii=False, sort_keys=True),
-                },
-            )
-        for ref in snapshot["references"]:
-            connection.execute(
-                "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:REFERENCES]->(:LegalReference {id: $legal_id, "
-                "kind: $kind, title: $title, source: $source, article: $article})",
-                {
-                    "id": audit_id, "legal_id": ref["id"], "kind": ref["type"],
-                    "title": ref["title"], "source": ref["source"], "article": ref["article"],
-                },
-            )
-        for finding in result.findings:
-            connection.execute(
-                "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:HAS_FINDING]->(:AuditFinding {text: $text})",
-                {"id": audit_id, "text": finding},
-            )
+    try:
+        with relate.connect(str(destination)) as connection:
+            connection.autocommit = False
+            try:
+                connection.execute(
+                    "CREATE (audit:Audit {id: $id, created_at: $created_at, system_name: $system_name, "
+                    "profile_json: $profile_json, snapshot_json: $snapshot_json, status: $status, legal_notice: $legal_notice})",
+                    {
+                        "id": audit_id,
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                        "system_name": result.system_name,
+                        "profile_json": json.dumps(asdict(profile), sort_keys=True),
+                        "snapshot_json": json.dumps(snapshot, ensure_ascii=False, sort_keys=True),
+                        "status": result.screening_status,
+                        "legal_notice": result.legal_notice,
+                    },
+                )
+                for index, path in enumerate(result.paths):
+                    connection.execute(
+                        "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:HAS_PATH]->(:AuditPath {index: $index, "
+                        "conclusion: $conclusion, query: $query, nodes_json: $nodes, relationships_json: $relationships})",
+                        {
+                            "id": audit_id, "index": index, "conclusion": path.get("conclusion", ""),
+                            "query": path.get("query", ""),
+                            "nodes": json.dumps(path.get("nodes", []), ensure_ascii=False, sort_keys=True),
+                            "relationships": json.dumps(path.get("relationships", []), ensure_ascii=False, sort_keys=True),
+                        },
+                    )
+                for ref in snapshot["references"]:
+                    connection.execute(
+                        "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:REFERENCES]->(:LegalReference {id: $legal_id, "
+                        "kind: $kind, title: $title, source: $source, article: $article})",
+                        {
+                            "id": audit_id, "legal_id": ref["id"], "kind": ref["type"],
+                            "title": ref["title"], "source": ref["source"], "article": ref["article"],
+                        },
+                    )
+                for finding in result.findings:
+                    connection.execute(
+                        "MATCH (audit:Audit {id: $id}) CREATE (audit)-[:HAS_FINDING]->(:AuditFinding {text: $text})",
+                        {"id": audit_id, "text": finding},
+                    )
+                connection.commit()
+            except Exception:
+                connection.rollback()
+                raise
+    except Exception:
+        for artifact in destination.parent.glob(f"{destination.name}*"):
+            artifact.unlink(missing_ok=True)
+        raise
     return destination
 
 

@@ -505,3 +505,27 @@ def test_saved_audits_use_separate_database_files(legal_database, tmp_path):
     create_database(changed_source, changed_database)
     changed = reevaluate_saved_audit(first, changed_database)
     assert "article_4" in {item["id"] for item in changed["changed_legal_references"]}
+
+
+def test_save_audit_rolls_back_and_leaves_no_partial_file_on_error(legal_database, tmp_path, monkeypatch):
+    import json
+    import actpath.storage as storage_module
+
+    profile = AuditProfile("System Fail", "A public chatbot", "Support", direct_human_interaction=True)
+    result = run_audit(profile, legal_database)
+    audit_dir = tmp_path / "audits"
+
+    real_dumps = json.dumps
+    calls = 0
+
+    def failing_dumps(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls >= 4:
+            raise RuntimeError("Simulated failure mid-transaction")
+        return real_dumps(*args, **kwargs)
+
+    monkeypatch.setattr(storage_module.json, "dumps", failing_dumps)
+    with pytest.raises(RuntimeError, match="Simulated failure mid-transaction"):
+        save_audit(profile, result, audit_dir)
+    assert list(audit_dir.glob("*")) == []

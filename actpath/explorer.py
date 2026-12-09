@@ -13,6 +13,11 @@ from actpath.graph_audit import _native_path, _node
 from scripts.build_graph import DEFAULT_DATABASE
 
 MAX_QUERY_ROWS = 200
+EXPLAIN_CONCLUSION_QUERY = """
+MATCH p=(pt:AnnexIIIPoint {point_code: $code})-[*1..5]->(d:ApplicationDate)
+RETURN p, pt.point_code AS point_code, d.effective_date AS effective_date, d.title AS date_title
+LIMIT 25
+""".strip()
 _FORBIDDEN = re.compile(r"\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|ALTER|TRUNCATE|LOAD|CALL|FOREACH)\b", re.I)
 _START_READ = re.compile(r"^\s*(MATCH|OPTIONAL\s+MATCH|UNWIND|WITH|RETURN)\b", re.I)
 
@@ -71,14 +76,18 @@ def _table_value(value: Any) -> Any:
     return value
 
 
-def run_read_only_query(query: str, database: Path = DEFAULT_DATABASE) -> dict[str, Any]:
+def run_read_only_query(
+    query: str,
+    database: Path = DEFAULT_DATABASE,
+    params: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Run one bounded Cypher read on the canonical graph in Relate read-only mode."""
     safe_query = prepare_read_only_query(query)
     rows: list[dict[str, Any]] = []
     paths: list[dict[str, Any]] = []
     with relate.connect(str(database.resolve()), read_only=True) as connection:
         connection.statement_timeout = 5
-        cursor = connection.execute(safe_query)
+        cursor = connection.execute(safe_query, params or {})
         columns = list(cursor.keys())
         for record in cursor.fetch(MAX_QUERY_ROWS):
             row = {key: _value(record[key], query, paths) for key in columns}
@@ -88,6 +97,11 @@ def run_read_only_query(query: str, database: Path = DEFAULT_DATABASE) -> dict[s
         unique_paths[tuple(node["id"] for node in path["nodes"])] = path
     return {"query": safe_query, "columns": columns, "rows": rows, "paths": list(unique_paths.values()),
             "truncated": len(rows) >= MAX_QUERY_ROWS}
+
+
+def explain_conclusion(point_code: str, database: Path = DEFAULT_DATABASE) -> dict[str, Any]:
+    """Traverse variable-length paths from an Annex III point to its application dates."""
+    return run_read_only_query(EXPLAIN_CONCLUSION_QUERY, database, params={"code": point_code})
 
 
 def graph_schema(database: Path = DEFAULT_DATABASE) -> dict[str, list[dict[str, Any]]]:

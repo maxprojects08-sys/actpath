@@ -14,7 +14,7 @@ from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.checklist import build_compliance_checklist
 from actpath.extraction import extract_with_optional_llm, openai_key_available
-from actpath.explorer import graph_schema, run_read_only_query
+from actpath.explorer import explain_conclusion, graph_schema, run_read_only_query
 from actpath.intake import suggest_analysis_facts
 from actpath.law_updates import rehearse_digital_omnibus
 from actpath.storage import list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
@@ -162,6 +162,9 @@ LIMIT 10""",
     "Provider requirements via Article 16": """MATCH p=(point:AnnexIIIPoint {point_code: '4(a)'})-[:PART_OF]->(:AnnexIIIArea)-[:CLASSIFIED_AS]->(:RiskCategory)-[:REQUIRES]->(duty:Obligation)-[:ENSURED_BY]->(:Obligation)-[:DEFINED_IN]->(article:Article {id: 'article_16'})
 RETURN p, duty.title AS provider_requirement, article.title AS responsibility_article
 LIMIT 50""",
+    "Explain this conclusion": """MATCH p=(pt:AnnexIIIPoint {point_code: '4(a)'})-[*1..5]->(d:ApplicationDate)
+RETURN p, pt.point_code AS point_code, d.effective_date AS effective_date, d.title AS date_title
+LIMIT 25""",
 }
 
 
@@ -751,6 +754,16 @@ with explore_tab:
         st.write(explored.risk_categories)
         show_evidence(explored.obligations + explored.transparency_obligations, "Obligations returned by Relate")
         show_graph_paths(explored.paths, "Query result paths")
+
+    st.subheader("Explain this conclusion (Annex III point to dates)")
+    explain_code = st.selectbox("Annex III point", options=list(ANNEX_III_POINTS), format_func=lambda value: ANNEX_III_POINTS[value], key="explorer_explain_point")
+    if st.button("Explain this conclusion"):
+        ensure_legal_database()
+        st.session_state["explorer_explain_result"] = explain_conclusion(explain_code, DEFAULT_DATABASE)
+    if "explorer_explain_result" in st.session_state:
+        explain_result = st.session_state["explorer_explain_result"]
+        st.dataframe(explain_result["rows"], hide_index=True, width="stretch")
+        show_graph_paths(explain_result["paths"], "Point-to-date paths")
 
 with saved_tab:
     st.header("Saved audits")

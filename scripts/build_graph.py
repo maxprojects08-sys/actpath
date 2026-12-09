@@ -75,6 +75,11 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
         destination.unlink()
 
     with relate.connect(str(destination)) as connection:
+        labels = sorted({node["label"] for node in data["nodes"]})
+        for label in ["LegalNode", *labels]:
+            connection.execute(
+                f"CREATE CONSTRAINT IF NOT EXISTS FOR (n:{label}) REQUIRE n.id IS UNIQUE"
+            )
         for node in data["nodes"]:
             properties = {key: value for key, value in node.items() if key != "label"}
             properties["kind"] = node["label"]

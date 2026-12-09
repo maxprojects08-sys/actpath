@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from actpath.explorer import graph_schema, prepare_read_only_query, run_read_only_query
+from actpath.explorer import explain_conclusion, graph_schema, prepare_read_only_query, run_read_only_query
 from scripts.build_graph import create_database
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
@@ -57,3 +57,12 @@ def test_explorer_shows_node_and_relationship_type_counts(legal_database):
     relation_counts = {item["relationship_type"]: item["relationship_count"] for item in schema["relationships"]}
     assert node_counts["AnnexIIIPoint"] == 25
     assert relation_counts["PART_OF"] == 25
+
+
+def test_explain_conclusion_traverses_variable_length_paths_to_dates(legal_database):
+    result = explain_conclusion("4(a)", legal_database)
+    assert result["rows"]
+    assert result["paths"]
+    assert all(path["nodes"][0]["id"] == "annex_iii_4a" for path in result["paths"])
+    assert all(path["nodes"][-1]["type"] == "ApplicationDate" for path in result["paths"])
+    assert {"2026-08-02", "2027-12-02"} <= {row["effective_date"] for row in result["rows"]}
