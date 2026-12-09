@@ -116,6 +116,8 @@ Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\
 | Prompt 8 / C3 clear UI errors | Complete | Commit `b43607e` | Added helpful error messages for invalid input, stale/corrupt graphs, and bounded slow queries without displaying Python tracebacks. |
 | Prompt 8 / D2 legal limitations | Complete | Commit `bddbed4` | Added Article 49(3) public-deployer registration and corrected README limitations; the Annex I catalogue is still a user-confirmed eligibility screen, not an exhaustive product inventory. |
 | Prompt 8 / B1 Ask ActPath | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 90 passed; `ruff check` and `mypy --ignore-missing-imports actpath` clean; commit `13a8149` | Added offline-first tool routing, read-only legal lookup for article/point/date questions, saved Relate session trajectory, and AppTest coverage for the Ask ActPath tab. |
+| Prompt 8 / judge smoke test | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 91 passed; clean-copy AppTest passed; commit `782d48a` | Builds a temporary copy without generated Relate files, opens all six tabs, verifies five seeded audits and portfolio systems, and confirms both direct and downstream Law updates impacts. |
+| Prompt 8 / documentation refresh | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 91 passed; Ruff, mypy, and `git diff --check` clean | Updated README, Devpost, and the under-three-minute walkthrough to describe the demo workspace, query counts/provenance, portfolio chains, Ask ActPath Relate memory, and Article 49(3). The script is an unrecorded ~2:45 spoken walkthrough. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -130,7 +132,7 @@ Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\
 - [x] C1 modular UI and C3 clear UI errors (Prompt 8, commits `283f853`, `b43607e`).
 - [x] B1 Ask ActPath with Relate session memory (Prompt 8, commit `13a8149`).
 - [ ] A7 MCP skill install / live demo walkthrough.
-- [ ] D2 expanded legal limitations documentation / expert review notes.
+- [x] D2 Article 49(3) public-deployer registration and honest legal limitations in README (Prompt 8, commit `bddbed4`); expert legal review remains a follow-up.
 - [ ] A8 browser-only version (optional and last).
 - [ ] Friday submission tasks: record final demo video, regenerate final screenshots/cover if needed, run Claude Code review, deploy to Community Cloud once repo/hosting details are finalized.
 

@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 def _ignore_generated_and_local_state(directory: str, names: list[str]) -> set[str]:
     excluded = {
         ".git", ".venv", ".venv311", "work", "audits", "__pycache__",
-        ".pytest_cache", ".mypy_cache", ".ruff_cache", ".streamlit/secrets.toml",
+        ".pytest_cache", ".mypy_cache", ".ruff_cache", ".env", "secrets.toml",
     }
     ignored = {name for name in names if name in excluded}
     ignored.update(name for name in names if name.endswith(".rl") or ".rl-" in name)

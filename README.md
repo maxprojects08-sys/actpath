@@ -98,6 +98,20 @@ The nine natural-language descriptions cover: recruitment screening (HIGH-RISK),
 
 These are illustrative scenarios. Review each fact and legal citation against the official text and the real deployment context.
 
+## Demo workspace and portfolio impact
+
+On a clean checkout, ActPath prepares a local demo workspace with five saved `.rl` audit files and five portfolio entries: CandidateMatch, CreditLens, VoteReach, HelpDesk AI, and InboxGuard. The **Load demo workspace** sidebar button can create or repair these examples. The portfolio records legal references, model dependencies, and `DEPENDS_ON` links.
+
+Use **Law updates** and **Rehearse Digital Omnibus migration** to apply the Annex III/Annex I date amendment to a disposable graph copy. The impact view reports direct matches and follows portfolio dependencies. In the seeded example, CandidateMatch, CreditLens, and VoteReach are direct Annex III date impacts; HelpDesk AI and InboxGuard are downstream impacts connected through CreditLens. The rehearsal shows the changed graph fingerprints and does not modify the live legal graph or saved audits.
+
+## Query provenance and Ask ActPath
+
+The screening result displays **“Answered by N Relate Cypher queries”**, where `N` is measured for that specific screening, and opens a per-query table with duration, rows, and touched legal references. Saved audits store this query provenance as `QueryRun` nodes.
+
+The **Ask ActPath** tab routes common questions offline to screening, legal-graph lookup, portfolio impact, or saved-audit search. For example, “What are the dates for Annex III point 4(a)?” routes to the read-only Explorer; a system description such as “We deploy an AI tool at work to rank job applicants” routes to `run_audit`. Each response appends a `ToolCall` and touched references to a session `.rl` file and renders the session trajectory in the tab. Optional OpenAI routing is disabled unless the user opts in and a key is configured.
+
+For eligible deployers that are public authorities (and the other public bodies and persons acting on their behalf named in the provision), the graph includes the Article 49(3) duty to register the deployer, select the Annex III system, and register its use in the EU database before use. Annex III point 2 is excluded from that duty. This is a screening path, not a connection to the EU database.
+
 ## Run locally
 
 Use the tested Python 3.11 environment. The app builds the legal graph on first startup; the standalone build command is optional.
@@ -114,9 +128,9 @@ Open the local URL printed by Streamlit, usually `http://localhost:8501`. Depend
 
 ## Deploy to Streamlit Community Cloud
 
-The repository is prepared for Community Cloud, but it has not been published or deployed. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
+The repository is public on GitHub, but the Community Cloud app has not been deployed. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
 
-1. Publish this project to a GitHub repository and grant Community Cloud access.
+1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) and authorize access to [`maxprojects08-sys/actpath`](https://github.com/maxprojects08-sys/actpath).
 2. In your Community Cloud workspace choose **Create app**, then select the repository, `main` branch, and `app.py` entry point.
 3. Open **Advanced settings** and choose **Python 3.11**, the version line used for local testing. Python is selected at deployment; changing it later requires deleting and redeploying the app.
 4. Choose **Deploy**. On first startup, ActPath creates `data/ai_act.rl` from the tracked `data/ai_act.json`; the generated graph is not committed.
