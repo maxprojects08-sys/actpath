@@ -195,6 +195,11 @@ def show_evidence(items: list[dict[str, Any]], title: str) -> None:
         st.subheader(title)
     for item in items:
         with st.expander(f"{item.get('title', 'Legal source')} · {item.get('article', '')}"):
+            if "evidence_certain" in item:
+                if item["evidence_certain"]:
+                    st.caption(f"Verified evidence: {item.get('evidence_id')} · article evidence: {item.get('article_evidence_id') or 'not verified'}")
+                else:
+                    st.warning("Uncertain: the cited legal path could not be reproduced from the current graph.")
             st.write(item.get("summary", ""))
             if item.get("applies_from") or item.get("effective_date"):
                 date_label = item.get("date_label") or ("Applies from" if item.get("applies_from") else "Application date")
@@ -265,6 +270,8 @@ def show_graph_paths(paths: list[dict[str, Any]], title: str = "Evidence paths")
             for path in group:
                 caption = path.get("conclusion", "Graph conclusion")
                 st.markdown(f"**{caption}**")
+                status = "Verified" if path.get("verified") else "UNCERTAIN — could not be reproduced"
+                st.caption(f"{status} · evidence {path.get('evidence_id') or 'unavailable'} · QueryRun {path.get('query_run_id') or 'unavailable'}")
                 st.graphviz_chart(graphviz_for_path(path), width="stretch")
                 with st.expander("Query"):
                     st.code(path.get("query", ""), language="cypher")

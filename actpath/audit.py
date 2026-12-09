@@ -6,6 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from actpath.audit_types import AuditProfile, AuditResult
+from actpath.evidence import bind_and_verify_evidence
 from actpath.graph_audit import graph_audit
 from actpath.presentation import article_sort_key
 from actpath.retrieval import DEFAULT_DATABASE, retrieve_legal_nodes, transition_sources
@@ -114,7 +115,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
     result.obligations.sort(key=article_sort_key)
     result.transparency_obligations.sort(key=article_sort_key)
     result.related_sources.sort(key=article_sort_key)
-    return result
+    return bind_and_verify_evidence(result, database)
 
 
 def _coerce_day(value: date | str | None) -> date | None:

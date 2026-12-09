@@ -86,5 +86,6 @@ class AuditResult:
     as_known_on: str | None = None
     application_versions: list[dict] = field(default_factory=list)
     query_runs: list[dict] = field(default_factory=list)
+    conclusions: list[dict] = field(default_factory=list)
     assumptions: list[str] = field(default_factory=list)
     legal_notice: str = "This tool provides legal information for screening purposes, not legal advice."

@@ -334,12 +334,18 @@ def render_screening_tab() -> None:
             st.header("Screening result")
             verdict, foreground, background = verdict_for_result(result)
             headline = result.risk_categories[0] if result.risk_categories else result.screening_status
+            category_claim = next((claim for claim in result.conclusions if claim["kind"] == "category" and claim["value"] == headline), None)
+            if category_claim and not category_claim["certain"]:
+                verdict = "UNCERTAIN — EVIDENCE NOT VERIFIED"
+                foreground, background = "#374151", "#e5e7eb"
             st.markdown(
                 f"<div style='padding:1rem 1.25rem;border-radius:12px;background:{background};color:{foreground};margin:.5rem 0 1rem'>"
                 f"<div style='font-size:.8rem;font-weight:700;letter-spacing:.08em'>{verdict}</div>"
                 f"<div style='font-size:1.2rem;font-weight:700'>{escape(headline)}</div></div>",
                 unsafe_allow_html=True,
             )
+            if category_claim and category_claim["certain"]:
+                st.caption(f"Conclusion evidence: {category_claim['evidence_id']} · verified by QueryRun {category_claim['query_run_id']}")
             query_count = len(result.query_runs)
             query_ms = sum(float(run.get("duration_ms", 0.0)) for run in result.query_runs)
             st.caption(f"Answered by {query_count} Relate Cypher queries in {query_ms:.1f} ms (read-only, data/ai_act.rl)")
@@ -367,6 +373,11 @@ def render_screening_tab() -> None:
             key_date = key_application_date(result, today=st.session_state["legal_as_of_date"])
             if key_date:
                 st.info(key_date)
+                date_claim = next((claim for claim in result.conclusions if claim["kind"] == "key_date"), None)
+                if date_claim and date_claim["certain"]:
+                    st.caption(f"Key date evidence: {date_claim['evidence_id']} · verified by QueryRun {date_claim['query_run_id']}")
+                else:
+                    st.warning("The key application date is uncertain because its graph path could not be reproduced.")
             metric_col1, metric_col2, metric_col3 = st.columns(3)
             metric_col1.metric("Risk categories", len(result.risk_categories))
             metric_col2.metric("Graph-linked duties", len(result.obligations) + len(result.transparency_obligations))

@@ -45,6 +45,7 @@ def _snapshot(result: AuditResult) -> dict[str, Any]:
         "screening_status": result.screening_status,
         "risk_categories": result.risk_categories,
         "findings": result.findings,
+        "conclusions": result.conclusions,
         "obligations": [
             {key: item.get(key, "") for key in ("id", "obligation_id", "title", "article", "source", "applies_from")}
             for item in obligations
@@ -279,7 +280,13 @@ def reevaluate_saved_audit(path: Path, legal_database: Path) -> dict[str, Any]:
     saved = read_saved_audit(path)
     from actpath.audit import run_audit
 
-    current = run_audit(saved["profile"], legal_database)
+    from datetime import date
+
+    current = run_audit(
+        saved["profile"], legal_database,
+        as_of_date=saved["profile"].as_of_date or date.today(),
+        as_known_on=date.today(),
+    )
     old = saved["snapshot"]
     new = _snapshot(current)
     old_refs = {item["id"]: item for item in old.get("references", [])}
@@ -290,12 +297,25 @@ def reevaluate_saved_audit(path: Path, legal_database: Path) -> dict[str, Any]:
     ]
     old_duties = {item.get("obligation_id") or item.get("id") for item in old.get("obligations", [])}
     new_duties = {item.get("obligation_id") or item.get("id") for item in new["obligations"]}
+    removed_conclusions = sorted(set(old.get("risk_categories", [])) - set(new["risk_categories"]))
+    removed_obligations = sorted(old_duties - new_duties)
+    unsupported = [claim for claim in current.conclusions if not claim.get("certain")]
+    if removed_conclusions or removed_obligations or unsupported:
+        verification_status = "no longer supported"
+    elif (old.get("risk_categories") != new["risk_categories"]
+          or old_duties != new_duties
+          or old_refs != new_refs):
+        verification_status = "changed"
+    else:
+        verification_status = "still holds"
     return {
         "saved": saved, "result": current, "snapshot": new,
+        "verification_status": verification_status,
+        "unsupported_conclusions": unsupported,
         "added_conclusions": sorted(set(new["risk_categories"]) - set(old.get("risk_categories", []))),
-        "removed_conclusions": sorted(set(old.get("risk_categories", [])) - set(new["risk_categories"])),
+        "removed_conclusions": removed_conclusions,
         "added_obligations": sorted(new_duties - old_duties),
-        "removed_obligations": sorted(old_duties - new_duties),
+        "removed_obligations": removed_obligations,
         "added_legal_references": sorted(new_refs.keys() - old_refs.keys()),
         "removed_legal_references": sorted(old_refs.keys() - new_refs.keys()),
         "changed_legal_references": changed_refs,

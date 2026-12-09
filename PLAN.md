@@ -119,7 +119,8 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 | Prompt 8 / B1 Ask ActPath | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 90 passed; `ruff check` and `mypy --ignore-missing-imports actpath` clean; commit `13a8149` | Added offline-first tool routing, read-only legal lookup for article/point/date questions, saved Relate session trajectory, and AppTest coverage for the Ask ActPath tab. |
 | Prompt 8 / judge smoke test | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 91 passed; clean-copy AppTest passed; commit `782d48a` | Builds a temporary copy without generated Relate files, opens all six tabs, verifies five seeded audits and portfolio systems, and confirms both direct and downstream Law updates impacts. |
 | Prompt 8 / documentation refresh | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 91 passed; Ruff, mypy, and `git diff --check` clean | Updated README, Devpost, and the under-three-minute walkthrough to describe the demo workspace, query counts/provenance, portfolio chains, Ask ActPath Relate memory, and Article 49(3). The script is an unrecorded ~2:45 spoken walkthrough. |
-| Prompt 9 / G1 evaluation | Complete locally | Pending full suite, Ruff, mypy, and diff check | Added 30 authored cases (17 adversarial traps), keyword-only JSON baseline, graph-evidence scoring, exact asserted-article/date metrics, reproducible `submission/eval_results.md`, and README evaluation table. |
+| Prompt 9 / G1 evaluation | Complete and pushed (`784a813`) | `.venv311\Scripts\python.exe -m pytest -q`: 92 passed; Ruff, mypy, and `git diff --check` clean | Added 30 authored cases (17 adversarial traps), keyword-only JSON baseline, graph-evidence scoring, exact asserted-article/date metrics, reproducible `submission/eval_results.md`, and README evaluation table. ActPath: 30/30, 0 traps fallen, 922/922 claims with Relate proof. |
+| Prompt 9 / G2 evidence verification | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 95 passed; Ruff, mypy, and `git diff --check` clean | Assigned evidence IDs and QueryRun links to verdict, obligation, article, and date claims. Replayed cited read-only Cypher before display, marked unreproducible paths uncertain, and added saved-audit statuses (**still holds**, **changed**, **no longer supported**) with current paths. Tests reject a fabricated node citation and detect the changed pre-Omnibus Annex III date. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -140,7 +141,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 
 ## Prompt 9 handoff — remaining work
 - [x] G1: 30-case evaluation, keyword JSON baseline, path-proof metric, and checked-in results report.
-- [ ] G2: evidence IDs on conclusion claims, verify cited paths before display, and re-verify saved audits against current law.
+- [x] G2: evidence IDs, QueryRun path replay, uncertain result labels, and saved-audit re-verification status.
 - [ ] Remaining Prompt 9 items: continue in the user's requested order after G1 and G2.
 
 ## Risks and follow-ups

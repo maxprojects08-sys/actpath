@@ -72,13 +72,17 @@ def render_saved_audits_tab() -> None:
                         st.caption(f"Params: {run['params_json']}")
             else:
                 st.caption("No QueryRun provenance recorded in this saved audit.")
-            if st.button("Open and re-evaluate against the current graph", type="primary"):
+            if st.button("Re-verify against current law", type="primary"):
                 try:
                     ensure_legal_database()
                     comparison = reevaluate_saved_audit(Path(selected_path), DEFAULT_DATABASE)
                 except (FileNotFoundError, relate.Error, ValueError, json.JSONDecodeError, KeyError, OSError) as exc:
                     st.error(friendly_error_message(exc))
                 else:
+                    st.subheader(f"Evidence status: {comparison['verification_status'].title()}")
+                    if comparison["unsupported_conclusions"]:
+                        st.warning("Some saved conclusions could not be reproduced. Treat them as uncertain.")
+                        st.dataframe(comparison["unsupported_conclusions"], hide_index=True, width="stretch")
                     st.subheader("What changed")
                     st.write("Added conclusions:", ", ".join(comparison["added_conclusions"]) or "None")
                     st.write("Removed conclusions:", ", ".join(comparison["removed_conclusions"]) or "None")
