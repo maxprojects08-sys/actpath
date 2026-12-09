@@ -36,10 +36,20 @@ TASK_CODES = {
     "preparatory": "exception_preparatory",
 }
 
+APPLICATION_VERSION_QUERY = """
+MATCH p=(version:LegalVersion)-[:GOVERNS_APPLICATION]->(application:ApplicationDate)
+WHERE application.schedule = $schedule
+  AND version.recorded_from <= $as_known_on
+  AND version.valid_from <= $as_of
+RETURN p, version, application
+ORDER BY version.valid_from DESC, version.recorded_from DESC
+LIMIT 1
+""".strip()
+
 CLASSIFICATION_QUERY = """
 UNWIND $point_ids AS point_id
 MATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
-MATCH date_path=(risk)-[:APPLIES_FROM]->(date:ApplicationDate)
+MATCH date_path=(risk)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})
 OPTIONAL MATCH (exception:Exception)-[:MAY_EXEMPT]->(point)
 OPTIONAL MATCH (exception)-[:REQUIRES_ALL]->(all_condition:ExceptionCondition)
 WITH p, date_path, point, area, risk, date, exception,
@@ -71,7 +81,7 @@ WHERE risk.id = 'high_risk_annex_iii'
   AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')
   AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
-MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_annex_iii'})
+MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})
 RETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date
 ORDER BY risk.id, obligation.article, obligation.id
 """.strip()
@@ -89,10 +99,16 @@ ANNEX_I_OBLIGATION_QUERY = """
 MATCH p=(risk:RiskCategory {id: 'high_risk_annex_i'})-[:REQUIRES]->(obligation:LegalNode)
       -[:BINDS]->(role:Role {id: $role_id})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
-MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_annex_i'})
+MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_i_date_id})
 WHERE obligation.id <> 'deployer_worker_notice' OR ($deployer_is_employer AND $used_at_workplace)
 RETURN p, article_path, date_path, risk, obligation, role, article, date
 ORDER BY obligation.article, obligation.id
+""".strip()
+
+ANNEX_I_CLASSIFICATION_QUERY = """
+MATCH p=(risk:RiskCategory {id: 'high_risk_annex_i'})-[:APPLIES_FROM]->
+      (date:ApplicationDate {id: $annex_i_date_id})
+RETURN p, risk, date
 """.strip()
 
 EXCEPTION_FOLLOW_UP_QUERY = """
@@ -100,7 +116,7 @@ UNWIND $point_ids AS point_id
 MATCH p=(exception:Exception)-[:MAY_EXEMPT]->(point:AnnexIIIPoint {id: point_id})
 MATCH duty_path=(exception)-[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {id: 'role_provider'})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
-MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_annex_iii'})
+MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})
 RETURN p, duty_path, article_path, date_path, point, exception, obligation, role, article, date
 ORDER BY obligation.article
 """.strip()
@@ -195,7 +211,8 @@ def _node(node: Any) -> dict[str, Any]:
     labels = [label for label in node.labels if label != "LegalNode"]
     return {
         key: props[key]
-        for key in ("id", "title", "source", "article", "effective_date")
+        for key in ("id", "title", "source", "article", "effective_date", "recorded_from",
+                    "recorded_to", "valid_from", "valid_to", "schedule")
         if key in props
     } | {"type": labels[0] if labels else props.get("kind", "LegalNode")}
 
@@ -261,7 +278,9 @@ def _append_path(output: dict[str, Any], row: Any, column: str, query: str,
     output["paths"].append(_native_path(row[column], query, conclusion=conclusion, **extra))
 
 
-def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dict[str, Any]:
+def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
+                as_of_date: dt_date | str | None = None,
+                as_known_on: dt_date | str | None = None) -> dict[str, Any]:
     """Query the canonical on-disk Relate graph in read-only mode.
 
     User facts remain query parameters (for example ``UNWIND $point_ids``); they
@@ -269,9 +288,12 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
     """
     if database.suffix.lower() == ".json":
         raise ValueError("Audits require a built Relate .rl database; build it once with scripts/build_graph.py")
+    as_of = dt_date.fromisoformat(as_of_date) if isinstance(as_of_date, str) else as_of_date or dt_date.today()
+    known_on = dt_date.fromisoformat(as_known_on) if isinstance(as_known_on, str) else as_known_on or as_of
     output: dict[str, Any] = {
         "paths": [], "risks": [], "obligations": [], "transparency": [],
         "prohibitions": [], "related_sources": [], "exception_applies": False,
+        "application_versions": [],
     }
     role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
     confirmed_ids = []
@@ -285,11 +307,42 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
 
     with relate.connect(str(database.resolve()), read_only=True) as connection:
         point_ids = _selected_point_ids(profile, connection)
+        selected_dates: dict[str, dict[str, Any]] = {}
+        requested_schedules = []
+        if point_ids:
+            requested_schedules.append("annex_iii")
+        if profile.annex_i_eligible:
+            requested_schedules.append("annex_i")
+        for schedule in requested_schedules:
+            version_row = connection.execute(APPLICATION_VERSION_QUERY, {
+                "schedule": schedule, "as_of": as_of.isoformat(),
+                "as_known_on": known_on.isoformat(),
+            }).single()
+            if not version_row:
+                raise ValueError(f"No legal schedule is recorded for {schedule} as of {as_of} and as known on {known_on}.")
+            version = _record_node(version_row, "version")
+            application = _record_node(version_row, "application")
+            selected_dates[schedule] = {"version": version, "application": application}
+            output["application_versions"].append({
+                "schedule": schedule, "version_id": version["id"],
+                "version_title": version["title"], "application_date_id": application["id"],
+                "effective_date": application.get("effective_date"),
+                "recorded_from": version.get("recorded_from"),
+                "valid_from": version.get("valid_from"),
+            })
+            output["paths"].append(_native_path(
+                version_row["p"], APPLICATION_VERSION_QUERY,
+                conclusion=f"{schedule.replace('_', ' ').title()} schedule as of {as_of.isoformat()} (known on {known_on.isoformat()})",
+                group_title=version["title"],
+            ))
+        annex_iii_date_id = selected_dates.get("annex_iii", {}).get("application", {}).get("id", "date_annex_iii")
+        annex_i_date_id = selected_dates.get("annex_i", {}).get("application", {}).get("id", "date_annex_i")
         annex_high_ids: set[str] = set()
         annex_exempt_point_ids: list[str] = []
         classification_components: list[Any] = []
         annex_result_rows = connection.execute(CLASSIFICATION_QUERY, {
             "point_ids": point_ids,
+            "annex_iii_date_id": annex_iii_date_id,
             "confirmed_ids": sorted(set(confirmed_ids)),
             "profiling": bool(profile.profiles_natural_persons),
         }).fetchall() if point_ids else []
@@ -338,11 +391,9 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
         selected_risk_ids = set(annex_high_ids)
         if profile.annex_i_eligible:
             selected_risk_ids.add("high_risk_annex_i")
-            row = connection.execute(
-                "MATCH p=(risk:RiskCategory {id:'high_risk_annex_i'})-[:APPLIES_FROM]->(date:ApplicationDate) RETURN p, risk, date LIMIT 1"
-            ).single()
+            row = connection.execute(ANNEX_I_CLASSIFICATION_QUERY, {"annex_i_date_id": annex_i_date_id}).single()
             risk = _record_node(row, "risk")
-            output["paths"].append(_native_path(row["p"], "MATCH p=(risk:RiskCategory {id:'high_risk_annex_i'})-[:APPLIES_FROM]->(date:ApplicationDate) RETURN p",
+            output["paths"].append(_native_path(row["p"], ANNEX_I_CLASSIFICATION_QUERY,
                                                 conclusion="High-risk Annex I application date", high_risk=True))
             output["risks"].append({"id": risk["id"], "risk_id": risk["id"], "title": risk["title"],
                                     "source": risk["source"], "article": risk.get("article", ""), "is_high_risk": True})
@@ -350,6 +401,10 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
         for risk_id, original_date_id in (("high_risk_annex_iii", "date_annex_iii_original"),
                                           ("high_risk_annex_i", "date_annex_i_original")):
             if risk_id not in selected_risk_ids:
+                continue
+            schedule = "annex_iii" if risk_id == "high_risk_annex_iii" else "annex_i"
+            selected_version = selected_dates[schedule]["version"]["id"]
+            if selected_version != "law_version_omnibus_2026":
                 continue
             impact_row = connection.execute(OMNIBUS_DATE_IMPACT_QUERY, {
                 "risk_id": risk_id, "original_date_id": original_date_id,
@@ -372,6 +427,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
             if "high_risk_annex_iii" in selected_risk_ids:
                 parameters = {
                     "point_ids": point_ids, "role_id": role_id,
+                    "annex_iii_date_id": annex_iii_date_id,
                     "art27_applies": profile.deployer_is_public_body or profile.deployer_provides_public_services,
                     "art86_applies": profile.affected_person_explanation_trigger,
                     "deployer_is_employer": profile.deployer_is_employer,
@@ -415,7 +471,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
                 seen_annex_i_obligations: set[str] = set()
                 for row in connection.execute(ANNEX_I_OBLIGATION_QUERY, {
                     "role_id": role_id, "deployer_is_employer": profile.deployer_is_employer,
-                    "used_at_workplace": profile.used_at_workplace,
+                    "used_at_workplace": profile.used_at_workplace, "annex_i_date_id": annex_i_date_id,
                 }).fetchall():
                     obligation = _record_node(row, "obligation")
                     if obligation["id"] in seen_annex_i_obligations:
@@ -438,7 +494,9 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> dic
 
         if annex_exempt_point_ids and not profile.profiles_natural_persons:
             seen_exception_obligations: set[str] = set()
-            for row in connection.execute(EXCEPTION_FOLLOW_UP_QUERY, {"point_ids": annex_exempt_point_ids}).fetchall():
+            for row in connection.execute(EXCEPTION_FOLLOW_UP_QUERY, {
+                "point_ids": annex_exempt_point_ids, "annex_iii_date_id": annex_iii_date_id,
+            }).fetchall():
                 obligation = _record_node(row, "obligation")
                 if obligation["id"] in seen_exception_obligations:
                     continue

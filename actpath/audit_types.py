@@ -37,6 +37,8 @@ class AuditProfile:
     affected_person_explanation_trigger: bool = False
     human_final_decision: bool | None = None
     role: str = "provider"
+    as_of_date: str | None = None
+    as_known_on: str | None = None
 
     @property
     def category_ids(self) -> tuple[str, ...]:
@@ -80,5 +82,8 @@ class AuditResult:
     transparency_obligations: list[dict] = field(default_factory=list)
     related_sources: list[dict] = field(default_factory=list)
     paths: list[dict] = field(default_factory=list)
+    as_of_date: str | None = None
+    as_known_on: str | None = None
+    application_versions: list[dict] = field(default_factory=list)
     assumptions: list[str] = field(default_factory=list)
     legal_notice: str = "This tool provides legal information for screening purposes, not legal advice."

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import json
+from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -211,6 +212,8 @@ def show_evidence(items: list[dict], title: str) -> None:
             if item.get("applies_from") or item.get("effective_date"):
                 date_label = item.get("date_label") or ("Applies from" if item.get("applies_from") else "Application date")
                 st.caption(f"{date_label}: {item.get('applies_from') or item.get('effective_date')}")
+            if item.get("applicability_status"):
+                st.caption(f"Status on {st.session_state.get('legal_as_of_date', date.today()).isoformat()}: {item['applicability_status']}")
             if item.get("transition_date"):
                 st.caption(f"Pre-existing model transition deadline: {item['transition_date']}")
             if item.get("source"):
@@ -396,6 +399,8 @@ with audit_tab:
     st.session_state.setdefault("form_annex_iii_points", [])
     st.session_state.setdefault("form_human_final_decision", "Not sure")
     st.session_state.setdefault("analysis_ready", False)
+    st.session_state.setdefault("legal_as_of_date", date.today())
+    st.session_state.setdefault("legal_as_known_on", date.today())
     st.text_input("System name", key="form_system_name", on_change=mark_intake_dirty)
     description = st.text_area(
         "Describe your AI system",
@@ -416,6 +421,11 @@ with audit_tab:
         format_func=lambda value: ANNEX_III_POINTS[value],
         key="form_annex_iii_points",
     )
+    with st.expander("Legal time travel"):
+        time_col1, time_col2 = st.columns(2)
+        time_col1.date_input("As of date", key="legal_as_of_date")
+        time_col2.date_input("As known on", key="legal_as_known_on", max_value=date.today())
+        st.caption("The first date selects which duties are in force; the second selects the published legal version used for that historical view.")
     st.button("Analyze", type="primary", width="stretch", on_click=analyze_intake)
     if st.session_state.get("analysis_notice"):
         st.caption(st.session_state.pop("analysis_notice"))
@@ -581,6 +591,8 @@ with audit_tab:
                 profiles_natural_persons=st.session_state.get("form_profiles_natural_persons", False),
                 human_final_decision=True if human_final == "Yes" else False if human_final == "No" else None,
                 role=role,
+                as_of_date=st.session_state["legal_as_of_date"].isoformat(),
+                as_known_on=st.session_state["legal_as_known_on"].isoformat(),
             )
             ensure_legal_database()
             result = run_audit(profile)
@@ -595,7 +607,7 @@ with audit_tab:
                 f"<div style='font-size:1.2rem;font-weight:700'>{escape(headline)}</div></div>",
                 unsafe_allow_html=True,
             )
-            key_date = key_application_date(result)
+            key_date = key_application_date(result, today=st.session_state["legal_as_of_date"])
             if key_date:
                 st.info(key_date)
             metric_col1, metric_col2, metric_col3 = st.columns(3)

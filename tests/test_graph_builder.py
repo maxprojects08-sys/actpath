@@ -32,7 +32,7 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     points = [node for node in data["nodes"] if node["label"] == "AnnexIIIPoint"]
     areas = [node for node in data["nodes"] if node["label"] == "AnnexIIIArea"]
     practices = [node for node in data["nodes"] if node["label"] == "ProhibitedPractice"]
-    assert 80 <= len(data["nodes"]) <= 150
+    assert 80 <= len(data["nodes"]) <= 160
     assert len(areas) == 8
     assert len(points) == 25
     assert all(node.get("search_text") for node in points)

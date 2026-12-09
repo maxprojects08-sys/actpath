@@ -2,30 +2,39 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.graph_audit import graph_audit
 from actpath.presentation import article_sort_key
 from actpath.retrieval import DEFAULT_DATABASE, retrieve_legal_nodes, transition_sources
-from scripts.build_graph import DEFAULT_SOURCE, create_database
+from scripts.build_graph import DEFAULT_SOURCE, create_database, database_matches_source
 
 
-def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> AuditResult:
+def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
+              as_of_date: date | str | None = None,
+              as_known_on: date | str | None = None) -> AuditResult:
     """Pass selected facts as Cypher parameters and derive conclusions from Relate paths."""
     database = Path(database)
-    if not database.is_file():
-        if database.resolve() == DEFAULT_DATABASE.resolve():
+    is_canonical_database = database.resolve() == DEFAULT_DATABASE.resolve()
+    if not database.is_file() or (is_canonical_database and not database_matches_source(DEFAULT_SOURCE, database)):
+        if is_canonical_database:
             create_database(DEFAULT_SOURCE, database)
-        else:
+        elif not database.is_file():
             raise FileNotFoundError(
                 f"Relate database not found: {database}. Build it with `python scripts/build_graph.py` first."
             )
-    graph = graph_audit(profile, database)
+    as_of = _coerce_day(as_of_date or profile.as_of_date) or date.today()
+    known_on = _coerce_day(as_known_on or profile.as_known_on) or as_of
+    graph = graph_audit(profile, database, as_of_date=as_of, as_known_on=known_on)
     result = AuditResult(
         system_name=profile.system_name.strip() or "Unnamed AI system",
         screening_status="Urgent legal review recommended" if graph["prohibitions"] else "Screening complete — verify with a qualified reviewer",
         paths=graph["paths"],
+        as_of_date=as_of.isoformat(),
+        as_known_on=known_on.isoformat(),
+        application_versions=graph.get("application_versions", []),
     )
     result.assumptions.append(
         "Classification is returned by Cypher paths over the legal graph and facts supplied by the user; it does not independently verify the deployment context."
@@ -69,6 +78,21 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
     result.related_sources.extend(result.transparency_obligations)
     result.related_sources.extend(graph["related_sources"])
 
+    for item in [*result.obligations, *result.transparency_obligations, *result.related_sources]:
+        effective = item.get("applies_from") or item.get("effective_date")
+        if not effective:
+            continue
+        try:
+            item["applicability_status"] = "in force" if date.fromisoformat(effective) <= as_of else "not yet applicable"
+        except (TypeError, ValueError):
+            continue
+    pending = sum(item.get("applicability_status") == "not yet applicable"
+                  for item in [*result.obligations, *result.transparency_obligations])
+    if pending:
+        result.findings.append(
+            f"{pending} listed duties are not yet applicable as of {as_of.isoformat()} under the law known on {known_on.isoformat()}."
+        )
+
     if profile.uses_gpai_model:
         result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5))
     if profile.generates_synthetic_content:
@@ -83,3 +107,9 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> Audit
     result.transparency_obligations.sort(key=article_sort_key)
     result.related_sources.sort(key=article_sort_key)
     return result
+
+
+def _coerce_day(value: date | str | None) -> date | None:
+    if value is None:
+        return None
+    return value if isinstance(value, date) else date.fromisoformat(value)
