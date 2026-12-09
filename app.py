@@ -235,7 +235,7 @@ def key_application_date(result) -> str | None:
     candidates = []
     items = result.obligations + result.transparency_obligations + result.related_sources
     for item in items:
-            value = item.get("applies_from") or item.get("effective_date") or item.get("transition_date")
+        value = item.get("applies_from") or item.get("effective_date") or item.get("transition_date")
         if value:
             try:
                 candidates.append(date.fromisoformat(value))
