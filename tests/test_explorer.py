@@ -1,6 +1,5 @@
 """Tests for the bounded read-only Cypher console."""
 
-import json
 from pathlib import Path
 
 import pytest

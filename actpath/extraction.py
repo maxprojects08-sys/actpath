@@ -67,7 +67,10 @@ PROHIBITION_KEYWORDS = {
 def suggest_from_description(description: str) -> dict[str, Any]:
     """Suggest form values from local keywords; never classify from text alone."""
     text = re.sub(r"\s+", " ", description.casefold()).strip()
-    contains = lambda terms: any(term in text for term in terms)
+
+    def contains(terms: tuple[str, ...]) -> bool:
+        return any(term in text for term in terms)
+
     points = [point for point, terms in POINT_KEYWORDS.items() if contains(terms)]
     prohibitions = [code for code, terms in PROHIBITION_KEYWORDS.items() if contains(terms)]
     provider_language = contains(("we build", "we built", "we develop", "we provide", "we offer", "our model is", "our system is built"))

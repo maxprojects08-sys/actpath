@@ -21,7 +21,6 @@ from actpath.portfolio import law_change_blast_radius, list_portfolio_systems, r
 from actpath.storage import find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from actpath.presentation import key_application_date, verdict_for_result
-from actpath.retrieval import suggest_annex_iii_points
 from actpath.visualization import graphviz_for_path
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database, database_matches_source
 

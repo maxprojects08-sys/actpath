@@ -610,7 +610,6 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 None,
                 runs,
             ):
-                model = _record_node(row, "model")
                 note = _record_node(row, "note")
                 date = _record_node(row, "date")
                 output["paths"].append(_combined_native_path(
