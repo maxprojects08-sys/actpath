@@ -30,6 +30,12 @@ def test_guided_intake_reaches_a_cited_result() -> None:
     assert any(item.value == "Evidence graph" for item in app.subheader)
     assert any(item.value == "What you need to do" for item in app.subheader)
     assert any(item.label == "For experts" for item in app.expander)
+    assert any(item.label == "What if? Change facts and compare" for item in app.expander)
+    next(button for button in app.button if button.label == "Compare scenarios").click()
+    app.run(timeout=60)
+    assert not app.exception
+    assert any(item.value == "Before — graph paths" for item in app.subheader)
+    assert any(item.value == "After — graph paths" for item in app.subheader)
 
 
 def test_every_demo_opens_directly_on_its_result() -> None:
