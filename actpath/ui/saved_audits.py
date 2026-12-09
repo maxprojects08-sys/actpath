@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+import relate
 import streamlit as st
 
 from actpath.storage import (
@@ -12,7 +14,7 @@ from actpath.storage import (
     read_saved_audit,
     reevaluate_saved_audit,
 )
-from actpath.ui.common import ensure_legal_database, show_evidence, show_graph_paths
+from actpath.ui.common import ensure_legal_database, friendly_error_message, show_evidence, show_graph_paths
 from scripts.build_graph import DEFAULT_DATABASE
 
 
@@ -31,55 +33,64 @@ def render_saved_audits_tab() -> None:
                 for item in saved_audits if item["path"] == value
             ),
         )
-        saved = read_saved_audit(Path(selected_path))
-        st.caption(f"Saved as an isolated Relate database: {selected_path}")
-        st.write(f"**Original screening:** {saved['status']}")
-        with st.expander("Saved facts and conclusions"):
-            st.json(saved["profile"].__dict__)
-            st.write(saved["snapshot"].get("risk_categories", []))
-            st.write(saved["snapshot"].get("obligations", []))
-            st.write(f"Legal references saved: {len(saved['snapshot'].get('references', []))}")
-        st.subheader("Query provenance")
-        query_runs = saved.get("query_runs", [])
-        if query_runs:
-            st.dataframe(
-                [
-                    {
-                        "Order": run["order"],
-                        "Query": run["name"],
-                        "Started at": run["started_at"],
-                        "Duration (ms)": run["duration_ms"],
-                        "Rows": run["row_count"],
-                        "Touched legal IDs": ", ".join(run["touched_ids"]),
-                        "Error": run["error"] or "",
-                    }
-                    for run in query_runs
-                ],
-                hide_index=True,
-                width="stretch",
-            )
-            with st.expander("Inspect QueryRun Cypher and parameters"):
-                for run in query_runs:
-                    st.markdown(f"**{run['order']}. {run['name']}** (`{run['id']}`)")
-                    st.code(run["cypher"], language="cypher")
-                    st.caption(f"Params: {run['params_json']}")
-        else:
-            st.caption("No QueryRun provenance recorded in this saved audit.")
-        if st.button("Open and re-evaluate against the current graph", type="primary"):
-            ensure_legal_database()
-            comparison = reevaluate_saved_audit(Path(selected_path), DEFAULT_DATABASE)
-            st.subheader("What changed")
-            st.write("Added conclusions:", ", ".join(comparison["added_conclusions"]) or "None")
-            st.write("Removed conclusions:", ", ".join(comparison["removed_conclusions"]) or "None")
-            st.write("Added obligations:", ", ".join(comparison["added_obligations"]) or "None")
-            st.write("Removed obligations:", ", ".join(comparison["removed_obligations"]) or "None")
-            st.write("Added legal references:", ", ".join(comparison["added_legal_references"]) or "None")
-            st.write("Removed legal references:", ", ".join(comparison["removed_legal_references"]) or "None")
-            if comparison["changed_legal_references"]:
-                st.write("Updated legal citations:", comparison["changed_legal_references"])
-            current_result = comparison["result"]
-            show_evidence(current_result.obligations + current_result.transparency_obligations, "Current graph obligations")
-            show_graph_paths(current_result.paths, "Current graph paths")
+        try:
+            saved = read_saved_audit(Path(selected_path))
+        except (FileNotFoundError, relate.Error, ValueError, json.JSONDecodeError, KeyError, OSError) as exc:
+            st.error(friendly_error_message(exc))
+            saved = None
+        if saved is not None:
+            st.caption(f"Saved as an isolated Relate database: {selected_path}")
+            st.write(f"**Original screening:** {saved['status']}")
+            with st.expander("Saved facts and conclusions"):
+                st.json(saved["profile"].__dict__)
+                st.write(saved["snapshot"].get("risk_categories", []))
+                st.write(saved["snapshot"].get("obligations", []))
+                st.write(f"Legal references saved: {len(saved['snapshot'].get('references', []))}")
+            st.subheader("Query provenance")
+            query_runs = saved.get("query_runs", [])
+            if query_runs:
+                st.dataframe(
+                    [
+                        {
+                            "Order": run["order"],
+                            "Query": run["name"],
+                            "Started at": run["started_at"],
+                            "Duration (ms)": run["duration_ms"],
+                            "Rows": run["row_count"],
+                            "Touched legal IDs": ", ".join(run["touched_ids"]),
+                            "Error": run["error"] or "",
+                        }
+                        for run in query_runs
+                    ],
+                    hide_index=True,
+                    width="stretch",
+                )
+                with st.expander("Inspect QueryRun Cypher and parameters"):
+                    for run in query_runs:
+                        st.markdown(f"**{run['order']}. {run['name']}** (`{run['id']}`)")
+                        st.code(run["cypher"], language="cypher")
+                        st.caption(f"Params: {run['params_json']}")
+            else:
+                st.caption("No QueryRun provenance recorded in this saved audit.")
+            if st.button("Open and re-evaluate against the current graph", type="primary"):
+                try:
+                    ensure_legal_database()
+                    comparison = reevaluate_saved_audit(Path(selected_path), DEFAULT_DATABASE)
+                except (FileNotFoundError, relate.Error, ValueError, json.JSONDecodeError, KeyError, OSError) as exc:
+                    st.error(friendly_error_message(exc))
+                else:
+                    st.subheader("What changed")
+                    st.write("Added conclusions:", ", ".join(comparison["added_conclusions"]) or "None")
+                    st.write("Removed conclusions:", ", ".join(comparison["removed_conclusions"]) or "None")
+                    st.write("Added obligations:", ", ".join(comparison["added_obligations"]) or "None")
+                    st.write("Removed obligations:", ", ".join(comparison["removed_obligations"]) or "None")
+                    st.write("Added legal references:", ", ".join(comparison["added_legal_references"]) or "None")
+                    st.write("Removed legal references:", ", ".join(comparison["removed_legal_references"]) or "None")
+                    if comparison["changed_legal_references"]:
+                        st.write("Updated legal citations:", comparison["changed_legal_references"])
+                    current_result = comparison["result"]
+                    show_evidence(current_result.obligations + current_result.transparency_obligations, "Current graph obligations")
+                    show_graph_paths(current_result.paths, "Current graph paths")
 
     st.subheader("Which saved audits used Article X?")
     article_search = st.text_input(

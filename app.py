@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import relate
 import streamlit as st
 
 from actpath.demo_workspace import seed_demo_workspace
@@ -9,6 +10,7 @@ from actpath.ui.common import (
     DEMOS,
     ensure_demo_workspace,
     ensure_legal_database,
+    friendly_error_message,
     load_demo,
 )
 from actpath.ui.explorer import render_explorer_tab
@@ -45,19 +47,25 @@ with st.sidebar:
     st.button("Load demo", disabled=demo_name == "Choose a demo…", on_click=load_demo, args=(demo_name,))
     st.subheader("Demo workspace")
     if st.button("Load demo workspace"):
-        ensure_legal_database()
-        summary = seed_demo_workspace()
-        st.session_state["demo_workspace_notice"] = (
-            f"Demo workspace ready: {summary['total_audits']} saved audits, "
-            f"{summary['total_systems']} portfolio systems."
-        )
+        try:
+            ensure_legal_database()
+            summary = seed_demo_workspace()
+            st.session_state["demo_workspace_notice"] = (
+                f"Demo workspace ready: {summary['total_audits']} saved audits, "
+                f"{summary['total_systems']} portfolio systems."
+            )
+        except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+            st.error(friendly_error_message(exc))
     if st.session_state.get("demo_workspace_notice"):
         st.caption(st.session_state["demo_workspace_notice"])
     st.caption("Legal graph source: EU AI Act consolidated text as of 27 July 2026.")
     st.markdown("[Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/oj/eng)")
     st.markdown("[Digital Omnibus on AI — Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng)")
 
-ensure_demo_workspace()
+try:
+    ensure_demo_workspace()
+except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+    st.error(friendly_error_message(exc))
 audit_tab, explore_tab, saved_tab, law_updates_tab, portfolio_tab = st.tabs(
     ["Screen AI system", "Explore the graph", "Saved audits", "Law updates", "AI portfolio"]
 )

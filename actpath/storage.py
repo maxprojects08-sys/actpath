@@ -175,12 +175,17 @@ def list_saved_audits(directory: Path = DEFAULT_AUDIT_DIRECTORY) -> list[dict[st
 
 def read_saved_audit(path: Path) -> dict[str, Any]:
     """Read a saved audit's profile and immutable snapshot from its own graph."""
-    with relate.connect(str(path.resolve()), read_only=True) as connection:
+    resolved = Path(path).resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Saved audit file not found: {path}. Refresh the Saved audits list and try again.")
+    with relate.connect(str(resolved), read_only=True) as connection:
         row = connection.execute(
             "MATCH (audit:Audit) RETURN audit.id AS id, audit.created_at AS created_at, "
             "audit.system_name AS system_name, audit.profile_json AS profile_json, "
             "audit.snapshot_json AS snapshot_json, audit.status AS status LIMIT 1"
         ).single()
+        if not row:
+            raise ValueError(f"Saved audit file {Path(path).name} does not contain an Audit record.")
         query_rows = connection.execute(
             "MATCH (audit:Audit)-[ran:RAN]->(qr:QueryRun) "
             "OPTIONAL MATCH (qr)-[:TOUCHED]->(ref:LegalRef) "

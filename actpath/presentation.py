@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from actpath.audit_types import AuditResult
 
 
-def verdict_for_result(result) -> tuple[str, str, str]:
+def verdict_for_result(result: AuditResult) -> tuple[str, str, str]:
     categories = " ".join(result.risk_categories).casefold()
     if "prohibited" in categories:
         return "PROHIBITED", "#b91c1c", "#fee2e2"
@@ -35,7 +39,7 @@ def _date_values(items: list[dict], *keys: str) -> list[date]:
     return dates
 
 
-def key_application_date(result, today: date | None = None) -> str | None:
+def key_application_date(result: AuditResult, today: date | None = None) -> str | None:
     """Show a date attached to the main conclusion, never a retrieval hit or superseded date."""
     categories = " ".join(result.risk_categories).casefold()
     candidates: list[date] = []

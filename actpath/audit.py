@@ -104,7 +104,13 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
     query = " ".join((profile.intended_purpose, profile.system_description, "EU AI Act risk obligations"))
     result.related_sources.extend(retrieve_legal_nodes(query, database, 5, query_runs=query_runs))
     seen: set[str] = set()
-    result.related_sources = [item for item in result.related_sources if not (item["id"] in seen or seen.add(item["id"]))]
+    unique_sources: list[dict] = []
+    for item in result.related_sources:
+        item_id = item["id"]
+        if item_id not in seen:
+            seen.add(item_id)
+            unique_sources.append(item)
+    result.related_sources = unique_sources
     result.obligations.sort(key=article_sort_key)
     result.transparency_obligations.sort(key=article_sort_key)
     result.related_sources.sort(key=article_sort_key)

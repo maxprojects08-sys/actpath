@@ -87,10 +87,15 @@ def run_read_only_query(
     params: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run one bounded Cypher read on the canonical graph in Relate read-only mode."""
+    database_path = Path(database)
+    if not database_path.is_file():
+        raise FileNotFoundError(
+            f"Relate database not found: {database_path}. Build it with 'python scripts/build_graph.py' or seed the demo workspace."
+        )
     safe_query = prepare_read_only_query(query)
     rows: list[dict[str, Any]] = []
     paths: list[dict[str, Any]] = []
-    with relate.connect(str(database.resolve()), read_only=True) as connection:
+    with relate.connect(str(database_path.resolve()), read_only=True) as connection:
         connection.statement_timeout = 5
         cursor = connection.execute(safe_query, params or {})
         columns = list(cursor.keys())
@@ -116,7 +121,12 @@ def portfolio_dependency_chains(portfolio_db: Path) -> dict[str, Any]:
 
 def graph_schema(database: Path = DEFAULT_DATABASE) -> dict[str, list[dict[str, Any]]]:
     """Return node-label and relationship-type counts without allowing writes."""
-    with relate.connect(str(database.resolve()), read_only=True) as connection:
+    database_path = Path(database)
+    if not database_path.is_file():
+        raise FileNotFoundError(
+            f"Relate database not found: {database_path}. Build it with 'python scripts/build_graph.py' or seed the demo workspace."
+        )
+    with relate.connect(str(database_path.resolve()), read_only=True) as connection:
         nodes = [dict(row) for row in connection.execute(
             "MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS node_count ORDER BY label"
         ).fetchall()]

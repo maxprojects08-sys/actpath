@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 from html import escape
 
+import relate
 import streamlit as st
 
 from actpath.audit import run_audit
@@ -19,6 +20,7 @@ from actpath.ui.common import (
     ANNEX_III_POINTS,
     PROHIBITIONS,
     ensure_legal_database,
+    friendly_error_message,
     show_evidence,
     show_graph_paths,
     show_role_grouped_evidence,
@@ -38,8 +40,13 @@ def analyze_intake() -> None:
         st.session_state["analysis_notice"] = "Describe the system before analyzing it."
         st.session_state["analysis_ready"] = False
         return
-    ensure_legal_database()
-    facts = suggest_analysis_facts(description, DEFAULT_DATABASE)
+    try:
+        ensure_legal_database()
+        facts = suggest_analysis_facts(description, DEFAULT_DATABASE)
+    except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+        st.session_state["analysis_error"] = friendly_error_message(exc)
+        st.session_state["analysis_ready"] = False
+        return
     if openai_key_available() and st.session_state.get("intake_llm_consent", False):
         try:
             llm_facts = extract_with_optional_llm(description, user_opted_in=True)
@@ -149,6 +156,8 @@ def render_screening_tab() -> None:
     st.button("Analyze", type="primary", width="stretch", on_click=analyze_intake)
     if st.session_state.get("analysis_notice"):
         st.caption(st.session_state.pop("analysis_notice"))
+    if st.session_state.get("analysis_error"):
+        st.error(st.session_state.pop("analysis_error"))
 
     if st.session_state.get("pending_role_question"):
         st.markdown("**Did you build it or do you use it?**")
@@ -314,8 +323,12 @@ def render_screening_tab() -> None:
                 as_of_date=st.session_state["legal_as_of_date"].isoformat(),
                 as_known_on=st.session_state["legal_as_known_on"].isoformat(),
             )
-            ensure_legal_database()
-            result = run_audit(profile)
+            try:
+                ensure_legal_database()
+                result = run_audit(profile)
+            except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+                st.error(friendly_error_message(exc))
+                return
             st.session_state["last_profile"] = profile
             st.session_state["last_result"] = result
             st.header("Screening result")
@@ -371,16 +384,22 @@ def render_screening_tab() -> None:
                 register_portfolio = st.button("Register in portfolio .rl")
             save_col, _ = st.columns(2)
             if save_col.button("Save audit locally as .rl"):
-                st.session_state["last_saved_path"] = str(save_audit(profile, result))
+                try:
+                    st.session_state["last_saved_path"] = str(save_audit(profile, result))
+                except (relate.Error, OSError, ValueError) as exc:
+                    st.error(friendly_error_message(exc))
             if register_portfolio:
-                system_id = register_system_in_portfolio(
-                    profile,
-                    result,
-                    audit_path=st.session_state.get("last_saved_path", ""),
-                    depends_on=depends_on,
-                    model_name=model_vendor.strip() or None,
-                )
-                st.session_state["last_portfolio_system_id"] = system_id
+                try:
+                    system_id = register_system_in_portfolio(
+                        profile,
+                        result,
+                        audit_path=st.session_state.get("last_saved_path", ""),
+                        depends_on=depends_on,
+                        model_name=model_vendor.strip() or None,
+                    )
+                    st.session_state["last_portfolio_system_id"] = system_id
+                except (relate.Error, OSError, ValueError) as exc:
+                    st.error(friendly_error_message(exc))
             for finding in result.findings:
                 st.warning(finding)
             if result.obligations:
@@ -433,8 +452,12 @@ def render_screening_tab() -> None:
                     "exception_task_codes": tuple(exception_tasks),
                     "profiles_natural_persons": profile_people,
                 }
-                ensure_legal_database()
-                before, after, delta = compare_what_if(profile, changes, DEFAULT_DATABASE)
+                try:
+                    ensure_legal_database()
+                    before, after, delta = compare_what_if(profile, changes, DEFAULT_DATABASE)
+                except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+                    st.error(friendly_error_message(exc))
+                    return
                 before_titles = {item["obligation_id"]: item["title"] for item in before.obligations + before.transparency_obligations}
                 after_titles = {item["obligation_id"]: item["title"] for item in after.obligations + after.transparency_obligations}
                 st.markdown("**What-if changes**")

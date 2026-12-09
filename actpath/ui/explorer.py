@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import relate
 import streamlit as st
 
 from actpath.audit import run_audit
@@ -16,6 +17,7 @@ from actpath.portfolio import DEFAULT_PORTFOLIO_DATABASE
 from actpath.ui.common import (
     ANNEX_III_POINTS,
     ensure_legal_database,
+    friendly_error_message,
     show_evidence,
     show_graph_paths,
 )
@@ -70,14 +72,17 @@ def render_explorer_tab() -> None:
         else DEFAULT_DATABASE
     )
     if target_db.exists():
-        schema = graph_schema(target_db)
-        schema_nodes, schema_relationships = st.columns(2)
-        with schema_nodes:
-            st.subheader("Node types")
-            st.dataframe(schema["nodes"], hide_index=True, width="stretch")
-        with schema_relationships:
-            st.subheader("Relationship types")
-            st.dataframe(schema["relationships"], hide_index=True, width="stretch")
+        try:
+            schema = graph_schema(target_db)
+            schema_nodes, schema_relationships = st.columns(2)
+            with schema_nodes:
+                st.subheader("Node types")
+                st.dataframe(schema["nodes"], hide_index=True, width="stretch")
+            with schema_relationships:
+                st.subheader("Relationship types")
+                st.dataframe(schema["relationships"], hide_index=True, width="stretch")
+        except (FileNotFoundError, relate.Error, OSError, ValueError) as exc:
+            st.error(friendly_error_message(exc))
     else:
         st.info("Portfolio database has not been created yet. Seed the demo workspace or add a system first.")
 
@@ -90,7 +95,7 @@ def render_explorer_tab() -> None:
             st.session_state["explorer_cypher_result"] = run_read_only_query(cypher_query, target_db)
             st.session_state.pop("explorer_cypher_error", None)
         except Exception as exc:
-            st.session_state["explorer_cypher_error"] = str(exc)
+            st.session_state["explorer_cypher_error"] = friendly_error_message(exc, context="explorer")
     if st.session_state.get("explorer_cypher_error"):
         st.error(st.session_state["explorer_cypher_error"])
     if "explorer_cypher_result" in st.session_state:
@@ -110,9 +115,12 @@ def render_explorer_tab() -> None:
     }
     question = st.selectbox("Prepared question", list(questions), key="prepared_graph_question")
     if st.button("Run prepared screening"):
-        ensure_legal_database()
-        explored = run_audit(questions[question])
-        st.session_state["explorer_result"] = explored
+        try:
+            ensure_legal_database()
+            explored = run_audit(questions[question])
+            st.session_state["explorer_result"] = explored
+        except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+            st.error(friendly_error_message(exc))
     if "explorer_result" in st.session_state:
         explored = st.session_state["explorer_result"]
         st.write(explored.risk_categories)
@@ -122,8 +130,11 @@ def render_explorer_tab() -> None:
     st.subheader("Explain this conclusion (Annex III point to dates)")
     explain_code = st.selectbox("Annex III point", options=list(ANNEX_III_POINTS), format_func=lambda value: ANNEX_III_POINTS[value], key="explorer_explain_point")
     if st.button("Explain this conclusion"):
-        ensure_legal_database()
-        st.session_state["explorer_explain_result"] = explain_conclusion(explain_code, DEFAULT_DATABASE)
+        try:
+            ensure_legal_database()
+            st.session_state["explorer_explain_result"] = explain_conclusion(explain_code, DEFAULT_DATABASE)
+        except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+            st.error(friendly_error_message(exc, context="explorer"))
     if "explorer_explain_result" in st.session_state:
         explain_result = st.session_state["explorer_explain_result"]
         st.dataframe(explain_result["rows"], hide_index=True, width="stretch")

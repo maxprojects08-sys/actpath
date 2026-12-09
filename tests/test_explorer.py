@@ -86,3 +86,29 @@ def test_explorer_runs_variable_length_dependency_query_on_portfolio_read_only(l
         rel["type"] == "DEPENDS_ON"
         for path in result["paths"] for rel in path["relationships"]
     )
+
+
+def test_friendly_error_messages_cover_missing_corrupt_and_invalid_cypher(tmp_path):
+    import relate
+
+    from actpath.storage import read_saved_audit
+    from actpath.ui.common import friendly_error_message
+
+    missing_msg = friendly_error_message(FileNotFoundError("data/ai_act.rl"))
+    assert "scripts/build_graph.py" in missing_msg
+
+    corrupt_file = tmp_path / "corrupt.rl"
+    corrupt_file.write_text("not a relate bundle", encoding="utf-8")
+    with pytest.raises(relate.Error) as exc_info:
+        run_read_only_query("MATCH (n) RETURN n LIMIT 1", corrupt_file)
+    corrupt_msg = friendly_error_message(exc_info.value)
+    assert "corrupted" in corrupt_msg.casefold()
+
+    with pytest.raises(FileNotFoundError):
+        run_read_only_query("MATCH (n) RETURN n LIMIT 1", tmp_path / "missing.rl")
+
+    with pytest.raises(FileNotFoundError):
+        read_saved_audit(tmp_path / "missing_audit.rl")
+
+    invalid_msg = friendly_error_message(relate.ProgrammingError("syntax error at line 1"), context="explorer")
+    assert "Invalid Cypher query" in invalid_msg

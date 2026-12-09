@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import json
+
+import relate
 import streamlit as st
 
 from actpath.law_updates import rehearse_digital_omnibus
 from actpath.portfolio import list_portfolio_systems
+from actpath.ui.common import friendly_error_message
 from actpath.ui.portfolio import render_blast_radius_section
 
 
@@ -16,7 +20,10 @@ def render_law_updates_tab() -> None:
     st.caption("The live legal graph and saved audit files are read-only during this rehearsal.")
     if st.button("Rehearse Digital Omnibus migration", type="primary"):
         with st.spinner("Building a copy and checking the declared migration…"):
-            st.session_state["law_update_report"] = rehearse_digital_omnibus()
+            try:
+                st.session_state["law_update_report"] = rehearse_digital_omnibus()
+            except (FileNotFoundError, relate.Error, ValueError, json.JSONDecodeError, KeyError, OSError) as exc:
+                st.error(friendly_error_message(exc))
     report = st.session_state.get("law_update_report")
     if report:
         st.markdown(f"**{report['title']}** — {report['source']}")
@@ -37,7 +44,11 @@ def render_law_updates_tab() -> None:
             st.info("No saved audits refer to the changed application-date nodes.")
         changed_ids = sorted(set(report["actual_changed_nodes"]) | set(report["actual_added_nodes"]))
         render_blast_radius_section(report["title"], changed_ids)
-    portfolio_systems = list_portfolio_systems()
+    try:
+        portfolio_systems = list_portfolio_systems()
+    except (FileNotFoundError, relate.Error, OSError, ValueError) as exc:
+        st.error(friendly_error_message(exc))
+        portfolio_systems = []
     st.subheader("Company AI inventory (portfolio.rl)")
     if portfolio_systems:
         st.dataframe(portfolio_systems, hide_index=True, width="stretch")

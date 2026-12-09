@@ -7,6 +7,7 @@ import json
 import re
 from typing import Any
 
+import relate
 import streamlit as st
 
 from actpath.demo_workspace import seed_demo_workspace
@@ -267,6 +268,33 @@ def show_graph_paths(paths: list[dict[str, Any]], title: str = "Evidence paths")
                 st.graphviz_chart(graphviz_for_path(path), width="stretch")
                 with st.expander("Query"):
                     st.code(path.get("query", ""), language="cypher")
+
+
+def friendly_error_message(exc: Exception, context: str = "") -> str:
+    """Turn database, missing-file, and Cypher exceptions into clear recovery advice."""
+    message = str(exc).strip()
+    lower = message.casefold()
+    if isinstance(exc, FileNotFoundError) or "database not found" in lower:
+        return (
+            "Legal or audit database file not found. Run `python scripts/build_graph.py` "
+            "or click **Load demo workspace** in the sidebar, then try again."
+        )
+    if isinstance(exc, relate.Error):
+        if "syntax" in lower or "parse" in lower or "unexpected" in lower or (context == "explorer" and "not a relate" not in lower):
+            return (
+                f"Invalid Cypher query: {message}. Check node labels, property names, "
+                "and read-only syntax (`MATCH ... RETURN ... LIMIT ...`) and run again."
+            )
+        return (
+            f"Could not read the Relate `.rl` database (it may be corrupted: {message}). "
+            "Rebuild `data/ai_act.rl` with `python scripts/build_graph.py` or remove the damaged `.rl` file under `data/audits/`."
+        )
+    if isinstance(exc, (ValueError, json.JSONDecodeError, KeyError)):
+        return f"Action could not be completed: {message}. Verify the selected inputs or rebuild the database."
+    return (
+        f"Unexpected error: {message}. Rebuild `data/ai_act.rl` with `python scripts/build_graph.py` "
+        "and retry."
+    )
 
 
 @st.cache_resource(show_spinner="Building the local legal graph…")
