@@ -6,7 +6,13 @@ import pytest
 
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
-from actpath.portfolio import law_change_blast_radius, list_portfolio_systems, register_system_in_portfolio
+from actpath.portfolio import (
+    law_change_blast_radius,
+    law_change_blast_radius_graph,
+    list_portfolio_systems,
+    register_system_in_portfolio,
+)
+from actpath.visualization import graphviz_for_path
 from scripts.build_graph import create_database
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
@@ -56,3 +62,11 @@ def test_portfolio_registers_systems_and_computes_law_change_blast_radius(legal_
     assert by_name["CandidateMatch"]["impact_type"] == "direct"
     assert by_name["HR Analytics Dashboard"]["impact_type"] == "downstream"
     assert by_name["HR Analytics Dashboard"]["via_system"] == "CandidateMatch"
+
+    graph = law_change_blast_radius_graph("Digital Omnibus", ["date_annex_iii"], portfolio_db)
+    types_by_title = {node["title"]: node["type"] for node in graph["nodes"]}
+    assert types_by_title["Digital Omnibus"] == "LawChange"
+    assert types_by_title["CandidateMatch"] == "DirectSystem"
+    assert types_by_title["HR Analytics Dashboard"] == "DownstreamSystem"
+    dot = graphviz_for_path(graph)
+    assert "#ddd6fe" in dot and "#fecaca" in dot and "#fed7aa" in dot

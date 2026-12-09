@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from actpath.explorer import explain_conclusion, graph_schema, prepare_read_only_query, run_read_only_query
+from actpath.explorer import (
+    explain_conclusion,
+    graph_schema,
+    portfolio_dependency_chains,
+    prepare_read_only_query,
+    run_read_only_query,
+)
 from scripts.build_graph import create_database
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
@@ -65,3 +71,18 @@ def test_explain_conclusion_traverses_variable_length_paths_to_dates(legal_datab
     assert all(path["nodes"][0]["id"] == "annex_iii_4a" for path in result["paths"])
     assert all(path["nodes"][-1]["type"] == "ApplicationDate" for path in result["paths"])
     assert {"2026-08-02", "2027-12-02"} <= {row["effective_date"] for row in result["rows"]}
+
+
+def test_explorer_runs_variable_length_dependency_query_on_portfolio_read_only(legal_database, tmp_path):
+    from actpath.demo_workspace import seed_demo_workspace
+
+    portfolio_db = tmp_path / "portfolio.rl"
+    seed_demo_workspace(tmp_path / "audits", portfolio_db, legal_database)
+    result = portfolio_dependency_chains(portfolio_db)
+    assert result["rows"]
+    assert result["paths"]
+    assert any(row["system"] == "HelpDesk AI" and row["upstream_system"] == "CreditLens" for row in result["rows"])
+    assert any(
+        rel["type"] == "DEPENDS_ON"
+        for path in result["paths"] for rel in path["relationships"]
+    )

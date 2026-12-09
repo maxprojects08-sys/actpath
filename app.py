@@ -15,10 +15,16 @@ from actpath.audit_types import AuditProfile
 from actpath.checklist import build_compliance_checklist
 from actpath.demo_workspace import seed_demo_workspace
 from actpath.extraction import extract_with_optional_llm, openai_key_available
-from actpath.explorer import explain_conclusion, graph_schema, run_read_only_query
+from actpath.explorer import PORTFOLIO_DEPENDENCY_QUERY, explain_conclusion, graph_schema, run_read_only_query
 from actpath.intake import suggest_analysis_facts
 from actpath.law_updates import rehearse_digital_omnibus
-from actpath.portfolio import DEFAULT_PORTFOLIO_DATABASE, law_change_blast_radius, list_portfolio_systems, register_system_in_portfolio
+from actpath.portfolio import (
+    DEFAULT_PORTFOLIO_DATABASE,
+    law_change_blast_radius,
+    law_change_blast_radius_graph,
+    list_portfolio_systems,
+    register_system_in_portfolio,
+)
 from actpath.storage import DEFAULT_AUDIT_DIRECTORY, find_audits_using_article, list_saved_audits, read_saved_audit, reevaluate_saved_audit, save_audit
 from actpath.what_if import compare_what_if
 from actpath.presentation import key_application_date, verdict_for_result
@@ -166,11 +172,18 @@ LIMIT 50""",
     "Explain this conclusion": """MATCH p=(pt:AnnexIIIPoint {point_code: '4(a)'})-[*1..5]->(d:ApplicationDate)
 RETURN p, pt.point_code AS point_code, d.effective_date AS effective_date, d.title AS date_title
 LIMIT 25""",
+    "Portfolio dependency chain (portfolio.rl)": PORTFOLIO_DEPENDENCY_QUERY,
 }
 
 
 def load_explorer_example() -> None:
-    st.session_state["explorer_cypher_query"] = QUERY_EXAMPLES[st.session_state["explorer_example"]]
+    selected = st.session_state["explorer_example"]
+    st.session_state["explorer_cypher_query"] = QUERY_EXAMPLES[selected]
+    st.session_state["explorer_database_target"] = (
+        "Company portfolio (portfolio.rl)"
+        if selected == "Portfolio dependency chain (portfolio.rl)"
+        else "Legal graph (data/ai_act.rl)"
+    )
 
 
 def load_demo(name: str) -> None:
@@ -644,14 +657,26 @@ with audit_tab:
             metric_col2.metric("Graph-linked duties", len(result.obligations) + len(result.transparency_obligations))
             metric_col3.metric("Related legal sources", len(result.related_sources))
             st.download_button("Download compliance checklist", data=build_compliance_checklist(profile, result), file_name="actpath-compliance-checklist.md", mime="text/markdown", key="download_compliance_checklist")
-            save_col, portfolio_col = st.columns(2)
+            existing_systems = [item["name"] for item in list_portfolio_systems() if item["name"] != result.system_name]
+            with st.expander("Add to company AI inventory (portfolio .rl)", expanded=False):
+                inv_col1, inv_col2 = st.columns(2)
+                depends_on = inv_col1.multiselect("Depends on", options=existing_systems, key="portfolio_depends_on")
+                model_vendor = inv_col2.text_input(
+                    "Model / vendor",
+                    placeholder="e.g. Shared LLM gateway",
+                    key="portfolio_model_vendor",
+                )
+                register_portfolio = st.button("Register in portfolio .rl")
+            save_col, _ = st.columns(2)
             if save_col.button("Save audit locally as .rl"):
                 st.session_state["last_saved_path"] = str(save_audit(profile, result))
-            if portfolio_col.button("Add to company AI inventory (portfolio .rl)"):
+            if register_portfolio:
                 system_id = register_system_in_portfolio(
                     profile,
                     result,
                     audit_path=st.session_state.get("last_saved_path", ""),
+                    depends_on=depends_on,
+                    model_name=model_vendor.strip() or None,
                 )
                 st.session_state["last_portfolio_system_id"] = system_id
             for finding in result.findings:
@@ -735,16 +760,31 @@ with audit_tab:
 
 with explore_tab:
     st.header("Explore the graph")
-    st.write("Query the current legal graph directly. The database connection is read-only and the console blocks writes and procedures.")
+    st.write("Query the current legal graph or company portfolio directly. The database connection is read-only and the console blocks writes and procedures.")
     ensure_legal_database()
-    schema = graph_schema(DEFAULT_DATABASE)
-    schema_nodes, schema_relationships = st.columns(2)
-    with schema_nodes:
-        st.subheader("Node types")
-        st.dataframe(schema["nodes"], hide_index=True, width="stretch")
-    with schema_relationships:
-        st.subheader("Relationship types")
-        st.dataframe(schema["relationships"], hide_index=True, width="stretch")
+    st.session_state.setdefault("explorer_database_target", "Legal graph (data/ai_act.rl)")
+    target_choice = st.radio(
+        "Target Relate database",
+        ["Legal graph (data/ai_act.rl)", "Company portfolio (portfolio.rl)"],
+        horizontal=True,
+        key="explorer_database_target",
+    )
+    target_db = (
+        DEFAULT_PORTFOLIO_DATABASE
+        if target_choice == "Company portfolio (portfolio.rl)"
+        else DEFAULT_DATABASE
+    )
+    if target_db.exists():
+        schema = graph_schema(target_db)
+        schema_nodes, schema_relationships = st.columns(2)
+        with schema_nodes:
+            st.subheader("Node types")
+            st.dataframe(schema["nodes"], hide_index=True, width="stretch")
+        with schema_relationships:
+            st.subheader("Relationship types")
+            st.dataframe(schema["relationships"], hide_index=True, width="stretch")
+    else:
+        st.info("Portfolio database has not been created yet. Seed the demo workspace or add a system first.")
 
     if "explorer_cypher_query" not in st.session_state:
         st.session_state["explorer_cypher_query"] = next(iter(QUERY_EXAMPLES.values()))
@@ -752,7 +792,7 @@ with explore_tab:
     cypher_query = st.text_area("Read-only Cypher", key="explorer_cypher_query", height=150)
     if st.button("Run read-only query", type="primary"):
         try:
-            st.session_state["explorer_cypher_result"] = run_read_only_query(cypher_query, DEFAULT_DATABASE)
+            st.session_state["explorer_cypher_result"] = run_read_only_query(cypher_query, target_db)
             st.session_state.pop("explorer_cypher_error", None)
         except Exception as exc:
             st.session_state["explorer_cypher_error"] = str(exc)
@@ -915,6 +955,9 @@ with law_updates_tab:
         blast_radius = law_change_blast_radius(changed_ids)
         if blast_radius:
             st.dataframe(blast_radius, hide_index=True, width="stretch")
+            blast_graph = law_change_blast_radius_graph(report["title"], changed_ids)
+            if blast_graph["nodes"]:
+                st.graphviz_chart(graphviz_for_path(blast_graph), width="stretch")
         else:
             st.info("No registered systems in the company AI inventory (portfolio.rl) are affected by this migration.")
     portfolio_systems = list_portfolio_systems()

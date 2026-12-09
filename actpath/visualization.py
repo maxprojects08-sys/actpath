@@ -9,6 +9,8 @@ NODE_COLORS = {
     "RiskCategory": "#fecaca", "ProhibitedPractice": "#fca5a5", "Exception": "#fde68a",
     "ExceptionCondition": "#fef3c7", "ExceptionTask": "#fef3c7", "Profiling": "#fdba74",
     "Obligation": "#bbf7d0", "Role": "#ddd6fe", "Article": "#e5e7eb", "ApplicationDate": "#cbd5e1",
+    "LawChange": "#ddd6fe", "LegalRef": "#fef08a", "DirectSystem": "#fecaca",
+    "DownstreamSystem": "#fed7aa", "AISystem": "#dbeafe",
 }
 
 

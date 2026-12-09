@@ -18,6 +18,11 @@ MATCH p=(pt:AnnexIIIPoint {point_code: $code})-[*1..5]->(d:ApplicationDate)
 RETURN p, pt.point_code AS point_code, d.effective_date AS effective_date, d.title AS date_title
 LIMIT 25
 """.strip()
+PORTFOLIO_DEPENDENCY_QUERY = """
+MATCH p=(s:AISystem)-[:DEPENDS_ON*1..3]->(up)
+RETURN p, s.name AS system, up.name AS upstream_system
+LIMIT 25
+""".strip()
 _FORBIDDEN = re.compile(r"\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|ALTER|TRUNCATE|LOAD|CALL|FOREACH)\b", re.I)
 _START_READ = re.compile(r"^\s*(MATCH|OPTIONAL\s+MATCH|UNWIND|WITH|RETURN)\b", re.I)
 
@@ -102,6 +107,11 @@ def run_read_only_query(
 def explain_conclusion(point_code: str, database: Path = DEFAULT_DATABASE) -> dict[str, Any]:
     """Traverse variable-length paths from an Annex III point to its application dates."""
     return run_read_only_query(EXPLAIN_CONCLUSION_QUERY, database, params={"code": point_code})
+
+
+def portfolio_dependency_chains(portfolio_db: Path) -> dict[str, Any]:
+    """Traverse variable-length DEPENDS_ON paths across the company portfolio in read-only mode."""
+    return run_read_only_query(PORTFOLIO_DEPENDENCY_QUERY, portfolio_db)
 
 
 def graph_schema(database: Path = DEFAULT_DATABASE) -> dict[str, list[dict[str, Any]]]:

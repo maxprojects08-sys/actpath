@@ -230,3 +230,83 @@ def law_change_blast_radius(
                 "via_system": ", ".join(sorted(item for item in row["upstream_names"] if item)),
             }
     return sorted(impacted.values(), key=lambda item: (0 if item["impact_type"] == "direct" else 1, item["name"]))
+
+
+def law_change_blast_radius_graph(
+    law_title: str,
+    changed_legal_ids: list[str],
+    portfolio_db: Path = DEFAULT_PORTFOLIO_DATABASE,
+) -> dict[str, Any]:
+    """Build a graph payload connecting a law change, affected provisions, direct systems, and DEPENDS_ON chains."""
+    if not changed_legal_ids or not portfolio_db.exists():
+        return {"nodes": [], "relationships": []}
+    nodes: dict[str, dict[str, Any]] = {}
+    relationships: dict[tuple[str, str, str], dict[str, str]] = {}
+    with relate.connect(str(portfolio_db.resolve()), read_only=True) as connection:
+        direct_rows = connection.execute(
+            "MATCH (s:AISystem)-[:APPLIES_RULE]->(r:LegalRef) "
+            "WHERE r.id IN $changed_ids "
+            "RETURN s.id AS sys_id, s.name AS sys_name, s.role AS sys_role, "
+            "       r.id AS ref_id, r.title AS ref_title, r.article AS ref_article",
+            {"changed_ids": sorted(set(changed_legal_ids))},
+        ).fetchall()
+        if not direct_rows:
+            return {"nodes": [], "relationships": []}
+        nodes["law_change"] = {
+            "id": "law_change",
+            "type": "LawChange",
+            "title": law_title,
+            "article": "Law amendment",
+        }
+        direct_ids: set[str] = set()
+        for row in direct_rows:
+            ref_id = row["ref_id"]
+            sys_id = row["sys_id"]
+            direct_ids.add(sys_id)
+            nodes.setdefault(ref_id, {
+                "id": ref_id,
+                "type": "LegalRef",
+                "title": row["ref_title"] or ref_id,
+                "article": row["ref_article"] or "",
+            })
+            nodes.setdefault(sys_id, {
+                "id": sys_id,
+                "type": "DirectSystem",
+                "title": row["sys_name"],
+                "article": f"Direct impact ({row['sys_role']})",
+            })
+            relationships[("law_change", "AFFECTS", ref_id)] = {
+                "from": "law_change", "type": "AFFECTS", "to": ref_id,
+            }
+            relationships[(ref_id, "IMPACTS", sys_id)] = {
+                "from": ref_id, "type": "IMPACTS", "to": sys_id,
+            }
+        chain_rows = connection.execute(
+            "MATCH p=(dep:AISystem)-[:DEPENDS_ON*1..3]->(direct:AISystem)-[:APPLIES_RULE]->(r:LegalRef) "
+            "WHERE r.id IN $changed_ids "
+            "RETURN p",
+            {"changed_ids": sorted(set(changed_legal_ids))},
+        ).fetchall()
+        for row in chain_rows:
+            path = row["p"]
+            path_nodes = path.nodes
+            for node in path_nodes:
+                props = node.properties
+                nid = props.get("id", "")
+                if not nid or nid in nodes:
+                    continue
+                nodes[nid] = {
+                    "id": nid,
+                    "type": "DirectSystem" if nid in direct_ids else "DownstreamSystem",
+                    "title": props.get("name", nid),
+                    "article": f"Downstream via DEPENDS_ON ({props.get('role', '')})",
+                }
+            id_by_engine = {node.id: node.properties.get("id", "") for node in path_nodes}
+            for rel in path.relationships:
+                src = id_by_engine.get(rel.start_node, "")
+                dst = id_by_engine.get(rel.end_node, "")
+                if src and dst and src != dst and (rel.type == "DEPENDS_ON"):
+                    relationships[(dst, "DOWNSTREAM_IMPACTS", src)] = {
+                        "from": dst, "type": "DEPENDS_ON (upstream)", "to": src,
+                    }
+    return {"nodes": list(nodes.values()), "relationships": list(relationships.values())}
