@@ -17,6 +17,7 @@ from actpath.ui.common import (
 from actpath.ui.explorer import render_explorer_tab
 from actpath.ui.law_updates import render_law_updates_tab
 from actpath.ui.portfolio import render_portfolio_tab
+from actpath.ui.proposals import render_proposals_tab
 from actpath.ui.saved_audits import render_saved_audits_tab
 from actpath.ui.screening import render_screening_tab
 
@@ -67,8 +68,8 @@ try:
     ensure_demo_workspace()
 except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
     st.error(friendly_error_message(exc))
-audit_tab, explore_tab, saved_tab, law_updates_tab, portfolio_tab, agent_tab = st.tabs(
-    ["Screen AI system", "Explore the graph", "Saved audits", "Law updates", "AI portfolio", "Ask ActPath"]
+audit_tab, explore_tab, saved_tab, law_updates_tab, portfolio_tab, agent_tab, proposals_tab = st.tabs(
+    ["Screen AI system", "Explore the graph", "Saved audits", "Law updates", "AI portfolio", "Ask ActPath", "Proposals"]
 )
 with audit_tab:
     render_screening_tab()
@@ -84,3 +85,5 @@ with portfolio_tab:
     render_portfolio_tab(st.session_state.get("law_update_report"))
 with agent_tab:
     render_agent_tab()
+with proposals_tab:
+    render_proposals_tab()

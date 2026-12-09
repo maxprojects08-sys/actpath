@@ -172,6 +172,33 @@ claude mcp add actpath -- relate serve --mcp stdio --database ./data/ai_act.rl -
 
 The MCP server exposes only `get_schema` and `read_cypher`. `python scripts/check_mcp.py` checks the local CLI and read-only server setup.
 
+## Use ActPath from an AI agent
+
+ActPath also includes a separate Python MCP server (`scripts/actpath_mcp.py`) for higher-level screening and legal graph questions. It exposes read-only tools for system screening, obligations, application-date changes, portfolio blast radius, saved-audit verification, and article usage. The legal database is always queried read-only. Two proposal tools can submit a fact correction or a portfolio entry to a separate `data/proposals.rl` queue; an agent cannot apply them. Reviewers approve or reject them in the **Proposals** tab, and an exact repeat of a rejected proposal is blocked.
+
+Install the pinned dependencies and build the local graph once:
+
+```powershell
+python -m pip install -r requirements.txt
+python scripts/build_graph.py
+```
+
+From the project directory, register the stdio server with Claude Code:
+
+```powershell
+claude mcp add --transport stdio actpath -- .\.venv311\Scripts\python.exe .\scripts\actpath_mcp.py
+claude mcp list
+```
+
+Or register it with Codex CLI:
+
+```powershell
+codex mcp add actpath -- .\.venv311\Scripts\python.exe .\scripts\actpath_mcp.py
+codex mcp list
+```
+
+Replace `.venv311` with the virtual environment used for installation. The detailed agent setup and tool-use guidance is in [`skills/actpath/SKILL.md`](skills/actpath/SKILL.md). Example questions: “Which deployer duties apply to Annex III point 4(a)?” and “What changed in high-risk application dates?” Ask agents to distinguish screening results from legal advice and to label proposals as pending until a reviewer decides them.
+
 ## Use the ActPath graph from an AI agent (MCP)
 
 The following questions were sent through the Relate CLI's MCP `read_cypher` tool against `data/ai_act.rl`; answers below are the rows returned by the database, not hand-written sample output.
