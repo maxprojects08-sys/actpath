@@ -71,6 +71,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 ## Phase log
 | Phase | Status | Verification | Notes |
 |---|---|---|---|
+| Prompt 10 / Step 0 baseline (9 Dec 2026) | Complete | Ruff clean; mypy clean (33 source files); `pytest -q`: 106 passed; `python -m scripts.run_eval`: 30/30 verdicts, 0/17 traps, 922/922 graph-proof claims, 45/45 reference-rule parity | Clean baseline at canonical commit `8318ae1`; pytest emits one non-failing `pydantic_settings` warning for an unresolved `lifespan` annotation. Offline keyword evaluation: 12/30 verdicts (40%), 9/30 article matches (30%), 0/30 dates. |
 | 0 | Complete locally | `python -m pytest -q`: 1 passed; Relate 1.5.0 installed | GitHub publication deferred by user request. |
 | 1 | Complete locally | Legal JSON validation and deterministic Relate graph build covered by tests | Official EUR-Lex consolidated text dated 27 July 2026 and Regulation (EU) 2026/1744 used for amended dates. |
 | 2 | Complete locally | `python -m pytest -q`: 8 passed | Annex III/Annex I screening, Article 50 duties, provider/deployer paths, vector and full-text retrieval. |
