@@ -76,12 +76,18 @@ flowchart LR
 
 ## Evaluation
 
-The reproducible golden set contains 15 curated structured scenarios spanning prohibited practices, high-risk Annex III uses, transparency, minimal-risk screening, GPAI provider scope, workplace duties, and the Article 6(3) exception. The offline, no-key intake set contains nine natural-language descriptions covering every demo, including the separate GPAI model-provider flow. Both sets are run by `python -m pytest -q`; their expected verdicts are checked against the graph-backed audit. These authored regression examples are not an independent legal benchmark or proof of legal completeness.
+The evaluation includes 30 authored adversarial and representative cases in `tests/eval_traps.json`, with 17 explicit traps. It covers Article 6(3), profiling, original and amended dates with `as_of` / `as_known_on`, downstream GPAI information rights, public/private deployers, Annex III point 2, prohibited/high-risk precedence, transparency, role boundaries, and minimal-risk duties. The cases were authored by the ActPath project author; they are a reproducible regression set, not an independent legal benchmark or proof of legal completeness.
+
+`python -m scripts.run_eval` reruns both ActPath and a deliberately simple baseline that searches `data/ai_act.json` by keywords only; the baseline does not use a graph or dates. The generated `submission/eval_results.md` records verdict correctness, exact required/forbidden article assertions, exact key dates, traps fallen, and the share of ActPath conclusion claims backed by returned Relate paths. An optional LLM baseline is not run by default: it would require an API key and explicit consent, and receives legal text without graph access.
 
 | Evaluation set | Correct | Accuracy | Command |
 | --- | ---: | ---: | --- |
-| Curated structured cases | 15/15 | 100% | `python -m pytest -q tests/test_golden_cases.py` |
+| ActPath 30-case evaluation | 30/30 | 100% | `python -m scripts.run_eval` |
+| ActPath graph-backed claims | 922/922 | 100% | `python -m scripts.run_eval` |
+| Keyword JSON baseline verdicts | 12/30 | 40% | `python -m scripts.run_eval` |
 | Natural-language descriptions, no API key | 9/9 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
+
+The evaluation test enforces at least 29/30 correct ActPath cases, zero fallen traps, and graph evidence for every reported conclusion claim. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
 
 The nine natural-language descriptions cover: recruitment screening (HIGH-RISK), customer support chatbot (TRANSPARENCY), biometric policing (PROHIBITED), school exam emotion monitoring (PROHIBITED), credit scoring (HIGH-RISK), public-interest deepfake generator (TRANSPARENCY), electoral microtargeting (HIGH-RISK), spam filter (MINIMAL), and GPAI model provider (GPAI). The tests clear `OPENAI_API_KEY`; local keyword extraction and thresholded point suggestions produce these results without a network call.
 

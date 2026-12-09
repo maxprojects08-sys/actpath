@@ -18,7 +18,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Prompt 8 work is in progress. Video, cover, and screenshot generation are excluded from this work and remain deferred.
+Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with G1 evaluation and G2 evidence verification. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -59,6 +59,7 @@ Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\
 - Keep the initial screening view small: name, description, role, points, and Analyze. Extract local facts first, show editable confirmations, and only send a description to OpenAI when a key is available and the user explicitly consents.
 - Render evidence labels as actual line breaks, avoid repeating article citations already present in a node title, and keep the minimum Graphviz font at 12 pt so the combined evidence graph remains readable.
 - Keep `tests/golden_cases.json` as a compact, reproducible evaluation set with one expected highest-level verdict and selected article/source assertions per scenario; report the tested pass rate rather than a qualitative claim.
+- Keep the 30-case Prompt 9 evaluation authored and deterministic. Compare graph-backed ActPath against a keyword-only legal-JSON baseline; report exact asserted articles/dates, adversarial traps, and the proportion of conclusion claims with native Relate path evidence. Do not call this authored set an independent benchmark.
 - For Community Cloud, select Python 3.11 in the deployment settings, install pinned dependencies from `requirements.txt`, and let app startup build the ignored `.rl` graph. Treat local audit files in the cloud container as temporary; Cloud deployment waits for a GitHub repository URL and username from the user.
 
 ## Phase log
@@ -118,6 +119,7 @@ Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\
 | Prompt 8 / B1 Ask ActPath | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 90 passed; `ruff check` and `mypy --ignore-missing-imports actpath` clean; commit `13a8149` | Added offline-first tool routing, read-only legal lookup for article/point/date questions, saved Relate session trajectory, and AppTest coverage for the Ask ActPath tab. |
 | Prompt 8 / judge smoke test | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 91 passed; clean-copy AppTest passed; commit `782d48a` | Builds a temporary copy without generated Relate files, opens all six tabs, verifies five seeded audits and portfolio systems, and confirms both direct and downstream Law updates impacts. |
 | Prompt 8 / documentation refresh | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 91 passed; Ruff, mypy, and `git diff --check` clean | Updated README, Devpost, and the under-three-minute walkthrough to describe the demo workspace, query counts/provenance, portfolio chains, Ask ActPath Relate memory, and Article 49(3). The script is an unrecorded ~2:45 spoken walkthrough. |
+| Prompt 9 / G1 evaluation | Complete locally | Pending full suite, Ruff, mypy, and diff check | Added 30 authored cases (17 adversarial traps), keyword-only JSON baseline, graph-evidence scoring, exact asserted-article/date metrics, reproducible `submission/eval_results.md`, and README evaluation table. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -135,6 +137,11 @@ Phases 0–11 and Prompt 6 are complete. The project lives in `C:\Users\Usuario\
 - [x] D2 Article 49(3) public-deployer registration and honest legal limitations in README (Prompt 8, commit `bddbed4`); expert legal review remains a follow-up.
 - [ ] A8 browser-only version (optional and last).
 - [ ] Friday submission tasks: record final demo video, regenerate final screenshots/cover if needed, run Claude Code review, deploy to Community Cloud once repo/hosting details are finalized.
+
+## Prompt 9 handoff — remaining work
+- [x] G1: 30-case evaluation, keyword JSON baseline, path-proof metric, and checked-in results report.
+- [ ] G2: evidence IDs on conclusion claims, verify cited paths before display, and re-verify saved audits against current law.
+- [ ] Remaining Prompt 9 items: continue in the user's requested order after G1 and G2.
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

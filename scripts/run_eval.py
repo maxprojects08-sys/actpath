@@ -1,0 +1,190 @@
+"""Run the authored 30-case evaluation against ActPath and a keyword baseline."""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+from actpath.audit import run_audit
+from actpath.audit_types import AuditProfile
+from actpath.eval.baseline import load_legal_nodes, predict
+from actpath.presentation import key_application_date, verdict_for_result
+from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES_PATH = ROOT / "tests" / "eval_traps.json"
+REPORT_PATH = ROOT / "submission" / "eval_results.md"
+
+
+def _article_number(value: str) -> tuple[int, tuple[int, ...]]:
+    match = re.search(r"Article\s+(\d+)(?:\(([^)]*)\))?", value, re.IGNORECASE)
+    if not match:
+        return (10_000, ())
+    return int(match.group(1)), tuple(int(part) for part in re.findall(r"\d+", match.group(2) or ""))
+
+
+def _verdict(result: Any) -> str:
+    label = verdict_for_result(result)[0]
+    return "NOT HIGH-RISK" if label == "NOT HIGH-RISK" else label
+
+
+def _profile(case: dict[str, Any]) -> AuditProfile:
+    values = dict(case["profile"])
+    for key in ("annex_iii_points", "annex_iii_areas", "possible_prohibited_practices", "exception_task_codes"):
+        if key in values:
+            values[key] = tuple(values[key])
+    return AuditProfile(case["name"], case["description"], case["description"], **values)
+
+
+def _actual_articles(result: Any) -> set[str]:
+    # Article assertions are obligations; Article 53(1)(b) informational notes are
+    # assessed separately and must not be mistaken for an Article 53 provider duty.
+    items = [*result.obligations, *result.transparency_obligations]
+    return {str(item.get("article", "")) for item in items if item.get("article")}
+
+
+def _article_assertions(case: dict[str, Any], result: Any) -> bool:
+    articles = _actual_articles(result) | {
+        str(item.get("article", "")) for item in result.related_sources if item.get("article")
+    }
+    obligation_articles = _actual_articles(result)
+    required = case.get("required_articles", [])
+    forbidden = case.get("forbidden_articles", [])
+    return all(any(expected in actual for actual in articles) for expected in required) and not any(
+        any(forbidden_article in actual for actual in obligation_articles) for forbidden_article in forbidden
+    )
+
+
+def _path_nodes(result: Any) -> list[dict[str, Any]]:
+    return [node for path in result.paths for node in path.get("nodes", [])]
+
+
+def _proof_claims(result: Any, expected_date: str | None) -> tuple[int, int, list[str]]:
+    """Count displayed conclusion, obligation, and date claims backed by cited paths."""
+    nodes = _path_nodes(result)
+    ids = {str(node.get("id", "")) for node in nodes}
+    types = {str(node.get("type", "")) for node in nodes}
+    articles = {str(node.get("article", "")) for node in nodes}
+    categories = " ".join(result.risk_categories).casefold()
+    claims: list[tuple[str, bool]] = []
+    if "prohibited" in categories:
+        claims.append(("prohibited verdict", "ProhibitedPractice" in types))
+    elif "general-purpose ai model provider" in categories:
+        claims.append(("GPAI verdict", "ModelCategory" in types))
+    elif "not high-risk under article 6(3)" in categories:
+        claims.append(("Article 6(3) verdict", "Exception" in types and "AnnexIIIPoint" in types))
+    elif "high-risk" in categories:
+        claims.append(("high-risk verdict", "RiskCategory" in types and any(
+            node.get("id") in {"high_risk_annex_iii", "high_risk_annex_i"} for node in nodes
+        )))
+    elif "transparency" in categories or result.transparency_obligations:
+        claims.append(("transparency verdict", bool(result.transparency_obligations) and "Obligation" in types))
+    else:
+        claims.append(("minimal verdict", "ai_literacy" in ids or "Obligation" in types))
+    for item in [*result.obligations, *result.transparency_obligations]:
+        obligation_id = str(item.get("obligation_id", item.get("id", "")))
+        claims.append((f"{obligation_id} obligation", obligation_id in ids))
+        article = str(item.get("article", ""))
+        claims.append((f"{article} article", any(article in value or value in article for value in articles if value)))
+        applicable = item.get("applies_from")
+        if applicable:
+            claims.append((f"{obligation_id} application date", any(
+                node.get("type") == "ApplicationDate" and node.get("effective_date") == applicable
+                for node in nodes
+            )))
+    if expected_date:
+        claims.append(("key application date", any(
+            node.get("type") == "ApplicationDate" and node.get("effective_date") == expected_date
+            for node in nodes
+        )))
+    failed = [name for name, supported in claims if not supported]
+    return len(claims) - len(failed), len(claims), failed
+
+
+def _case_result(case: dict[str, Any], database: Path) -> tuple[dict[str, Any], Any]:
+    result = run_audit(_profile(case), database)
+    verdict = _verdict(result)
+    key_date = key_application_date(result, today=date(2026, 7, 28))
+    found_date = None
+    if key_date:
+        match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", key_date)
+        if match:
+            found_date = datetime.strptime(
+                f"{match.group(1)} {match.group(2)} {match.group(3)}", "%d %B %Y"
+            ).date().isoformat()
+    return {"verdict": verdict, "date": found_date, "articles_ok": _article_assertions(case, result)}, result
+
+
+def _rate(correct: int, total: int) -> str:
+    return f"{(100 * correct / total if total else 0):.1f}% ({correct}/{total})"
+
+
+def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[str, Any]]:
+    if not database.exists():
+        create_database(DEFAULT_SOURCE, database)
+    nodes = load_legal_nodes(DEFAULT_SOURCE)
+    rows: list[dict[str, Any]] = []
+    graph_proofs = graph_claims = traps_fallen = 0
+    for case in cases:
+        actual, result = _case_result(case, database)
+        expected_verdict = case["expected_verdict"]
+        expected_date = case.get("expected_date")
+        proof_count, proof_total, failures = _proof_claims(result, expected_date)
+        graph_proofs += proof_count
+        graph_claims += proof_total
+        verdict_ok = actual["verdict"] == expected_verdict
+        articles_ok = actual["articles_ok"]
+        date_ok = actual["date"] == expected_date
+        trap_fell = bool(case.get("trap")) and not (verdict_ok and articles_ok and date_ok)
+        traps_fallen += int(trap_fell)
+        rows.append({"case": case["name"], "verdict_ok": verdict_ok, "articles_ok": articles_ok,
+                     "date_ok": date_ok, "proof_failures": failures, "trap_fell": trap_fell})
+    actpath_correct = sum(row["verdict_ok"] and row["articles_ok"] and row["date_ok"] for row in rows)
+
+    baseline_verdict = baseline_articles = 0
+    for case in cases:
+        guess = predict(case["description"], nodes)
+        baseline_verdict += int(guess["verdict"] == case["expected_verdict"])
+        expected = case.get("required_articles", [])
+        baseline_articles += int(all(any(expected_article in hit for hit in guess["articles"]) for expected_article in expected))
+    metrics = {
+        "cases": len(cases), "actpath_correct": actpath_correct, "traps": sum(bool(c.get("trap")) for c in cases),
+        "traps_fallen": traps_fallen, "graph_proof_percent": 100 * graph_proofs / graph_claims if graph_claims else 0,
+        "graph_proofs": graph_proofs, "graph_claims": graph_claims,
+        "baseline_verdict_correct": baseline_verdict, "baseline_article_assertions_correct": baseline_articles,
+        "rows": rows,
+    }
+    return _render_report(metrics), metrics
+
+
+def _render_report(metrics: dict[str, Any]) -> str:
+    cases = metrics["cases"]
+    return "\n".join([
+        "# Evaluation results", "", "Evaluation cases were authored by the ActPath project author.",
+        "The keyword baseline searches legal JSON text only; it has no graph traversal or date logic.",
+        "No external LLM baseline was run because it requires an API key and explicit consent.", "",
+        "| System | Verdict correctness | Article assertions | Exact application date | Traps fallen | Claims with graph proof |",
+        "|---|---:|---:|---:|---:|---:|",
+        f"| ActPath (Relate) | {_rate(metrics['actpath_correct'], cases)} | {_rate(sum(r['articles_ok'] for r in metrics['rows']), cases)} | {_rate(sum(r['date_ok'] for r in metrics['rows']), cases)} | {metrics['traps_fallen']}/{metrics['traps']} | {metrics['graph_proof_percent']:.1f}% ({metrics['graph_proofs']}/{metrics['graph_claims']}) |",
+        f"| Keyword JSON baseline | {_rate(metrics['baseline_verdict_correct'], cases)} | {_rate(metrics['baseline_article_assertions_correct'], cases)} | 0.0% (0/{cases}) | n/a | 0.0% (0/{cases}) |", "",
+        "## Per-case ActPath checks", "", "| Case | Verdict | Article assertions | Date | Graph proof gaps | Trap |",
+        "|---|---:|---:|---:|---:|---:|",
+        *[f"| {r['case']} | {'pass' if r['verdict_ok'] else 'FAIL'} | {'pass' if r['articles_ok'] else 'FAIL'} | {'pass' if r['date_ok'] else 'FAIL'} | {', '.join(r['proof_failures']) or 'none'} | {'FELL' if r['trap_fell'] else '—'} |" for r in metrics["rows"]],
+        "",
+    ])
+
+
+def main() -> int:
+    cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    report, metrics = _evaluate(cases, DEFAULT_DATABASE)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(report, encoding="utf-8")
+    print(report)
+    return 0 if metrics["actpath_correct"] >= 29 and metrics["traps_fallen"] == 0 and metrics["graph_proof_percent"] == 100 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
