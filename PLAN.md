@@ -18,7 +18,7 @@ Build a reproducible, English-language demo that uses Relate as an embedded grap
 - [x] Phase 11 — Improve verdict and path presentation, export checklists, add golden evaluations and demos, prepare Community Cloud deployment, and refresh delivery materials/screenshots.
 
 ## Current status
-Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G6 are complete and pushed; G7 is in progress. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
+Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushed; G8 feasibility is being checked. The project lives in `C:\Users\Usuario\Downloads\ActPath`; GitHub `main` is configured as `maxprojects08-sys`. Video, cover, and screenshot generation are excluded from this work and remain deferred.
 
 ## Decisions
 - Use a local Codex workflow, as requested; cloud execution is not required.
@@ -130,7 +130,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G6 are complete and pushe
 | Prompt 9 / G4 complete provenance | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 97 passed; Ruff, mypy, and `git diff --check` clean | QueryRun events carry success/rollback status; failed Cypher calls persist separately with error text, and Ask ActPath uses `ToolCall -> QueryRun -> TOUCHED`. ToolCall/QueryRun IDs have uniqueness constraints. Tests verify a failed query has no partial audit graph writes. |
 | Prompt 9 / G5 ActPath MCP and proposals | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 101 passed; Ruff, mypy, `pip check`, and `git diff --check` clean | Added a Python MCP server with seven read-only legal/portfolio/audit tools and two human-gated proposal tools. Proposals live in a separate Relate database; exact rejected duplicates are blocked. Added the Proposals review tab, Claude Code/Codex setup skill, and tool/proposal tests. MCP/Pydantic emits one non-failing unresolved `lifespan` annotation warning at import. |
 | Prompt 9 / G6 Cypher and auditor package | Complete | `.venv311\Scripts\python.exe -m pytest -q`: 104 passed; Ruff, mypy, and `git diff --check` clean | Verified `SHORTEST 1`, `shortestPath()`, quantified path patterns, and PROFILE query execution through relate-db 1.5.0. Python DB-API does not expose plan details, so Explorer obtains the plan from the available Relate CLI v1.6.0 in read-only mode. Added the shortest system-to-obligation-reference example, PROFILE toggle, and a Saved audits ZIP export with an `.rl` clone/copy plus SHA-256, graph version, profile, and replay queries. `clone`/`info` are CLI commands, not Python module APIs. |
-| Prompt 9 / G7 clean Ubuntu CI | In progress | Local README sequence: `pip check` clean; graph built at 153 nodes / 480 relationships; 104 tests passed; run_eval 30/30 and 45/45 parity; all-tab AppTest passed; Ruff and mypy clean | Extended the CI job to install pinned requirements and dev tools on a clean Ubuntu/Python 3.11 runner, build the graph, run checks/evaluation, and run the all-tab AppTest explicitly. Waiting for the pushed GitHub Actions run to validate the Linux environment. |
+| Prompt 9 / G7 clean Ubuntu CI | Complete (`8bd6cda`) | Local README sequence: `pip check` clean; graph built at 153 nodes / 480 relationships; 104 tests passed; run_eval 30/30 and 45/45 parity; all-tab AppTest passed; Ruff and mypy clean. [GitHub Actions run](https://github.com/maxprojects08-sys/actpath/actions/runs/48314262358): success on Ubuntu/Python 3.11, including dependency install, graph build, 104 tests, evaluation, and all-tab AppTest. | Extended the CI job to install pinned requirements and dev tools on a clean Ubuntu/Python 3.11 runner, build the graph, run checks/evaluation, and run the all-tab AppTest explicitly. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -156,7 +156,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G6 are complete and pushe
 - [x] G4: complete QueryRun provenance, rollback status/error persistence, agent query paths, and ID constraints.
 - [x] G5: custom read-only ActPath MCP tools, isolated proposal queue, human approve/reject UI, repeat-rejection block, agent setup skill, and tests.
 - [x] G6: advanced Cypher, PROFILE plan, and auditor package.
-- [ ] G7: clean Ubuntu CI job (local sequence passed; remote GitHub Actions run pending).
+- [x] G7: clean Ubuntu CI passed on commit `8bd6cda` (all steps successful).
 - [ ] G8: browser-only Relate/WASM explorer, only after G7 passes.
 
 ## Risks and follow-ups
