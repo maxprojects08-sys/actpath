@@ -5,9 +5,41 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import time
+from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import relate
+
+FAILED_QUERY_RUNS_DIRECTORY = Path(__file__).resolve().parents[1] / "data" / "audits" / "query_failures"
+
+
+def persist_failed_query_run(run: dict[str, Any], directory: Path | None = None) -> Path:
+    """Store a failed query event separately, with no partially written audit graph."""
+    destination_dir = Path(directory or FAILED_QUERY_RUNS_DIRECTORY)
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    destination = destination_dir / f"{uuid4()}.rl"
+    try:
+        with relate.connect(str(destination)) as connection:
+            connection.autocommit = False
+            try:
+                connection.execute(
+                    "CREATE (run:QueryRun {id: $id, name: $name, cypher: $cypher, params_json: $params_json, "
+                    "started_at: $started_at, duration_ms: $duration_ms, row_count: $row_count, "
+                    "status: 'rolled_back', error: $error})",
+                    {key: run.get(key) for key in (
+                        "id", "name", "cypher", "params_json", "started_at", "duration_ms", "row_count", "error"
+                    )},
+                )
+                connection.commit()
+            except Exception:
+                connection.rollback()
+                raise
+    except Exception:
+        for artifact in destination_dir.glob(f"{destination.name}*"):
+            artifact.unlink(missing_ok=True)
+        raise
+    return destination
 
 
 def _add_ref(refs: dict[str, dict[str, str]], ordered_ids: list[str], legal_id: str,
@@ -113,6 +145,9 @@ def record_query_run(
                 "duration_ms": duration_ms,
                 "row_count": len(rows),
                 "error": error_text,
+                "status": "rolled_back" if error_text else "succeeded",
                 "touched_ids": touched_ids,
                 "touched_refs": touched_refs,
             })
+            if error_text:
+                persist_failed_query_run(query_runs[-1])

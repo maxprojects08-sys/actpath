@@ -531,8 +531,11 @@ def test_save_audit_rolls_back_and_leaves_no_partial_file_on_error(legal_databas
     assert list(audit_dir.glob("*")) == []
 
 
-def test_saved_audit_persists_query_run_provenance_and_article_search(legal_database, tmp_path):
+def test_saved_audit_persists_query_run_provenance_and_article_search(legal_database, tmp_path, monkeypatch):
     from actpath.query_log import record_query_run
+    import actpath.query_log as query_log
+
+    monkeypatch.setattr(query_log, "FAILED_QUERY_RUNS_DIRECTORY", tmp_path / "query_failures")
 
     audit_dir = tmp_path / "audits"
     hiring_profile = AuditProfile(
@@ -574,6 +577,7 @@ def test_saved_audit_persists_query_run_provenance_and_article_search(legal_data
     saved_hiring = read_saved_audit(hiring_file)
     assert len(saved_hiring["query_runs"]) == len(hiring_result.query_runs)
     assert saved_hiring["query_runs"][0]["order"] == 1
+    assert all(item["status"] == "succeeded" for item in saved_hiring["query_runs"])
 
     art26_matches = find_audits_using_article("Article 26", audit_dir)
     assert [item["system_name"] for item in art26_matches] == ["CandidateMatch"]
@@ -595,6 +599,16 @@ def test_saved_audit_persists_query_run_provenance_and_article_search(legal_data
     assert len(error_runs) == 1
     assert error_runs[0]["error"]
     assert error_runs[0]["row_count"] == 0
+    assert error_runs[0]["status"] == "rolled_back"
+    failed_files = list((tmp_path / "query_failures").glob("*.rl"))
+    assert len(failed_files) == 1
+    with relate.connect(str(failed_files[0]), read_only=True) as failed_connection:
+        failed = failed_connection.execute(
+            "MATCH (qr:QueryRun) RETURN qr.status AS status, qr.error AS error"
+        ).single()
+        assert failed["status"] == "rolled_back"
+        assert failed["error"]
+        assert failed_connection.execute("MATCH (n) RETURN count(n) AS n").single()["n"] == 1
 
 
 def test_article_49_3_public_deployer_registration_scope(legal_database):

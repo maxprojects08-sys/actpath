@@ -61,6 +61,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 - Keep `tests/golden_cases.json` as a compact, reproducible evaluation set with one expected highest-level verdict and selected article/source assertions per scenario; report the tested pass rate rather than a qualitative claim.
 - Keep the 30-case Prompt 9 evaluation authored and deterministic. Compare graph-backed ActPath against a keyword-only legal-JSON baseline; report exact asserted articles/dates, adversarial traps, and the proportion of conclusion claims with native Relate path evidence. Do not call this authored set an independent benchmark.
 - Keep a pure-Python reference rules engine separate from Relate queries and compare its verdict, exact conclusion article set, and key date with the graph for both evaluation and golden profiles.
+- Persist failed Cypher calls out of band as `QueryRun(status='rolled_back')`; record Ask ActPath runs with `ToolCall -> QueryRun -> TOUCHED` edges and stable unique IDs.
 - For Community Cloud, select Python 3.11 in the deployment settings, install pinned dependencies from `requirements.txt`, and let app startup build the ignored `.rl` graph. Treat local audit files in the cloud container as temporary; Cloud deployment waits for a GitHub repository URL and username from the user.
 
 ## Phase log
@@ -123,6 +124,7 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 | Prompt 9 / G1 evaluation | Complete and pushed (`784a813`) | `.venv311\Scripts\python.exe -m pytest -q`: 92 passed; Ruff, mypy, and `git diff --check` clean | Added 30 authored cases (17 adversarial traps), keyword-only JSON baseline, graph-evidence scoring, exact asserted-article/date metrics, reproducible `submission/eval_results.md`, and README evaluation table. ActPath: 30/30, 0 traps fallen, 922/922 claims with Relate proof. |
 | Prompt 9 / G2 evidence verification | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 95 passed; Ruff, mypy, and `git diff --check` clean | Assigned evidence IDs and QueryRun links to verdict, obligation, article, and date claims. Replayed cited read-only Cypher before display, marked unreproducible paths uncertain, and added saved-audit statuses (**still holds**, **changed**, **no longer supported**) with current paths. Tests reject a fabricated node citation and detect the changed pre-Omnibus Annex III date. |
 | Prompt 9 / G3 independent rules | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 96 passed; Ruff, mypy, and `git diff --check` clean | Added `actpath/eval/reference_rules.py`, a pure-Python evaluator sourced directly from `data/ai_act.json`; `scripts/run_eval.py` compares it with Relate on 30 evaluation cases and 15 golden cases and writes any discrepancies to `submission/eval_results.md`. Parity is 45/45 verdicts, exact article sets, and key dates. |
+| Prompt 9 / G4 complete provenance | Complete locally | `.venv311\Scripts\python.exe -m pytest -q`: 97 passed; Ruff, mypy, and `git diff --check` clean | QueryRun events carry success/rollback status; failed Cypher calls persist separately with error text, and Ask ActPath uses `ToolCall -> QueryRun -> TOUCHED`. ToolCall/QueryRun IDs have uniqueness constraints. Tests verify a failed query has no partial audit graph writes. |
 
 ## Prompt 6 handoff — remaining work
 - [x] Step 0 cleanup: move demo video/cover artifacts to `work/`, update `.gitignore`, `README.md`, `DEVPOST_DRAFT.md`, `DEMO_SCRIPT.md`.
@@ -145,7 +147,8 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 is in progress, beginning with
 - [x] G1: 30-case evaluation, keyword JSON baseline, path-proof metric, and checked-in results report.
 - [x] G2: evidence IDs, QueryRun path replay, uncertain result labels, and saved-audit re-verification status.
 - [x] G3: 45/45 independent reference-rule parity (verdict, articles, and dates) across eval and golden cases.
-- [ ] G4-G8: continue in the requested order after G3.
+- [x] G4: complete QueryRun provenance, rollback status/error persistence, agent query paths, and ID constraints.
+- [ ] G5-G8: continue in the requested order after G4.
 
 ## Risks and follow-ups
 - The curated graph enumerates all Annex III points and all Article 5(1) lettered practices, but selected obligations, definitions and fact-dependent exceptions still need expert review.

@@ -109,7 +109,7 @@ def save_audit(profile: AuditProfile, result: AuditResult, directory: Path = DEF
                         "MATCH (audit:Audit {id: $id}) "
                         "CREATE (audit)-[:RAN {order: $order}]->(qr:QueryRun {id: $qr_id, name: $name, cypher: $cypher, "
                         "params_json: $params_json, started_at: $started_at, duration_ms: $duration_ms, "
-                        "row_count: $row_count, error: $error})",
+                        "row_count: $row_count, status: $status, error: $error})",
                         {
                             "id": audit_id,
                             "order": order,
@@ -120,6 +120,7 @@ def save_audit(profile: AuditProfile, result: AuditResult, directory: Path = DEF
                             "started_at": run["started_at"],
                             "duration_ms": float(run["duration_ms"]),
                             "row_count": int(run["row_count"]),
+                            "status": run.get("status", "rolled_back" if run.get("error") else "succeeded"),
                             "error": run.get("error"),
                         },
                     )
@@ -192,7 +193,7 @@ def read_saved_audit(path: Path) -> dict[str, Any]:
             "OPTIONAL MATCH (qr)-[:TOUCHED]->(ref:LegalRef) "
             "RETURN ran.order AS query_order, qr.id AS id, qr.name AS name, qr.cypher AS cypher, "
             "qr.params_json AS params_json, qr.started_at AS started_at, qr.duration_ms AS duration_ms, "
-            "qr.row_count AS row_count, qr.error AS error, collect(DISTINCT ref.id) AS touched_ids "
+            "qr.row_count AS row_count, qr.status AS status, qr.error AS error, collect(DISTINCT ref.id) AS touched_ids "
             "ORDER BY query_order, started_at"
         ).fetchall()
     profile_values = json.loads(row["profile_json"])
@@ -208,6 +209,7 @@ def read_saved_audit(path: Path) -> dict[str, Any]:
             "started_at": item["started_at"],
             "duration_ms": item["duration_ms"],
             "row_count": item["row_count"],
+            "status": item["status"] or ("rolled_back" if item["error"] else "succeeded"),
             "error": item["error"],
             "touched_ids": sorted(ref_id for ref_id in item["touched_ids"] if ref_id),
         }

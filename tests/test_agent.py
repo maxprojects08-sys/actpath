@@ -90,11 +90,15 @@ def test_ask_actpath_routes_offline_and_persists_session_trajectory(
 
     with relate.connect(step4["session_db"], read_only=True) as connection:
         rows = connection.execute(
-            "MATCH (:AgentSession)-[s:STEP]->(tc:ToolCall)-[:TOUCHED]->(r:LegalRef) "
+            "MATCH (:AgentSession)-[:STEP]->(tc:ToolCall)-[:RAN]->(qr:QueryRun)-[:TOUCHED]->(r:LegalRef) "
             "RETURN count(DISTINCT tc) AS calls, count(DISTINCT r) AS refs"
         ).single()
         assert rows["calls"] == 4
         assert rows["refs"] >= 3
+        statuses = connection.execute("MATCH (:ToolCall)-[:RAN]->(qr:QueryRun) RETURN collect(qr.status) AS statuses").single()
+        assert statuses["statuses"] and set(statuses["statuses"]) == {"succeeded"}
+        with pytest.raises(relate.Error):
+            connection.execute("CREATE (:ToolCall {id: 'step_1_find_audits_using_article'})")
 
 
 def test_ask_actpath_optional_llm_requires_opt_in_and_works_with_consent():
@@ -111,6 +115,32 @@ def test_ask_actpath_optional_llm_requires_opt_in_and_works_with_consent():
     tool, args = plan_with_optional_llm("Which audits used Article 4?", user_opted_in=True, client=FakeClient())
     assert tool == "find_audits_using_article"
     assert args == {"article": "Article 4"}
+
+
+def test_failed_agent_tool_call_is_recorded_as_rolled_back(monkeypatch, tmp_path: Path):
+    import actpath.agent as agent_module
+
+    def fail_tool(*args, **kwargs):
+        raise relate.Error("simulated query failure")
+
+    monkeypatch.setattr(agent_module, "_execute_tool", fail_tool)
+    result = ask_actpath(
+        "Look up Article 26", session_id="failed-session", sessions_dir=tmp_path / "sessions",
+        legal_database=tmp_path / "missing.rl", audit_dir=tmp_path / "audits", portfolio_db=tmp_path / "portfolio.rl",
+    )
+
+    assert result["ok"] is False
+    assert result["steps"][0]["query_statuses"] == ["rolled_back"]
+    session_file = Path(result["session_db"])
+    with relate.connect(str(session_file), read_only=True) as connection:
+        query = connection.execute(
+            "MATCH (:AgentSession)-[:STEP]->(tc:ToolCall)-[:RAN]->(qr:QueryRun) "
+            "RETURN tc.error AS call_error, qr.status AS status, qr.error AS query_error"
+        ).single()
+        assert query["status"] == "rolled_back"
+        assert "simulated query failure" in query["call_error"]
+        assert "simulated query failure" in query["query_error"]
+        assert connection.execute("MATCH (:LegalRef) RETURN count(*) AS n").single()["n"] == 0
 
 
 def test_ask_actpath_tab_runs_a_legal_date_question_and_renders_saved_trajectory():

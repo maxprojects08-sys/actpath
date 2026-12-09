@@ -243,14 +243,17 @@ def _persist_step(
     summary: str,
     error: str | None,
     touched_refs: dict[str, dict[str, str]],
+    query_runs: list[dict[str, Any]],
 ) -> int:
-    """Append one ToolCall step and TOUCHED LegalRef edges inside an explicit transaction."""
+    """Append ToolCall -> QueryRun -> TOUCHED LegalRef provenance transactionally."""
     session_db.parent.mkdir(parents=True, exist_ok=True)
     existed_before = session_db.exists()
     try:
         with relate.connect(str(session_db.resolve())) as connection:
             connection.autocommit = False
             try:
+                connection.execute("CREATE CONSTRAINT IF NOT EXISTS FOR (tc:ToolCall) REQUIRE tc.id IS UNIQUE")
+                connection.execute("CREATE CONSTRAINT IF NOT EXISTS FOR (qr:QueryRun) REQUIRE qr.id IS UNIQUE")
                 connection.execute(
                     "MERGE (s:AgentSession {id: $session_id}) "
                     "ON CREATE SET s.created_at = $created_at",
@@ -265,7 +268,7 @@ def _persist_step(
                 connection.execute(
                     "MATCH (s:AgentSession {id: $session_id}) "
                     "CREATE (s)-[:STEP {order: $order}]->(tc:ToolCall {"
-                    "  id: $tc_id, tool: $tool, args_json: $args_json, ms: $ms, ok: $ok, "
+                    "  id: $tc_id, session_id: $session_id, order: $order, tool: $tool, args_json: $args_json, ms: $ms, ok: $ok, "
                     "  summary: $summary, error: $error"
                     "})",
                     {
@@ -280,19 +283,42 @@ def _persist_step(
                         "error": error,
                     },
                 )
-                for ref in touched_refs.values():
+                for query_index, run in enumerate(query_runs, start=1):
+                    query_id = f"qr_{session_id}_{order}_{query_index}"
                     connection.execute(
                         "MATCH (tc:ToolCall {id: $tc_id}) "
-                        "MERGE (r:LegalRef {id: $ref_id}) "
-                        "ON CREATE SET r.article = $article, r.title = $title "
-                        "CREATE (tc)-[:TOUCHED]->(r)",
+                        "CREATE (tc)-[:RAN {order: $query_order}]->(:QueryRun {"
+                        "id: $query_id, name: $name, cypher: $cypher, params_json: $params_json, "
+                        "started_at: $started_at, duration_ms: $duration_ms, row_count: $row_count, "
+                        "status: $status, error: $query_error})",
                         {
                             "tc_id": tc_id,
-                            "ref_id": ref["id"],
-                            "article": ref.get("article", ""),
-                            "title": ref.get("title", ""),
+                            "query_order": query_index,
+                            "query_id": query_id,
+                            "name": run.get("name", tool),
+                            "cypher": run.get("cypher", ""),
+                            "params_json": run.get("params_json", "{}"),
+                            "started_at": run.get("started_at", datetime.now(timezone.utc).isoformat()),
+                            "duration_ms": float(run.get("duration_ms", duration_ms)),
+                            "row_count": int(run.get("row_count", 0)),
+                            "status": run.get("status", "succeeded" if ok else "rolled_back"),
+                            "query_error": run.get("error") or error,
                         },
                     )
+                    refs = run.get("touched_refs") or touched_refs
+                    for ref in refs.values():
+                        connection.execute(
+                            "MATCH (qr:QueryRun {id: $query_id}) "
+                            "MERGE (r:LegalRef {id: $ref_id}) "
+                            "ON CREATE SET r.article = $article, r.title = $title "
+                            "CREATE (qr)-[:TOUCHED]->(r)",
+                            {
+                                "query_id": query_id,
+                                "ref_id": ref["id"],
+                                "article": ref.get("article", ""),
+                                "title": ref.get("title", ""),
+                            },
+                        )
                 connection.commit()
                 return order
             except Exception:
@@ -312,10 +338,12 @@ def read_agent_session(session_db: Path) -> list[dict[str, Any]]:
     with relate.connect(str(session_db.resolve()), read_only=True) as connection:
         rows = connection.execute(
             "MATCH (:AgentSession)-[step:STEP]->(tc:ToolCall) "
-            "OPTIONAL MATCH (tc)-[:TOUCHED]->(r:LegalRef) "
+            "OPTIONAL MATCH (tc)-[:RAN]->(qr:QueryRun) "
+            "OPTIONAL MATCH (qr)-[:TOUCHED]->(r:LegalRef) "
             "RETURN step.order AS step_order, tc.tool AS tool, tc.args_json AS args_json, "
             "       tc.ms AS ms, tc.ok AS ok, tc.summary AS summary, tc.error AS error, "
-            "       collect(DISTINCT r.id) AS touched_ids "
+            "       collect(DISTINCT r.id) AS touched_ids, collect(DISTINCT qr.id) AS query_run_ids, "
+            "       collect(DISTINCT qr.status) AS query_statuses "
             "ORDER BY step_order"
         ).fetchall()
     return [
@@ -328,6 +356,8 @@ def read_agent_session(session_db: Path) -> list[dict[str, Any]]:
             "summary": row["summary"] or "",
             "error": row["error"],
             "touched_ids": sorted(item for item in row["touched_ids"] if item),
+            "query_run_ids": sorted(item for item in row["query_run_ids"] if item),
+            "query_statuses": sorted(item for item in row["query_statuses"] if item),
         }
         for row in rows
     ]
@@ -374,6 +404,18 @@ def ask_actpath(
         error_text = str(exc)
         summary = f"Tool error: {exc}"
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    audit_result = payload.get("result")
+    query_runs = list(getattr(audit_result, "query_runs", []))
+    if not query_runs:
+        cypher_text = str(args.get("query", ""))
+        query_runs = [{
+            "name": tool, "cypher": cypher_text,
+            "params_json": json.dumps(args.get("parameters", {}), ensure_ascii=False, sort_keys=True),
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "duration_ms": duration_ms, "row_count": len(payload.get("rows", [])),
+            "status": "succeeded" if ok else "rolled_back", "error": error_text,
+            "touched_refs": touched_refs,
+        }]
     step_order = _persist_step(
         session_db,
         sid,
@@ -384,6 +426,7 @@ def ask_actpath(
         summary=summary,
         error=error_text,
         touched_refs=touched_refs,
+        query_runs=query_runs,
     )
     return {
         "session_id": sid,
