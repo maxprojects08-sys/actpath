@@ -80,6 +80,7 @@ WHERE risk.id = 'high_risk_annex_iii'
        OR $art27_applies OR point.point_code IN $art27_points)
   AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')
   AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')
+  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))
   AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})
@@ -476,6 +477,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                     "point_ids": point_ids, "role_id": role_id,
                     "annex_iii_date_id": annex_iii_date_id,
                     "art27_applies": profile.deployer_is_public_body or profile.deployer_provides_public_services,
+                    "deployer_is_public_body": profile.deployer_is_public_body,
                     "art86_applies": profile.affected_person_explanation_trigger,
                     "deployer_is_employer": profile.deployer_is_employer,
                     "used_at_workplace": profile.used_at_workplace,

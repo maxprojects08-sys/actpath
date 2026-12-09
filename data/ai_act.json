@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-09-bitemporal-law-v12",
+  "version": "2026-12-09-bitemporal-law-v13",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -1854,6 +1854,18 @@
       "article": "Articles 1(40) and 4",
       "recorded_from": "2026-07-24",
       "valid_from": "2026-07-27"
+    },
+    {
+      "id": "deployer_public_registration",
+      "label": "Obligation",
+      "title": "Deployer - Article 49(3)",
+      "summary": "Before putting into service or using a high-risk AI system listed in Annex III (with the exception of point 2), deployers that are public authorities, Union institutions, bodies, offices or agencies, or persons acting on their behalf, shall register themselves, select the system and register its use in the EU database referred to in Article 71.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 49(3)",
+      "needs_review": false,
+      "effective_date": "2027-12-02",
+      "recorded_from": "2024-07-12",
+      "valid_from": "2024-08-01"
     }
   ],
   "edges": [
@@ -4229,6 +4241,31 @@
     },
     {
       "from": "transparency_instructions",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii_original"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "REQUIRES",
+      "to": "deployer_public_registration"
+    },
+    {
+      "from": "deployer_public_registration",
+      "type": "BINDS",
+      "to": "role_deployer"
+    },
+    {
+      "from": "deployer_public_registration",
+      "type": "DEFINED_IN",
+      "to": "article_49"
+    },
+    {
+      "from": "deployer_public_registration",
+      "type": "APPLIES_FROM",
+      "to": "date_annex_iii"
+    },
+    {
+      "from": "deployer_public_registration",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii_original"
     }

@@ -171,12 +171,12 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 
 ## Limitations
 
-- The graph covers selected legal definitions, obligations, exceptions, and transition rules. It is not a full transcription or compliance assessment of the AI Act.
-- The form depends on the user's facts. It cannot verify the intended purpose, deployment context, or whether a stated exception is legally available.
-- Vector retrieval is a reproducible lexical baseline, not a semantic embedding model. Search scores are discovery aids.
-- The Article 6(3) exception, prohibited-practice exceptions, sector-specific product rules, and other fact-sensitive questions need qualified review.
-- Optional LLM suggestions can omit or misread facts. They remain user-confirmed inputs and never replace the graph result or official law.
-- The 15 golden cases test selected behavior only; they cannot establish legal completeness.
+- **Not legal advice:** ActPath is a curated legal-information screening prototype, not legal advice or a formal conformity assessment. Always verify applicability and deadlines against the official EU Official Journal text.
+- **Annex I is a screen, not a product catalogue:** The Annex I path checks user-confirmed Article 6(1)–(1c) eligibility criteria rather than enumerating individual sector-specific products under Annex I Sections A and B.
+- **Keyword-based local extraction:** Local fact extraction uses deterministic keyword rules, and vector retrieval uses a 512-dimensional lexical baseline—not semantic legal reasoning or automatic classification.
+- **Selected, non-exhaustive obligations:** The graph models key high-risk, Article 5, Article 50, GPAI, and baseline duties (including Article 49(3) public-authority registration), not an exhaustive transcription of every article, exemption, or national rule.
+- **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.
+- **Evaluation scope:** The 15 golden scenarios and 9 natural-language descriptions verify prototype regression behavior, not legal completeness.
 
 ## Legal source and dates
 

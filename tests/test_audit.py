@@ -595,3 +595,23 @@ def test_saved_audit_persists_query_run_provenance_and_article_search(legal_data
     assert len(error_runs) == 1
     assert error_runs[0]["error"]
     assert error_runs[0]["row_count"] == 0
+
+
+def test_article_49_3_public_deployer_registration_scope(legal_database):
+    public_benefits = run_audit(AuditProfile(
+        "Benefit Screener", "Assesses public-benefit eligibility", "Public assistance screening",
+        annex_iii_points=("5(a)",), role="deployer", deployer_is_public_body=True,
+    ), legal_database)
+    assert "Article 49(3)" in {item["article"] for item in public_benefits.obligations}
+
+    private_deployer = run_audit(AuditProfile(
+        "Private Health Triage", "Assesses emergency triage priority", "Private triage",
+        annex_iii_points=("5(a)",), role="deployer", deployer_is_public_body=False,
+    ), legal_database)
+    assert "Article 49(3)" not in {item["article"] for item in private_deployer.obligations}
+
+    public_point_2 = run_audit(AuditProfile(
+        "Grid Controller", "Manages critical energy infrastructure", "Power grid control",
+        annex_iii_points=("2",), role="deployer", deployer_is_public_body=True,
+    ), legal_database)
+    assert "Article 49(3)" not in {item["article"] for item in public_point_2.obligations}
