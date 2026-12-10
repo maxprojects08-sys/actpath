@@ -11,6 +11,7 @@ from typing import Any
 import relate
 import streamlit as st
 
+from actpath.demos import DEMOS
 from actpath.demo_workspace import seed_demo_workspace
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile, AuditResult
@@ -49,134 +50,6 @@ PROHIBITIONS: dict[str, str] = {
     "child_sexual_abuse_material_generation": "AI-generated or manipulated child sexual abuse material (applies 2 Dec 2026)",
 }
 
-DEMOS: dict[str, dict[str, Any]] = {
-    "Ambiguous hiring role": {
-        "system_name": "CandidateMatch",
-        "description": "An AI screens and ranks job applicants, but we have not confirmed whether our organisation provides the AI or uses a vendor's system.",
-        "purpose": "Screen applicants and rank candidates for interview.",
-        "annex_iii_points": ["4(a)"],
-        "role_unclear": True,
-        "profiles_natural_persons": True,
-    },
-    "Recruitment screening": {
-        "system_name": "CandidateMatch",
-        "description": "A recruitment tool ranks job applicants and recommends interview shortlists to HR staff.",
-        "purpose": "Support recruitment and selection of job applicants.",
-        "role": "deployer",
-        "annex_iii_points": ["4(a)"],
-        "deployer_is_employer": True,
-        "used_at_workplace": True,
-        # Applicant ranking evaluates candidates' personal data and is treated
-        # as profiling; Article 6(3) cannot exempt this hiring use.
-        "profiles_natural_persons": True,
-        "annex_i_product": False,
-        "possible_prohibited_practices": [],
-        "direct_human_interaction": False,
-        "generates_synthetic_content": False,
-        "emotion_recognition": False,
-        "biometric_categorisation": False,
-        "public_interest_text": False,
-        "uses_gpai_model": False,
-        "provides_gpai_model": False,
-        "uses_third_party_gpai_model": False,
-        "gpai_systemic_risk": False,
-    },
-    "Customer support chatbot": {
-        "system_name": "HelpDesk AI",
-        "description": "We provide a public-facing support chatbot built on a third-party GPT model; it answers customer questions and generates synthetic text responses.",
-        "purpose": "Provide customer support and generate conversational text.",
-        "role": "provider",
-        "annex_iii_points": [],
-        "annex_i_product": False,
-        "possible_prohibited_practices": [],
-        "direct_human_interaction": True,
-        "generates_synthetic_content": True,
-        "emotion_recognition": False,
-        "biometric_categorisation": False,
-        "public_interest_text": False,
-        "uses_gpai_model": False,
-        "provides_gpai_model": False,
-        "uses_third_party_gpai_model": True,
-        "gpai_systemic_risk": False,
-    },
-    "Biometric policing scenario": {
-        "system_name": "Public Space Identifier",
-        "description": "A law-enforcement authority uses real-time remote biometric identification and biometric categorisation to identify people in public spaces.",
-        "purpose": "Support a law-enforcement identification operation.",
-        "role": "deployer",
-        "annex_iii_points": ["6(e)", "1(a)"],
-        "annex_i_product": False,
-        "possible_prohibited_practices": ["real_time_remote_biometric"],
-        "direct_human_interaction": False,
-        "generates_synthetic_content": False,
-        "emotion_recognition": False,
-        "biometric_categorisation": True,
-        "public_interest_text": False,
-        "uses_gpai_model": False,
-        "provides_gpai_model": False,
-        "uses_third_party_gpai_model": False,
-        "gpai_systemic_risk": False,
-    },
-    "School exam emotion monitoring": {
-        "system_name": "ExamSense",
-        "description": "A school uses AI emotion recognition to infer students' emotions from their faces and monitor them during exams.",
-        "purpose": "Monitor students during examinations.",
-        "role": "provider",
-        "annex_iii_points": ["3(d)"],
-        "emotion_recognition": True,
-        "possible_prohibited_practices": ["emotion_workplace_or_school"],
-    },
-    "Credit scoring": {
-        "system_name": "CreditLens",
-        "description": "A bank deploys an AI system to evaluate a natural person's creditworthiness for a consumer loan.",
-        "purpose": "Support consumer credit decisions.",
-        "role": "deployer",
-        "annex_iii_points": ["5(b)"],
-    },
-    "CV formatting tool": {
-        "system_name": "CV Formatter",
-        "description": "A tool reformats and anonymises CVs without scoring or ranking; a person reads every CV and makes all recruitment decisions.",
-        "purpose": "Reformat and anonymise CV documents as a narrow preparatory task.",
-        "role": "provider",
-        "annex_iii_points": ["4(a)"],
-        "exception_no_significant_risk": True,
-        "exception_no_material_influence": True,
-        "exception_task_codes": ["narrow_procedural"],
-        "human_final_decision": True,
-        "profiles_natural_persons": False,
-    },
-    "Deepfake generator for public-interest content": {
-        "system_name": "Synthetic Studio",
-        "description": "A generative service creates realistic synthetic video and audio for publication on matters of public interest.",
-        "purpose": "Create and publish synthetic public-interest media.",
-        "role": "provider",
-        "generates_synthetic_content": True,
-        "public_interest_text": True,
-    },
-    "Electoral microtargeting": {
-        "system_name": "VoteReach",
-        "description": "A campaign system profiles voters and directly presents tailored messages designed to influence election choices.",
-        "purpose": "Influence voting behaviour through direct exposure to targeted messages.",
-        "role": "provider",
-        "annex_iii_points": ["8(b)"],
-    },
-    "Spam filter": {
-        "system_name": "InboxGuard",
-        "description": "A mail service classifies incoming messages to move unwanted spam into a junk folder.",
-        "purpose": "Filter unwanted email for an inbox service.",
-        "role": "provider",
-    },
-    "General-purpose AI model provider": {
-        "system_name": "Foundation model provider",
-        "description": "We provide a general-purpose AI model for downstream system providers to integrate into their products.",
-        "purpose": "Provide a general-purpose AI model.",
-        "role": "provider",
-        "provides_gpai_model": True,
-        "uses_gpai_model": False,
-        "uses_third_party_gpai_model": False,
-        "gpai_systemic_risk": False,
-    },
-}
 
 
 def load_demo(name: str) -> None:

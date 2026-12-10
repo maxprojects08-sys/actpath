@@ -2,6 +2,13 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
+RUN_MODE="${1:-streamlit}"
+if [[ "$RUN_MODE" != "streamlit" && "$RUN_MODE" != "--api" ]]; then
+  echo "Usage: ./run.sh [--api]" >&2
+  exit 2
+fi
+API_MODE=false
+if [[ "$RUN_MODE" == "--api" ]]; then API_MODE=true; fi
 if [[ -z "${PYTHON_BIN:-}" ]]; then
   for candidate in python3.14 python3.13 python3.12 python3.11 python3; do
     if command -v "$candidate" >/dev/null 2>&1 && \
@@ -41,4 +48,11 @@ if ! "$VENV_PYTHON" -c 'import streamlit, relate' >/dev/null 2>&1; then
   "$VENV_PYTHON" -m pip install -r requirements.txt
 fi
 
+if [[ "$API_MODE" == true ]] && ! "$VENV_PYTHON" -c 'import fastapi, uvicorn' >/dev/null 2>&1; then
+  "$VENV_PYTHON" -m pip install -r requirements-api.txt
+fi
+
+if [[ "$API_MODE" == true ]]; then
+  exec "$VENV_PYTHON" -m uvicorn api.index:app --reload --port 8000
+fi
 exec "$VENV_PYTHON" -m streamlit run app.py

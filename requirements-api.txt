@@ -1,0 +1,5 @@
+# Standalone FastAPI runtime; Streamlit is intentionally not an API dependency.
+fastapi==0.166.0
+pydantic==2.14.4
+relate-db==1.5.0
+uvicorn==0.56.0

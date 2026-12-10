@@ -214,6 +214,14 @@ Community Cloud runs on Linux and copies the files in the GitHub repository into
 
 References: [Community Cloud dependencies and Python versions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [select Python during deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/upgrade-python), [local storage persistence limits](https://docs.streamlit.io/develop/concepts/connections/connecting-to-data), and [`relate-db` Linux wheels](https://pypi.org/project/relate-db/1.5.0/).
 
+## Local HTTP API
+
+The optional FastAPI backend calls the same Python screening engine and reads `data/ai_act.rl` through Relate. It never writes to the repository or exposes saved audits, proposals, or the AI portfolio. Streamlit remains the full local app and the hosted fallback.
+
+Start the API from the repository root with `./run.sh --api` on macOS/Linux or `./run.ps1 --api` on Windows. The scripts install the separate `requirements-api.txt` into the project virtual environment on first use and serve `http://127.0.0.1:8000`; open `/docs` for the interactive OpenAPI page. To start Streamlit, run the script without `--api`. For a manual API environment, install `requirements-api.txt` and run `uvicorn api.index:app --reload --port 8000`.
+
+The HTTP contract, example requests and responses, CORS policy, and read-only Cypher examples are documented in [`docs/API.md`](docs/API.md). The API reads the canonical Relate graph and caches a fingerprinted copy in a writable temp directory (or `ACTPATH_DATA_DIR`) for serverless deployments. It permits browser requests from `http://localhost:3000` and HTTPS Vercel subdomains. No Vercel deployment has been made as part of this backend work.
+
 ## Describe and analyze
 
 The **Screen AI system** tab guides a reviewer through four steps: describe the AI use, confirm the provider/deployer role, review point-level Annex III suggestions and relevant context questions, then analyze. The result starts with a color-coded risk verdict, plain-language duties, the key application date, and one evidence graph. **What if? Change facts and compare** shows paths for an alternative scenario; **For experts** contains query provenance, full paths and Cypher, legal dates, and assumptions. The sidebar can open any of the nine prepared results directly or seed the judge demo workspace.

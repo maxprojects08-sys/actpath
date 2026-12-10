@@ -1,3 +1,5 @@
+param([ValidateSet('streamlit', '--api')][string]$Mode = 'streamlit')
+
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -47,6 +49,16 @@ if ($LASTEXITCODE -ne 0) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $VenvPython -m pip install -r requirements.txt
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+if ($Mode -eq '--api') {
+    & $VenvPython -c 'import fastapi, uvicorn' *> $null
+    if ($LASTEXITCODE -ne 0) {
+        & $VenvPython -m pip install -r requirements-api.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+    & $VenvPython -m uvicorn api.index:app --reload --port 8000
+    exit $LASTEXITCODE
 }
 
 & $VenvPython -m streamlit run app.py

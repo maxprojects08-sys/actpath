@@ -1,0 +1,1484 @@
+{
+  "components": {
+    "schemas": {
+      "AuditProfilePayload": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_person_explanation_trigger": {
+            "default": false,
+            "title": "Affected Person Explanation Trigger",
+            "type": "boolean"
+          },
+          "annex_i_conformity_assessment_only_non_safety_risks": {
+            "default": false,
+            "title": "Annex I Conformity Assessment Only Non Safety Risks",
+            "type": "boolean"
+          },
+          "annex_i_failure_endangers_safety": {
+            "default": false,
+            "title": "Annex I Failure Endangers Safety",
+            "type": "boolean"
+          },
+          "annex_i_non_safety_only_use": {
+            "default": false,
+            "title": "Annex I Non Safety Only Use",
+            "type": "boolean"
+          },
+          "annex_i_product": {
+            "default": false,
+            "title": "Annex I Product",
+            "type": "boolean"
+          },
+          "annex_iii_areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Annex Iii Areas",
+            "type": "array"
+          },
+          "annex_iii_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Annex Iii Points",
+            "type": "array"
+          },
+          "area_unclear": {
+            "default": false,
+            "title": "Area Unclear",
+            "type": "boolean"
+          },
+          "as_known_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Known On"
+          },
+          "as_of_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "biometric_categorisation": {
+            "default": false,
+            "title": "Biometric Categorisation",
+            "type": "boolean"
+          },
+          "deployer_is_employer": {
+            "default": false,
+            "title": "Deployer Is Employer",
+            "type": "boolean"
+          },
+          "deployer_is_public_body": {
+            "default": false,
+            "title": "Deployer Is Public Body",
+            "type": "boolean"
+          },
+          "deployer_provides_public_services": {
+            "default": false,
+            "title": "Deployer Provides Public Services",
+            "type": "boolean"
+          },
+          "direct_human_interaction": {
+            "default": false,
+            "title": "Direct Human Interaction",
+            "type": "boolean"
+          },
+          "emotion_recognition": {
+            "default": false,
+            "title": "Emotion Recognition",
+            "type": "boolean"
+          },
+          "exception_no_material_influence": {
+            "default": false,
+            "title": "Exception No Material Influence",
+            "type": "boolean"
+          },
+          "exception_no_significant_risk": {
+            "default": false,
+            "title": "Exception No Significant Risk",
+            "type": "boolean"
+          },
+          "exception_task_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Exception Task Codes",
+            "type": "array"
+          },
+          "generates_synthetic_content": {
+            "default": false,
+            "title": "Generates Synthetic Content",
+            "type": "boolean"
+          },
+          "gpai_systemic_risk": {
+            "default": false,
+            "title": "Gpai Systemic Risk",
+            "type": "boolean"
+          },
+          "human_final_decision": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Human Final Decision"
+          },
+          "intended_purpose": {
+            "default": "",
+            "title": "Intended Purpose",
+            "type": "string"
+          },
+          "possible_prohibited_practices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Possible Prohibited Practices",
+            "type": "array"
+          },
+          "profiles_natural_persons": {
+            "default": false,
+            "title": "Profiles Natural Persons",
+            "type": "boolean"
+          },
+          "provides_gpai_model": {
+            "default": false,
+            "title": "Provides Gpai Model",
+            "type": "boolean"
+          },
+          "public_interest_text": {
+            "default": false,
+            "title": "Public Interest Text",
+            "type": "boolean"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "provider",
+                  "deployer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "role_unclear": {
+            "default": false,
+            "title": "Role Unclear",
+            "type": "boolean"
+          },
+          "system_description": {
+            "default": "",
+            "title": "System Description",
+            "type": "string"
+          },
+          "system_name": {
+            "default": "AI system",
+            "title": "System Name",
+            "type": "string"
+          },
+          "used_at_workplace": {
+            "default": false,
+            "title": "Used At Workplace",
+            "type": "boolean"
+          },
+          "uses_gpai_model": {
+            "default": false,
+            "title": "Uses Gpai Model",
+            "type": "boolean"
+          },
+          "uses_third_party_gpai_model": {
+            "default": false,
+            "title": "Uses Third Party Gpai Model",
+            "type": "boolean"
+          }
+        },
+        "title": "AuditProfilePayload",
+        "type": "object"
+      },
+      "DeadlineGroup": {
+        "properties": {
+          "countdown_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countdown Days"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "duty_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Duty Ids",
+            "type": "array"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_force",
+              "upcoming",
+              "unspecified"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "heading",
+          "countdown_days",
+          "status",
+          "duty_ids"
+        ],
+        "title": "DeadlineGroup",
+        "type": "object"
+      },
+      "DemoItem": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "profile": {
+            "additionalProperties": true,
+            "title": "Profile",
+            "type": "object"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "role",
+          "profile"
+        ],
+        "title": "DemoItem",
+        "type": "object"
+      },
+      "DemosResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "demos": {
+            "items": {
+              "$ref": "#/components/schemas/DemoItem"
+            },
+            "title": "Demos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "demos",
+          "cypher_queries"
+        ],
+        "title": "DemosResponse",
+        "type": "object"
+      },
+      "DiffGraph": {
+        "properties": {
+          "edges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "DiffGraph",
+        "type": "object"
+      },
+      "DutyDelta": {
+        "properties": {
+          "added_duties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Added Duties",
+            "type": "array"
+          },
+          "removed_duties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Removed Duties",
+            "type": "array"
+          },
+          "verdict_changed": {
+            "title": "Verdict Changed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "added_duties",
+          "removed_duties",
+          "verdict_changed"
+        ],
+        "title": "DutyDelta",
+        "type": "object"
+      },
+      "DutyPayload": {
+        "properties": {
+          "applies_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applies From"
+          },
+          "applies_from_all": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Applies From All",
+            "type": "array"
+          },
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "eurlex_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eurlex Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "plain_summary": {
+            "title": "Plain Summary",
+            "type": "string"
+          },
+          "plain_title": {
+            "title": "Plain Title",
+            "type": "string"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "plain_title",
+          "plain_summary",
+          "article",
+          "eurlex_url",
+          "applies_from",
+          "applies_from_all",
+          "role_id",
+          "verified"
+        ],
+        "title": "DutyPayload",
+        "type": "object"
+      },
+      "EvidenceEdge": {
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "type"
+        ],
+        "title": "EvidenceEdge",
+        "type": "object"
+      },
+      "EvidenceGraphPart": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "EvidenceGraphPart",
+        "type": "object"
+      },
+      "EvidenceGraphPayload": {
+        "properties": {
+          "full": {
+            "$ref": "#/components/schemas/EvidenceGraphPart"
+          },
+          "main_chain": {
+            "$ref": "#/components/schemas/EvidenceGraphPart"
+          }
+        },
+        "required": [
+          "main_chain",
+          "full"
+        ],
+        "title": "EvidenceGraphPayload",
+        "type": "object"
+      },
+      "EvidenceNode": {
+        "properties": {
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          },
+          "eurlex_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eurlex Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "plain_title": {
+            "title": "Plain Title",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "plain_title",
+          "article",
+          "effective_date",
+          "eurlex_url"
+        ],
+        "title": "EvidenceNode",
+        "type": "object"
+      },
+      "ExploreQueriesResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "queries": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Queries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "queries",
+          "cypher_queries"
+        ],
+        "title": "ExploreQueriesResponse",
+        "type": "object"
+      },
+      "ExploreRunRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "query_id": {
+            "title": "Query Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_id"
+        ],
+        "title": "ExploreRunRequest",
+        "type": "object"
+      },
+      "ExploreRunResponse": {
+        "properties": {
+          "cypher": {
+            "title": "Cypher",
+            "type": "string"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "elapsed_ms": {
+            "title": "Elapsed Ms",
+            "type": "number"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/EvidenceGraphPart"
+          },
+          "query_id": {
+            "title": "Query Id",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query_id",
+          "cypher",
+          "rows",
+          "graph",
+          "elapsed_ms",
+          "cypher_queries"
+        ],
+        "title": "ExploreRunResponse",
+        "type": "object"
+      },
+      "GraphStatsResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "nodes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "relationships": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Relationships",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "relationships",
+          "cypher_queries"
+        ],
+        "title": "GraphStatsResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "graph_version": {
+            "title": "Graph Version",
+            "type": "string"
+          },
+          "nodes": {
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "relationships": {
+            "title": "Relationships",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "graph_version",
+          "nodes",
+          "relationships",
+          "cypher_queries"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "IntakeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "IntakeRequest",
+        "type": "object"
+      },
+      "IntakeResponse": {
+        "properties": {
+          "annex_iii_points": {
+            "items": {
+              "$ref": "#/components/schemas/PointSuggestion"
+            },
+            "title": "Annex Iii Points",
+            "type": "array"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "next_questions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 2,
+            "title": "Next Questions",
+            "type": "array"
+          },
+          "suggested_facts": {
+            "additionalProperties": true,
+            "title": "Suggested Facts",
+            "type": "object"
+          },
+          "why_we_ask": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why We Ask",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggested_facts",
+          "annex_iii_points",
+          "next_questions",
+          "why_we_ask",
+          "cypher_queries"
+        ],
+        "title": "IntakeResponse",
+        "type": "object"
+      },
+      "MetaPayload": {
+        "properties": {
+          "as_known_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Known On"
+          },
+          "as_of_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "graph_version": {
+            "title": "Graph Version",
+            "type": "string"
+          },
+          "nodes": {
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "relate_version": {
+            "title": "Relate Version",
+            "type": "string"
+          },
+          "relationships": {
+            "title": "Relationships",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "graph_version",
+          "nodes",
+          "relationships",
+          "as_of_date",
+          "as_known_on",
+          "relate_version"
+        ],
+        "title": "MetaPayload",
+        "type": "object"
+      },
+      "MissingFact": {
+        "properties": {
+          "missing_fact": {
+            "title": "Missing Fact",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "missing_fact",
+          "question",
+          "options"
+        ],
+        "title": "MissingFact",
+        "type": "object"
+      },
+      "OmnibusChange": {
+        "properties": {
+          "current_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Date"
+          },
+          "duty_id": {
+            "title": "Duty Id",
+            "type": "string"
+          },
+          "original_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Date"
+          }
+        },
+        "required": [
+          "duty_id",
+          "original_date",
+          "current_date"
+        ],
+        "title": "OmnibusChange",
+        "type": "object"
+      },
+      "PointSuggestion": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "point_code": {
+            "title": "Point Code",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "point_code",
+          "title",
+          "description",
+          "confidence"
+        ],
+        "title": "PointSuggestion",
+        "type": "object"
+      },
+      "ProvenancePayload": {
+        "properties": {
+          "queries": {
+            "items": {
+              "$ref": "#/components/schemas/QueryProvenance"
+            },
+            "title": "Queries",
+            "type": "array"
+          },
+          "query_count": {
+            "title": "Query Count",
+            "type": "integer"
+          },
+          "total_ms": {
+            "title": "Total Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "query_count",
+          "total_ms",
+          "queries"
+        ],
+        "title": "ProvenancePayload",
+        "type": "object"
+      },
+      "QueryProvenance": {
+        "properties": {
+          "cypher": {
+            "title": "Cypher",
+            "type": "string"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "rows",
+          "ms",
+          "cypher"
+        ],
+        "title": "QueryProvenance",
+        "type": "object"
+      },
+      "ScreenRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "demo_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Id"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditProfilePayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ScreenRequest",
+        "type": "object"
+      },
+      "ScreenResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "duties": {
+            "items": {
+              "$ref": "#/components/schemas/DutyPayload"
+            },
+            "title": "Duties",
+            "type": "array"
+          },
+          "duties_by_deadline": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineGroup"
+            },
+            "title": "Duties By Deadline",
+            "type": "array"
+          },
+          "evidence_graph": {
+            "$ref": "#/components/schemas/EvidenceGraphPayload"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MetaPayload"
+          },
+          "needs_more_fact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MissingFact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "omnibus_changes": {
+            "items": {
+              "$ref": "#/components/schemas/OmnibusChange"
+            },
+            "title": "Omnibus Changes",
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenancePayload"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerdictPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "verdict",
+          "needs_more_fact",
+          "duties",
+          "duties_by_deadline",
+          "omnibus_changes",
+          "evidence_graph",
+          "provenance",
+          "meta",
+          "cypher_queries"
+        ],
+        "title": "ScreenResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerdictPayload": {
+        "properties": {
+          "colour_key": {
+            "title": "Colour Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "legal_basis": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Legal Basis",
+            "type": "array"
+          },
+          "plain_label": {
+            "title": "Plain Label",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "plain_label",
+          "why",
+          "legal_basis",
+          "colour_key",
+          "verified"
+        ],
+        "title": "VerdictPayload",
+        "type": "object"
+      },
+      "WhatIfRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "additionalProperties": true,
+            "title": "Changes",
+            "type": "object"
+          },
+          "demo_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Id"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditProfilePayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "WhatIfRequest",
+        "type": "object"
+      },
+      "WhatIfResponse": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/ScreenResponse"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ScreenResponse"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/DutyDelta"
+          },
+          "diff_graph": {
+            "$ref": "#/components/schemas/DiffGraph"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "delta",
+          "diff_graph",
+          "cypher_queries"
+        ],
+        "title": "WhatIfResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Read-only EU AI Act screening backed by Relate.",
+    "title": "ActPath API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/demos": {
+      "get": {
+        "operationId": "demos_api_demos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemosResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demos"
+      }
+    },
+    "/api/explore/queries": {
+      "get": {
+        "operationId": "explore_queries_api_explore_queries_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreQueriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Explore Queries"
+      }
+    },
+    "/api/explore/run": {
+      "post": {
+        "operationId": "explore_run_api_explore_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explore Run"
+      }
+    },
+    "/api/graph/stats": {
+      "get": {
+        "operationId": "graph_stats_api_graph_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphStatsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Graph Stats"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/intake": {
+      "post": {
+        "operationId": "intake_api_intake_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Intake"
+      }
+    },
+    "/api/screen": {
+      "post": {
+        "operationId": "screen_api_screen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Screen"
+      }
+    },
+    "/api/what-if": {
+      "post": {
+        "operationId": "what_if_api_what_if_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "What If"
+      }
+    }
+  }
+}

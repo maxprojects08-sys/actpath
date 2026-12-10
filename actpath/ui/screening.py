@@ -12,7 +12,8 @@ import streamlit as st
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.checklist import build_compliance_checklist
 from actpath.portfolio import list_portfolio_systems, register_system_in_portfolio
-from actpath.presentation import article_sort_key, key_application_date, official_article_url, verdict_for_result
+from actpath.presentation import key_application_date, official_article_url, verdict_for_result
+from actpath.serialize import serialize_audit
 from actpath.storage import save_audit
 from actpath.intake import needs_one_more_fact
 from actpath.ui.common import (
@@ -190,32 +191,24 @@ def _why_this_result(result: AuditResult) -> str:
     return "No higher-risk trigger was selected from the facts supplied. Other Act requirements may still apply."
 
 
-def _render_duties(result: AuditResult, as_of: date) -> None:
-    obligations: dict[str, dict] = {}
-    for item in [*result.obligations, *result.transparency_obligations]:
-        identifier = item.get("obligation_id") or item.get("id")
-        if identifier:
-            obligations.setdefault(str(identifier), item)
+def _render_duties(serialized: dict[str, Any]) -> None:
+    obligations = {item["id"]: item for item in serialized["duties"]}
     st.subheader("What you need to do")
     if not obligations:
         st.info("No specific duty was returned for these facts. Review the legal scope and assumptions below.")
         return
-    grouped: dict[str, list[dict]] = {}
-    for item in obligations.values():
-        deadline = str(item.get("applies_from") or item.get("effective_date") or "Date not specified")
-        grouped.setdefault(deadline, []).append(item)
-    for deadline in sorted(grouped, key=lambda value: (value == "Date not specified", value)):
-        try:
-            start_date = date.fromisoformat(deadline)
-            days = (start_date - as_of).days
-            timing = "In force now" if days <= 0 else f"Starts in {days} days"
-            date_label = f"{timing} · {start_date.day} {start_date.strftime('%b %Y')}"
-        except ValueError:
-            date_label = deadline
+    for deadline in serialized["duties_by_deadline"]:
+        date_value = deadline.get("date")
+        if date_value:
+            start_date = date.fromisoformat(date_value)
+            date_label = f"{deadline['heading']} · {start_date.day} {start_date.strftime('%b %Y')}"
+        else:
+            date_label = deadline["heading"]
         st.markdown(f"#### {date_label}")
-        for item in sorted(grouped[deadline], key=article_sort_key):
-            title = item.get("plain_title") or item.get("title") or "Applicable duty"
-            summary = item.get("plain_summary") or item.get("summary") or "Review the cited provision."
+        for duty_id in deadline["duty_ids"]:
+            item = obligations[duty_id]
+            title = item.get("plain_title") or "Applicable duty"
+            summary = item.get("plain_summary") or "Review the cited provision."
             article = item.get("article") or "Legal basis in the evidence graph"
             source_url = item.get("source_url") or official_article_url(str(article))
             article_label = (
@@ -320,9 +313,10 @@ def render_screening_tab() -> None:
         return
     st.session_state["last_profile"] = profile
     st.session_state["last_result"] = result
+    serialized = serialize_audit(result, profile)
 
     verdict, foreground, background = verdict_for_result(result)
-    headline = result.risk_categories[0] if result.risk_categories else result.screening_status
+    headline = serialized["verdict"]["plain_label"]
     category_claim = next((claim for claim in result.conclusions if claim["kind"] == "category" and claim["value"] == headline), None)
     if category_claim and not category_claim["certain"]:
         verdict = "UNCERTAIN — EVIDENCE NOT VERIFIED"
@@ -357,7 +351,7 @@ def render_screening_tab() -> None:
     query_count = len(result.query_runs)
     st.caption(f"Answered by {query_count} Relate Cypher queries (read-only, data/ai_act.rl)")
 
-    _render_duties(result, date.fromisoformat(profile.as_of_date or date.today().isoformat()))
+    _render_duties(serialized)
     _render_digital_omnibus_impact(result)
     change_lines = would_change_if(
         st.session_state.get("intake_facts", {}),
@@ -369,7 +363,8 @@ def render_screening_tab() -> None:
         st.info(key_date)
 
     st.subheader("Evidence graph")
-    graph = _combined_graph(result.paths, main_chain=True)
+    graph_data = serialized["evidence_graph"]["main_chain"]
+    graph = {"nodes": graph_data["nodes"], "relationships": graph_data["edges"]}
     if graph["nodes"]:
         st.graphviz_chart(graphviz_for_path(graph), width="stretch", height=430)
     else:

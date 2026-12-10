@@ -1,0 +1,360 @@
+"""Read-only HTTP API for ActPath; Streamlit remains the local interface."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from hashlib import sha256
+from importlib.metadata import PackageNotFoundError, version
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import time
+from typing import Any
+
+import relate
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+
+from actpath.api_models import (
+    AuditProfilePayload,
+    DemosResponse,
+    EvidenceGraphPart,
+    ExploreQueriesResponse,
+    ExploreRunRequest,
+    ExploreRunResponse,
+    GraphStatsResponse,
+    HealthResponse,
+    IntakeRequest,
+    IntakeResponse,
+    MissingFact,
+    PointSuggestion,
+    ScreenRequest,
+    ScreenResponse,
+    WhatIfRequest,
+    WhatIfResponse,
+)
+from actpath.audit import run_audit
+from actpath.demos import DEMOS
+from actpath.explorer import graph_schema, run_read_only_query
+from actpath.intake import needs_one_more_fact, suggest_analysis_facts
+from actpath.retrieval import DEFAULT_DATABASE
+from actpath.serialize import _evidence_graph, serialize_audit
+from actpath.what_if import compare_what_if
+
+
+app = FastAPI(title="ActPath API", version="1.0.0", description="Read-only EU AI Act screening backed by Relate.")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_origin_regex=r"https://([a-z0-9-]+\.)*vercel\.app",
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+
+
+def _article_database_fingerprint(path: Path) -> str:
+    digest = sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+@lru_cache(maxsize=1)
+def legal_graph_snapshot() -> tuple[Path, str]:
+    """Cache a per-process fingerprint and a writable-temp copy of the legal store.
+
+    The API never writes to the repository. Copying unconditionally also covers
+    serverless deployments where the source tree is mounted read-only.
+    """
+    source = DEFAULT_DATABASE
+    if not source.is_file():
+        raise FileNotFoundError(f"Canonical Relate graph is missing: {source}")
+    fingerprint = _article_database_fingerprint(source)
+    configured = os.getenv("ACTPATH_DATA_DIR", "").strip()
+    data_dir = Path(configured) if configured else Path(tempfile.gettempdir()) / "actpath-api"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    snapshot = data_dir / f"ai_act-{fingerprint[:16]}.rl"
+    if not snapshot.is_file():
+        fd, temporary_name = tempfile.mkstemp(prefix=".ai_act-copy-", dir=data_dir)
+        os.close(fd)
+        temporary = Path(temporary_name)
+        try:
+            shutil.copyfile(source, temporary)
+            temporary.replace(snapshot)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return snapshot, fingerprint
+
+
+def _relate_version() -> str:
+    try:
+        return version("relate-db")
+    except PackageNotFoundError:
+        return "unknown"
+
+
+def _graph_metadata(database: Path) -> dict[str, Any]:
+    with relate.connect(str(database.resolve()), read_only=True) as connection:
+        row = connection.execute(
+            "MATCH (law:Law {id: 'ai_act'}) "
+            "CALL { MATCH (n) RETURN count(n) AS nodes } "
+            "CALL { MATCH ()-[r]->() RETURN count(r) AS relationships } "
+            "RETURN law.graph_version AS graph_version, nodes, relationships"
+        ).single()
+    if row is None:
+        raise ValueError("The Relate store has no AI Act metadata. Rebuild data/ai_act.rl first.")
+    return {"graph_version": str(row["graph_version"]), "nodes": int(row["nodes"]),
+            "relationships": int(row["relationships"])}
+
+
+def _api_demos() -> list[dict[str, Any]]:
+    demos = []
+    for title, spec in DEMOS.items():
+        payload = {key: value for key, value in spec.items() if key not in {"description", "purpose", "role_unclear"}}
+        payload["system_description"] = spec.get("description", "")
+        payload["intended_purpose"] = spec.get("purpose", spec.get("description", ""))
+        payload["role"] = None if spec.get("role_unclear") else spec.get("role", "provider")
+        profile = AuditProfilePayload.model_validate(payload)
+        demos.append({"id": re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-"),
+                      "title": title, "description": spec.get("description", ""),
+                      "role": profile.role, "profile": profile.model_dump(mode="json")})
+    return demos
+
+
+DEMO_BY_ID = {item["id"]: item for item in _api_demos()}
+
+
+def _request_profile(request: ScreenRequest | WhatIfRequest) -> tuple[AuditProfilePayload, dict[str, Any]]:
+    if request.profile is not None:
+        payload = request.profile
+        facts: dict[str, Any] = {
+            "role": payload.role,
+            "role_unclear": payload.role_unclear or payload.role is None,
+            "annex_iii_points": payload.annex_iii_points,
+            "exception_task_codes": payload.exception_task_codes,
+            "human_final_decision": payload.human_final_decision,
+            "human_decision_unclear": bool(payload.exception_task_codes and payload.human_final_decision is None),
+            "area_unclear": payload.area_unclear,
+        }
+        return payload, facts
+    demo = DEMO_BY_ID.get(request.demo_id or "")
+    if demo is None:
+        raise ValueError(f"Unknown demo_id '{request.demo_id}'. Use GET /api/demos to list valid IDs.")
+    payload = AuditProfilePayload.model_validate(demo["profile"])
+    facts = {
+        "role": payload.role,
+        "role_unclear": payload.role is None,
+        "annex_iii_points": payload.annex_iii_points,
+        "exception_task_codes": payload.exception_task_codes,
+        "human_final_decision": payload.human_final_decision,
+        "human_decision_unclear": bool(payload.exception_task_codes and payload.human_final_decision is None),
+        "area_unclear": payload.area_unclear,
+    }
+    return payload, facts
+
+
+def _missing_fact(payload: AuditProfilePayload, facts: dict[str, Any]) -> MissingFact | None:
+    missing = needs_one_more_fact(facts)
+    if missing is None:
+        return None
+    options = {
+        "role": ["provider", "deployer"],
+        "human_final_decision": ["yes", "no"],
+        "annex_iii_area": ["Confirm the relevant Annex III point in the profile"],
+    }.get(missing["id"], ["Update the profile with the confirmed fact"])
+    return MissingFact(missing_fact=missing["id"], question=missing["question"], options=options)
+
+
+def _empty_screen_response(missing: MissingFact, graph: dict[str, Any], fingerprint: str) -> ScreenResponse:
+    return ScreenResponse.model_validate({
+        "verdict": None, "needs_more_fact": missing, "duties": [], "duties_by_deadline": [], "omnibus_changes": [],
+        "evidence_graph": {"main_chain": {"nodes": [], "edges": []}, "full": {"nodes": [], "edges": []}},
+        "provenance": {"query_count": 0, "total_ms": 0, "queries": []},
+        "meta": {"graph_version": graph["graph_version"], "nodes": graph["nodes"],
+              "relationships": graph["relationships"], "as_of_date": None, "as_known_on": None,
+              "relate_version": _relate_version()},
+        "cypher_queries": 1,
+    })
+
+
+def _screen_payload(payload: AuditProfilePayload, facts: dict[str, Any]) -> ScreenResponse:
+    database, _fingerprint = legal_graph_snapshot()
+    graph = _graph_metadata(database)
+    missing = _missing_fact(payload, facts)
+    if missing:
+        return _empty_screen_response(missing, graph, _fingerprint)
+    profile = payload.to_audit_profile()
+    result = run_audit(profile, database)
+    serialized = serialize_audit(
+        result, profile, graph_version=graph["graph_version"], node_count=graph["nodes"],
+        relationship_count=graph["relationships"], relate_version=_relate_version(),
+    )
+    serialized["cypher_queries"] = int(serialized["cypher_queries"]) + 1
+    return ScreenResponse.model_validate(serialized)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    error = exc.errors()[0] if exc.errors() else {}
+    message = str(error.get("msg", "Invalid request."))
+    return JSONResponse(status_code=422, content={"error": {"message": message}, "cypher_queries": 0})
+
+
+@app.exception_handler(ValueError)
+async def bad_request_handler(_request: Request, exc: ValueError) -> JSONResponse:
+    return JSONResponse(status_code=400, content={"error": {"message": str(exc)}, "cypher_queries": 0})
+
+
+@app.exception_handler(relate.Error)
+async def relate_error_handler(_request: Request, exc: relate.Error) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"error": {"message": f"Relate could not complete this read: {exc}"},
+                                                   "cypher_queries": 0})
+
+
+@app.get("/api/health", response_model=HealthResponse)
+def health() -> HealthResponse:
+    database, _ = legal_graph_snapshot()
+    graph = _graph_metadata(database)
+    return HealthResponse(ok=True, **graph, cypher_queries=1)
+
+
+@app.get("/api/demos", response_model=DemosResponse)
+def demos() -> DemosResponse:
+    return DemosResponse.model_validate({"demos": list(DEMO_BY_ID.values()), "cypher_queries": 0})
+
+
+@app.post("/api/intake", response_model=IntakeResponse)
+def intake(request: IntakeRequest) -> IntakeResponse:
+    database, _ = legal_graph_snapshot()
+    facts = suggest_analysis_facts(request.description, database)
+    points = []
+    for item in facts.get("nearby_annex_iii_points", []):
+        confidence = float(item.get("vector_score") or 0.0)
+        points.append(PointSuggestion(point_code=str(item["point_code"]), title=str(item["title"]),
+                                      description=str(item.get("summary", "")),
+                                      confidence=max(0.0, min(1.0, confidence))))
+    question = needs_one_more_fact(facts)
+    if question is None:
+        question = facts.get("open_questions", [None])[0]
+    questions = [question] if question else []
+    return IntakeResponse(
+        suggested_facts=facts,
+        annex_iii_points=points,
+        next_questions=questions[:2],
+        why_we_ask=[str(question.get("why") or question.get("question")) for question in questions if question],
+        cypher_queries=1 if request.description.strip() else 0,
+    )
+
+
+@app.post("/api/screen", response_model=ScreenResponse)
+def screen(request: ScreenRequest) -> ScreenResponse:
+    payload, facts = _request_profile(request)
+    return _screen_payload(payload, facts)
+
+
+@app.post("/api/what-if", response_model=WhatIfResponse)
+def what_if(request: WhatIfRequest) -> WhatIfResponse:
+    payload, facts = _request_profile(request)
+    missing = _missing_fact(payload, facts)
+    if missing:
+        raise ValueError(f"Resolve the missing fact before comparing scenarios: {missing.question}")
+    valid_fields = set(AuditProfilePayload.model_fields) - {"role_unclear", "area_unclear"}
+    unknown = set(request.changes) - valid_fields
+    if unknown:
+        raise ValueError(f"Unknown or non-editable fact(s): {', '.join(sorted(unknown))}")
+    before_payload = payload
+    after_payload = AuditProfilePayload.model_validate({**payload.model_dump(mode="json"), **request.changes})
+    before_profile = before_payload.to_audit_profile()
+    after_profile = after_payload.to_audit_profile()
+    database, _ = legal_graph_snapshot()
+    effective_changes = {name: getattr(after_profile, name) for name in request.changes}
+    before_result, after_result, changes = compare_what_if(before_profile, effective_changes, database)
+    graph = _graph_metadata(database)
+    before_data = serialize_audit(before_result, before_profile, graph_version=graph["graph_version"],
+                                   node_count=graph["nodes"], relationship_count=graph["relationships"],
+                                   relate_version=_relate_version())
+    after_data = serialize_audit(after_result, after_profile, graph_version=graph["graph_version"],
+                                 node_count=graph["nodes"], relationship_count=graph["relationships"],
+                                 relate_version=_relate_version())
+    before_data["cypher_queries"] += 1
+    after_data["cypher_queries"] += 1
+    before_nodes = {node["id"]: node for node in before_data["evidence_graph"]["full"]["nodes"]}
+    after_nodes = {node["id"]: node for node in after_data["evidence_graph"]["full"]["nodes"]}
+    before_edges = {(edge["from"] if "from" in edge else edge["from_"] , edge["to"], edge["type"]): edge
+                    for edge in before_data["evidence_graph"]["full"]["edges"]}
+    after_edges = {(edge["from"] if "from" in edge else edge["from_"] , edge["to"], edge["type"]): edge
+                   for edge in after_data["evidence_graph"]["full"]["edges"]}
+    nodes = []
+    for node_id in sorted(before_nodes.keys() | after_nodes.keys()):
+        status = "unchanged" if node_id in before_nodes and node_id in after_nodes else "added" if node_id in after_nodes else "removed"
+        nodes.append({**after_nodes.get(node_id, before_nodes.get(node_id, {})), "status": status})
+    edges = []
+    for edge_id in sorted(before_edges.keys() | after_edges.keys()):
+        status = "unchanged" if edge_id in before_edges and edge_id in after_edges else "added" if edge_id in after_edges else "removed"
+        edges.append({**after_edges.get(edge_id, before_edges.get(edge_id, {})), "status": status})
+    return WhatIfResponse.model_validate({
+        "before": before_data, "after": after_data,
+        "delta": {"added_duties": changes["added_obligations"], "removed_duties": changes["removed_obligations"],
+               "verdict_changed": before_data["verdict"]["label"] != after_data["verdict"]["label"]},
+        "diff_graph": {"nodes": nodes, "edges": edges},
+        "cypher_queries": len(before_result.query_runs) + len(after_result.query_runs) + 1,
+    })
+
+
+EXPLORE_QUERIES: dict[str, dict[str, Any]] = {
+    "annex_iii_deployer_duties": {
+        "title": "Which deployer duties apply to Annex III point 4(a)?",
+        "description": "Traverse a selected Annex III point to duties bound to a role.",
+        "cypher": "MATCH p=(pt:AnnexIIIPoint {point_code: $point_code})-[*1..5]->(duty:Obligation)-[:BINDS]->(role:Role) WHERE role.id = $role_id RETURN p, duty.title AS duty, duty.article AS article, role.title AS role LIMIT 100",
+        "params": {"point_code": "4(a)", "role_id": "role_deployer"},
+        "allowed_params": {"point_code": str, "role_id": str},
+    },
+    "annex_iii_application_date": {
+        "title": "What is the current Annex III application date?",
+        "description": "Follow application dates superseded by the Digital Omnibus.",
+        "cypher": "MATCH p=(old:ApplicationDate)-[:SUPERSEDED_BY]->(current:ApplicationDate) WHERE current.schedule = $schedule RETURN p, old.effective_date AS original_date, current.effective_date AS current_date LIMIT 10",
+        "params": {"schedule": "annex_iii"},
+        "allowed_params": {"schedule": str},
+    },
+}
+
+
+@app.get("/api/explore/queries", response_model=ExploreQueriesResponse)
+def explore_queries() -> ExploreQueriesResponse:
+    items: list[dict[str, Any]] = [{"id": query_id, "title": query["title"], "description": query["description"],
+              "cypher": query["cypher"], "params": query["params"]}
+             for query_id, query in EXPLORE_QUERIES.items()]
+    return ExploreQueriesResponse(queries=items, cypher_queries=0)
+
+
+@app.post("/api/explore/run", response_model=ExploreRunResponse)
+def explore_run(request: ExploreRunRequest) -> ExploreRunResponse:
+    prepared = EXPLORE_QUERIES.get(request.query_id)
+    if prepared is None:
+        raise ValueError(f"Unknown query_id '{request.query_id}'. Use GET /api/explore/queries.")
+    allowed = prepared["allowed_params"]
+    if set(request.params) - set(allowed):
+        raise ValueError("Only the documented parameters for this prepared query are accepted.")
+    for name, value in request.params.items():
+        if not isinstance(value, allowed[name]):
+            raise ValueError(f"Parameter '{name}' must be {allowed[name].__name__}.")
+    params = {**prepared["params"], **request.params}
+    database, _ = legal_graph_snapshot()
+    started = time.perf_counter()
+    result = run_read_only_query(prepared["cypher"], database, params=params)
+    graph = EvidenceGraphPart.model_validate(_evidence_graph(result["paths"], main_chain=False))
+    return ExploreRunResponse(query_id=request.query_id, cypher=result["query"], rows=result["rows"],
+                              graph=graph, elapsed_ms=round((time.perf_counter() - started) * 1000, 3),
+                              cypher_queries=1)
+
+
+@app.get("/api/graph/stats", response_model=GraphStatsResponse)
+def graph_stats() -> GraphStatsResponse:
+    database, _ = legal_graph_snapshot()
+    stats = graph_schema(database)
+    return GraphStatsResponse(nodes=stats["nodes"], relationships=stats["relationships"], cypher_queries=2)

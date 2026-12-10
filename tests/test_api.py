@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+import pytest
+from fastapi.testclient import TestClient
+
+from actpath.audit import run_audit
+from actpath.api_models import AuditProfilePayload
+from actpath.demos import DEMOS
+from api import index as api
+from scripts.export_openapi import OPENAPI_PATH, openapi_json
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory: pytest.TempPathFactory):
+    api_dir = tmp_path_factory.mktemp("actpath-api-data")
+    os.environ["ACTPATH_DATA_DIR"] = str(api_dir)
+    api.legal_graph_snapshot.cache_clear()
+    yield TestClient(api.app)
+    api.legal_graph_snapshot.cache_clear()
+    os.environ.pop("ACTPATH_DATA_DIR", None)
+
+
+def test_health_and_demos_endpoints(client):
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["ok"] is True
+    assert health.json()["nodes"] == 164
+    assert health.json()["relationships"] == 489
+    assert health.json()["cypher_queries"] == 1
+
+    demos = client.get("/api/demos").json()
+    assert demos["cypher_queries"] == 0
+    by_id = {item["id"]: item for item in demos["demos"]}
+    assert "recruitment-screening" in by_id
+    assert "cv-formatting-tool" in by_id
+
+
+def test_intake_returns_local_points_and_questions(client):
+    response = client.post("/api/intake", json={"description": "Our AI screens and ranks job candidates."})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["cypher_queries"] == 1
+    assert payload["annex_iii_points"]
+    assert all(0 <= item["confidence"] <= 1 for item in payload["annex_iii_points"])
+    assert len(payload["next_questions"]) <= 2
+    assert payload["why_we_ask"]
+
+
+@pytest.mark.parametrize(
+    ("demo_id", "label"),
+    [
+        ("recruitment-screening", "HIGH-RISK"),
+        ("cv-formatting-tool", "NOT HIGH-RISK"),
+        ("school-exam-emotion-monitoring", "PROHIBITED"),
+        ("deepfake-generator-for-public-interest-content", "TRANSPARENCY"),
+        ("spam-filter", "MINIMAL"),
+    ],
+)
+def test_screen_endpoint_classifies_demo_scenarios(client, demo_id, label):
+    response = client.post("/api/screen", json={"demo_id": demo_id})
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["verdict"]["label"] == label
+    assert payload["cypher_queries"] == payload["provenance"]["query_count"] + 1
+    assert payload["meta"]["graph_version"]
+    assert payload["meta"]["nodes"] == 164
+
+
+def test_ambiguous_demo_returns_needs_more_fact_without_classifying(client):
+    payload = client.post("/api/screen", json={"demo_id": "ambiguous-hiring-role"}).json()
+    assert payload["verdict"] is None
+    assert payload["needs_more_fact"]["missing_fact"] == "role"
+    assert payload["needs_more_fact"]["options"] == ["provider", "deployer"]
+    assert payload["cypher_queries"] == 1
+
+
+def test_cv_formatting_what_if_changes_real_graph_verdict_and_duties(client):
+    response = client.post("/api/what-if", json={
+        "demo_id": "cv-formatting-tool", "changes": {"profiles_natural_persons": True},
+    })
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["before"]["verdict"]["label"] == "NOT HIGH-RISK"
+    assert payload["after"]["verdict"]["label"] == "HIGH-RISK"
+    assert payload["delta"]["verdict_changed"] is True
+    assert payload["delta"]["added_duties"]
+    assert payload["delta"]["removed_duties"]
+    assert {node["status"] for node in payload["diff_graph"]["nodes"]} >= {"added", "removed", "unchanged"}
+    assert payload["cypher_queries"] == payload["before"]["provenance"]["query_count"] + payload["after"]["provenance"]["query_count"] + 1
+
+
+def test_explore_queries_stats_and_read_only_guard(client):
+    queries = client.get("/api/explore/queries").json()
+    assert queries["cypher_queries"] == 0
+    assert queries["queries"]
+    example = client.post("/api/explore/run", json={"query_id": "annex_iii_deployer_duties"})
+    assert example.status_code == 200, example.text
+    assert example.json()["cypher_queries"] == 1
+    assert example.json()["rows"]
+    assert example.json()["graph"]["nodes"]
+
+    write_attempt = client.post("/api/explore/run", json={"query_id": "write", "query": "CREATE (n)"})
+    assert write_attempt.status_code == 422
+    unknown = client.post("/api/explore/run", json={"query_id": "MATCH (n) CREATE (x) RETURN x"})
+    assert unknown.status_code == 400
+    assert unknown.json()["cypher_queries"] == 0
+
+    stats = client.get("/api/graph/stats")
+    assert stats.status_code == 200
+    assert stats.json()["cypher_queries"] == 2
+    assert any(item["label"] == "Obligation" for item in stats.json()["nodes"])
+
+
+def test_api_payload_matches_the_shared_audit_engine(client):
+    demo = DEMOS["Recruitment screening"]
+    profile_payload = AuditProfilePayload.model_validate({
+        **{key: value for key, value in demo.items() if key not in {"description", "purpose", "role_unclear"}},
+        "system_description": demo["description"], "intended_purpose": demo["purpose"],
+    })
+    profile = profile_payload.to_audit_profile()
+    database, _ = api.legal_graph_snapshot()
+    expected = run_audit(profile, database)
+    actual = client.post("/api/screen", json={"demo_id": "recruitment-screening"}).json()
+    assert actual["verdict"]["label"] == "HIGH-RISK"
+    assert {item["id"] for item in actual["duties"]} == {
+        item["obligation_id"] for item in [*expected.obligations, *expected.transparency_obligations]
+    }
+    assert actual["duties_by_deadline"]
+    assert actual["meta"]["as_of_date"] == expected.as_of_date
+    assert actual["meta"]["as_known_on"] == expected.as_known_on
+
+
+def test_api_cors_and_import_do_not_load_streamlit(client):
+    preflight = client.options("/api/health", headers={
+        "Origin": "http://localhost:3000", "Access-Control-Request-Method": "GET",
+    })
+    assert preflight.headers["access-control-allow-origin"] == "http://localhost:3000"
+    result = subprocess.run(
+        [sys.executable, "-c", "import api.index, sys; print('streamlit' in sys.modules)"],
+        check=True, capture_output=True, text=True,
+    )
+    assert result.stdout.strip() == "False"
+
+
+def test_exported_openapi_matches_the_live_api_schema():
+    assert OPENAPI_PATH.read_text(encoding="utf-8") == openapi_json()
