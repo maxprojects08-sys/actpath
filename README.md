@@ -37,6 +37,8 @@ Relate also maintains local vector and full-text indexes. A deterministic 512-di
 
 The legal store also contains a small, separately typed set of Commission classification examples and interpretations. They link to the statutory nodes they discuss but are labeled `CommissionGuidance` and `non_binding_guidance`; they never replace the Regulation text or independently decide a verdict. The Annex I and Annex III files are Commission consultation drafts published 19 May 2026. Their examples are indicative, non-exhaustive and may change. The Article 5 guidance is also non-binding. Source PDFs, official landing-page citations, page/paragraph references, hashes, and scope notes are recorded in [`data/commission_benchmarks/README.md`](data/commission_benchmarks/README.md).
 
+Run `python -m scripts.run_commission_examples` to regenerate [`submission/commission_examples.md`](submission/commission_examples.md), which records the reading, ActPath result, and Relate graph path for each translated example, including honest misses. This is a consistency check against draft or interpretive guidance, not an independent benchmark. `GET /api/benchmark` reads this report and the generated `submission/eval_results.md`; neither result set is hard-coded into the endpoint.
+
 ```mermaid
 flowchart LR
   F[User facts passed as Cypher parameters] --> P[Annex III point]

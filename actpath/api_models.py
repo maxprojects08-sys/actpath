@@ -294,6 +294,18 @@ class VerifyResponse(BaseModel):
     cypher_queries: int
 
 
+class BenchmarkMetric(BaseModel):
+    count: int
+    total: int
+    percentage: float
+
+
+class BenchmarkResponse(BaseModel):
+    commission_examples: BenchmarkMetric
+    evaluation: dict[str, BenchmarkMetric]
+    cypher_queries: int
+
+
 class DutyDelta(BaseModel):
     added_duties: list[str]
     removed_duties: list[str]

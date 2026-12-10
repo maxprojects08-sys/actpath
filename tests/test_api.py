@@ -132,6 +132,22 @@ def test_verify_rejects_invalid_claim_token(client):
     assert response.status_code == 400
 
 
+def test_benchmark_reads_generated_evaluation_and_commission_reports(client):
+    response = client.get("/api/benchmark")
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["commission_examples"]["total"] == 10
+    assert payload["evaluation"]["verdict_correctness"]["count"] == 30
+    assert payload["evaluation"]["verdict_correctness"]["total"] == 30
+    assert payload["evaluation"]["traps_fallen"]["count"] == 0
+    assert payload["evaluation"]["traps_fallen"]["total"] == 17
+    assert payload["evaluation"]["graph_backed_claims"]["count"] == 808
+    assert payload["evaluation"]["graph_backed_claims"]["total"] == 808
+    assert payload["evaluation"]["independent_engine_parity"]["count"] == 45
+    assert payload["evaluation"]["independent_engine_parity"]["total"] == 45
+    assert payload["cypher_queries"] == 0
+
+
 def test_ambiguous_demo_returns_needs_more_fact_without_classifying(client):
     payload = client.post("/api/screen", json={"demo_id": "ambiguous-hiring-role"}).json()
     assert payload["verdict"] is None

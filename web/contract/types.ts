@@ -66,6 +66,12 @@ export interface AnnexIIIMatchCandidate {
 export interface MatchingProvenance {
   candidates: AnnexIIIMatchCandidate[]; index_names_used: string[]; note: string;
 }
+export interface BenchmarkMetric { count: number; total: number; percentage: number }
+export interface BenchmarkResponse {
+  commission_examples: BenchmarkMetric;
+  evaluation: Record<string, BenchmarkMetric>;
+  cypher_queries: number;
+}
 export interface IntakeResponse {
   suggested_facts: Record<string, unknown>;
   annex_iii_points: PointSuggestion[];

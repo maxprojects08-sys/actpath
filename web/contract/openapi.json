@@ -268,6 +268,54 @@
         "title": "AuditProfilePayload",
         "type": "object"
       },
+      "BenchmarkMetric": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "percentage": {
+            "title": "Percentage",
+            "type": "number"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "total",
+          "percentage"
+        ],
+        "title": "BenchmarkMetric",
+        "type": "object"
+      },
+      "BenchmarkResponse": {
+        "properties": {
+          "commission_examples": {
+            "$ref": "#/components/schemas/BenchmarkMetric"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "evaluation": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BenchmarkMetric"
+            },
+            "title": "Evaluation",
+            "type": "object"
+          }
+        },
+        "required": [
+          "commission_examples",
+          "evaluation",
+          "cypher_queries"
+        ],
+        "title": "BenchmarkResponse",
+        "type": "object"
+      },
       "DeadlineGroup": {
         "properties": {
           "countdown_days": {
@@ -1511,6 +1559,25 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/benchmark": {
+      "get": {
+        "description": "Return metrics parsed from the generated evaluation and Commission reports.",
+        "operationId": "benchmark_api_benchmark_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Benchmark"
+      }
+    },
     "/api/demos": {
       "get": {
         "operationId": "demos_api_demos_get",

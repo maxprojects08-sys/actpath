@@ -15,13 +15,15 @@ import time
 from typing import Any
 
 import relate
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
 from actpath.api_models import (
     AuditProfilePayload,
+    BenchmarkMetric,
+    BenchmarkResponse,
     DemosResponse,
     EvidenceGraphPart,
     ExploreQueriesResponse,
@@ -58,6 +60,59 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _metric_from_ratio(value: str) -> BenchmarkMetric:
+    match = re.search(r"(\d+)\s*/\s*(\d+)", value)
+    if not match:
+        raise ValueError(f"Expected a count/total value in benchmark data, got: {value!r}")
+    count, total = int(match.group(1)), int(match.group(2))
+    return BenchmarkMetric(
+        count=count,
+        total=total,
+        percentage=round(100.0 * count / total, 1) if total else 0.0,
+    )
+
+
+def _benchmark_from_generated_files() -> BenchmarkResponse:
+    evaluation_path = PROJECT_ROOT / "submission" / "eval_results.md"
+    commission_path = PROJECT_ROOT / "submission" / "commission_examples.md"
+    try:
+        evaluation_text = evaluation_path.read_text(encoding="utf-8")
+        commission_text = commission_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Benchmark reports are missing. Run scripts.run_eval and scripts.run_commission_examples first.",
+        ) from exc
+
+    evaluation_row = next(
+        (line for line in evaluation_text.splitlines() if line.startswith("| ActPath (Relate) |")),
+        None,
+    )
+    if evaluation_row is None:
+        raise HTTPException(status_code=503, detail="Could not find the ActPath row in submission/eval_results.md.")
+    cells = [cell.strip() for cell in evaluation_row.strip().strip("|").split("|")]
+    if len(cells) < 6:
+        raise HTTPException(status_code=503, detail="The ActPath evaluation row is incomplete.")
+    parity_match = re.search(r"Parity:\s*[^\n]*?\((\d+)\s*/\s*(\d+)\)", evaluation_text)
+    commission_match = re.search(r"^Reproduced:\s*(\d+)\s*/\s*(\d+)\s*$", commission_text, re.MULTILINE)
+    if not parity_match or not commission_match:
+        raise HTTPException(status_code=503, detail="A generated benchmark summary is missing its count/total value.")
+
+    return BenchmarkResponse(
+        commission_examples=_metric_from_ratio(f"{commission_match.group(1)}/{commission_match.group(2)}"),
+        evaluation={
+            "verdict_correctness": _metric_from_ratio(cells[1]),
+            "article_assertions": _metric_from_ratio(cells[2]),
+            "exact_application_dates": _metric_from_ratio(cells[3]),
+            "traps_fallen": _metric_from_ratio(cells[4]),
+            "graph_backed_claims": _metric_from_ratio(cells[5]),
+            "independent_engine_parity": _metric_from_ratio(f"{parity_match.group(1)}/{parity_match.group(2)}"),
+        },
+        cypher_queries=0,
+    )
 
 
 def _article_database_fingerprint(path: Path) -> str:
@@ -292,6 +347,12 @@ def verify(claim_id: str = Query(min_length=1, max_length=16_384)) -> VerifyResp
         _evidence_graph([verification["path"]], main_chain=False)
     )
     return VerifyResponse(evidence=verification["evidence"], path=graph, cypher_queries=1)
+
+
+@app.get("/api/benchmark", response_model=BenchmarkResponse)
+def benchmark() -> BenchmarkResponse:
+    """Return metrics parsed from the generated evaluation and Commission reports."""
+    return _benchmark_from_generated_files()
 
 
 @app.post("/api/what-if", response_model=WhatIfResponse)

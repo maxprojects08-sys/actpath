@@ -98,6 +98,7 @@ def document() -> str:
 | `POST /api/what-if` | Re-run the same audit with changed facts and return a graph diff | 1 + before/after audit query counts |
 | `POST /api/timeline` | Return duty sets in force on requested schedule dates for a profile or `demo_id` | 1 + audit query count |
 | `GET /api/verify` | Re-run one claim's parameterized Cypher on the read-only legal graph | 1 |
+| `GET /api/benchmark` | Generated Commission scenario reproduction and evaluation metrics | 0 |
 | `GET /api/explore/queries` | List named prepared read-only Cypher queries | 0 |
 | `POST /api/explore/run` | Run one prepared query by ID with validated parameters | 1 |
 | `GET /api/graph/stats` | Count graph labels and relationship types | 2 |

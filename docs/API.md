@@ -11,6 +11,7 @@ Generated from actual calls to the current FastAPI handlers on 10 December 2026.
 | `POST /api/what-if` | Re-run the same audit with changed facts and return a graph diff | 1 + before/after audit query counts |
 | `POST /api/timeline` | Return duty sets in force on requested schedule dates for a profile or `demo_id` | 1 + audit query count |
 | `GET /api/verify` | Re-run one claim's parameterized Cypher on the read-only legal graph | 1 |
+| `GET /api/benchmark` | Generated Commission scenario reproduction and evaluation metrics | 0 |
 | `GET /api/explore/queries` | List named prepared read-only Cypher queries | 0 |
 | `POST /api/explore/run` | Run one prepared query by ID with validated parameters | 1 |
 | `GET /api/graph/stats` | Count graph labels and relationship types | 2 |
@@ -57,7 +58,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2025-02-02",
       "article": "Article 4(1)",
       "evidence": {
-        "ms": 40.623,
+        "ms": 42.2,
         "query_name": "minimal_baseline",
         "verified": true
       },
@@ -70,7 +71,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2027-12-02",
       "article": "Article 26(1)",
       "evidence": {
-        "ms": 42.034,
+        "ms": 44.215,
         "query_name": "annex_iii_obligations",
         "verified": true
       },
@@ -83,7 +84,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2027-12-02",
       "article": "Article 26(2)",
       "evidence": {
-        "ms": 42.034,
+        "ms": 44.215,
         "query_name": "annex_iii_obligations",
         "verified": true
       },
@@ -96,7 +97,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2027-12-02",
       "article": "Article 26(4)",
       "evidence": {
-        "ms": 42.034,
+        "ms": 44.215,
         "query_name": "annex_iii_obligations",
         "verified": true
       },
@@ -155,7 +156,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "verdict": {
     "colour_key": "orange",
     "evidence": {
-      "ms": 41.641,
+      "ms": 41.005,
       "query_name": "profiling_override",
       "verified": true
     },
@@ -205,7 +206,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2025-02-02",
       "article": "Article 4(1)",
       "evidence": {
-        "ms": 47.24,
+        "ms": 41.369,
         "query_name": "minimal_baseline",
         "verified": true
       },
@@ -218,7 +219,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2027-12-02",
       "article": "Article 6(4)",
       "evidence": {
-        "ms": 41.228,
+        "ms": 40.295,
         "query_name": "exception_follow_up",
         "verified": true
       },
@@ -231,7 +232,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2027-12-02",
       "article": "Article 49(2)",
       "evidence": {
-        "ms": 41.228,
+        "ms": 40.295,
         "query_name": "exception_follow_up",
         "verified": true
       },
@@ -279,7 +280,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "verdict": {
     "colour_key": "green",
     "evidence": {
-      "ms": 40.359,
+      "ms": 41.039,
       "query_name": "exception_classification",
       "verified": true
     },
@@ -329,7 +330,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2025-02-02",
         "article": "Article 4(1)",
         "evidence": {
-          "ms": 40.607,
+          "ms": 41.505,
           "query_name": "minimal_baseline",
           "verified": true
         },
@@ -342,7 +343,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2027-12-02",
         "article": "Article 9",
         "evidence": {
-          "ms": 44.916,
+          "ms": 48.058,
           "query_name": "annex_iii_obligations",
           "verified": true
         },
@@ -355,7 +356,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2027-12-02",
         "article": "Article 10",
         "evidence": {
-          "ms": 44.916,
+          "ms": 48.058,
           "query_name": "annex_iii_obligations",
           "verified": true
         },
@@ -368,7 +369,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2027-12-02",
         "article": "Article 11",
         "evidence": {
-          "ms": 44.916,
+          "ms": 48.058,
           "query_name": "annex_iii_obligations",
           "verified": true
         },
@@ -439,7 +440,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
     "verdict": {
       "colour_key": "orange",
       "evidence": {
-        "ms": 44.293,
+        "ms": 43.828,
         "query_name": "exception_classification",
         "verified": false
       },
@@ -497,7 +498,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2025-02-02",
         "article": "Article 4(1)",
         "evidence": {
-          "ms": 39.583,
+          "ms": 43.727,
           "query_name": "minimal_baseline",
           "verified": true
         },
@@ -510,7 +511,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2027-12-02",
         "article": "Article 6(4)",
         "evidence": {
-          "ms": 41.298,
+          "ms": 41.631,
           "query_name": "exception_follow_up",
           "verified": true
         },
@@ -523,7 +524,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "applies_from": "2027-12-02",
         "article": "Article 49(2)",
         "evidence": {
-          "ms": 41.298,
+          "ms": 41.631,
           "query_name": "exception_follow_up",
           "verified": true
         },
@@ -571,7 +572,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
     "verdict": {
       "colour_key": "green",
       "evidence": {
-        "ms": 40.859,
+        "ms": 41.688,
         "query_name": "exception_classification",
         "verified": true
       },
@@ -655,7 +656,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2025-02-02",
       "article": "Article 4(1)",
       "evidence": {
-        "ms": 41.436,
+        "ms": 44.176,
         "query_name": "minimal_baseline",
         "verified": true
       },
@@ -693,7 +694,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "verdict": {
     "colour_key": "red",
     "evidence": {
-      "ms": 44.124,
+      "ms": 41.112,
       "query_name": "prohibited_practices",
       "verified": true
     },
@@ -733,7 +734,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2025-02-02",
       "article": "Article 4(1)",
       "evidence": {
-        "ms": 40.708,
+        "ms": 42.149,
         "query_name": "minimal_baseline",
         "verified": true
       },
@@ -746,7 +747,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2026-08-02",
       "article": "Article 50(2)",
       "evidence": {
-        "ms": 40.416,
+        "ms": 43.15,
         "query_name": "transparency_obligations",
         "verified": true
       },
@@ -793,7 +794,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "verdict": {
     "colour_key": "yellow",
     "evidence": {
-      "ms": 40.416,
+      "ms": 43.15,
       "query_name": "transparency_obligations",
       "verified": true
     },
@@ -837,7 +838,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "applies_from": "2025-02-02",
       "article": "Article 4(1)",
       "evidence": {
-        "ms": 42.179,
+        "ms": 45.846,
         "query_name": "minimal_baseline",
         "verified": true
       },
@@ -875,7 +876,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "verdict": {
     "colour_key": "green",
     "evidence": {
-      "ms": 42.179,
+      "ms": 45.846,
       "query_name": "minimal_baseline",
       "verified": true
     },
