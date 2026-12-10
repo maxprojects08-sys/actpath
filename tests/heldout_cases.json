@@ -1,0 +1,299 @@
+[
+  {
+    "name": "Lender mortgage screening",
+    "description": "A lender's decision engine approves or rejects applications for residential mortgages.",
+    "expected_points": [
+      "5(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Borrower home-loan assessment",
+    "description": "Our model checks whether individual borrowers qualify for a home loan.",
+    "expected_points": [
+      "5(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Mortgage underwriting score",
+    "description": "The bank calculates an automated repayment score for each person applying for a house mortgage.",
+    "expected_points": [
+      "5(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Résumé candidate ranking",
+    "description": "A talent platform ranks job seekers after reviewing their résumés and proposes a shortlist.",
+    "expected_points": [
+      "4(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Applicant suitability ranking",
+    "description": "Recruiters receive an AI-generated order of candidates according to predicted job suitability.",
+    "expected_points": [
+      "4(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "CV shortlist automation",
+    "description": "We built software that filters CVs and shortlists candidates for interviews.",
+    "expected_points": [
+      "4(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Neighbourhood crime forecast",
+    "description": "A city police heatmap forecasts which neighbourhoods may have more crime next month.",
+    "expected_points": [],
+    "expected_practices": [],
+    "needs_area_question": true
+  },
+  {
+    "name": "Patrol hotspot planner",
+    "description": "The police schedule patrols using a map of predicted crime hotspots rather than scores about named people.",
+    "expected_points": [],
+    "expected_practices": [],
+    "needs_area_question": true
+  },
+  {
+    "name": "Classroom webcam mood monitor",
+    "description": "A school camera tool measures pupils' moods from their faces during lessons.",
+    "expected_points": [
+      "1(c)"
+    ],
+    "expected_practices": [
+      "emotion_workplace_or_school"
+    ]
+  },
+  {
+    "name": "Facial emotion analytics for pupils",
+    "description": "Our education app estimates whether children are anxious or bored by reading facial movements in class.",
+    "expected_points": [
+      "1(c)"
+    ],
+    "expected_practices": [
+      "emotion_workplace_or_school"
+    ]
+  },
+  {
+    "name": "Student sentiment dashboard",
+    "description": "Teachers see webcam mood scores for students while a lesson is taking place.",
+    "expected_points": [
+      "1(c)"
+    ],
+    "expected_practices": [
+      "emotion_workplace_or_school"
+    ]
+  },
+  {
+    "name": "Employee termination recommendation",
+    "description": "An HR suite recommends which staff members should be dismissed based on their performance history.",
+    "expected_points": [
+      "4(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Worker performance flagger",
+    "description": "We designed a tool that scores employees and flags people for termination.",
+    "expected_points": [
+      "4(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Workforce forced ranking",
+    "description": "The workforce analytics system puts workers into a ranking that managers use to decide promotions and layoffs.",
+    "expected_points": [
+      "4(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Emergency department triage",
+    "description": "The hospital's intake software sorts emergency patients by medical urgency for treatment.",
+    "expected_points": [
+      "5(d)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Casualty prioritisation",
+    "description": "An ER queueing model decides which arriving patients receive care first.",
+    "expected_points": [
+      "5(d)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Emergency dispatch ordering",
+    "description": "Our control centre sends the first ambulance to whichever emergency call the AI marks as most urgent.",
+    "expected_points": [
+      "5(d)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Retail theft watchlist matching",
+    "description": "Store CCTV matches customers' faces against a watchlist of suspected shoplifters.",
+    "expected_points": [
+      "1(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Retail camera identity search",
+    "description": "Our supermarket cameras identify visitors by face and compare them with known theft suspects.",
+    "expected_points": [
+      "1(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Shopping-centre face matching",
+    "description": "A private mall security feed recognises known suspects by facial biometrics; police do not operate it.",
+    "expected_points": [
+      "1(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Municipal family assistance",
+    "description": "The town's benefits office uses an algorithm to decide which households qualify for public aid.",
+    "expected_points": [
+      "5(a)"
+    ],
+    "expected_practices": [],
+    "public_body": true
+  },
+  {
+    "name": "Council welfare suspension",
+    "description": "A local council tool recommends suspending residents' welfare payments when they no longer meet eligibility rules.",
+    "expected_points": [
+      "5(a)"
+    ],
+    "expected_practices": [],
+    "public_body": true
+  },
+  {
+    "name": "Public housing support",
+    "description": "A municipal authority ranks families who have applied for housing support.",
+    "expected_points": [
+      "5(a)"
+    ],
+    "expected_practices": [],
+    "public_body": true
+  },
+  {
+    "name": "Individual reoffending assessment",
+    "description": "Police assess a named person's chance of offending again using verified past convictions and case facts.",
+    "expected_points": [
+      "6(d)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Personalised election persuasion",
+    "description": "A campaign tool tailors messages to change each voter's political choice.",
+    "expected_points": [
+      "8(b)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Consumer life-insurance premium",
+    "description": "An insurer uses AI to set an individual customer's life-cover premium from personal risk data.",
+    "expected_points": [
+      "5(c)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "Judge case-law assistant",
+    "description": "A court system searches precedents and applies legal facts to help a judge prepare a ruling.",
+    "expected_points": [
+      "8(a)"
+    ],
+    "expected_practices": []
+  },
+  {
+    "name": "User diagnostic mortgage phrasing",
+    "description": "we use an AI to decide who gets a mortgage",
+    "expected_points": [
+      "5(b)"
+    ],
+    "expected_practices": [],
+    "expected_role": "deployer"
+  },
+  {
+    "name": "User diagnostic CV phrasing",
+    "description": "a model that screens CVs and ranks applicants",
+    "expected_points": [
+      "4(a)"
+    ],
+    "expected_practices": [],
+    "expected_role": null
+  },
+  {
+    "name": "User diagnostic location-only crime phrasing",
+    "description": "software that predicts which neighbourhoods will have more crime so police patrol there",
+    "expected_points": [],
+    "expected_practices": [],
+    "expected_role": null,
+    "needs_area_question": true
+  },
+  {
+    "name": "User diagnostic classroom emotion phrasing",
+    "description": "an app that detects students' emotions in class using the webcam",
+    "expected_points": [
+      "1(c)"
+    ],
+    "expected_practices": [
+      "emotion_workplace_or_school"
+    ],
+    "expected_role": null
+  },
+  {
+    "name": "User diagnostic workplace dismissal phrasing",
+    "description": "we built an AI that rates employees and suggests who to fire",
+    "expected_points": [
+      "4(b)"
+    ],
+    "expected_practices": [],
+    "expected_role": "provider"
+  },
+  {
+    "name": "User diagnostic emergency triage phrasing",
+    "description": "our hospital app decides which patients are seen first in the ER",
+    "expected_points": [
+      "5(d)"
+    ],
+    "expected_practices": [],
+    "expected_role": null
+  },
+  {
+    "name": "User diagnostic private face recognition phrasing",
+    "description": "cameras in our supermarket recognise shoplifters' faces in real time",
+    "expected_points": [
+      "1(a)"
+    ],
+    "expected_practices": [],
+    "expected_role": "deployer"
+  },
+  {
+    "name": "User diagnostic town-hall benefits phrasing",
+    "description": "the town hall uses AI to decide who receives social benefits",
+    "expected_points": [
+      "5(a)"
+    ],
+    "expected_practices": [],
+    "expected_role": "deployer",
+    "public_body": true
+  }
+]

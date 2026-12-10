@@ -103,10 +103,13 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | Keyword JSON baseline verdicts | 12/30 | 40% | `python -m scripts.run_eval` |
 | Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 | 100% | `python -m scripts.run_eval` |
 | Natural-language descriptions, no API key (5 challenge prompts + 30 reworded variants + 9 demos) | 44/44 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
+| Held-out point and prohibited-practice suggestions (27 unseen paraphrases + 8 new diagnostics) | 35/35 | 100%; 0 incorrect confident detections | `python -m scripts.run_heldout_eval` |
 
 The evaluation tests enforce at least 29/30 correct ActPath cases, zero fallen traps, graph evidence for every reported conclusion claim, and exact parity from a pure-Python rules engine that reads `data/ai_act.json` without Relate. The two independent verdict paths, article sets, and dates match across all 30 evaluation and 15 golden profiles. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
 
 The 44 offline intake cases include the five challenge prompts, 30 differently worded scenarios across Annex III areas, Article 5 prohibitions, transparency, third-party GPAI and minimal-risk use, plus all nine prepared demos. On the five newly supplied challenge prompts, the previous text-only keyword flow matched 2/5 expected verdicts (40%); the new extraction plus at most two answers reaches 5/5, and the full natural-language set passes 44/44. The downstream customer-service tool remains a minimal-risk result for its deployer while showing the Article 53(1)(b) information reference: provider-only duties are not assigned to a downstream user. The tests clear `OPENAI_API_KEY`; this authored regression set is not an independent benchmark.
+
+The separate held-out extraction set is not used to author or tune the 44-case intake set. It checks 35 descriptions (including eight new diagnostics) against expected Annex III points and Article 5 practices: 35/35 matched and no extra point or practice was selected. A place-only police-crime heatmap remains unclassified under the person-focused Annex III 6(a)-(e) and Article 5(1)(d) rules and prompts for clarification. These are authored offline regression examples, not an independent legal benchmark.
 
 ## Demos
 
