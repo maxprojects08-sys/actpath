@@ -220,7 +220,11 @@ def _render_duties(serialized: dict[str, Any]) -> None:
 
 def _render_digital_omnibus_impact(result: AuditResult) -> None:
     """Show date changes already returned as native Relate time-travel paths."""
-    if not result.date_impacts:
+    legacy_transition = next((
+        item for item in result.related_sources
+        if item.get("id") == "legacy_high_risk_system_transition"
+    ), None)
+    if not result.date_impacts and legacy_transition is None:
         return
     st.subheader("What changed with the 2026 Digital Omnibus")
     for impact in result.date_impacts:
@@ -241,6 +245,13 @@ def _render_digital_omnibus_impact(result: AuditResult) -> None:
         left.metric("Original deadline", f"{old_date.day} {old_date.strftime('%B %Y')}")
         right.metric("Current deadline", f"{new_date.day} {new_date.strftime('%B %Y')}")
         st.caption(impact.get("message", "The application date changed under Regulation (EU) 2026/1744."))
+    if legacy_transition:
+        st.markdown(f"**{legacy_transition['title']} · {legacy_transition['article']}**")
+        st.write(legacy_transition["summary"])
+        st.caption(
+            f"{legacy_transition.get('date_label', 'Compliance deadline')}: "
+            f"{legacy_transition.get('effective_date', 'date not specified')}"
+        )
 
 
 def _render_experts(result: AuditResult, profile: AuditProfile, key_date: str | None) -> None:

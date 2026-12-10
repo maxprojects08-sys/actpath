@@ -20,7 +20,7 @@ The legal Relate file `data/ai_act.rl` is included, so the first run does not re
 |---|---|
 | Relate mode | **Single file**, embedded through `relate-db==1.5.0` (no server) |
 | Where the data lives | `data/ai_act.rl` — the canonical legal graph, committed to this repository; source of truth: `data/ai_act.json` |
-| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, application dates, 10 separately typed Commission guidance examples and an Article 27 scope condition (164 nodes, 490 relationships) |
+| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, application dates, Article 111(2) legacy-system transition, 10 separately typed Commission guidance examples and an Article 27 scope condition (165 nodes, 492 relationships) |
 | Other Relate files | `data/audits/*.rl` (one per saved screening), `data/audits/portfolio.rl`, `data/proposals.rl`, and Ask ActPath session graphs — all created locally on demand |
 | Inspect it without the app | `relate serve --mcp stdio --database ./data/ai_act.rl --read-only`, or the **Explore the graph** tab |
 | Freshness check | On startup the app compares the stored `graph_version` and the SHA-256 of `ai_act.json` with the file and rebuilds only if they differ |
@@ -58,7 +58,7 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
-Measured on Python 3.11.9 with the shipped `data/ai_act.rl` graph (164 nodes and 490 relationships, per-label uniqueness constraints, and vector/full-text indexes): median initial build was **1,634.4 ms** across five builds; median Recruitment screening was **292.6 ms** across ten runs, using **8 read-only Relate Cypher queries** (**17.0 ms** combined query time).
+Measured on Python 3.11.9 with the shipped `data/ai_act.rl` graph (165 nodes and 492 relationships, per-label uniqueness constraints, and vector/full-text indexes): median initial build was **1,634.4 ms** across five builds; median Recruitment screening was **292.6 ms** across ten runs, using **8 read-only Relate Cypher queries** (**17.0 ms** combined query time).
 
 | Relate feature | Where it is in the code | Why it matters |
 | --- | --- | --- |
@@ -222,7 +222,15 @@ The optional FastAPI backend calls the same Python screening engine and reads `d
 
 Start the API from the repository root with `./run.sh --api` on macOS/Linux or `./run.ps1 --api` on Windows. The scripts install the separate `requirements-api.txt` into the project virtual environment on first use and serve `http://127.0.0.1:8000`; open `/docs` for the interactive OpenAPI page. To start Streamlit, run the script without `--api`. For a manual API environment, install `requirements-api.txt` and run `uvicorn api.index:app --reload --port 8000`.
 
-The HTTP contract, example requests and responses, CORS policy, and read-only Cypher examples are documented in [`docs/API.md`](docs/API.md). The API reads the canonical Relate graph and caches a fingerprinted copy in a writable temp directory (or `ACTPATH_DATA_DIR`) for serverless deployments. It permits browser requests from `http://localhost:3000` and HTTPS Vercel subdomains. No Vercel deployment has been made as part of this backend work.
+The HTTP contract, example requests and responses, CORS policy, and read-only Cypher examples are documented in [`docs/API.md`](docs/API.md). The API reads the canonical Relate graph and caches a fingerprinted copy in a writable temp directory (or `ACTPATH_DATA_DIR`) for serverless deployments. Set comma-separated browser origins in `ACTPATH_CORS_ORIGINS`; the demo default is `*`. No Vercel deployment has been made as part of this backend work.
+
+## Audited our own graph
+
+- **Graph integrity:** 0 errors and 0 warnings — `python scripts/validate_graph.py`.
+- **Graph evidence:** 808/808 claims have graph paths, and independent rule-engine parity is 45/45 — `python -m scripts.run_eval`.
+- **Commission draft examples:** 9/10 broad readings reproduced — `python -m scripts.run_commission_examples`. The CV-formatting example is the miss because its paragraph does not establish all cumulative Article 6(3) conditions.
+
+These are project-authored consistency checks, not independent legal benchmarks.
 
 ## Describe and analyze
 

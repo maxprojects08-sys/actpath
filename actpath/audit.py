@@ -133,7 +133,9 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         result.related_sources.extend(retrieve_legal_nodes("general-purpose AI model documentation systemic risk duties pre-existing model transition Article 53 55 111(3)", database, 5, query_runs=query_runs))
     if profile.generates_synthetic_content:
         result.related_sources.extend(retrieve_legal_nodes("synthetic content Article 50(2) pre-existing systems transition deadline 2 December 2026 Article 111(4)", database, 4, query_runs=query_runs))
-    result.related_sources.extend(transition_sources(profile, database, query_runs=query_runs))
+    result.related_sources.extend(transition_sources(
+        profile, database, query_runs=query_runs, as_known_on=known_on
+    ))
 
     query = " ".join((profile.intended_purpose, profile.system_description, "EU AI Act risk obligations"))
     result.related_sources.extend(retrieve_legal_nodes(query, database, 5, query_runs=query_runs))

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -297,9 +298,11 @@ def transition_sources(
     database: Path = DEFAULT_DATABASE,
     *,
     query_runs: list[dict[str, Any]] | None = None,
+    as_known_on: date | str | None = None,
 ) -> list[dict[str, Any]]:
     """Follow explicit graph paths to transition dates relevant to the selected facts."""
     category_ids: list[str] = []
+    category_ids.extend(profile.category_ids)
     if profile.uses_gpai_model:
         category_ids.append("gpai_model")
     if profile.generates_synthetic_content:
@@ -312,10 +315,18 @@ def transition_sources(
             "transition_sources",
             "MATCH (category:LegalNode)-[:HAS_TRANSITION]->(transition:Transition) "
             "WHERE category.id IN $category_ids "
+            "AND transition.valid_from <= $as_known_on AND transition.recorded_from <= $as_known_on "
             "RETURN transition.id AS id, transition.kind AS label, transition.title AS title, "
             "transition.summary AS summary, transition.source AS source, transition.article AS article, "
-            "transition.effective_date AS effective_date, transition.date_label AS date_label ORDER BY effective_date, id",
-            {"category_ids": category_ids},
+            "transition.effective_date AS effective_date, transition.date_label AS date_label "
+            "ORDER BY effective_date, id",
+            {
+                "category_ids": sorted(set(category_ids)),
+                "as_known_on": (
+                    as_known_on.isoformat() if isinstance(as_known_on, date)
+                    else str(as_known_on or profile.as_known_on or date.today())
+                ),
+            },
             query_runs,
         )
     return [dict(row) for row in rows]

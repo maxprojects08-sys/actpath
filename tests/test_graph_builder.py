@@ -24,6 +24,19 @@ def test_legal_data_has_sources_and_valid_relationships():
     assert new_prohibitions["prohibited_nonconsensual_intimate_material"]["effective_date"] == "2026-12-02"
     assert new_prohibitions["prohibited_child_sexual_abuse_material"]["effective_date"] == "2026-12-02"
     assert new_prohibitions["preexisting_synthetic_content_transition"]["effective_date"] == "2026-12-02"
+    legacy = new_prohibitions["legacy_high_risk_system_transition"]
+    assert legacy["article"] == "Article 111(2), as replaced by Regulation (EU) 2026/1744"
+    assert legacy["effective_date"] == "2030-08-02"
+    assert "significant changes in their design" in legacy["summary"]
+    assert "public authorities" in legacy["summary"]
+    assert {
+        (edge["from"], edge["to"], edge["type"])
+        for edge in data["edges"]
+        if edge["to"] == "legacy_high_risk_system_transition"
+    } == {
+        ("high_risk_annex_i", "legacy_high_risk_system_transition", "HAS_TRANSITION"),
+        ("high_risk_annex_iii", "legacy_high_risk_system_transition", "HAS_TRANSITION"),
+    }
 
 
 def test_legal_audit_citations_and_scope_notes_are_precise():

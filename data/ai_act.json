@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-10-legal-audit-safe-fixes-v19",
+  "version": "2026-12-10-article-111-2-legacy-transition-v20",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -1410,6 +1410,19 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01"
+    },
+    {
+      "id": "legacy_high_risk_system_transition",
+      "label": "Transition",
+      "title": "Transition for legacy high-risk AI systems",
+      "summary": "Under Article 111(2), this Regulation applies to operators of high-risk AI systems placed on the market or put into service before Chapter III applies only if, from that date, the systems undergo significant changes in their design. In any case, providers and deployers of high-risk AI systems intended for use by public authorities must take the necessary steps to comply by 2 August 2030.",
+      "source": "Regulation (EU) 2024/1689, Article 111(2), as replaced by Regulation (EU) 2026/1744, Article 1(39)(a); consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 111(2), as replaced by Regulation (EU) 2026/1744",
+      "effective_date": "2030-08-02",
+      "date_label": "Public-authority compliance deadline",
+      "needs_review": false,
+      "recorded_from": "2026-07-24",
+      "valid_from": "2026-07-27"
     },
     {
       "id": "gpai_systemic_risk",
@@ -4604,6 +4617,16 @@
       "from": "gpai_model",
       "type": "HAS_TRANSITION",
       "to": "gpai_preexisting_model_transition"
+    },
+    {
+      "from": "high_risk_annex_i",
+      "type": "HAS_TRANSITION",
+      "to": "legacy_high_risk_system_transition"
+    },
+    {
+      "from": "high_risk_annex_iii",
+      "type": "HAS_TRANSITION",
+      "to": "legacy_high_risk_system_transition"
     }
   ]
 }

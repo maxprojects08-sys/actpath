@@ -355,6 +355,32 @@ def test_preexisting_system_transitions_are_retrieved_by_graph_path(legal_databa
     assert transition_ids == {"gpai_preexisting_model_transition", "preexisting_synthetic_content_transition"}
 
 
+def test_legacy_high_risk_transition_is_shown_only_when_known_to_the_audit(legal_database):
+    profile = AuditProfile(
+        "Recruitment system",
+        "Ranks applicants for hiring",
+        "Recruitment screening",
+        annex_iii_points=("4(a)",),
+        as_of_date="2026-07-26",
+        as_known_on="2026-07-26",
+    )
+    before_publication = run_audit(profile, legal_database)
+    assert "legacy_high_risk_system_transition" not in {
+        item["id"] for item in before_publication.related_sources
+    }
+
+    current = run_audit(profile, legal_database, as_of_date="2026-12-10", as_known_on="2026-12-10")
+    transition = next(
+        item for item in current.related_sources if item["id"] == "legacy_high_risk_system_transition"
+    )
+    assert transition["article"].startswith("Article 111(2)")
+    assert transition["effective_date"] == "2030-08-02"
+    assert transition["date_label"] == "Public-authority compliance deadline"
+    assert "significant changes" in transition["summary"]
+    assert any("Article 6(2) and Annex III" in category for category in current.risk_categories)
+    assert current.date_impacts[0]["current_date"] == "2027-12-02"
+
+
 def test_gpai_provider_duties_and_dates_are_returned_from_fact_paths(legal_database):
     result = run_audit(AuditProfile(
         "AI assistant", "Uses a general-purpose AI model", "Provide a customer assistant",
