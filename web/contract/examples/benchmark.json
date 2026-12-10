@@ -1,0 +1,40 @@
+{
+  "commission_examples": {
+    "count": 9,
+    "percentage": 90.0,
+    "total": 10
+  },
+  "cypher_queries": 0,
+  "evaluation": {
+    "article_assertions": {
+      "count": 30,
+      "percentage": 100.0,
+      "total": 30
+    },
+    "exact_application_dates": {
+      "count": 30,
+      "percentage": 100.0,
+      "total": 30
+    },
+    "graph_backed_claims": {
+      "count": 808,
+      "percentage": 100.0,
+      "total": 808
+    },
+    "independent_engine_parity": {
+      "count": 45,
+      "percentage": 100.0,
+      "total": 45
+    },
+    "traps_fallen": {
+      "count": 0,
+      "percentage": 0.0,
+      "total": 17
+    },
+    "verdict_correctness": {
+      "count": 30,
+      "percentage": 100.0,
+      "total": 30
+    }
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "cypher": "MATCH p=(pt:AnnexIIIPoint {point_code: $point_code})-[*1..5]->(duty:Obligation)-[:BINDS]->(role:Role) WHERE role.id = $role_id RETURN p, duty.title AS duty, duty.article AS article, role.title AS role LIMIT 100",
+  "cypher_queries": 1,
+  "elapsed_ms": 74.578,
+  "graph": {
+    "edges": [
+      {
+        "from": "annex_iii_4a",
+        "to": "annex_iii_area_employment",
+        "type": "PART_OF"
+      },
+      {
+        "from": "annex_iii_area_employment",
+        "to": "high_risk_annex_iii",
+        "type": "CLASSIFIED_AS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_public_registration",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_public_registration",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_worker_notice",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_worker_notice",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_use_as_instructed",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_use_as_instructed",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_monitoring_and_notice",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_monitoring_and_notice",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_log_retention",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_log_retention",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_input_data",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_input_data",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_human_oversight",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_human_oversight",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_fundamental_rights_assessment",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_fundamental_rights_assessment",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_explanation_right",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_explanation_right",
+        "to": "role_deployer",
+        "type": "BINDS"
+      },
+      {
+        "from": "high_risk_annex_iii",
+        "to": "deployer_affected_person_notice",
+        "type": "REQUIRES"
+      },
+      {
+        "from": "deployer_affected_person_notice",
+        "to": "role_deployer",
+        "type": "BINDS"
+      }
+    ],
+    "nodes": [
+      {
+        "article": "Annex III, point 4(a)",
+        "effective_date": null,
+        "eurlex_url": null,
+        "id": "annex_iii_4a",
+        "plain_title": "Annex III point 4(a)",
+        "title": "Annex III point 4(a)",
+        "type": "AnnexIIIPoint"
+      },
+      {
+        "article": "Annex III",
+        "effective_date": null,
+        "eurlex_url": null,
+        "id": "annex_iii_area_employment",
+        "plain_title": "Employment, workers management and access to self-employment",
+        "title": "Employment, workers management and access to self-employment",
+        "type": "AnnexIIIArea"
+      },
+      {
+        "article": "Articles 6(2), 113; Annex III",
+        "effective_date": "2027-12-02",
+        "eurlex_url": null,
+        "id": "high_risk_annex_iii",
+        "plain_title": "High-risk AI systems listed in Annex III",
+        "title": "High-risk AI systems listed in Annex III",
+        "type": "RiskCategory"
+      },
+      {
+        "article": "Article 49(3)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49",
+        "id": "deployer_public_registration",
+        "plain_title": "Register public-sector use of high-risk AI",
+        "title": "Deployer - Article 49(3)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 3(4)",
+        "effective_date": null,
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_3",
+        "id": "role_deployer",
+        "plain_title": "Deployer",
+        "title": "Deployer",
+        "type": "Role"
+      },
+      {
+        "article": "Article 26(7)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_worker_notice",
+        "plain_title": "Tell workers before using it on them",
+        "title": "Deployer - Article 26(7)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 26(1)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_use_as_instructed",
+        "plain_title": "Use the system as its instructions say",
+        "title": "Deployer - Article 26(1)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 26(5)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_monitoring_and_notice",
+        "plain_title": "Watch the system and report problems",
+        "title": "Deployer - Article 26(5)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 26(6)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_log_retention",
+        "plain_title": "Keep system logs at least six months",
+        "title": "Deployer - Article 26(6)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 26(4)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_input_data",
+        "plain_title": "Check the data you feed the system",
+        "title": "Deployer - Article 26(4)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 26(2)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_human_oversight",
+        "plain_title": "Put trained, empowered people in charge",
+        "title": "Deployer - Article 26(2)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 27(1)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_27",
+        "id": "deployer_fundamental_rights_assessment",
+        "plain_title": "Check rights impacts before you start using it",
+        "title": "Deployer - Article 27(1)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 86(1)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_86",
+        "id": "deployer_explanation_right",
+        "plain_title": "Explain harmful decisions the AI helped make",
+        "title": "Deployer - Article 86(1)",
+        "type": "Obligation"
+      },
+      {
+        "article": "Article 26(11)",
+        "effective_date": "2027-12-02",
+        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+        "id": "deployer_affected_person_notice",
+        "plain_title": "Tell people when high-risk AI assesses them",
+        "title": "Deployer - Article 26(11)",
+        "type": "Obligation"
+      }
+    ]
+  },
+  "query_id": "annex_iii_deployer_duties",
+  "rows": [
+    {
+      "article": "Article 49(3)",
+      "duty": "Deployer - Article 49(3)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_public_registration\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(7)",
+      "duty": "Deployer - Article 26(7)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_worker_notice\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(1)",
+      "duty": "Deployer - Article 26(1)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_use_as_instructed\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(5)",
+      "duty": "Deployer - Article 26(5)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_monitoring_and_notice\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(6)",
+      "duty": "Deployer - Article 26(6)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_log_retention\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(4)",
+      "duty": "Deployer - Article 26(4)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_input_data\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(2)",
+      "duty": "Deployer - Article 26(2)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_human_oversight\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 27(1)",
+      "duty": "Deployer - Article 27(1)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_fundamental_rights_assessment\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 86(1)",
+      "duty": "Deployer - Article 86(1)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_explanation_right\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    },
+    {
+      "article": "Article 26(11)",
+      "duty": "Deployer - Article 26(11)",
+      "p": "{\"node_ids\": [\"annex_iii_4a\", \"annex_iii_area_employment\", \"high_risk_annex_iii\", \"deployer_affected_person_notice\", \"role_deployer\"], \"relationships\": [\"PART_OF\", \"CLASSIFIED_AS\", \"REQUIRES\", \"BINDS\"]}",
+      "role": "Deployer"
+    }
+  ]
+}

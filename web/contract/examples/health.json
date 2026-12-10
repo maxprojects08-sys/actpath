@@ -1,0 +1,9 @@
+{
+  "api_version": "1.0.0",
+  "cypher_queries": 1,
+  "graph_version": "2026-12-10-article-111-2-legacy-transition-v20",
+  "nodes": 165,
+  "ok": true,
+  "relate_version": "1.5.0",
+  "relationships": 492
+}

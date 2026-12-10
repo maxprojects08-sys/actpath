@@ -1,0 +1,49 @@
+{
+  "cypher_queries": 15,
+  "dates": [
+    {
+      "date": "2025-02-02",
+      "duty_ids": [
+        "ai_literacy"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "duty_ids": [
+        "ai_literacy"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "duty_ids": [
+        "ai_literacy"
+      ]
+    },
+    {
+      "date": "2027-12-02",
+      "duty_ids": [
+        "ai_literacy",
+        "deployer_use_as_instructed",
+        "deployer_human_oversight",
+        "deployer_input_data",
+        "deployer_monitoring_and_notice",
+        "deployer_log_retention",
+        "deployer_worker_notice",
+        "deployer_affected_person_notice"
+      ]
+    },
+    {
+      "date": "2028-08-02",
+      "duty_ids": [
+        "ai_literacy",
+        "deployer_use_as_instructed",
+        "deployer_human_oversight",
+        "deployer_input_data",
+        "deployer_monitoring_and_notice",
+        "deployer_log_retention",
+        "deployer_worker_notice",
+        "deployer_affected_person_notice"
+      ]
+    }
+  ]
+}

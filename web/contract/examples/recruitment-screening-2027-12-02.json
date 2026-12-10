@@ -1,0 +1,1398 @@
+{
+  "cypher_queries": 15,
+  "duties": [
+    {
+      "applies_from": "2025-02-02",
+      "applies_from_all": [
+        "2025-02-02"
+      ],
+      "article": "Article 4(1)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+      "evidence": {
+        "claim_id": "eNqVk2FvmzAQhv8KsiY1lei37sMsdRILRENqICPpvrSV5YLbWAPsGXcSivLfdwYDTkNXLVKCz9w9ee89-4DyVu6ZQhitg93yuydvFjnV7EWoFme8-bW0gXfgBfYuKl7zipZEwSvyRBtW8ppdHC-v7nEW_biLs2j7ePX1ofa6z0I8lfyFai5qnI5Li6KclFwzRfO2B3yLk9BUL5QoGc7gp8_8ZGLCi-PlQ92LpErzHPYk1fsb508MJYxWcRKFJE4MymbioH-OhALami0PNpvbONqSVZauDcAk4kDKkuddTgjxpKNidcGKedA6SkLQMYC6XPjqd2m5KAZNwwgMKF2tomxL0s0uTpPglizTMDJAk45_ivK11lS1S4jO2--Q5x5k0e4uSzzpnzjpT674J635kzRYWmm-N_XrDwP3zKhGag-0LNN6D7I4m4R8JKmiVYPwAdlJw2nsVgWTpWjhdB5Nkt6T2hTyAnLv0exRBJpzriA65cBb2_A1rLt27cZZTKwDsP9nMJkA22hvHNCXz-jRqlOs7Oxo9lwaiQf0rEQFzbwnVQt4eapXt5LB5nCZoPOR8iZRnLk0Vnc36YNS1whbNp2dD2rfGmfr3bvzPwTH6oHkXB6X9E8jZ8dkgXOXyAXP17o-wZxnjYLh_35lUFhDF47EUd3xL2QZ11E",
+        "cypher": "MATCH p=(category:RiskCategory {id: 'minimal_risk_baseline'})-[:REQUIRES]->\n      (obligation:Obligation {id: 'ai_literacy'})-[:BINDS]->(role:Role {id: $role_id})\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)\nMATCH amended_path=(obligation)-[:AMENDED_FROM]->(amendment:ApplicationDate)\nMATCH code_path=(category)-[:OFFERS_OPTIONAL_CODE]->(code:VoluntaryCode)-[:DEFINED_IN]->(code_article:Article)\nRETURN p, article_path, date_path, amended_path, code_path, category, obligation,\n       role, article, date, amendment, code, code_article",
+        "ms": 63.832,
+        "params": {
+          "role_id": "role_deployer"
+        },
+        "path_node_ids": [
+          "minimal_risk_baseline",
+          "ai_literacy",
+          "role_deployer",
+          "article_4",
+          "date_article4",
+          "date_article4_amended",
+          "voluntary_ai_codes",
+          "article_95"
+        ],
+        "query_name": "minimal_baseline",
+        "verified": true
+      },
+      "id": "ai_literacy",
+      "in_force_on_as_of": true,
+      "original_applies_from": null,
+      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
+      "plain_title": "Help your staff understand the AI they use",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(1)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1P2zAQ_iuWVSmNFPiAEJuigRTaVESClKVFaKKVZRLTWqRJZqcbVdX_vrPz0oQGBNv6oYnPd88958tz3uJwky2ZwDa-8-89f4h6WcqTnPBIImeCqsUsuXGmgyuUnfe1yXaShL14nnerVmjLI7v23ZlHD_atE0zJeDQ_uuhTwWjt78BC7Q-uncnEG3nukDgT5SW4fLYD-BvQnC1SsTFnCdI_8A7c73de4GrH9DHmC5rzNLGv2YLGfhoxhXgJ7AukNGZ2AH8FrZ5aa1qz5P7KDVykUh3zCJ0jY8kXS6LWhCqChHNuqLwOnEQjk_L-doGMiGVxumGCsJcsponeg_DFMjfQOEA9KvKvZ4RmWcyZND8C9DsVz_BI0pyHTIFUVaN-r3bikrBV8V4A6qM-Lg48hPqR56MH47RPTcNC8Hw0jbkmtJYsIjTXaYBxyEzzQ7Se1klEVyzJaVzUJwmVkkmpbEbNsaz55EtVs7J0kSu9tFH-BwadeVT8iWH-ff_-BTFbw15IBFtwmQvtozHbbSy9HtNooxHfyvheykykv3gEeAe53uZfqBeawEMQQ0bz5XkDWcln6I48H9To-YVmtaftFM8aIQJxdoY7t7fXnjsho2B8owCUo-2ojyLUPkNYl3qslUY0WqHMwJ3eBT4aepOp5w-mKLNabK19ZqsoU-0zamkxW2hPBiyg9zq6CJwl42DoBujyRyX-Zshx7ds6bGzhjAq6ktje4gPSMDH1W70B7i0pYPuJxpJV1uLTx_bDXFv2Y6L265I7tnOxfrXX-Ibq2HpoQ4IG11OKIV05AIGxfquwgPDBeCjy7VTl-RKmUsQ6Qa3GUrWh5KukCXsdQxU3SoCkIGXCE_h212HO1EG_Jlb1_uRMRbbPeV6yEyzWrZJLnimKW_wk0hVU-YpqnrZsh3zzTQaF4_LKwjurA6kjSsF2l1oCtu64JuwbUQrw3VMqcavbsAn5flza0fsSTF-bn0NqNaeE2Y-Pz2EdaKjEa84TvIOW_1wzsSEJXAmtvuwVK_HuDw1MDjU",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_use_as_instructed",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_use_as_instructed",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Use the high-risk AI system in line with the instructions supplied with it.",
+      "plain_title": "Use the system as its instructions say",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(2)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1P2zAQ_iuWVSmNFPiAEJuigRTaVESClKVFaKKVZRrTWKRJZqcbVdX_vrPz0oQGBNv6oYnPd88958tz3uLFJouYwDa-8-89f4h6WcqTnPBQImeCqsUsuXGmgyuUnfe1yXaShL14nnerVmjLQ7v23ZlHD_atE0zJeDQ_uuhTwWjt78BC7Q-uncnEG3nukDgT5SW4fLYD-BvQnC1TsTFnCdI_8A7c73de4GrH9DHmS5rzNLGv2ZLGfhoyhXgJ7AukNGZ2AH8FrZ5aa1qz5P7KDVykUh3zEJ0jI-LLiKg1oYog4ZwbKq8DJ9HIpLy_XSAjZFmcbpgg7CWLaaL3IHwZ5QYaB6hHRf71jNAsizmT5keAfqfiGR5JmvMFUyBV1ajfq524JGxVvBeA-qiPiwNfQP3I89GDcdqnpmEheD6axlwTWksWEprrNMB4wUzzQ7Se1klIVyzJaVzUJwmVkkmpbEbNsaz55EtVs7J0kSu9tFH-BwadeVT8iWH-ff_-BTFbw96CCLbkMhfaR2O221h6PabhRiO-lfG9lJlIf_EQ8A5yvc2_UC80gS9ADBnNo_MGspLP0B15PqjR8wvNak_bKZ41Qgji7Ax3bm-vPXdCRsH4RgEoR9tRH8VC-wxhXeqxVhrRaIUyA3d6F_ho6E2mnj-YosxqsbX2ma2iTLXPqKXFbKE9GbCA3uvoInCWjIOhG6DLH5X4myHHtW_rsLGFMyroSmJ7iw9Iw8TUb_UGuLekgO0nGktWWYtPH9sPc23Zj4nar0vu2M7F-tVe4xuqY-uhDQkaXE8phnTlAATG-q3CAsIH46HIt1OV5xFMpZB1glqNpWpDyVdJE_Y6hipulBCtVzQh6S8mpFIetg5oVZ0_OVNx7VOel9wEi3WjZMQzRXCLn0S6ghpfEc3Tlu2Qbb7JoGxcXlh4Z3UgdUQp2O5CS8DWDdeEfSNKAb5zRiVqdRM2Ad-LSju6XkLpC_MzOK22lCD7sfEZpAPllGjNKYJ30OqfayY2JIGLoNWPvU4l3v0B5wMKIA",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_human_oversight",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_human_oversight",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Give oversight to people who have the skills, training, authority and support needed to actually intervene.",
+      "plain_title": "Put trained, empowered people in charge",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(4)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1r2zAQ_itCBByD2w-ldMOsBTdxqKF1MieljCYINVYTUcf2JGdtCPnvO8kvsRtnhG35EFunu-ee0_k5bfF8ky6ZwDZ-9J88v486acLjjPBQImeMysU0fnAmvTuUXne1yXbimH14njdSK7TloV357syzZ3vkBBMyHMzObrpUMFr5O7BQ-717Zzz2Bp7bJ85YeQku3-wA_no0Y4tEbMxpjPQPvAP3-6MXuNoxeYn4gmY8ie17tqCRn4RMId4C-xwpiZgdwF9Oq6PWmtY0frpzAxepVOc8RNfIWPLFkqg1oYog4ZwbKq8DJ1HLpLy_3SAjZGmUbJgg7CONaKz3IHyxzAw0DFCHiuzrFaFpGnEmzVOA3hPxBo84yficKZCyatTtVE5cErbK33NAfdTn-YHPoX7k-ejZuOxS07AQPF9MY6YJrSULCc10GmA8Z6Z5Eq3XdRzSFYszGuX1SUKlZFIqm1FxLGq--FLWrCxt5AovbZT_gUFrHhV_YZh_379_QUzXsDcngi24zIT20ZjNNhZeL0m40YjHMv4pZSqSXzwEvINcx_nn6oUm8DmIIaXZ8rqGrOTTdweeD2r0_Fyz2tN28meFEII4W8Od0ejec8dkEAwfFIBytB31Ucy1Tx_WhR4rpRGNliszcCePgY_63nji-b0JSq0GW2uf2crLVPuMWlrMFtqTAQvovYrOA6fxMOi7Abr9UYq_HnJe-TYOG1s4pYKuJLa3-IA0TEz9Vm2Ae0MK2H6lkWSlNf_0sf0805b9mKj82uSO7UysP-3VvqEqthrakKDG9ZJiSFcMQGCs30osIHwwHvJ8O1V5toSpFLJWUKu2VG0o-Cppwl7LUMX1EuJ0naljVDifGZVNv7hSIc0DnhW0BIt0j-SSp4rbFr-KZAXlfeKYJQ3bIdFsk0LFuLir8M5qQWqJUrDtNRaAjcutDnskSgG2H08BWN5_dawjAUlLmwsUfUOeCNHoQxG_HxEnghwIpACqDwu8g7b-XDOxITHM-8bZ7-Uo8e43HUr_Pw",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_input_data",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_input_data",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Make sure input data fits and represents the intended use, as far as you control that data.",
+      "plain_title": "Check the data you feed the system",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(5)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1P2zAQ_iuWVSmNFPiAEJuigRTaVESCtEuL0ESryDSmtUjjzE4HVdX_vrPz0oSGAdvyIYnPd889Z_s5b_F8ky6pwDa-9e88v486KWdJFrJIImeMysE0uXEmvSuUnne1yXaShL54njdSI7RlkV357syje3vkBJNwOJgdXXSJoKTyd2Cg5nvXznjsDTy3Hzpj5SWYfLIDePVIRhdcbMxpgvQD3oH7_dYLXO3IH2K2IBnjiX1NFyT2eUQV4iWwz5F4TO0AXjmtjhprWtPk7soNXKRSHbMInSNjyRbLUI1DogiGjDFD5XVgJWqZlPe3C2RENI35hoqQvqQxSfQchC-WmYGGAeoQkX09C0maxoxK8yNAz1w8wSfhGZtTBVJWjbqdyonJkK7y_xxQL_VxvuBzqB95Pro3TrvENCwE3wfTmGlCa0mjkGQ6DTCeU9P8EK3HdRKRFU0yEuf1yZBISaVUNqPiWNR88qWsWVnayBVe2ij_A4PWPCr-xDD_fv_-BTFdw9w8FHTBZCa0j8ZsbmPh9cCjjUZ8K-OfUqaC_2IR4B3kept_rl7YBDYHMaQkW57XkJV8-u7A80GNnp9rVnvaTv6tECIQZ2u4Mxpde-44HATDGwWgHG1HHYq59unDuNBjpbRQo-XKDNzJbeCjvjeeeH5vglKrwdbaZ7byMtU8JZYWs4X2ZMACeq-i88BpMgz6boAuf5Tir4ccV76NxcYWTokgK4ntLT4gDR1T_1UT4N6QArYfSSxpac2PPrbvZ9qybxOVX5vcsZ2J9au52hmqYqumDQlqXE8JhnRFAwTG-q_EAsIH7SHPt1OVZ0voShFtBbVqQ7UNBV8lTZhraaq4VsKKJyzjgiULmI-K1oetA3Ll_p-cqejmWs8KhoLGervkkqWK5hY_Cr6CSl_RzXjDdsg526RQPC6uLbyzWpBaohRse7kFYOOeq8O-EaUA312pAru8Feuw78fylnNQAOor9PNojY0qoPbt5PN4B7oqMOs9Bu_gCPxcU7EJE7gmGvu0V7HEu9-OThYe",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_monitoring_and_notice",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_monitoring_and_notice",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Monitor how the system runs following its instructions, and tell the relevant parties about risks or serious incidents.",
+      "plain_title": "Watch the system and report problems",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(6)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1r2zAQ_itCBByD2w-ldMOsBTdxqKF1MieljCYINVYTUcf2JGdtCPnvO8kvsRtnhG35EFun5557Tqc7b_F8ky6ZwDZ-9J88v486acLjjPBQImeMysU0fnAmvTuUXne1yXbimH14njdSK7TloV1hd-bZsz1yggkZDmZnN10qGK3wDizUfu_eGY-9gef2iTNWKMHlmx3AX49mbJGIjTmNkf4BOnC_P3qBq4HJS8QXNONJbN-zBY38JGSK8RbU50xJxOwA_nJZHbXWsqbx050buEiFOuchukbGki-WRK0JVQIJ59xQcR04iVokhf52g4yQpVGyYYKwjzSisd4D98UyM9AwQB0qsq9XhKZpxJk0TyF6T8QbPOIk43OmSMqsUbdTgbgkbJW_54T6qM_zA59D_sjz0bNx2aWmYSF4vpjGTAtaSxYSmukwoHjOTPMkWa_rOKQrFmc0yvOThErJpFQ2o9JY5HzxpcxZWdrEFShtlP9BQWsc5X9hmH9fv39hTNewNyeCLbjMhMZozmYZC9RLEm4047GIfwqZiuQXD4HvINZx_Xn3QhH4HJohpdnyusas2qfvDjwfutHz857VSNvJnxVDCM3Z6u6MRveeOyaDYPigCBTQdtSlmGtMH9ZFP1adRjRb3pmBO3kMfNT3xhPP701QajXUWvvIVp6m2mfU0s1sob0YsEC_V9654zQeBn03QLc_yuavu5xX2MZhYwunVNCVxPYWH4iGianfqg2AN1oB2680kqy05lcf288zbdmPiQrX1u7YzsT6017tDlW-1dCGADWtlxRDuGIAgmL9VnKB4IPxkMfbqcyzJUylkLWSWrWlKkOhV7Um7LUMVVxLIUoWcHUzwMI5Y-tAVFn3iyvl1TzjWaFMsEiXSS55quRt8atIVpDhJ5lZ0rAdas02KSSNi88V3lktTC1eirY9zYKw8X2r0x7xUoRHT6jgLL-CdbrjPklLvQsi_ak8naVRkIJiPy5O5znol4KrPjvwDkr8c83EhsQw_ht12HenxLvfuoEF3g",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_log_retention",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_log_retention",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Keep the logs the system generates automatically, where you control them, for at least six months unless other law differs.",
+      "plain_title": "Keep system logs at least six months",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(7)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1r2zAQ_itCBByD2w-ldMOsBTdxqKF1MieljCYINVYTUcf2JGdtCPnvO8kvsRtnhG35EFunu-ee0_k5bfF8ky6ZwDZ-9J88v486acLjjPBQImeMysU0fnAmvTuUXne1yXbimH14njdSK7TloV357syzZ3vkBBMyHMzObrpUMFr5O7BQ-717Zzz2Bp7bJ85YeQku3-wA_no0Y4tEbMxpjPQPvAP3-6MXuNoxeYn4gmY8ie17tqCRn4RMId4C-xwpiZgdwF9Oq6PWmtY0frpzAxepVOc8RNfIWPLFkqg1oYog4ZwbKq8DJ1HLpLy_3SAjZGmUbJgg7CONaKz3IHyxzAw0DFCHiuzrFaFpGnEmzVOA3hPxBo84yficKZCyatTtVE5cErbK33NAfdTn-YHPoX7k-ejZuOxS07AQPF9MY6YJrSULCc10GmA8Z6Z5Eq3XdRzSFYszGuX1SUKlZFIqm1FxLGq--FLWrCxt5AovbZT_gUFrHhV_YZh_379_QUzXsDcngi24zIT20ZjNNhZeL0m40YjHMv4pZSqSXzwEvINcx_nn6oUm8DmIIaXZ8rqGrOTTdweeD2r0_Fyz2tN28meFEII4W8Od0ejec8dkEAwfFIBytB31Ucy1Tx_WhR4rpRGNliszcCePgY_63nji-b0JSq0GW2uf2crLVPuMWlrMFtqTAQvovYrOA6fxMOi7Abr9UYq_HnJe-TYOG1s4pYKuJLa3-IA0TEz9Vm2Ae0MK2H6lkWSlNf_0sf0805b9mKj82uSO7UysP-3VvqEqthrakKDG9ZJiSFcMQGCs30osIHwwHvJ8O1V5toSpFLJWUKu2VG0o-Cppwl7LUMW1EhojD1sHpMq-X1ypqOYZzwpmgkW6TXLJU0Vvi19FsoIKP9HMkobtkGu2SaFoXFxXeGe1ILVEKdj2MgvAxv1Whz0SpQCPnlCBWd6CdbjjMUlLvwsgfVWejtJoSAGxHxen4xzopcCqzw68gxb_XDOxITGM_0Yf9uqUePcbya0F6A",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_worker_notice",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_worker_notice",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Inform workers and their representatives before you start using a high-risk AI system in the workplace.",
+      "plain_title": "Tell workers before using it on them",
+      "role_id": "role_deployer",
+      "verified": true
+    },
+    {
+      "applies_from": "2027-12-02",
+      "applies_from_all": [
+        "2027-12-02"
+      ],
+      "article": "Article 26(11)",
+      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "claim_id": "eNqtVW1vmzAQ_iuWFYkg0X6oqm5CayWaEBWpIx1JVU1NZLngJFYJMJtsjaL8953NS6ChW9WND4DPd889Z_s573C4zVZMYBvf-w-eP0S9LOVJTngkkTNB1WCWfHWmgxuUXfa1yXaShL14nnenRmjHI7v23Zsnj_adE0zJeDQ_uepTwWjt78BAzQ9uncnEG3nukDgT5SW4fLYDeA1ozpap2JqzBOkHvAP3270XuNoxfYr5kuY8TexbtqSxn0ZMIV4D-wIpjZkdwKug1VNjTWuWPNy4gYtUqlMeoUtkrPhyRdSYUEWQcM4NldeBlWhkUt5frpARsSxOt0wQ9pLFNNFzEL5c5QYaB6hHRf75gtAsizmT5nuAfqXiGT5JmvOQKZCqatTv1U5cErYu_gtAvdSnxYKHUD_yfPRonPepaVgIvk-mMdeENpJFhOY6DTAOmWm-i9Zik0R0zZKcxkV9klApmZTKZtQcy5rPPlU1K0sXudJLG-V_YNCZR8WfGebH9-9fELMNzIVEsCWXudA-GrO9jaXXUxptNeJbGf-UMhPpTx4B3lGut_kX6oVN4CGIIaP56rKBrOQzdEeeD2r0_EKz2tN2im-NEIE4O8Odu7tbz52QUTD-qgCUo-2oQxFqnyGMSz3WSiMarVBm4E7vAx8NvcnU8wdTlFktttYhs1WUqeYZtbSYLXQgAxbQex1dBM6ScTB0A3T9vRJ_M-S09m0tNrZwRgVdS2zv8BFp6Jj6r54A95YUsL2gsWSVtTj62H6ca8uhTdR-XXLHdi42r-YaZ6iOrZs2JGhwPacY0pUNEBjrvwoLCB-1hyLfXlWer6ArRawT1GoM1TaUfJU0Ya6jqeJGCXSxYGEOiTMmJOiv6H3YOmJXHYCzCxXeXux5SVGwWO-XXPFM8dzhhUjXUOorvnnash2TzrcZVI_LewvvrQ6kjigF211vCdi66Jqwb0QpwL8vVQle3YtN3HcEpx1HoUTUt-gH4Fp7VWIdWsoHAI_EVYI2Gw3ewzH4sWFiSxK4K1p7dZCyxPvfwcIXrg",
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "params": {
+          "annex_iii_date_id": "date_annex_iii",
+          "art27_applies": false,
+          "art27_points": [],
+          "art86_applies": false,
+          "deployer_is_employer": true,
+          "deployer_is_public_body": false,
+          "point_ids": [
+            "annex_iii_4a"
+          ],
+          "role_id": "role_deployer",
+          "used_at_workplace": true
+        },
+        "path_node_ids": [
+          "annex_iii_4a",
+          "annex_iii_area_employment",
+          "high_risk_annex_iii",
+          "deployer_affected_person_notice",
+          "role_deployer",
+          "article_26",
+          "date_annex_iii"
+        ],
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
+      "id": "deployer_affected_person_notice",
+      "in_force_on_as_of": true,
+      "original_applies_from": "2026-08-02",
+      "plain_summary": "Inform people that a high-risk AI system is being used on them, wherever this duty applies.",
+      "plain_title": "Tell people when high-risk AI assesses them",
+      "role_id": "role_deployer",
+      "verified": true
+    }
+  ],
+  "duties_by_deadline": [
+    {
+      "countdown_days": -1033,
+      "date": "2025-02-02",
+      "duty_ids": [
+        "ai_literacy"
+      ],
+      "heading": "In force now",
+      "status": "in_force"
+    },
+    {
+      "countdown_days": 0,
+      "date": "2027-12-02",
+      "duty_ids": [
+        "deployer_use_as_instructed",
+        "deployer_human_oversight",
+        "deployer_input_data",
+        "deployer_monitoring_and_notice",
+        "deployer_log_retention",
+        "deployer_worker_notice",
+        "deployer_affected_person_notice"
+      ],
+      "heading": "In force now",
+      "status": "in_force"
+    }
+  ],
+  "evidence_graph": {
+    "full": {
+      "edges": [
+        {
+          "from": "law_version_omnibus_2026",
+          "to": "date_annex_iii",
+          "type": "GOVERNS_APPLICATION"
+        },
+        {
+          "from": "annex_iii_4a",
+          "to": "annex_iii_area_employment",
+          "type": "PART_OF"
+        },
+        {
+          "from": "annex_iii_area_employment",
+          "to": "high_risk_annex_iii",
+          "type": "CLASSIFIED_AS"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "profiling_natural_persons",
+          "to": "article_6_3_exception",
+          "type": "OVERRIDES"
+        },
+        {
+          "from": "article_6_3_exception",
+          "to": "annex_iii_4a",
+          "type": "MAY_EXEMPT"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "date_annex_iii_original",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "date_annex_iii_original",
+          "to": "date_annex_iii",
+          "type": "SUPERSEDED_BY"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_use_as_instructed",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_use_as_instructed",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_use_as_instructed",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_use_as_instructed",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_affected_person_notice",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_affected_person_notice",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_affected_person_notice",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_affected_person_notice",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_human_oversight",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_human_oversight",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_human_oversight",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_human_oversight",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_input_data",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_input_data",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_input_data",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_input_data",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_monitoring_and_notice",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_monitoring_and_notice",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_monitoring_and_notice",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_monitoring_and_notice",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_log_retention",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_log_retention",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_log_retention",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_log_retention",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_worker_notice",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_worker_notice",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_worker_notice",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_worker_notice",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "minimal_risk_baseline",
+          "to": "ai_literacy",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "article_4",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "date_article4",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "date_article4_amended",
+          "type": "AMENDED_FROM"
+        },
+        {
+          "from": "minimal_risk_baseline",
+          "to": "voluntary_ai_codes",
+          "type": "OFFERS_OPTIONAL_CODE"
+        },
+        {
+          "from": "voluntary_ai_codes",
+          "to": "article_95",
+          "type": "DEFINED_IN"
+        }
+      ],
+      "nodes": [
+        {
+          "article": "Articles 1(40) and 4",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "law_version_omnibus_2026",
+          "plain_title": "Digital Omnibus schedule",
+          "title": "Digital Omnibus schedule",
+          "type": "LegalVersion"
+        },
+        {
+          "article": "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "id": "date_annex_iii",
+          "plain_title": "Application of Annex III high-risk obligations",
+          "title": "Application of Annex III high-risk obligations",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Annex III, point 4(a)",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "annex_iii_4a",
+          "plain_title": "Annex III point 4(a)",
+          "title": "Annex III point 4(a)",
+          "type": "AnnexIIIPoint"
+        },
+        {
+          "article": "Annex III",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "annex_iii_area_employment",
+          "plain_title": "Employment, workers management and access to self-employment",
+          "title": "Employment, workers management and access to self-employment",
+          "type": "AnnexIIIArea"
+        },
+        {
+          "article": "Articles 6(2), 113; Annex III",
+          "effective_date": "2027-12-02",
+          "eurlex_url": null,
+          "id": "high_risk_annex_iii",
+          "plain_title": "High-risk AI systems listed in Annex III",
+          "title": "High-risk AI systems listed in Annex III",
+          "type": "RiskCategory"
+        },
+        {
+          "article": "Article 6(3); GDPR Article 4(4)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+          "id": "profiling_natural_persons",
+          "plain_title": "Profiling of natural persons",
+          "title": "Profiling of natural persons",
+          "type": "Profiling"
+        },
+        {
+          "article": "Article 6(3)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+          "id": "article_6_3_exception",
+          "plain_title": "Article 6(3) Annex III exception",
+          "title": "Article 6(3) Annex III exception",
+          "type": "Exception"
+        },
+        {
+          "article": "Original Article 113(3)(c): Chapter III, Sections 1-3 applied from 2 August 2026",
+          "effective_date": "2026-08-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "id": "date_annex_iii_original",
+          "plain_title": "Original Article 113 date for Annex III high-risk obligations",
+          "title": "Original Article 113 date for Annex III high-risk obligations",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Article 26(1)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_use_as_instructed",
+          "plain_title": "Use the system as its instructions say",
+          "title": "Deployer - Article 26(1)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 3(4)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_3",
+          "id": "role_deployer",
+          "plain_title": "Deployer",
+          "title": "Deployer",
+          "type": "Role"
+        },
+        {
+          "article": "Article 26",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "article_26",
+          "plain_title": "Article 26",
+          "title": "Article 26",
+          "type": "Article"
+        },
+        {
+          "article": "Article 26(11)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_affected_person_notice",
+          "plain_title": "Tell people when high-risk AI assesses them",
+          "title": "Deployer - Article 26(11)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(2)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_human_oversight",
+          "plain_title": "Put trained, empowered people in charge",
+          "title": "Deployer - Article 26(2)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(4)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_input_data",
+          "plain_title": "Check the data you feed the system",
+          "title": "Deployer - Article 26(4)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(5)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_monitoring_and_notice",
+          "plain_title": "Watch the system and report problems",
+          "title": "Deployer - Article 26(5)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(6)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_log_retention",
+          "plain_title": "Keep system logs at least six months",
+          "title": "Deployer - Article 26(6)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(7)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_worker_notice",
+          "plain_title": "Tell workers before using it on them",
+          "title": "Deployer - Article 26(7)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Articles 4 and 95",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "minimal_risk_baseline",
+          "plain_title": "Minimum-risk screening baseline",
+          "title": "Minimum-risk screening baseline",
+          "type": "RiskCategory"
+        },
+        {
+          "article": "Article 4(1)",
+          "effective_date": "2025-02-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+          "id": "ai_literacy",
+          "plain_title": "Help your staff understand the AI they use",
+          "title": "Support AI literacy (Article 4)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 4",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+          "id": "article_4",
+          "plain_title": "Article 4",
+          "title": "Article 4",
+          "type": "Article"
+        },
+        {
+          "article": "Article 113 and relevant provision",
+          "effective_date": "2025-02-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "id": "date_article4",
+          "plain_title": "Application of Article 4 AI literacy measures",
+          "title": "Application of Article 4 AI literacy measures",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
+          "effective_date": "2026-07-27",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_1",
+          "id": "date_article4_amended",
+          "plain_title": "Digital Omnibus amendment to Article 4 enters into force",
+          "title": "Digital Omnibus amendment to Article 4 enters into force",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Article 95(1)-(3)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_95",
+          "id": "voluntary_ai_codes",
+          "plain_title": "Voluntary AI codes of conduct (Article 95)",
+          "title": "Voluntary AI codes of conduct (Article 95)",
+          "type": "VoluntaryCode"
+        },
+        {
+          "article": "Article 95",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_95",
+          "id": "article_95",
+          "plain_title": "Article 95",
+          "title": "Article 95",
+          "type": "Article"
+        }
+      ]
+    },
+    "main_chain": {
+      "edges": [
+        {
+          "from": "annex_iii_4a",
+          "to": "annex_iii_area_employment",
+          "type": "PART_OF"
+        },
+        {
+          "from": "annex_iii_area_employment",
+          "to": "high_risk_annex_iii",
+          "type": "CLASSIFIED_AS"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "profiling_natural_persons",
+          "to": "article_6_3_exception",
+          "type": "OVERRIDES"
+        },
+        {
+          "from": "article_6_3_exception",
+          "to": "annex_iii_4a",
+          "type": "MAY_EXEMPT"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "date_annex_iii_original",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "date_annex_iii_original",
+          "to": "date_annex_iii",
+          "type": "SUPERSEDED_BY"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_use_as_instructed",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_use_as_instructed",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_use_as_instructed",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_use_as_instructed",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_affected_person_notice",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_affected_person_notice",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_affected_person_notice",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_affected_person_notice",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_human_oversight",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_human_oversight",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_human_oversight",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_human_oversight",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_input_data",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_input_data",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_input_data",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_input_data",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_monitoring_and_notice",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_monitoring_and_notice",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_monitoring_and_notice",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_monitoring_and_notice",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_log_retention",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_log_retention",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_log_retention",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_log_retention",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "high_risk_annex_iii",
+          "to": "deployer_worker_notice",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "deployer_worker_notice",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "deployer_worker_notice",
+          "to": "article_26",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "deployer_worker_notice",
+          "to": "date_annex_iii",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "minimal_risk_baseline",
+          "to": "ai_literacy",
+          "type": "REQUIRES"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "role_deployer",
+          "type": "BINDS"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "article_4",
+          "type": "DEFINED_IN"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "date_article4",
+          "type": "APPLIES_FROM"
+        },
+        {
+          "from": "ai_literacy",
+          "to": "date_article4_amended",
+          "type": "AMENDED_FROM"
+        },
+        {
+          "from": "minimal_risk_baseline",
+          "to": "voluntary_ai_codes",
+          "type": "OFFERS_OPTIONAL_CODE"
+        },
+        {
+          "from": "voluntary_ai_codes",
+          "to": "article_95",
+          "type": "DEFINED_IN"
+        }
+      ],
+      "nodes": [
+        {
+          "article": "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "id": "date_annex_iii",
+          "plain_title": "Application of Annex III high-risk obligations",
+          "title": "Application of Annex III high-risk obligations",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Annex III, point 4(a)",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "annex_iii_4a",
+          "plain_title": "Annex III point 4(a)",
+          "title": "Annex III point 4(a)",
+          "type": "AnnexIIIPoint"
+        },
+        {
+          "article": "Annex III",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "annex_iii_area_employment",
+          "plain_title": "Employment, workers management and access to self-employment",
+          "title": "Employment, workers management and access to self-employment",
+          "type": "AnnexIIIArea"
+        },
+        {
+          "article": "Articles 6(2), 113; Annex III",
+          "effective_date": "2027-12-02",
+          "eurlex_url": null,
+          "id": "high_risk_annex_iii",
+          "plain_title": "High-risk AI systems listed in Annex III",
+          "title": "High-risk AI systems listed in Annex III",
+          "type": "RiskCategory"
+        },
+        {
+          "article": "Article 6(3); GDPR Article 4(4)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+          "id": "profiling_natural_persons",
+          "plain_title": "Profiling of natural persons",
+          "title": "Profiling of natural persons",
+          "type": "Profiling"
+        },
+        {
+          "article": "Article 6(3)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+          "id": "article_6_3_exception",
+          "plain_title": "Article 6(3) Annex III exception",
+          "title": "Article 6(3) Annex III exception",
+          "type": "Exception"
+        },
+        {
+          "article": "Original Article 113(3)(c): Chapter III, Sections 1-3 applied from 2 August 2026",
+          "effective_date": "2026-08-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "id": "date_annex_iii_original",
+          "plain_title": "Original Article 113 date for Annex III high-risk obligations",
+          "title": "Original Article 113 date for Annex III high-risk obligations",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Article 26(1)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_use_as_instructed",
+          "plain_title": "Use the system as its instructions say",
+          "title": "Deployer - Article 26(1)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 3(4)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_3",
+          "id": "role_deployer",
+          "plain_title": "Deployer",
+          "title": "Deployer",
+          "type": "Role"
+        },
+        {
+          "article": "Article 26",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "article_26",
+          "plain_title": "Article 26",
+          "title": "Article 26",
+          "type": "Article"
+        },
+        {
+          "article": "Article 26(11)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_affected_person_notice",
+          "plain_title": "Tell people when high-risk AI assesses them",
+          "title": "Deployer - Article 26(11)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(2)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_human_oversight",
+          "plain_title": "Put trained, empowered people in charge",
+          "title": "Deployer - Article 26(2)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(4)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_input_data",
+          "plain_title": "Check the data you feed the system",
+          "title": "Deployer - Article 26(4)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(5)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_monitoring_and_notice",
+          "plain_title": "Watch the system and report problems",
+          "title": "Deployer - Article 26(5)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(6)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_log_retention",
+          "plain_title": "Keep system logs at least six months",
+          "title": "Deployer - Article 26(6)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 26(7)",
+          "effective_date": "2027-12-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "id": "deployer_worker_notice",
+          "plain_title": "Tell workers before using it on them",
+          "title": "Deployer - Article 26(7)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Articles 4 and 95",
+          "effective_date": null,
+          "eurlex_url": null,
+          "id": "minimal_risk_baseline",
+          "plain_title": "Minimum-risk screening baseline",
+          "title": "Minimum-risk screening baseline",
+          "type": "RiskCategory"
+        },
+        {
+          "article": "Article 4(1)",
+          "effective_date": "2025-02-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+          "id": "ai_literacy",
+          "plain_title": "Help your staff understand the AI they use",
+          "title": "Support AI literacy (Article 4)",
+          "type": "Obligation"
+        },
+        {
+          "article": "Article 4",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+          "id": "article_4",
+          "plain_title": "Article 4",
+          "title": "Article 4",
+          "type": "Article"
+        },
+        {
+          "article": "Article 113 and relevant provision",
+          "effective_date": "2025-02-02",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "id": "date_article4",
+          "plain_title": "Application of Article 4 AI literacy measures",
+          "title": "Application of Article 4 AI literacy measures",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
+          "effective_date": "2026-07-27",
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_1",
+          "id": "date_article4_amended",
+          "plain_title": "Digital Omnibus amendment to Article 4 enters into force",
+          "title": "Digital Omnibus amendment to Article 4 enters into force",
+          "type": "ApplicationDate"
+        },
+        {
+          "article": "Article 95(1)-(3)",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_95",
+          "id": "voluntary_ai_codes",
+          "plain_title": "Voluntary AI codes of conduct (Article 95)",
+          "title": "Voluntary AI codes of conduct (Article 95)",
+          "type": "VoluntaryCode"
+        },
+        {
+          "article": "Article 95",
+          "effective_date": null,
+          "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_95",
+          "id": "article_95",
+          "plain_title": "Article 95",
+          "title": "Article 95",
+          "type": "Article"
+        }
+      ]
+    }
+  },
+  "meta": {
+    "as_known_on": "2027-12-02",
+    "as_of_date": "2027-12-02",
+    "graph_version": "2026-12-10-article-111-2-legacy-transition-v20",
+    "nodes": 165,
+    "relate_version": "1.5.0",
+    "relationships": 492
+  },
+  "needs_more_fact": null,
+  "omnibus_changes": [
+    {
+      "current_date": "2027-12-02",
+      "duty_id": "high_risk_annex_iii",
+      "original_date": "2026-08-02"
+    }
+  ],
+  "provenance": {
+    "queries": [
+      {
+        "cypher": "MATCH (point:AnnexIIIPoint) WHERE point.point_code IN $point_codes RETURN point.id AS id ORDER BY point.id",
+        "ms": 1.418,
+        "name": "resolve_annex_iii_points",
+        "rows": 1
+      },
+      {
+        "cypher": "MATCH p=(version:LegalVersion)-[:GOVERNS_APPLICATION]->(application:ApplicationDate)\nWHERE application.schedule = $schedule\n  AND version.recorded_from <= $as_known_on\n  AND version.valid_from <= $as_of\nRETURN p, version, application\nORDER BY version.valid_from DESC, version.recorded_from DESC\nLIMIT 1",
+        "ms": 0.801,
+        "name": "application_version_annex_iii",
+        "rows": 1
+      },
+      {
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\nMATCH date_path=(risk)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nOPTIONAL MATCH (exception:Exception)-[:MAY_EXEMPT]->(point)\nOPTIONAL MATCH (exception)-[:REQUIRES_ALL]->(all_condition:ExceptionCondition)\nWITH p, date_path, point, area, risk, date, exception,\n     collect(DISTINCT all_condition.id) AS required_all\nOPTIONAL MATCH (exception)-[:REQUIRES_ANY]->(task:ExceptionTask)\nWITH p, date_path, point, area, risk, date, exception, required_all,\n     collect(DISTINCT task.id) AS required_any\nWITH p, date_path, point, area, risk, date, exception, required_all, required_any,\n     all(id IN required_all WHERE id IN $confirmed_ids)\n       AND any(id IN required_any WHERE id IN $confirmed_ids) AS exception_conditions_met\nRETURN p, date_path, point, area, risk, date, exception, required_all, required_any,\n       exception_conditions_met,\n       (exception_conditions_met AND NOT $profiling) AS exception_applies,\n       (NOT exception_conditions_met OR $profiling) AS is_high_risk\nORDER BY area.id, point.id",
+        "ms": 1.359,
+        "name": "annex_iii_classification",
+        "rows": 1
+      },
+      {
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(profiling:Profiling)-[:OVERRIDES]->(exception:Exception {id: 'article_6_3_exception'})\n      -[:MAY_EXEMPT]->(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)\n      -[:CLASSIFIED_AS]->(:RiskCategory)-[:APPLIES_FROM]->(:ApplicationDate)\nRETURN p",
+        "ms": 0.615,
+        "name": "profiling_override",
+        "rows": 2
+      },
+      {
+        "cypher": "MATCH p=(original:ApplicationDate {id: $original_date_id})-[:SUPERSEDED_BY]->\n      (current:ApplicationDate)<-[:APPLIES_FROM]-(risk:RiskCategory {id: $risk_id})\nRETURN p, original, current, risk",
+        "ms": 0.509,
+        "name": "omnibus_date_impact_annex_iii",
+        "rows": 1
+      },
+      {
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 4.43,
+        "name": "annex_iii_obligations",
+        "rows": 7
+      },
+      {
+        "cypher": "MATCH p=(category:RiskCategory {id: 'minimal_risk_baseline'})-[:REQUIRES]->\n      (obligation:Obligation {id: 'ai_literacy'})-[:BINDS]->(role:Role {id: $role_id})\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)\nMATCH amended_path=(obligation)-[:AMENDED_FROM]->(amendment:ApplicationDate)\nMATCH code_path=(category)-[:OFFERS_OPTIONAL_CODE]->(code:VoluntaryCode)-[:DEFINED_IN]->(code_article:Article)\nRETURN p, article_path, date_path, amended_path, code_path, category, obligation,\n       role, article, date, amendment, code, code_article",
+        "ms": 1.174,
+        "name": "minimal_baseline",
+        "rows": 1
+      },
+      {
+        "cypher": "MATCH (category:LegalNode)-[:HAS_TRANSITION]->(transition:Transition) WHERE category.id IN $category_ids AND transition.valid_from <= $as_known_on AND transition.recorded_from <= $as_known_on RETURN transition.id AS id, transition.kind AS label, transition.title AS title, transition.summary AS summary, transition.source AS source, transition.article AS article, transition.effective_date AS effective_date, transition.date_label AS date_label ORDER BY effective_date, id",
+        "ms": 1.7,
+        "name": "transition_sources",
+        "rows": 1
+      },
+      {
+        "cypher": "CALL {\n  MATCH (node:LegalNode)\n  SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score\n  WITH node, score ORDER BY score DESC, node.id\n  WITH collect({node: node, score: score}) AS items\n  UNWIND CASE WHEN size(items) = 0 THEN [] ELSE range(0, size(items) - 1) END AS idx\n  RETURN items[idx].node AS node, idx AS vector_rank, items[idx].score AS vector_score,\n         null AS fulltext_rank, null AS fulltext_score\n  UNION ALL\n  MATCH (node:LegalNode)\n  SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $candidate_limit) SCORE AS score\n  WITH node, score ORDER BY score DESC, node.id\n  WITH collect({node: node, score: score}) AS items\n  UNWIND CASE WHEN size(items) = 0 THEN [] ELSE range(0, size(items) - 1) END AS idx\n  RETURN items[idx].node AS node, null AS vector_rank, null AS vector_score,\n         idx AS fulltext_rank, items[idx].score AS fulltext_score\n}\nWITH node,\n     min(vector_rank) AS vector_rank,\n     max(vector_score) AS vector_score,\n     min(fulltext_rank) AS fulltext_rank,\n     max(fulltext_score) AS fulltext_score\nWITH node, vector_rank, vector_score, fulltext_rank, fulltext_score,\n     (CASE WHEN vector_rank IS NOT NULL THEN 1.0 / (61 + vector_rank) ELSE 0.0 END) +\n     (CASE WHEN fulltext_rank IS NOT NULL THEN 1.0 / (61 + fulltext_rank) ELSE 0.0 END) AS rrf_score\nOPTIONAL MATCH (node)-[:SUPERSEDED_BY*1..3]->(current)\nWHERE NOT (current)-[:SUPERSEDED_BY]->()\nWITH node, vector_rank, vector_score, fulltext_rank, fulltext_score, rrf_score,\n     head(collect(current)) AS current\nRETURN node.id AS id, node.kind AS label, node.title AS title,\n       node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article,\n       node.effective_date AS effective_date, node.date_label AS date_label,\n       vector_rank, vector_score, fulltext_rank, fulltext_score, rrf_score,\n       current.id AS current_id, current.title AS current_title,\n       (current IS NOT NULL) AS superseded\nORDER BY rrf_score DESC, id",
+        "ms": 9.245,
+        "name": "hybrid_retrieval",
+        "rows": 45
+      },
+      {
+        "cypher": "MATCH p=(version:LegalVersion)-[:GOVERNS_APPLICATION]->(application:ApplicationDate)\nWHERE application.schedule = $schedule\n  AND version.recorded_from <= $as_known_on\n  AND version.valid_from <= $as_of\nRETURN p, version, application\nORDER BY version.valid_from DESC, version.recorded_from DESC\nLIMIT 1",
+        "ms": 65.699,
+        "name": "verify:application_version_annex_iii",
+        "rows": 1
+      },
+      {
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(profiling:Profiling)-[:OVERRIDES]->(exception:Exception {id: 'article_6_3_exception'})\n      -[:MAY_EXEMPT]->(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)\n      -[:CLASSIFIED_AS]->(:RiskCategory)-[:APPLIES_FROM]->(:ApplicationDate)\nRETURN p",
+        "ms": 65.501,
+        "name": "verify:profiling_override",
+        "rows": 2
+      },
+      {
+        "cypher": "MATCH p=(original:ApplicationDate {id: $original_date_id})-[:SUPERSEDED_BY]->\n      (current:ApplicationDate)<-[:APPLIES_FROM]-(risk:RiskCategory {id: $risk_id})\nRETURN p, original, current, risk",
+        "ms": 65.127,
+        "name": "verify:omnibus_date_impact_annex_iii",
+        "rows": 1
+      },
+      {
+        "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)\n      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})\nWHERE risk.id = 'high_risk_annex_iii'\n  AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)\n  AND (obligation.id <> 'deployer_worker_notice' OR\n       ($deployer_is_employer AND (point.point_code IN ['4(a)', '4(b)'] OR $used_at_workplace)))\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment'\n       OR $art27_applies OR point.point_code IN $art27_points)\n  AND (obligation.id <> 'deployer_fundamental_rights_assessment' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_explanation_right' OR point.point_code <> '2')\n  AND (obligation.id <> 'deployer_public_registration' OR ($deployer_is_public_body AND point.point_code <> '2'))\n  AND (obligation.id <> 'provider_registration' OR point.point_code <> '2')\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})\nRETURN DISTINCT p, article_path, date_path, point, area, risk, obligation, role, article, date\nORDER BY risk.id, obligation.article, obligation.id",
+        "ms": 75.326,
+        "name": "verify:annex_iii_obligations",
+        "rows": 7
+      },
+      {
+        "cypher": "MATCH p=(category:RiskCategory {id: 'minimal_risk_baseline'})-[:REQUIRES]->\n      (obligation:Obligation {id: 'ai_literacy'})-[:BINDS]->(role:Role {id: $role_id})\nMATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)\nMATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)\nMATCH amended_path=(obligation)-[:AMENDED_FROM]->(amendment:ApplicationDate)\nMATCH code_path=(category)-[:OFFERS_OPTIONAL_CODE]->(code:VoluntaryCode)-[:DEFINED_IN]->(code_article:Article)\nRETURN p, article_path, date_path, amended_path, code_path, category, obligation,\n       role, article, date, amendment, code, code_article",
+        "ms": 63.832,
+        "name": "verify:minimal_baseline",
+        "rows": 1
+      }
+    ],
+    "query_count": 14,
+    "total_ms": 356.736
+  },
+  "verdict": {
+    "colour_key": "orange",
+    "evidence": {
+      "claim_id": "eNqdk19r2zAUxb-KEYO2kD5t7EGwgUgcZmgSY6f7QxsuIlbjy2xJk9VRE_zdJyWOay9OH-onST73p3PutfdkW-tcGELJ_fJHtJwFH7RCaQGzKmBpcNo8ygVbT78F-su1NuoJC5Q7Gp9WN7cPdPU9TJJoFqab26_X4mUrtEUlaXhaBXvMaHDFjcVtIeAzfIROddXcPMrg8DjSgv2C8Ge4iNcedXBAmZTiJYqi2O-OqJO1xt8es2QNq7kv6LTMCN7nTu9YmkbzKJwBO7ikCVa_p9yKnTK1p7A4vovCFObJanFEaV3glnuPM6dztCRc3yfLQJMJ0dzwsiJ0T7qWEfpAuL8eEBE-cbJpvM7mIFUmRhWT3pY7xyBKXai6FNK6dznucjDOJnQqd5o5L4ODbiYguX02vAAtTKVk5fFjHT-DgDK4Q8kLsmkdG1Ecglc5am97T56MKt2H8p99qwZn5xlsrYWTtCMizWSENFLlsePxW-Bgnn3shSoPPOtcy-pPvo96q7HH4Be623K7v2IQ-1KNGunukfP6T7wr6Ot0LyR2Q__zLEztYpZikFv9FcZgJkjzD11pcEM",
+      "cypher": "UNWIND $point_ids AS point_id\nMATCH p=(profiling:Profiling)-[:OVERRIDES]->(exception:Exception {id: 'article_6_3_exception'})\n      -[:MAY_EXEMPT]->(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)\n      -[:CLASSIFIED_AS]->(:RiskCategory)-[:APPLIES_FROM]->(:ApplicationDate)\nRETURN p",
+      "ms": 65.501,
+      "params": {
+        "point_ids": [
+          "annex_iii_4a"
+        ]
+      },
+      "path_node_ids": [
+        "annex_iii_4a",
+        "annex_iii_area_employment",
+        "high_risk_annex_iii",
+        "date_annex_iii",
+        "profiling_natural_persons",
+        "article_6_3_exception",
+        "date_annex_iii_original"
+      ],
+      "query_name": "profiling_override",
+      "verified": true
+    },
+    "label": "HIGH-RISK",
+    "legal_basis": [
+      "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
+      "Article 3(4)",
+      "Article 4",
+      "Article 4(1)",
+      "Article 6(3)",
+      "Article 6(3); GDPR Article 4(4)",
+      "Article 26",
+      "Article 26(1)",
+      "Article 26(2)",
+      "Article 26(4)",
+      "Article 26(5)",
+      "Article 26(6)",
+      "Article 26(7)",
+      "Article 26(11)",
+      "Article 95",
+      "Article 95(1)-(3)",
+      "Article 111(2), as replaced by Regulation (EU) 2026/1744",
+      "Article 113 and relevant provision",
+      "Article 113, third paragraph, point (c)(i), as amended by Regulation (EU) 2026/1744",
+      "Original Article 113(3)(c): Article 6(1) and corresponding obligations applied from 2 August 2027",
+      "Original Article 113(3)(c): Chapter III, Sections 1-3 applied from 2 August 2026",
+      "Annex III",
+      "Annex III, point 4(a)",
+      "Articles 1(40) and 4",
+      "Articles 4 and 95",
+      "Articles 6(2), 113; Annex III"
+    ],
+    "plain_label": "Potential high-risk AI system — Article 6(2) and Annex III",
+    "verified": true,
+    "why": "The confirmed use matches a high-impact activity listed in Annex III."
+  }
+}

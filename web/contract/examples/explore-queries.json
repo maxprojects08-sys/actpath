@@ -1,0 +1,24 @@
+{
+  "cypher_queries": 0,
+  "queries": [
+    {
+      "cypher": "MATCH p=(pt:AnnexIIIPoint {point_code: $point_code})-[*1..5]->(duty:Obligation)-[:BINDS]->(role:Role) WHERE role.id = $role_id RETURN p, duty.title AS duty, duty.article AS article, role.title AS role LIMIT 100",
+      "description": "Traverse a selected Annex III point to duties bound to a role.",
+      "id": "annex_iii_deployer_duties",
+      "params": {
+        "point_code": "4(a)",
+        "role_id": "role_deployer"
+      },
+      "title": "Which deployer duties apply to Annex III point 4(a)?"
+    },
+    {
+      "cypher": "MATCH p=(old:ApplicationDate)-[:SUPERSEDED_BY]->(current:ApplicationDate) WHERE current.schedule = $schedule RETURN p, old.effective_date AS original_date, current.effective_date AS current_date LIMIT 10",
+      "description": "Follow application dates superseded by the Digital Omnibus.",
+      "id": "annex_iii_application_date",
+      "params": {
+        "schedule": "annex_iii"
+      },
+      "title": "What is the current Annex III application date?"
+    }
+  ]
+}

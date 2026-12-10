@@ -1,0 +1,137 @@
+{
+  "annex_iii_points": [
+    {
+      "confidence": 0.581953763961792,
+      "description": "Recruit or select natural persons, including targeted job advertisements, analysing or filtering applications, and evaluating candidates",
+      "point_code": "4(a)",
+      "title": "Annex III point 4(a)"
+    },
+    {
+      "confidence": 0.5258198976516724,
+      "description": "Biometric categorisation systems that infer sensitive or protected attributes or characteristics from biometric data",
+      "point_code": "1(b)",
+      "title": "Annex III point 1(b)"
+    },
+    {
+      "confidence": 0.5,
+      "description": "Safety components in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity",
+      "point_code": "2",
+      "title": "Annex III point 2"
+    }
+  ],
+  "cypher_queries": 2,
+  "matching": {
+    "candidates": [
+      {
+        "combined_rank": 1,
+        "fulltext_score": 4.469394511970631,
+        "id": "annex_iii_4a",
+        "point_code": "4(a)",
+        "title": "Annex III point 4(a)",
+        "vector_score": 0.581953763961792
+      },
+      {
+        "combined_rank": 2,
+        "fulltext_score": 1.0737865908277515,
+        "id": "annex_iii_1b",
+        "point_code": "1(b)",
+        "title": "Annex III point 1(b)",
+        "vector_score": 0.5258198976516724
+      },
+      {
+        "combined_rank": 3,
+        "fulltext_score": 1.2365046091754075,
+        "id": "annex_iii_3c",
+        "point_code": "3(c)",
+        "title": "Annex III point 3(c)",
+        "vector_score": 0.5
+      }
+    ],
+    "index_names_used": [
+      "legal_node_embedding",
+      "legal_node_text"
+    ],
+    "note": "Hybrid retrieval ranks candidate Annex III points only; the graph-backed screening rules determine the legal risk verdict."
+  },
+  "next_questions": [],
+  "suggested_facts": {
+    "annex_i_product": false,
+    "annex_iii_points": [
+      "4(a)"
+    ],
+    "biometric_categorisation": false,
+    "deployer_is_employer": false,
+    "deployer_is_public_body": false,
+    "description": "We use an AI that ranks job applicants",
+    "direct_human_interaction": false,
+    "emotion_recognition": false,
+    "exception_no_material_influence": false,
+    "exception_no_significant_risk": false,
+    "exception_task_codes": [],
+    "fact_confidence": {
+      "annex_iii_points": {
+        "4(a)": 0.9
+      },
+      "direct_human_interaction": 0.0,
+      "generates_synthetic_content": 0.0,
+      "human_final_decision": 0.0,
+      "possible_prohibited_practices": {},
+      "role": 0.9,
+      "uses_third_party_gpai_model": 0.0
+    },
+    "fact_reasons": {
+      "Annex III 4(a)": "Matched phrase: job applicants",
+      "role": "Matched phrase: we use"
+    },
+    "generates_synthetic_content": false,
+    "human_decision_unclear": true,
+    "human_final_decision": null,
+    "nearby_annex_iii_points": [
+      {
+        "article": "Annex III, point 4(a)",
+        "id": "annex_iii_4a",
+        "label": "AnnexIIIPoint",
+        "point_code": "4(a)",
+        "search_text": "recruitment; hiring; CV screening; resume filtering; job applicant ranking; candidate selection; targeted job advert; shortlist candidates; applicant tracking system",
+        "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+        "summary": "Recruit or select natural persons, including targeted job advertisements, analysing or filtering applications, and evaluating candidates",
+        "title": "Annex III point 4(a)",
+        "vector_score": 0.581953763961792
+      },
+      {
+        "article": "Annex III, point 1(b)",
+        "id": "annex_iii_1b",
+        "label": "AnnexIIIPoint",
+        "point_code": "1(b)",
+        "search_text": "biometric categorisation; infer sensitive traits from face, voice or other biometrics; ethnicity, religion, political opinion, union membership, sex life or sexual orientation inference",
+        "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+        "summary": "Biometric categorisation systems that infer sensitive or protected attributes or characteristics from biometric data",
+        "title": "Annex III point 1(b)",
+        "vector_score": 0.5258198976516724
+      },
+      {
+        "article": "Annex III, point 2",
+        "id": "annex_iii_2",
+        "label": "AnnexIIIPoint",
+        "point_code": "2",
+        "search_text": "critical infrastructure control; electricity grid; energy supply; water utility; gas or heating network; road traffic management; safety component",
+        "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+        "summary": "Safety components in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity",
+        "title": "Annex III point 2",
+        "vector_score": 0.5
+      }
+    ],
+    "open_questions": [],
+    "possible_prohibited_practices": [],
+    "profiles_natural_persons": false,
+    "provides_gpai_model": false,
+    "public_interest_text": false,
+    "review_note": "These are local keyword suggestions only. Review every field; missing matches do not establish that a legal duty is absent.",
+    "role": "deployer",
+    "role_unclear": false,
+    "used_at_workplace": false,
+    "uses_gpai_model": false,
+    "uses_third_party_gpai_model": false
+  },
+  "why_we_ask": []
+}

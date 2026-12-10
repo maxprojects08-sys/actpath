@@ -1,0 +1,219 @@
+{
+  "cypher_queries": 2,
+  "nodes": [
+    {
+      "label": "AnnexIIIArea",
+      "node_count": 8
+    },
+    {
+      "label": "AnnexIIIPoint",
+      "node_count": 25
+    },
+    {
+      "label": "ApplicationDate",
+      "node_count": 12
+    },
+    {
+      "label": "Article",
+      "node_count": 35
+    },
+    {
+      "label": "CommissionGuidance",
+      "node_count": 10
+    },
+    {
+      "label": "Exception",
+      "node_count": 1
+    },
+    {
+      "label": "ExceptionCondition",
+      "node_count": 2
+    },
+    {
+      "label": "ExceptionTask",
+      "node_count": 4
+    },
+    {
+      "label": "Law",
+      "node_count": 1
+    },
+    {
+      "label": "LegalNode",
+      "node_count": 165
+    },
+    {
+      "label": "LegalNote",
+      "node_count": 1
+    },
+    {
+      "label": "LegalVersion",
+      "node_count": 2
+    },
+    {
+      "label": "ModelCategory",
+      "node_count": 2
+    },
+    {
+      "label": "Obligation",
+      "node_count": 38
+    },
+    {
+      "label": "Profiling",
+      "node_count": 1
+    },
+    {
+      "label": "ProhibitedPractice",
+      "node_count": 10
+    },
+    {
+      "label": "RiskCategory",
+      "node_count": 5
+    },
+    {
+      "label": "Role",
+      "node_count": 2
+    },
+    {
+      "label": "Scope",
+      "node_count": 1
+    },
+    {
+      "label": "ScopeCondition",
+      "node_count": 1
+    },
+    {
+      "label": "Transition",
+      "node_count": 3
+    },
+    {
+      "label": "VoluntaryCode",
+      "node_count": 1
+    }
+  ],
+  "relationships": [
+    {
+      "relationship_count": 1,
+      "relationship_type": "AMENDED_FROM"
+    },
+    {
+      "relationship_count": 187,
+      "relationship_type": "APPLIES_FROM"
+    },
+    {
+      "relationship_count": 39,
+      "relationship_type": "BINDS"
+    },
+    {
+      "relationship_count": 8,
+      "relationship_type": "CLASSIFIED_AS"
+    },
+    {
+      "relationship_count": 2,
+      "relationship_type": "CLASSIFIES"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "CONSIDERED_WITH"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "COVERS"
+    },
+    {
+      "relationship_count": 41,
+      "relationship_type": "DEFINED_IN"
+    },
+    {
+      "relationship_count": 8,
+      "relationship_type": "DEFINES"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "DEFINES_SCOPE"
+    },
+    {
+      "relationship_count": 7,
+      "relationship_type": "ENSURED_BY"
+    },
+    {
+      "relationship_count": 2,
+      "relationship_type": "EXEMPLIFIES"
+    },
+    {
+      "relationship_count": 3,
+      "relationship_type": "EXEMPLIFIES_BOUNDARY"
+    },
+    {
+      "relationship_count": 4,
+      "relationship_type": "GOVERNS_APPLICATION"
+    },
+    {
+      "relationship_count": 5,
+      "relationship_type": "GUIDES"
+    },
+    {
+      "relationship_count": 35,
+      "relationship_type": "HAS_PROVISION"
+    },
+    {
+      "relationship_count": 5,
+      "relationship_type": "HAS_TRANSITION"
+    },
+    {
+      "relationship_count": 2,
+      "relationship_type": "HAS_TRANSITION_DATE"
+    },
+    {
+      "relationship_count": 14,
+      "relationship_type": "INCLUDES"
+    },
+    {
+      "relationship_count": 25,
+      "relationship_type": "MAY_EXEMPT"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "MAY_REQUIRE"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "OFFERS_OPTIONAL_CODE"
+    },
+    {
+      "relationship_count": 3,
+      "relationship_type": "ONLY_WHEN"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "OVERRIDES"
+    },
+    {
+      "relationship_count": 25,
+      "relationship_type": "PART_OF"
+    },
+    {
+      "relationship_count": 3,
+      "relationship_type": "PROHIBITS"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "PROVIDES_INFORMATION_FOR"
+    },
+    {
+      "relationship_count": 58,
+      "relationship_type": "REQUIRES"
+    },
+    {
+      "relationship_count": 1,
+      "relationship_type": "REQUIRES_ALL"
+    },
+    {
+      "relationship_count": 4,
+      "relationship_type": "REQUIRES_ANY"
+    },
+    {
+      "relationship_count": 3,
+      "relationship_type": "SUPERSEDED_BY"
+    }
+  ]
+}
