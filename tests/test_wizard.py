@@ -74,7 +74,7 @@ def test_every_demo_opens_directly_on_its_result():
     app = _app()
     demo_picker = next(item for item in app.selectbox if item.label == "Choose a demo scenario")
     demo_names = list(demo_picker.options[1:])
-    assert len(demo_names) == 9
+    assert len(demo_names) == 10
     for demo_name in demo_names:
         demo_picker.set_value(demo_name)
         app.run(timeout=60)

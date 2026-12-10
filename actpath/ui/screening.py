@@ -22,8 +22,8 @@ from actpath.ui.common import (
 )
 from actpath.ui.copy_text import WIZARD_COPY
 from actpath.ui.wizard import render_intake_wizard
+from actpath.ui.what_if import render_what_if_panel
 from actpath.visualization import graphviz_for_path
-from actpath.what_if import compare_what_if
 from actpath.question_engine import would_change_if
 from scripts.build_graph import DEFAULT_DATABASE
 
@@ -202,72 +202,6 @@ def _render_experts(result: AuditResult, profile: AuditProfile, key_date: str | 
 
 
 
-def _render_what_if(result: AuditResult, profile: AuditProfile) -> None:
-    """Let reviewers change intake facts and compare graph-backed outcomes."""
-    with st.expander("What if? Change facts and compare", expanded=False):
-        st.caption("Edit facts, then compare duties and evidence paths before and after.")
-        with st.form("what_if_form"):
-            alternative_use = st.text_area(
-                "Alternative use and intended-purpose facts",
-                placeholder="For example: The system only checks whether an application file is complete; a human reads it and makes every recruitment decision.",
-            )
-            first, second = st.columns(2)
-            with first:
-                add_employment = st.checkbox("Use it for recruitment or worker management")
-                add_interaction = st.checkbox("People interact directly with the system")
-                exception_no_harm = st.checkbox("No significant risk of harm under Article 6(3)")
-            with second:
-                add_content = st.checkbox("It generates synthetic content")
-                add_annex_i = st.checkbox("It is part of an Annex I regulated product")
-                profile_people = st.checkbox("It profiles natural persons")
-            exception_tasks = st.multiselect(
-                "Limited tasks performed by the system",
-                options=["narrow_procedural", "improve_human_work", "pattern_detection", "preparatory"],
-                format_func=lambda value: {
-                    "narrow_procedural": "A narrow procedural task",
-                    "improve_human_work": "Improve a completed human activity",
-                    "pattern_detection": "Detect patterns with proper human review",
-                    "preparatory": "A preparatory task",
-                }[value],
-            )
-            compare = st.form_submit_button("Compare scenarios")
-        if not compare:
-            return
-        changes = {
-            "system_description": alternative_use.strip() or profile.system_description,
-            "intended_purpose": alternative_use.strip() or profile.intended_purpose,
-            "annex_iii_points": tuple(sorted(set(profile.annex_iii_points) | ({"4(a)"} if add_employment else set()))),
-            "direct_human_interaction": profile.direct_human_interaction or add_interaction,
-            "generates_synthetic_content": profile.generates_synthetic_content or add_content,
-            "annex_i_product": profile.annex_i_product or add_annex_i,
-            "exception_no_significant_risk": exception_no_harm,
-            "exception_no_material_influence": exception_no_harm,
-            "exception_task_codes": tuple(exception_tasks),
-            "profiles_natural_persons": profile_people,
-        }
-        try:
-            ensure_legal_database()
-            before, after, delta = compare_what_if(profile, changes, DEFAULT_DATABASE)
-        except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
-            st.error(friendly_error_message(exc))
-            return
-        before_titles = {item["obligation_id"]: item.get("plain_title", item["title"]) for item in before.obligations + before.transparency_obligations}
-        after_titles = {item["obligation_id"]: item.get("plain_title", item["title"]) for item in after.obligations + after.transparency_obligations}
-        for obligation_id in delta["added_obligations"]:
-            st.markdown(f"🟢 **Added** · {escape(after_titles.get(obligation_id, 'Obligation'))}")
-        for obligation_id in delta["removed_obligations"]:
-            st.markdown(f"🔴 **Removed** · {escape(before_titles.get(obligation_id, 'Obligation'))}")
-        if not delta["added_obligations"] and not delta["removed_obligations"]:
-            st.caption("No obligation changes.")
-        st.write("Added risk categories:", ", ".join(delta["added_risk_categories"]) or "None")
-        st.write("Removed risk categories:", ", ".join(delta["removed_risk_categories"]) or "None")
-        before_col, after_col = st.columns(2)
-        with before_col:
-            show_graph_paths(before.paths, "Before — graph paths")
-        with after_col:
-            show_graph_paths(after.paths, "After — graph paths")
-
-
 def render_screening_tab() -> None:
     """Render the four-step intake and the graph-backed screening result."""
     st.session_state.setdefault("legal_as_of_date", date.today())
@@ -341,7 +275,7 @@ def render_screening_tab() -> None:
         if full_graph["nodes"]:
             st.graphviz_chart(graphviz_for_path(full_graph), width="stretch", height=580)
 
-    _render_what_if(result, profile)
+    render_what_if_panel(profile, result, DEFAULT_DATABASE)
 
     action_cols = st.columns(4)
     action_cols[0].download_button(

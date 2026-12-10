@@ -56,6 +56,9 @@ DEMOS: dict[str, dict[str, Any]] = {
         "annex_iii_points": ["4(a)"],
         "deployer_is_employer": True,
         "used_at_workplace": True,
+        # Applicant ranking evaluates candidates' personal data and is treated
+        # as profiling; Article 6(3) cannot exempt this hiring use.
+        "profiles_natural_persons": True,
         "annex_i_product": False,
         "possible_prohibited_practices": [],
         "direct_human_interaction": False,
@@ -119,6 +122,18 @@ DEMOS: dict[str, dict[str, Any]] = {
         "purpose": "Support consumer credit decisions.",
         "role": "deployer",
         "annex_iii_points": ["5(b)"],
+    },
+    "CV formatting tool": {
+        "system_name": "CV Formatter",
+        "description": "A tool reformats and anonymises CVs without scoring or ranking; a person reads every CV and makes all recruitment decisions.",
+        "purpose": "Reformat and anonymise CV documents as a narrow preparatory task.",
+        "role": "provider",
+        "annex_iii_points": ["4(a)"],
+        "exception_no_significant_risk": True,
+        "exception_no_material_influence": True,
+        "exception_task_codes": ["narrow_procedural"],
+        "human_final_decision": True,
+        "profiles_natural_persons": False,
     },
     "Deepfake generator for public-interest content": {
         "system_name": "Synthetic Studio",
