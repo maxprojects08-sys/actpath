@@ -16,7 +16,7 @@ def test_checklist_contains_obligations_citations_dates_and_graph_evidence():
             "id": "deployer_human_oversight", "obligation_id": "deployer_human_oversight",
             "title": "Competent human oversight", "summary": "Assign competent human oversight.",
             "article": "Article 26(2)", "applies_from": "2027-12-02", "role_id": "role_deployer",
-            "risk_id": "high_risk_annex_iii",
+            "risk_id": "high_risk_annex_iii", "risk_schedule": "annex_iii",
             "applicability_status": "not yet applicable",
             "source": "Regulation (EU) 2024/1689",
         }],

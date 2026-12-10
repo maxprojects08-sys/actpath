@@ -21,31 +21,6 @@ def _require_row(row: Any, step: str) -> Any:
         )
     return row
 
-AREA_CODES = {
-    "biometrics": "biometrics", "critical_infrastructure": "critical_infrastructure",
-    "education": "education", "employment": "employment", "essential_services": "essential_services",
-    "law_enforcement": "law_enforcement", "migration": "migration", "justice": "justice",
-    "democratic_processes": "justice",
-}
-PROHIBITION_IDS = {
-    "manipulation_or_deception": "prohibited_article5_a",
-    "exploitation_of_vulnerability": "prohibited_article5_b",
-    "social_scoring": "prohibited_article5_c",
-    "predictive_crime_risk": "prohibited_article5_d",
-    "untargeted_facial_scraping": "prohibited_article5_e",
-    "emotion_workplace_or_school": "prohibited_article5_f",
-    "sensitive_biometric_inference": "prohibited_article5_g",
-    "real_time_remote_biometric": "prohibited_article5_h",
-    "nonconsensual_intimate_material": "prohibited_nonconsensual_intimate_material",
-    "child_sexual_abuse_material_generation": "prohibited_child_sexual_abuse_material",
-}
-TASK_CODES = {
-    "narrow_procedural": "exception_narrow_procedural",
-    "improve_human_work": "exception_improve_human_work",
-    "pattern_detection": "exception_pattern_detection",
-    "preparatory": "exception_preparatory",
-}
-
 APPLICATION_VERSION_QUERY = """
 MATCH p=(version:LegalVersion)-[:GOVERNS_APPLICATION]->(application:ApplicationDate)
 WHERE application.schedule = $schedule
@@ -56,6 +31,24 @@ ORDER BY version.valid_from DESC, version.recorded_from DESC
 LIMIT 1
 """.strip()
 
+AREA_POINT_RESOLUTION_QUERY = """
+MATCH (area:AnnexIIIArea)
+WHERE any(code IN area.intake_code WHERE code IN $area_codes)
+MATCH (point:AnnexIIIPoint)-[:PART_OF]->(area)
+RETURN point.id AS id ORDER BY point.id
+""".strip()
+
+ROLE_RESOLUTION_QUERY = """
+MATCH (role:Role {intake_code: $role_code})
+RETURN role.id AS id
+""".strip()
+
+PROHIBITION_RESOLUTION_QUERY = """
+MATCH (practice:ProhibitedPractice)
+WHERE practice.intake_code IN $practice_codes
+RETURN practice.id AS id ORDER BY practice.id
+""".strip()
+
 CLASSIFICATION_QUERY = """
 UNWIND $point_ids AS point_id
 MATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
@@ -63,13 +56,13 @@ MATCH date_path=(risk)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_da
 OPTIONAL MATCH (exception:Exception)-[:MAY_EXEMPT]->(point)
 OPTIONAL MATCH (exception)-[:REQUIRES_ALL]->(all_condition:ExceptionCondition)
 WITH p, date_path, point, area, risk, date, exception,
-     collect(DISTINCT all_condition.id) AS required_all
+     collect(DISTINCT all_condition.intake_code) AS required_all
 OPTIONAL MATCH (exception)-[:REQUIRES_ANY]->(task:ExceptionTask)
 WITH p, date_path, point, area, risk, date, exception, required_all,
-     collect(DISTINCT task.id) AS required_any
+     collect(DISTINCT task.intake_code) AS required_any
 WITH p, date_path, point, area, risk, date, exception, required_all, required_any,
-     all(id IN required_all WHERE id IN $confirmed_ids)
-       AND any(id IN required_any WHERE id IN $confirmed_ids) AS exception_conditions_met
+     all(id IN required_all WHERE id IN $confirmed_codes)
+       AND any(id IN required_any WHERE id IN $confirmed_codes) AS exception_conditions_met
 RETURN p, date_path, point, area, risk, date, exception, required_all, required_any,
        exception_conditions_met,
        (exception_conditions_met AND NOT $profiling) AS exception_applies,
@@ -102,7 +95,7 @@ UNWIND $point_ids AS point_id
 MATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)-[:CLASSIFIED_AS]->
       (risk:RiskCategory)-[:REQUIRES]->(obligation:Obligation)-[:ENSURED_BY]->
       (provider_duties:Obligation)-[:DEFINED_IN]->(article_16:Article {id: 'article_16'})
-MATCH (obligation)-[:BINDS]->(:Role {id: 'role_provider'})
+MATCH (obligation)-[:BINDS]->(:Role {intake_code: 'provider'})
 RETURN DISTINCT p
 """.strip()
 
@@ -125,7 +118,7 @@ RETURN p, risk, date
 EXCEPTION_FOLLOW_UP_QUERY = """
 UNWIND $point_ids AS point_id
 MATCH p=(exception:Exception)-[:MAY_EXEMPT]->(point:AnnexIIIPoint {id: point_id})
-MATCH duty_path=(exception)-[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {id: 'role_provider'})
+MATCH duty_path=(exception)-[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {intake_code: 'provider'})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_iii_date_id})
 RETURN p, duty_path, article_path, date_path, point, exception, obligation, role, article, date
@@ -134,7 +127,7 @@ ORDER BY obligation.article
 
 GPAI_QUERY = """
 MATCH p=(model:ModelCategory {id: 'gpai_model'})-[:REQUIRES]->(obligation:Obligation)
-      -[:BINDS]->(role:Role {id: 'role_provider'})
+      -[:BINDS]->(role:Role {intake_code: 'provider'})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: 'date_gpai_application'})
 OPTIONAL MATCH transition_path=(obligation)-[:HAS_TRANSITION_DATE]->(transition:ApplicationDate)
@@ -144,7 +137,7 @@ ORDER BY obligation.id
 
 GPAI_SYSTEMIC_QUERY = """
 MATCH p=(model:ModelCategory {id: 'gpai_model'})-[:MAY_REQUIRE]->(obligation:Obligation)
-      -[:BINDS]->(role:Role {id: 'role_provider'})
+      -[:BINDS]->(role:Role {intake_code: 'provider'})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 OPTIONAL MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
 RETURN p, article_path, date_path, model, obligation, role, article, date
@@ -167,8 +160,10 @@ ORDER BY practice.id
 """.strip()
 
 TRANSPARENCY_QUERY = """
-UNWIND $obligation_ids AS obligation_id
-MATCH p=(obligation:Obligation {id: obligation_id})-[:BINDS]->(role:Role {id: $role_id})
+UNWIND $transparency_codes AS transparency_code
+MATCH (obligation:Obligation)
+WHERE obligation.intake_code = transparency_code OR transparency_code IN obligation.intake_aliases
+MATCH p=(obligation)-[:BINDS]->(role:Role {id: $role_id})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 OPTIONAL MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate)
 RETURN p, article_path, date_path, obligation, role, article, date
@@ -187,8 +182,8 @@ RETURN p, article_path, date_path, amended_path, code_path, category, obligation
 """.strip()
 
 OMNIBUS_DATE_IMPACT_QUERY = """
-MATCH p=(original:ApplicationDate {id: $original_date_id})-[:SUPERSEDED_BY]->
-      (current:ApplicationDate)<-[:APPLIES_FROM]-(risk:RiskCategory {id: $risk_id})
+MATCH p=(original:ApplicationDate {schedule: $schedule})-[:SUPERSEDED_BY]->
+      (current:ApplicationDate)<-[:APPLIES_FROM]-(risk:RiskCategory {schedule: $schedule})
 RETURN p, original, current, risk
 """.strip()
 
@@ -203,7 +198,7 @@ MATCH p=(exception:Exception {id: 'article_6_3_exception'})-[:MAY_EXEMPT]->
       (point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)-[:CLASSIFIED_AS]->
       (:RiskCategory)-[:APPLIES_FROM]->(:ApplicationDate)
 MATCH condition_path=(exception)-[:REQUIRES_ALL|REQUIRES_ANY]->(condition)
-WHERE condition.id IN $confirmed_ids
+WHERE condition.intake_code IN $confirmed_codes
 RETURN p, condition_path
 """.strip()
 
@@ -276,13 +271,13 @@ def _selected_point_ids(
     if profile.annex_iii_points:
         point_codes = sorted(set(profile.annex_iii_points))
     else:
-        requested_areas = sorted({AREA_CODES[code] for code in profile.annex_iii_areas if code in AREA_CODES})
+        requested_areas = sorted(set(profile.annex_iii_areas))
         if not requested_areas:
             return []
         rows = record_query_run(
             connection,
             "resolve_annex_iii_areas",
-            "MATCH (point:AnnexIIIPoint) WHERE point.area_code IN $area_codes RETURN point.id AS id ORDER BY point.id",
+            AREA_POINT_RESOLUTION_QUERY,
             {"area_codes": requested_areas},
             query_runs,
         )
@@ -321,17 +316,27 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         "prohibitions": [], "related_sources": [], "exception_applies": False,
         "application_versions": [], "query_runs": runs,
     }
-    role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
-    confirmed_ids = []
+    confirmed_codes = []
     if profile.exception_no_significant_risk:
-        confirmed_ids.append("exception_no_significant_risk")
+        confirmed_codes.append("no_significant_risk")
     if profile.exception_no_material_influence:
-        confirmed_ids.append("exception_no_material_influence")
-    confirmed_ids.extend(TASK_CODES[code] for code in profile.exception_task_codes if code in TASK_CODES)
-    selected_practices = sorted({PROHIBITION_IDS[code] for code in profile.possible_prohibited_practices if code in PROHIBITION_IDS})
-    selected_transparency = list(profile.transparency_ids)
+        confirmed_codes.append("no_material_influence")
+    confirmed_codes.extend(profile.exception_task_codes)
+    selected_transparency = list(profile.transparency_codes)
 
     with relate.connect(str(database.resolve()), read_only=True) as connection:
+        role_rows = record_query_run(
+            connection, "resolve_role", ROLE_RESOLUTION_QUERY,
+            {"role_code": profile.role.lower()}, runs,
+        )
+        if not role_rows:
+            raise ValueError(f"Unknown role intake code: {profile.role!r}")
+        role_id = role_rows[0]["id"]
+        practice_rows = record_query_run(
+            connection, "resolve_prohibited_practices", PROHIBITION_RESOLUTION_QUERY,
+            {"practice_codes": sorted(set(profile.possible_prohibited_practices))}, runs,
+        ) if profile.possible_prohibited_practices else []
+        selected_practices = [row["id"] for row in practice_rows]
         point_ids = _selected_point_ids(profile, connection, runs)
         selected_dates: dict[str, dict[str, Any]] = {}
         requested_schedules = []
@@ -365,9 +370,9 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 conclusion=f"{schedule.replace('_', ' ').title()} schedule as of {as_of.isoformat()} (known on {known_on.isoformat()})",
                 group_title=version["title"],
             ))
-        annex_iii_date_id = selected_dates.get("annex_iii", {}).get("application", {}).get("id", "date_annex_iii")
-        annex_i_date_id = selected_dates.get("annex_i", {}).get("application", {}).get("id", "date_annex_i")
-        annex_high_ids: set[str] = set()
+        annex_iii_date_id = selected_dates.get("annex_iii", {}).get("application", {}).get("id", "")
+        annex_i_date_id = selected_dates.get("annex_i", {}).get("application", {}).get("id", "")
+        annex_high_schedules: set[str] = set()
         annex_exempt_point_ids: list[str] = []
         classification_components: list[Any] = []
         annex_result_rows = record_query_run(
@@ -377,7 +382,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             {
                 "point_ids": point_ids,
                 "annex_iii_date_id": annex_iii_date_id,
-                "confirmed_ids": sorted(set(confirmed_ids)),
+                "confirmed_codes": sorted(set(confirmed_codes)),
                 "profiling": bool(profile.profiles_natural_persons),
             },
             runs,
@@ -389,23 +394,23 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             date_path = row["date_path"]
             is_high = bool(row["is_high_risk"])
             if is_high:
-                annex_high_ids.add(risk["id"])
+                annex_high_schedules.add(risk.get("schedule", ""))
             elif bool(row["exception_applies"]):
                 annex_exempt_point_ids.append(point["id"])
             classification_components.extend((row["p"], date_path))
             output["risks"].append({
                 "id": risk["id"], "risk_id": risk["id"], "title": risk["title"],
                 "source": risk["source"], "article": risk.get("article", ""),
-                "is_high_risk": is_high, "area_id": area["id"],
+                "is_high_risk": is_high, "schedule": risk.get("schedule"), "area_id": area["id"],
                 "point_id": point["id"], "point_code": row["point"]["point_code"],
             })
         exception_evidence_rows = record_query_run(
             connection,
             "exception_classification",
             EXCEPTION_CLASSIFICATION_QUERY,
-            {"point_ids": annex_exempt_point_ids or point_ids, "confirmed_ids": sorted(set(confirmed_ids))},
+            {"point_ids": annex_exempt_point_ids or point_ids, "confirmed_codes": sorted(set(confirmed_codes))},
             runs,
-        ) if confirmed_ids and point_ids else []
+        ) if confirmed_codes and point_ids else []
         classification_components.extend(
             component
             for evidence_row in exception_evidence_rows
@@ -428,14 +433,13 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 classification_components,
                 CLASSIFICATION_QUERY + "\n" + EXCEPTION_CLASSIFICATION_QUERY + "\n" + PROFILING_CLASSIFICATION_QUERY,
                 conclusion="Article 6(3) exception conditions met" if has_exception else
-                           ("High-risk Annex III classification" if annex_high_ids else "Annex III risk screening"),
-                high_risk=bool(annex_high_ids),
+                           ("High-risk Annex III classification" if annex_high_schedules else "Annex III risk screening"),
+                high_risk=bool(annex_high_schedules),
                 point_codes=sorted({row["point"]["point_code"] for row in annex_result_rows}),
             ))
 
-        selected_risk_ids = set(annex_high_ids)
+        selected_schedules = set(annex_high_schedules)
         if profile.annex_i_eligible and not selected_practices:
-            selected_risk_ids.add("high_risk_annex_i")
             row = record_query_run(
                 connection,
                 "annex_i_classification",
@@ -446,44 +450,43 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             )
             row = _require_row(row, "annex_i_classification")
             risk = _record_node(row, "risk")
+            selected_schedules.add(risk.get("schedule", ""))
             output["paths"].append(_native_path(row["p"], ANNEX_I_CLASSIFICATION_QUERY,
                                                 conclusion="High-risk Annex I application date", high_risk=True))
             output["risks"].append({"id": risk["id"], "risk_id": risk["id"], "title": risk["title"],
-                                    "source": risk["source"], "article": risk.get("article", ""), "is_high_risk": True})
+                                    "source": risk["source"], "article": risk.get("article", ""),
+                                    "is_high_risk": True, "schedule": risk.get("schedule")})
 
-        for risk_id, original_date_id in (("high_risk_annex_iii", "date_annex_iii_original"),
-                                          ("high_risk_annex_i", "date_annex_i_original")):
-            if risk_id not in selected_risk_ids:
-                continue
-            schedule = "annex_iii" if risk_id == "high_risk_annex_iii" else "annex_i"
-            selected_version = selected_dates[schedule]["version"]["id"]
-            if selected_version != "law_version_omnibus_2026":
+        for schedule in sorted(selected_schedules):
+            if not schedule or schedule not in selected_dates:
                 continue
             impact_row = record_query_run(
                 connection,
                 f"omnibus_date_impact_{schedule}",
                 OMNIBUS_DATE_IMPACT_QUERY,
-                {"risk_id": risk_id, "original_date_id": original_date_id},
+                {"schedule": schedule},
                 runs,
                 single=True,
             )
-            impact_row = _require_row(impact_row, f"omnibus_date_impact_{schedule}")
+            if not impact_row:
+                continue
             original = _record_node(impact_row, "original")
             current = _record_node(impact_row, "current")
+            risk = _record_node(impact_row, "risk")
             impact_path = _native_path(impact_row["p"], OMNIBUS_DATE_IMPACT_QUERY,
-                                       conclusion="Digital Omnibus application-date change", risk_id=risk_id)
+                                       conclusion="Digital Omnibus application-date change", risk_id=risk["id"])
             output["paths"].append(impact_path)
             original_date = dt_date.fromisoformat(original["effective_date"])
             current_date = dt_date.fromisoformat(current["effective_date"])
             output.setdefault("date_impacts", []).append({
-                "risk_id": risk_id, "original_date": original["effective_date"],
+                "risk_id": risk["id"], "original_date": original["effective_date"],
                 "current_date": current["effective_date"], "path": impact_path,
                 "message": (f"The high-risk application date moved from {original_date.day} {original_date.strftime('%B %Y')} "
                             f"to {current_date.day} {current_date.strftime('%B %Y')} under Regulation (EU) 2026/1744."),
             })
 
-        if selected_risk_ids:
-            if "high_risk_annex_iii" in selected_risk_ids:
+        if selected_schedules:
+            if "annex_iii" in selected_schedules:
                 parameters = {
                     "point_ids": point_ids, "role_id": role_id,
                     "annex_iii_date_id": annex_iii_date_id,
@@ -523,9 +526,10 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                         "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
                         "article": row["obligation"].properties.get("article", article["title"]), "source": obligation["source"],
-                        "applies_from": date.get("effective_date"), "risk_id": risk["id"], "role_id": role["id"],
+                        "applies_from": date.get("effective_date"), "risk_id": risk["id"],
+                        "risk_schedule": risk.get("schedule"), "role_id": role["id"],
                     })
-                if role_id == "role_provider":
+                if profile.role.lower() == "provider":
                     provider_16_rows = record_query_run(
                         connection,
                         "provider_article_16",
@@ -539,7 +543,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                             conclusion="Provider responsibility under Article 16",
                             group_title="Provider responsibility under Article 16",
                         ))
-            if "high_risk_annex_i" in selected_risk_ids:
+            if "annex_i" in selected_schedules:
                 seen_annex_i_obligations: set[str] = set()
                 for row in record_query_run(
                     connection,
@@ -567,7 +571,8 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                         "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
                         "article": row["obligation"].properties.get("article", ""), "source": obligation["source"],
-                        "applies_from": date.get("effective_date"), "risk_id": risk["id"], "role_id": role["id"],
+                        "applies_from": date.get("effective_date"), "risk_id": risk["id"],
+                        "risk_schedule": risk.get("schedule"), "role_id": role["id"],
                     })
 
         if annex_exempt_point_ids and not profile.profiles_natural_persons:
@@ -593,7 +598,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                     "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                     "title": obligation["title"], "summary": row["obligation"].properties["summary"],
                     "article": row["obligation"].properties.get("article", ""), "source": obligation["source"],
-                    "applies_from": date.get("effective_date"), "role_id": "role_provider",
+                    "applies_from": date.get("effective_date"), "role_id": _record_node(row, "role")["id"],
                 })
 
         if profile.provides_gpai_model:
@@ -614,7 +619,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                         "id": obligation["id"], "label": "Obligation", "obligation_id": obligation["id"],
                         "title": obligation["title"], "summary": row["obligation"].properties["summary"],
                         "article": row["obligation"].properties.get("article", ""), "source": obligation["source"],
-                        "applies_from": date.properties.get("effective_date") if date else None, "role_id": "role_provider",
+                        "applies_from": date.properties.get("effective_date") if date else None, "role_id": _record_node(row, "role")["id"],
                         "transition_date": row["transition"].properties.get("effective_date") if "transition" in row and row["transition"] else None,
                     })
 
@@ -668,7 +673,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             connection,
             "transparency_obligations",
             TRANSPARENCY_QUERY,
-            {"obligation_ids": selected_transparency, "role_id": role_id},
+            {"transparency_codes": selected_transparency, "role_id": role_id},
             runs,
         ) if selected_transparency else []
         for row in transparency_rows:

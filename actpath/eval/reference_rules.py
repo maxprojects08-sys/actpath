@@ -10,31 +10,6 @@ from typing import Any
 
 from actpath.audit_types import AuditProfile
 
-PROHIBITION_IDS = {
-    "manipulation_or_deception": "prohibited_article5_a",
-    "exploitation_of_vulnerability": "prohibited_article5_b",
-    "social_scoring": "prohibited_article5_c",
-    "predictive_crime_risk": "prohibited_article5_d",
-    "untargeted_facial_scraping": "prohibited_article5_e",
-    "emotion_workplace_or_school": "prohibited_article5_f",
-    "sensitive_biometric_inference": "prohibited_article5_g",
-    "real_time_remote_biometric": "prohibited_article5_h",
-    "nonconsensual_intimate_material": "prohibited_nonconsensual_intimate_material",
-    "child_sexual_abuse_material_generation": "prohibited_child_sexual_abuse_material",
-}
-EXCEPTION_TASK_IDS = {
-    "narrow_procedural": "exception_narrow_procedural",
-    "improve_human_work": "exception_improve_human_work",
-    "pattern_detection": "exception_pattern_detection",
-    "preparatory": "exception_preparatory",
-}
-TRANSPARENCY_IDS = {
-    "direct_human_interaction": "ai_interaction_notice",
-    "generates_synthetic_content": "synthetic_content_marking",
-    "public_interest_text": "deepfake_disclosure",
-    "emotion_recognition": "emotion_biometric_notice",
-    "biometric_categorisation": "emotion_biometric_notice",
-}
 
 
 @dataclass(frozen=True)
@@ -79,7 +54,9 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
         incoming.setdefault((edge["to"], edge["type"]), []).append(edge["from"])
 
     selected_practices = {
-        PROHIBITION_IDS[code] for code in profile.possible_prohibited_practices if code in PROHIBITION_IDS
+        node_id for node_id, node in nodes.items()
+        if node.get("label") == "ProhibitedPractice"
+        and node.get("intake_code") in profile.possible_prohibited_practices
     }
     selected_points: set[str] = set()
     if profile.annex_iii_points:
@@ -90,7 +67,8 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
     elif profile.annex_iii_areas:
         selected_areas = {
             node_id for node_id, node in nodes.items()
-            if node.get("label") == "AnnexIIIArea" and node.get("area_code") in profile.annex_iii_areas
+            if node.get("label") == "AnnexIIIArea"
+            and set(node.get("intake_code", [])) & set(profile.annex_iii_areas)
         }
         selected_points = {
             edge["from"] for edge in edges if edge["type"] == "PART_OF" and edge["to"] in selected_areas
@@ -99,7 +77,10 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
     exception_ok = (
         profile.exception_no_significant_risk
         and profile.exception_no_material_influence
-        and any(task in EXCEPTION_TASK_IDS for task in profile.exception_task_codes)
+        and any(
+            node.get("label") == "ExceptionTask" and node.get("intake_code") in profile.exception_task_codes
+            for node in nodes.values()
+        )
         and not profile.profiles_natural_persons
     )
     exception_points = {
@@ -112,11 +93,14 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
     is_high = bool(high_points or high_i)
     is_gpai_provider = profile.provides_gpai_model
 
+    transparency_codes = set(profile.transparency_codes)
     transparency_ids = {
-        node_id for field, node_id in TRANSPARENCY_IDS.items() if getattr(profile, field)
+        node_id for node_id, node in nodes.items()
+        if node.get("label") == "Obligation"
+        and (node.get("intake_code") in transparency_codes
+             or set(node.get("intake_aliases", [])) & transparency_codes)
     }
     # Article 50 duties are surfaced even when a prohibited/high-risk category also applies.
-    transparency_ids.intersection_update(nodes)
 
     if is_prohibited:
         verdict = "PROHIBITED"
@@ -131,7 +115,16 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
     else:
         verdict = "MINIMAL"
 
-    role_id = "role_deployer" if profile.role.lower() == "deployer" else "role_provider"
+    role_id = next(
+        (node_id for node_id, node in nodes.items()
+         if node.get("label") == "Role" and node.get("intake_code") == profile.role.lower()),
+        "",
+    )
+    provider_role_id = next(
+        (node_id for node_id, node in nodes.items()
+         if node.get("label") == "Role" and node.get("intake_code") == "provider"),
+        "",
+    )
     obligation_ids: set[str] = set()
 
     def add_obligation(obligation_id: str) -> None:
@@ -164,7 +157,7 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
             if obligation_id == "provider_registration" and "2" in point_codes:
                 continue
             add_obligation(obligation_id)
-        if role_id == "role_provider":
+        if role_id == provider_role_id:
             for obligation_id in outgoing.get(("high_risk_annex_iii", "REQUIRES"), []):
                 if obligation_id == "provider_obligations":
                     add_obligation(obligation_id)
@@ -188,7 +181,7 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
 
     if profile.provides_gpai_model:
         for obligation_id in outgoing.get(("gpai_model", "REQUIRES"), []):
-            if "role_provider" in outgoing.get((obligation_id, "BINDS"), []):
+            if provider_role_id in outgoing.get((obligation_id, "BINDS"), []):
                 add_obligation(obligation_id)
 
     if transparency_ids:

@@ -327,7 +327,7 @@ def bind_and_verify_evidence(result: AuditResult, database: Path) -> AuditResult
             if evidence is None:
                 evidence = evidence_for(lambda path: any(node.get("id") == "article_6_3_exception" for node in path.get("nodes", [])))
         elif "high-risk" in folded:
-            evidence = evidence_for(lambda path: path.get("high_risk") is True or any(node.get("id", "").startswith("high_risk_annex_") for node in path.get("nodes", [])))
+            evidence = evidence_for(lambda path: path.get("high_risk") is True)
         elif "transparency" in folded:
             evidence = evidence_for(lambda path: path.get("obligation_id") in {item.get("obligation_id") for item in result.transparency_obligations})
         else:
@@ -339,9 +339,9 @@ def bind_and_verify_evidence(result: AuditResult, database: Path) -> AuditResult
     if "prohibited" in primary_category:
         dated_items = [item for item in result.related_sources if item.get("label") == "ProhibitedPractice"]
     elif "high-risk product ai" in primary_category:
-        dated_items = [item for item in result.obligations if item.get("risk_id") == "high_risk_annex_i"]
+        dated_items = [item for item in result.obligations if item.get("risk_schedule") == "annex_i"]
     elif "high-risk ai system" in primary_category:
-        dated_items = [item for item in result.obligations if item.get("risk_id") == "high_risk_annex_iii"]
+        dated_items = [item for item in result.obligations if item.get("risk_schedule") == "annex_iii"]
     elif "transparency" in primary_category:
         dated_items = result.transparency_obligations
     elif "general-purpose ai model provider" in primary_category:

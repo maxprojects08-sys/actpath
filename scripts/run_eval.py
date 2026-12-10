@@ -11,7 +11,7 @@ from typing import Any
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.eval.baseline import load_legal_nodes, predict
-from actpath.eval.reference_rules import PROHIBITION_IDS, evaluate as evaluate_reference
+from actpath.eval.reference_rules import evaluate as evaluate_reference
 from actpath.presentation import key_application_date, verdict_for_result
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database
 
@@ -49,16 +49,15 @@ def _actual_articles(result: Any) -> set[str]:
 
 def _all_conclusion_articles(result: Any, profile: AuditProfile) -> set[str]:
     articles = _actual_articles(result)
-    prohibited_ids = {
-        "prohibited_article5_a", "prohibited_article5_b", "prohibited_article5_c", "prohibited_article5_d",
-        "prohibited_article5_e", "prohibited_article5_f", "prohibited_article5_g", "prohibited_article5_h",
-        "prohibited_nonconsensual_intimate_material", "prohibited_child_sexual_abuse_material",
+    legal_data = json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))
+    expected_prohibition_ids = {
+        node["id"] for node in legal_data["nodes"]
+        if node.get("label") == "ProhibitedPractice"
+        and node.get("intake_code") in profile.possible_prohibited_practices
     }
-    expected_prohibition_ids = {PROHIBITION_IDS[code] for code in profile.possible_prohibited_practices
-                                if code in PROHIBITION_IDS}
     selected_prohibitions = {
         item["id"] for item in result.related_sources
-        if item.get("id") in prohibited_ids and item.get("id") in expected_prohibition_ids
+        if item.get("id") in expected_prohibition_ids
     }
     articles.update(str(item.get("article", "")) for item in result.related_sources if item.get("id") in selected_prohibitions)
     if profile.uses_gpai_model or profile.uses_third_party_gpai_model:

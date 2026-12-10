@@ -41,13 +41,14 @@ class AuditProfile:
     as_known_on: str | None = None
 
     @property
-    def category_ids(self) -> tuple[str, ...]:
-        categories: list[str] = []
+    def category_codes(self) -> tuple[str, ...]:
+        """Return input schedule codes; Relate resolves them to legal category nodes."""
+        codes: list[str] = []
         if self.annex_iii_areas or self.annex_iii_points:
-            categories.append("high_risk_annex_iii")
+            codes.append("annex_iii")
         if self.annex_i_eligible:
-            categories.append("high_risk_annex_i")
-        return tuple(categories)
+            codes.append("annex_i")
+        return tuple(codes)
 
     @property
     def annex_i_eligible(self) -> bool:
@@ -59,16 +60,16 @@ class AuditProfile:
         )
 
     @property
-    def transparency_ids(self) -> tuple[str, ...]:
+    def transparency_codes(self) -> tuple[str, ...]:
         selected: list[str] = []
         if self.direct_human_interaction:
-            selected.append("ai_interaction_notice")
+            selected.append("direct_human_interaction")
         if self.generates_synthetic_content:
-            selected.append("synthetic_content_marking")
+            selected.append("generates_synthetic_content")
         if self.emotion_recognition or self.biometric_categorisation:
-            selected.append("emotion_biometric_notice")
+            selected.extend(("emotion_recognition", "biometric_categorisation"))
         if self.public_interest_text:
-            selected.append("deepfake_disclosure")
+            selected.append("public_interest_text")
         return tuple(selected)
 
 

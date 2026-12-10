@@ -261,19 +261,19 @@ _MATCHING_NOTE = (
 
 def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
     """Follow graph relationships from relevant risk categories to obligations."""
-    category_ids = list(profile.category_ids)
-    if not category_ids:
+    category_codes = list(profile.category_codes)
+    if not category_codes:
         return []
     with relate.connect(str(database), read_only=True) as connection:
         rows = connection.execute(
             "MATCH (category:RiskCategory)-[requirement:REQUIRES]->(obligation:LegalNode) "
-            "WHERE category.id IN $category_ids "
+            "WHERE category.intake_code IN $category_codes "
             "RETURN DISTINCT category.id AS category_id, category.title AS category, "
             "category.effective_date AS applies_from, obligation.id AS obligation_id, "
             "obligation.title AS title, obligation.summary AS summary, "
             "obligation.article AS article, obligation.source AS source "
             "ORDER BY applies_from, article, title",
-            {"category_ids": category_ids},
+            {"category_codes": category_codes},
         ).fetchall()
     return [dict(row) for row in rows]
 
@@ -301,27 +301,26 @@ def transition_sources(
     as_known_on: date | str | None = None,
 ) -> list[dict[str, Any]]:
     """Follow explicit graph paths to transition dates relevant to the selected facts."""
-    category_ids: list[str] = []
-    category_ids.extend(profile.category_ids)
+    category_codes = list(profile.category_codes)
     if profile.uses_gpai_model:
-        category_ids.append("gpai_model")
+        category_codes.append("gpai_model_provider")
     if profile.generates_synthetic_content:
-        category_ids.append("limited_risk_transparency")
-    if not category_ids:
+        category_codes.append("transparency")
+    if not category_codes:
         return []
     with relate.connect(str(database), read_only=True) as connection:
         rows = record_query_run(
             connection,
             "transition_sources",
             "MATCH (category:LegalNode)-[:HAS_TRANSITION]->(transition:Transition) "
-            "WHERE category.id IN $category_ids "
+            "WHERE category.intake_code IN $category_codes "
             "AND transition.valid_from <= $as_known_on AND transition.recorded_from <= $as_known_on "
             "RETURN transition.id AS id, transition.kind AS label, transition.title AS title, "
             "transition.summary AS summary, transition.source AS source, transition.article AS article, "
             "transition.effective_date AS effective_date, transition.date_label AS date_label "
             "ORDER BY effective_date, id",
             {
-                "category_ids": sorted(set(category_ids)),
+                "category_codes": sorted(set(category_codes)),
                 "as_known_on": (
                     as_known_on.isoformat() if isinstance(as_known_on, date)
                     else str(as_known_on or profile.as_known_on or date.today())
@@ -334,18 +333,18 @@ def transition_sources(
 
 def transparency_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
     """Return Article 50 duties selected by the factual profile, following graph paths."""
-    selected = set(profile.transparency_ids)
+    selected = set(profile.transparency_codes)
     if not selected:
         return []
     with relate.connect(str(database), read_only=True) as connection:
         rows = connection.execute(
             "MATCH (category:RiskCategory {id: 'limited_risk_transparency'}) "
             "-[:INCLUDES]->(obligation:Obligation) "
-            "WHERE obligation.id IN $ids "
+            "WHERE obligation.intake_code IN $codes OR any(code IN $codes WHERE code IN obligation.intake_aliases) "
             "RETURN category.title AS category, obligation.id AS obligation_id, "
             "obligation.title AS title, obligation.summary AS summary, "
             "obligation.article AS article, obligation.effective_date AS applies_from, "
             "obligation.source AS source ORDER BY article",
-            {"ids": sorted(selected)},
+            {"codes": sorted(selected)},
         ).fetchall()
     return [dict(row) for row in rows]

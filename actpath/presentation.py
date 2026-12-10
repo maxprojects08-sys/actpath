@@ -61,12 +61,12 @@ def key_application_date(result: AuditResult, today: date | None = None) -> str 
         )
     elif "high-risk product ai" in categories:
         candidates = _date_values(
-            [item for item in result.obligations if item.get("risk_id") == "high_risk_annex_i"],
+            [item for item in result.obligations if item.get("risk_schedule") == "annex_i"],
             "applies_from",
         )
     elif "high-risk ai system" in categories:
         candidates = _date_values(
-            [item for item in result.obligations if item.get("risk_id") == "high_risk_annex_iii"],
+            [item for item in result.obligations if item.get("risk_schedule") == "annex_iii"],
             "applies_from",
         )
     elif "transparency" in categories or result.transparency_obligations:

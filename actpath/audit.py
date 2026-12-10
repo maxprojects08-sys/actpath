@@ -72,14 +72,14 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
 
     if not graph["prohibitions"]:
         high_risk_rows = [item for item in graph["risks"] if item["is_high_risk"]]
-        if any(item["risk_id"] == "high_risk_annex_iii" for item in high_risk_rows):
+        if any(item.get("schedule") == "annex_iii" for item in high_risk_rows):
             result.risk_categories.append("Potential high-risk AI system — Article 6(2) and Annex III")
             result.findings.append("The selected Annex III point(s) returned a high-risk path. Verify intended purpose and facts before relying on this screening.")
             if profile.profiles_natural_persons:
                 result.findings.append("The system profiles natural persons, which remains high-risk under the Article 6(3) profiling rule.")
-        if any(item["risk_id"] == "high_risk_annex_iii" and not item["is_high_risk"] for item in graph["risks"]):
+        if any(item.get("schedule") == "annex_iii" and not item["is_high_risk"] for item in graph["risks"]):
             result.findings.append("The supplied facts meet an Article 6(3) exception condition. The provider must document the assessment and register the system before placing it on the market or putting it into service.")
-        if any(item["risk_id"] == "high_risk_annex_i" for item in graph["risks"]):
+        if any(item.get("schedule") == "annex_i" for item in graph["risks"]):
             result.risk_categories.append("Potential high-risk product AI — Article 6(1) and Annex I")
             result.findings.append("The system was marked as a safety component or product covered by Annex I. Verify applicable product legislation and conformity route.")
 

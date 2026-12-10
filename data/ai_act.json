@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-10-article-111-2-legacy-transition-v20",
+  "version": "2026-12-10-graph-intake-codes-v22",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -47,7 +47,9 @@
       "valid_from": "2024-08-01",
       "plain_title": "Tell people when they are talking to AI",
       "plain_summary": "Design the system so people know they are interacting with AI, unless that is already obvious from the situation.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50",
+      "intake_code": "direct_human_interaction",
+      "intake_aliases": []
     },
     {
       "id": "ai_literacy",
@@ -423,7 +425,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "biometrics"
+      ]
     },
     {
       "id": "annex_iii_area_critical_infrastructure",
@@ -434,7 +439,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "critical_infrastructure"
+      ]
     },
     {
       "id": "annex_iii_area_education",
@@ -445,7 +453,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "education"
+      ]
     },
     {
       "id": "annex_iii_area_employment",
@@ -456,7 +467,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "employment"
+      ]
     },
     {
       "id": "annex_iii_area_essential_services",
@@ -467,7 +481,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "essential_services"
+      ]
     },
     {
       "id": "annex_iii_area_justice",
@@ -478,7 +495,11 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "justice",
+        "democratic_processes"
+      ]
     },
     {
       "id": "annex_iii_area_law_enforcement",
@@ -489,7 +510,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "law_enforcement"
+      ]
     },
     {
       "id": "annex_iii_area_migration",
@@ -500,7 +524,10 @@
       "article": "Annex III",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": [
+        "migration"
+      ]
     },
     {
       "id": "application_scope",
@@ -1134,7 +1161,9 @@
       "valid_from": "2024-08-01",
       "plain_title": "Label fake videos, audio and public-interest text",
       "plain_summary": "Disclose realistic fake images, audio or video, and label AI-generated or edited text published to inform the public, subject to exceptions.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50",
+      "intake_code": "public_interest_text",
+      "intake_aliases": []
     },
     {
       "id": "deployer_affected_person_notice",
@@ -1285,7 +1314,11 @@
       "valid_from": "2024-08-01",
       "plain_title": "Tell people when AI reads emotions or traits",
       "plain_summary": "Inform anyone exposed to a system that infers their emotions or sorts them by biometric traits.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50",
+      "intake_code": "emotion_recognition",
+      "intake_aliases": [
+        "biometric_categorisation"
+      ]
     },
     {
       "id": "exception_improve_human_work",
@@ -1297,7 +1330,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "intake_code": "improve_human_work"
     },
     {
       "id": "exception_narrow_procedural",
@@ -1309,7 +1343,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "intake_code": "narrow_procedural"
     },
     {
       "id": "exception_no_material_influence",
@@ -1321,7 +1356,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "intake_code": "no_material_influence"
     },
     {
       "id": "exception_no_significant_risk",
@@ -1333,7 +1369,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "intake_code": "no_significant_risk"
     },
     {
       "id": "exception_pattern_detection",
@@ -1345,7 +1382,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "intake_code": "pattern_detection"
     },
     {
       "id": "exception_preparatory",
@@ -1357,7 +1395,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "intake_code": "preparatory"
     },
     {
       "id": "gpai_documentation",
@@ -1396,7 +1435,8 @@
       "effective_date": "2025-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "gpai_model_provider"
     },
     {
       "id": "gpai_preexisting_model_transition",
@@ -1449,7 +1489,9 @@
       "effective_date": "2028-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "schedule": "annex_i",
+      "intake_code": "annex_i"
     },
     {
       "id": "high_risk_annex_iii",
@@ -1461,7 +1503,9 @@
       "effective_date": "2027-12-02",
       "needs_review": false,
       "recorded_from": "2026-07-24",
-      "valid_from": "2026-07-27"
+      "valid_from": "2026-07-27",
+      "schedule": "annex_iii",
+      "intake_code": "annex_iii"
     },
     {
       "id": "human_oversight",
@@ -1488,7 +1532,8 @@
       "effective_date": "2026-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "transparency"
     },
     {
       "id": "minimal_risk_baseline",
@@ -1536,7 +1581,8 @@
       "practice_code": "a",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "manipulation_or_deception"
     },
     {
       "id": "prohibited_article5_b",
@@ -1549,7 +1595,8 @@
       "practice_code": "b",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "exploitation_of_vulnerability"
     },
     {
       "id": "prohibited_article5_c",
@@ -1562,7 +1609,8 @@
       "practice_code": "c",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "social_scoring"
     },
     {
       "id": "prohibited_article5_d",
@@ -1575,7 +1623,8 @@
       "practice_code": "d",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "predictive_crime_risk"
     },
     {
       "id": "prohibited_article5_e",
@@ -1588,7 +1637,8 @@
       "practice_code": "e",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "untargeted_facial_scraping"
     },
     {
       "id": "prohibited_article5_f",
@@ -1601,7 +1651,8 @@
       "practice_code": "f",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "emotion_workplace_or_school"
     },
     {
       "id": "prohibited_article5_g",
@@ -1614,7 +1665,8 @@
       "practice_code": "g",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "sensitive_biometric_inference"
     },
     {
       "id": "prohibited_article5_h",
@@ -1627,13 +1679,14 @@
       "practice_code": "h",
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "real_time_remote_biometric"
     },
     {
       "id": "prohibited_child_sexual_abuse_material",
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(bb): Child sexual abuse material",
-      "summary": "Generating or manipulating material or a performance within Article 2(c) or (e) of Directive 2011/93/EU, except where a \u201cwithout-right defence\u201d applies under national law. For providers, Article 5(1a)(a) limits the prohibition to intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; for deployers, Article 5(1a)(b) prohibits use for that purpose. Article 5(1b) applies only to point (ba), not this practice.",
+      "summary": "Generating or manipulating material or a performance within Article 2(c) or (e) of Directive 2011/93/EU, except where a “without-right defence” applies under national law. For providers, Article 5(1a)(a) limits the prohibition to intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; for deployers, Article 5(1a)(b) prohibits use for that purpose. Article 5(1b) applies only to point (ba), not this practice.",
       "source": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Article 5(1)(bb), (1a)",
       "needs_review": false,
@@ -1641,7 +1694,8 @@
       "effective_date": "2026-12-02",
       "recorded_from": "2026-07-24",
       "valid_from": "2026-07-27",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744#art_1"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744#art_1",
+      "intake_code": "child_sexual_abuse_material_generation"
     },
     {
       "id": "prohibited_nonconsensual_intimate_material",
@@ -1655,7 +1709,8 @@
       "effective_date": "2026-12-02",
       "recorded_from": "2026-07-24",
       "valid_from": "2026-07-27",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744#art_1"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744#art_1",
+      "intake_code": "nonconsensual_intimate_material"
     },
     {
       "id": "prohibited_practices",
@@ -1711,7 +1766,7 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Get the required compliance check before launch",
-      "plain_summary": "Complete the required conformity assessment \u2014 the formal check that the system meets the rules \u2014 before selling or first using it.",
+      "plain_summary": "Complete the required conformity assessment — the formal check that the system meets the rules — before selling or first using it.",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_43",
       "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
@@ -1803,7 +1858,7 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep watching the system after launch",
-      "plain_summary": "Set up and document post-market monitoring \u2014 a planned watch on how the system behaves once sold \u2014 proportionate to its risks.",
+      "plain_summary": "Set up and document post-market monitoring — a planned watch on how the system behaves once sold — proportionate to its risks.",
       "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_72",
       "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
@@ -1893,7 +1948,8 @@
       "article": "Article 3(4)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "deployer"
     },
     {
       "id": "role_provider",
@@ -1904,7 +1960,8 @@
       "article": "Article 3(3)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "intake_code": "provider"
     },
     {
       "id": "synthetic_content_marking",
@@ -1919,7 +1976,9 @@
       "valid_from": "2024-08-01",
       "plain_title": "Mark AI-generated content so machines detect it",
       "plain_summary": "Make the system's generated audio, images, video or text carry a machine-readable mark showing it is artificial, subject to exceptions.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50",
+      "intake_code": "generates_synthetic_content",
+      "intake_aliases": []
     },
     {
       "id": "technical_documentation",
@@ -2117,7 +2176,7 @@
       "label": "CommissionGuidance",
       "title": "Objective, non-influencing election information is outside point 8(b)",
       "summary": "The draft distinguishes neutral information presented objectively and transparently from systems whose intended purpose is to influence an election or referendum outcome.",
-      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, practical examples outside the use case in point 8(b), PDF pages 147\u2013148 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, practical examples outside the use case in point 8(b), PDF pages 147–148 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
       "article": "Annex III, point 8(b)",
       "needs_review": false,
       "guidance_kind": "AnnexIIIExample",
@@ -2131,7 +2190,7 @@
       "label": "CommissionGuidance",
       "title": "Article 5(1)(c) social-scoring analysis",
       "summary": "The Commission guidance treats social scoring as an evaluation or classification over time that leads to the detrimental or unfavourable treatment specified by Article 5(1)(c); the statutory elements remain controlling.",
-      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 4, Social scoring, PDF pages 50\u201363 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 4, Social scoring, PDF pages 50–63 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
       "article": "Article 5(1)(c)",
       "needs_review": false,
       "guidance_kind": "ProhibitionGuidance",
@@ -2145,7 +2204,7 @@
       "label": "CommissionGuidance",
       "title": "Article 5(1)(d) individual crime-risk assessment",
       "summary": "The Commission guidance discusses the prohibition on individual risk assessment or prediction of criminal offences solely on profiling or personality traits, alongside the statutory exceptions and scope limits.",
-      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 5, Individual risk assessment and prediction of criminal offences, PDF pages 64\u201371 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 5, Individual risk assessment and prediction of criminal offences, PDF pages 64–71 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
       "article": "Article 5(1)(d)",
       "needs_review": false,
       "guidance_kind": "ProhibitionGuidance",
