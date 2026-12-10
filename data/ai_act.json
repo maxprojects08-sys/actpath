@@ -1917,7 +1917,8 @@
       "recorded_from": "2024-07-12",
       "recorded_to": "2026-07-24",
       "valid_from": "2024-08-01",
-      "valid_to": "2026-07-27"
+      "valid_to": "2026-07-27",
+      "needs_review": false
     },
     {
       "id": "law_version_omnibus_2026",
@@ -1927,7 +1928,8 @@
       "source": "Regulation (EU) 2026/1744, Articles 1(40) and 4, Official Journal of the European Union, published 24 July 2026 and entering into force 27 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
       "article": "Articles 1(40) and 4",
       "recorded_from": "2026-07-24",
-      "valid_from": "2026-07-27"
+      "valid_from": "2026-07-27",
+      "needs_review": false
     },
     {
       "id": "deployer_public_registration",
@@ -4536,6 +4538,11 @@
       "from": "deployer_fundamental_rights_assessment",
       "type": "ONLY_WHEN",
       "to": "deployer_public_body_or_public_service"
+    },
+    {
+      "from": "gpai_documentation",
+      "type": "HAS_TRANSITION",
+      "to": "gpai_preexisting_model_transition"
     }
   ]
 }

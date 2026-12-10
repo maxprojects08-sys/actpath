@@ -27,6 +27,8 @@ jobs:
         run: python -m scripts.check_cloud_readiness
       - name: Build the legal graph from source
         run: python scripts/build_graph.py
+      - name: Validate legal graph integrity
+        run: python scripts/validate_graph.py
       - name: Run Ruff lint
         run: python -m ruff check actpath scripts tests app.py
       - name: Run Mypy type check
