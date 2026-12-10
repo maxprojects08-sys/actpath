@@ -37,6 +37,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         as_of_date=as_of.isoformat(),
         as_known_on=known_on.isoformat(),
         application_versions=graph.get("application_versions", []),
+        date_impacts=graph.get("date_impacts", []),
         query_runs=query_runs,
     )
     result.assumptions.append(

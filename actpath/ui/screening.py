@@ -210,6 +210,31 @@ def _render_duties(result: AuditResult, as_of: date) -> None:
             st.write(summary)
 
 
+def _render_digital_omnibus_impact(result: AuditResult) -> None:
+    """Show date changes already returned as native Relate time-travel paths."""
+    if not result.date_impacts:
+        return
+    st.subheader("What changed with the 2026 Digital Omnibus")
+    for impact in result.date_impacts:
+        by_id = {
+            node["id"]: node
+            for node in impact.get("path", {}).get("nodes", [])
+            if node.get("type") == "ApplicationDate"
+        }
+        original = by_id.get("date_annex_iii_original") or by_id.get("date_annex_i_original")
+        current = next((node for node in by_id.values() if node.get("id") not in {
+            "date_annex_iii_original", "date_annex_i_original",
+        }), None)
+        if not original or not current:
+            continue
+        old_date = date.fromisoformat(str(original["effective_date"]))
+        new_date = date.fromisoformat(str(current["effective_date"]))
+        left, right = st.columns(2)
+        left.metric("Original deadline", f"{old_date.day} {old_date.strftime('%B %Y')}")
+        right.metric("Current deadline", f"{new_date.day} {new_date.strftime('%B %Y')}")
+        st.caption(impact.get("message", "The application date changed under Regulation (EU) 2026/1744."))
+
+
 def _render_experts(result: AuditResult, profile: AuditProfile, key_date: str | None) -> None:
     with st.expander("For experts", expanded=False):
         query_count = len(result.query_runs)
@@ -316,6 +341,7 @@ def render_screening_tab() -> None:
     st.caption(f"Answered by {query_count} Relate Cypher queries (read-only, data/ai_act.rl)")
 
     _render_duties(result, date.fromisoformat(profile.as_of_date or date.today().isoformat()))
+    _render_digital_omnibus_impact(result)
     change_lines = would_change_if(
         st.session_state.get("intake_facts", {}),
         st.session_state.get("intake_facts", {}).get("ruled_out_area_options", []),
