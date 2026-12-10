@@ -16,6 +16,10 @@ ActPath is a local-first screening demo built with Python, Streamlit, and Relate
 
 The legal Relate file `data/ai_act.rl` is included, so the first run does not rebuild the graph. The optional OpenAI extraction is not needed to use the app.
 
+## Inspect the graph in 10 seconds
+
+Run `python -m actpath.verify`. It checks the shipped store against the JSON source and prints its SHA-256, Relate version, decision/text layer counts, relationship types, indexes, and five timed read-only queries. It exits non-zero if the store is stale, incomplete, missing required indexes, or any headline query fails. The equivalent script command is `python scripts/verify_store.py`; the same report is available at `GET /api/graph/stats`.
+
 ## Relate at a glance
 
 | Question | Answer |

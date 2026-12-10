@@ -344,4 +344,10 @@ class ExploreRunResponse(BaseModel):
 class GraphStatsResponse(BaseModel):
     nodes: list[dict[str, Any]]
     relationships: list[dict[str, Any]]
+    store: dict[str, Any]
+    decision_layer: dict[str, Any]
+    text_layer: dict[str, Any]
+    cross_layer_relationships: dict[str, Any]
+    indexes: list[dict[str, Any]]
+    headline_queries: list[dict[str, Any]]
     cypher_queries: int

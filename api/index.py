@@ -48,11 +48,12 @@ from actpath.audit import run_audit
 from actpath.db import cached_reads, read_connection
 from actpath.demos import DEMOS
 from actpath.evidence import decorate_screen, verify_claim
-from actpath.explorer import graph_schema, run_read_only_query
+from actpath.explorer import run_read_only_query
 from actpath.intake import needs_one_more_fact, suggest_analysis_facts
 from actpath.retrieval import DEFAULT_DATABASE, annex_iii_match_provenance
 from actpath.serialize import _evidence_graph, serialize_audit
 from actpath.what_if import compare_what_if
+from actpath.verify import verify_store
 
 
 app = FastAPI(title="ActPath API", version="1.0.0", description="Read-only EU AI Act screening backed by Relate.")
@@ -603,6 +604,27 @@ def explore_run(request: ExploreRunRequest) -> ExploreRunResponse:
 
 @app.get("/api/graph/stats", response_model=GraphStatsResponse)
 def graph_stats() -> GraphStatsResponse:
-    database, _ = legal_graph_snapshot()
-    stats = graph_schema(database)
-    return GraphStatsResponse(nodes=stats["nodes"], relationships=stats["relationships"], cypher_queries=2)
+    database, fingerprint = legal_graph_snapshot()
+    report = _cached_graph_store_report(str(database.resolve()), fingerprint)
+    return GraphStatsResponse(
+        nodes=[{"label": label, "node_count": count} for label, count in report["nodes"]["by_label"].items()],
+        relationships=[
+            {"relationship_type": kind, "relationship_count": count}
+            for kind, count in report["relationships"]["by_type"].items()
+        ],
+        store={key: report[key] for key in ("ok", "errors", "store_path", "store_bytes", "store_sha256",
+                                              "source_path", "source_sha256", "graph_version", "relate_version")},
+        decision_layer=report["decision_layer"],
+        text_layer=report["text_layer"],
+        cross_layer_relationships=report["cross_layer_relationships"],
+        indexes=report["indexes"],
+        headline_queries=report["headline_queries"],
+        cypher_queries=10,
+    )
+
+
+@lru_cache(maxsize=2)
+def _cached_graph_store_report(database: str, fingerprint: str) -> dict[str, Any]:
+    """Cache the integrity summary for one immutable, fingerprinted graph snapshot."""
+    del fingerprint  # The cache key invalidates the report when the source graph changes.
+    return verify_store(Path(database))

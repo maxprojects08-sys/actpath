@@ -842,9 +842,35 @@
       },
       "GraphStatsResponse": {
         "properties": {
+          "cross_layer_relationships": {
+            "additionalProperties": true,
+            "title": "Cross Layer Relationships",
+            "type": "object"
+          },
           "cypher_queries": {
             "title": "Cypher Queries",
             "type": "integer"
+          },
+          "decision_layer": {
+            "additionalProperties": true,
+            "title": "Decision Layer",
+            "type": "object"
+          },
+          "headline_queries": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Headline Queries",
+            "type": "array"
+          },
+          "indexes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Indexes",
+            "type": "array"
           },
           "nodes": {
             "items": {
@@ -861,11 +887,27 @@
             },
             "title": "Relationships",
             "type": "array"
+          },
+          "store": {
+            "additionalProperties": true,
+            "title": "Store",
+            "type": "object"
+          },
+          "text_layer": {
+            "additionalProperties": true,
+            "title": "Text Layer",
+            "type": "object"
           }
         },
         "required": [
           "nodes",
           "relationships",
+          "store",
+          "decision_layer",
+          "text_layer",
+          "cross_layer_relationships",
+          "indexes",
+          "headline_queries",
           "cypher_queries"
         ],
         "title": "GraphStatsResponse",

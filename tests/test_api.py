@@ -259,8 +259,14 @@ def test_explore_queries_stats_and_read_only_guard(client):
 
     stats = client.get("/api/graph/stats")
     assert stats.status_code == 200
-    assert stats.json()["cypher_queries"] == 2
+    assert stats.json()["cypher_queries"] == 10
     assert any(item["label"] == "Obligation" for item in stats.json()["nodes"])
+    assert stats.json()["store"]["ok"] is True
+    assert stats.json()["decision_layer"]["nodes"] + stats.json()["text_layer"]["nodes"] == sum(
+        item["node_count"] for item in stats.json()["nodes"]
+    )
+    assert len(stats.json()["headline_queries"]) == 5
+    assert {item["type"] for item in stats.json()["indexes"]} >= {"VECTOR", "FULLTEXT", "RANGE"}
 
 
 def test_api_payload_matches_the_shared_audit_engine(client):
