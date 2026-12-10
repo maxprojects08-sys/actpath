@@ -292,6 +292,7 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 - **Selected, non-exhaustive obligations:** The graph models key high-risk, Article 5, Article 50, GPAI, and baseline duties (including Article 49(3) public-authority registration), not an exhaustive transcription of every article, exemption, or national rule.
 - **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.
 - **Evaluation scope:** The 15 golden scenarios and 44 natural-language cases verify prototype regression behavior, not legal completeness.
+- **Dual-schedule dates:** When one duty is reached through both Annex I and Annex III, the current result presents one effective date; it does not yet expose both applicable schedules side by side.
 - **Browser WASM storage:** `@relate/relate-wasm@1.5.0` is published, but its browser API opens only in-memory stores or `opfs://` stores; it cannot load this project's `data/ai_act.rl` bundle. ActPath therefore has no GitHub Pages graph explorer. See the [Relate browser guide](https://relatedb.ai/docs/get-started/browser/) and [WASM package](https://www.npmjs.com/package/@relate/relate-wasm).
 
 ## Legal source and dates

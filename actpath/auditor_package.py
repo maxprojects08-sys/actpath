@@ -57,13 +57,13 @@ def build_auditor_package(
         if executable:
             cloned = subprocess.run(
                 [executable, "clone", str(source_audit), str(clone_path)],
-                capture_output=True, text=True, timeout=30, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, check=False,
             )
             if cloned.returncode == 0 and clone_path.is_file():
                 clone_method = "relate clone"
                 info = subprocess.run(
                     [executable, "info", "--database", str(clone_path), "--json"],
-                    capture_output=True, text=True, timeout=10, check=False,
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10, check=False,
                 )
                 if info.returncode == 0:
                     try:

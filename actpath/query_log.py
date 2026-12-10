@@ -150,4 +150,7 @@ def record_query_run(
                 "touched_refs": touched_refs,
             })
             if error_text:
-                persist_failed_query_run(query_runs[-1])
+                try:
+                    persist_failed_query_run(query_runs[-1])
+                except Exception as persist_error:
+                    query_runs[-1]["persist_error"] = str(persist_error)

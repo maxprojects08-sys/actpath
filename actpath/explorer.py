@@ -128,7 +128,7 @@ def profile_read_only_query(query: str, database: Path = DEFAULT_DATABASE) -> di
             executable, "--database", str(Path(database).resolve()), "--read-only",
             "--mode", "envelope", "--timeout", "5s", "-c", f"PROFILE {safe_query}",
         ],
-        capture_output=True, text=True, timeout=10, check=False,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10, check=False,
     )
     if completed.returncode != 0:
         message = completed.stderr.strip() or completed.stdout.strip() or "Relate PROFILE failed."

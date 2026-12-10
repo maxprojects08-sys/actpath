@@ -147,6 +147,14 @@ def database_matches_source(source: Path = DEFAULT_SOURCE, destination: Path = D
         return False
 
 
+def rebuild_canonical(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_DATABASE) -> bool:
+    """Rebuild the canonical Relate database only when it is missing or stale."""
+    if destination.is_file() and database_matches_source(source, destination):
+        return False
+    create_database(source, destination)
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 import json
+from pathlib import Path
 import re
 from typing import Any
 
@@ -11,6 +12,8 @@ import relate
 import streamlit as st
 
 from actpath.demo_workspace import seed_demo_workspace
+from actpath.audit import run_audit
+from actpath.audit_types import AuditProfile, AuditResult
 from actpath.portfolio import DEFAULT_PORTFOLIO_DATABASE
 from actpath.storage import DEFAULT_AUDIT_DIRECTORY, list_saved_audits
 from actpath.visualization import graphviz_for_path
@@ -18,8 +21,7 @@ from actpath.ui.copy_text import WIZARD_COPY
 from scripts.build_graph import (
     DEFAULT_DATABASE,
     DEFAULT_SOURCE,
-    create_database,
-    database_matches_source,
+    rebuild_canonical,
 )
 
 ANNEX_III_POINT_DATA: list[dict[str, Any]] = [
@@ -272,7 +274,9 @@ def show_role_grouped_evidence(items: list[dict[str, Any]], title: str) -> None:
         show_evidence(unassigned, "Applicable operator")
 
 
-def show_graph_paths(paths: list[dict[str, Any]], title: str = "Evidence paths") -> None:
+def show_graph_paths(
+    paths: list[dict[str, Any]], title: str = "Evidence paths", *, render_path_graphs: bool = True
+) -> None:
     """Render combined and per-conclusion Graphviz evidence graphs."""
     if not paths:
         return
@@ -302,7 +306,8 @@ def show_graph_paths(paths: list[dict[str, Any]], title: str = "Evidence paths")
                 st.markdown(f"**{caption}**")
                 status = "Verified" if path.get("verified") else "UNCERTAIN — could not be reproduced"
                 st.caption(f"{status} · evidence {path.get('evidence_id') or 'unavailable'} · QueryRun {path.get('query_run_id') or 'unavailable'}")
-                st.graphviz_chart(graphviz_for_path(path), width="stretch")
+                if render_path_graphs:
+                    st.graphviz_chart(graphviz_for_path(path), width="stretch")
                 with st.expander("Query"):
                     st.code(path.get("query", ""), language="cypher")
 
@@ -335,9 +340,27 @@ def friendly_error_message(exc: Exception, context: str = "") -> str:
 @st.cache_resource(show_spinner="Building the local legal graph…")
 def ensure_legal_database() -> str:
     """Build or validate the canonical Relate graph once per server lifecycle."""
-    if not database_matches_source(DEFAULT_SOURCE, DEFAULT_DATABASE):
-        create_database(DEFAULT_SOURCE, DEFAULT_DATABASE)
+    rebuild_canonical(DEFAULT_SOURCE, DEFAULT_DATABASE)
     return str(DEFAULT_DATABASE)
+
+
+def legal_graph_stamp() -> str:
+    parts = []
+    for path in (DEFAULT_SOURCE, DEFAULT_DATABASE):
+        try:
+            info = path.stat()
+        except OSError:
+            parts.append(f"{path.name}:missing")
+        else:
+            parts.append(f"{path.name}:{info.st_mtime_ns}:{info.st_size}")
+    return "|".join(parts)
+
+
+@st.cache_data(show_spinner=False, max_entries=32, ttl=600)
+def cached_screening(profile: AuditProfile, database_path: str, graph_stamp: str) -> AuditResult:
+    """Memoize pure screening results for unchanged facts and legal graph."""
+    del graph_stamp
+    return run_audit(profile, Path(database_path))
 
 
 @st.cache_resource(show_spinner="Preparing demo workspace…")

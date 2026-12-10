@@ -497,11 +497,15 @@ def _sync_assumption_chips() -> None:
             st.session_state[f"form_{key}"] = facts[key]
 
 
+def _advanced_role_index(role: object) -> int:
+    return 1 if isinstance(role, str) and role.strip().casefold() == "deployer" else 0
+
+
 def _render_advanced_facts() -> None:
     facts = st.session_state.get("intake_facts", {})
     with st.expander("Advanced: fill in all facts yourself"):
         with st.form("advanced_facts_form"):
-            role = st.selectbox("Screen this role", ["provider", "deployer"], format_func=lambda value: value.title(), index=["provider", "deployer"].index(facts.get("role") or "provider"), key="advanced_role")
+            role = st.selectbox("Screen this role", ["provider", "deployer"], format_func=lambda value: value.title(), index=_advanced_role_index(facts.get("role")), key="advanced_role")
             points = st.multiselect("Annex III points", [item["point_code"] for item in ANNEX_III_POINT_DATA], default=facts.get("annex_iii_points", []), key="advanced_points")
             fields = (
                 ("annex_i_product", "Part of an Annex I regulated product"),

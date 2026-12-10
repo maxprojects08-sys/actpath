@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from actpath.audit_types import AuditProfile, AuditResult
@@ -10,7 +11,22 @@ from actpath.evidence import bind_and_verify_evidence
 from actpath.graph_audit import graph_audit
 from actpath.presentation import article_sort_key, official_article_url
 from actpath.retrieval import DEFAULT_DATABASE, retrieve_legal_nodes, transition_sources
-from scripts.build_graph import DEFAULT_SOURCE, create_database, database_matches_source
+from scripts.build_graph import DEFAULT_SOURCE, database_matches_source, rebuild_canonical
+
+
+def _file_stamp(path: Path) -> tuple[str, int, int]:
+    try:
+        info = path.stat()
+    except OSError:
+        return str(path), -1, -1
+    return str(path), info.st_mtime_ns, info.st_size
+
+
+@lru_cache(maxsize=16)
+def _cached_matches_source(
+    source_stamp: tuple[str, int, int], database_stamp: tuple[str, int, int]
+) -> bool:
+    return database_matches_source(Path(source_stamp[0]), Path(database_stamp[0]))
 
 
 def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
@@ -19,10 +35,14 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
     """Pass selected facts as Cypher parameters and derive conclusions from Relate paths."""
     database = Path(database)
     is_canonical_database = database.resolve() == DEFAULT_DATABASE.resolve()
-    if not database.is_file() or (is_canonical_database and not database_matches_source(DEFAULT_SOURCE, database)):
+    missing = not database.is_file()
+    stale = is_canonical_database and not missing and not _cached_matches_source(
+        _file_stamp(DEFAULT_SOURCE), _file_stamp(database)
+    )
+    if missing or stale:
         if is_canonical_database:
-            create_database(DEFAULT_SOURCE, database)
-        elif not database.is_file():
+            rebuild_canonical(DEFAULT_SOURCE, database)
+        else:
             raise FileNotFoundError(
                 f"Relate database not found: {database}. Build it with `python scripts/build_graph.py` first."
             )

@@ -12,6 +12,15 @@ from actpath.audit_types import AuditProfile
 from actpath.query_log import record_query_run
 from scripts.build_graph import DEFAULT_DATABASE
 
+
+def _require_row(row: Any, step: str) -> Any:
+    if row is None:
+        raise ValueError(
+            f"The legal graph returned no row for '{step}'. "
+            "Rebuild data/ai_act.rl with `python scripts/build_graph.py`."
+        )
+    return row
+
 AREA_CODES = {
     "biometrics": "biometrics", "critical_infrastructure": "critical_infrastructure",
     "education": "education", "employment": "employment", "essential_services": "essential_services",
@@ -435,6 +444,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 runs,
                 single=True,
             )
+            row = _require_row(row, "annex_i_classification")
             risk = _record_node(row, "risk")
             output["paths"].append(_native_path(row["p"], ANNEX_I_CLASSIFICATION_QUERY,
                                                 conclusion="High-risk Annex I application date", high_risk=True))
@@ -457,6 +467,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 runs,
                 single=True,
             )
+            impact_row = _require_row(impact_row, f"omnibus_date_impact_{schedule}")
             original = _record_node(impact_row, "original")
             current = _record_node(impact_row, "current")
             impact_path = _native_path(impact_row["p"], OMNIBUS_DATE_IMPACT_QUERY,
@@ -684,6 +695,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             runs,
             single=True,
         )
+        baseline = _require_row(baseline, "minimal_baseline")
         literacy = _record_node(baseline, "obligation")
         date = _record_node(baseline, "date")
         code = _record_node(baseline, "code")

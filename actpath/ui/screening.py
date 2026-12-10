@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from datetime import date
 from html import escape
+from typing import Any
 
 import relate
 import streamlit as st
 
-from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.checklist import build_compliance_checklist
 from actpath.portfolio import list_portfolio_systems, register_system_in_portfolio
@@ -16,8 +16,10 @@ from actpath.presentation import article_sort_key, key_application_date, officia
 from actpath.storage import save_audit
 from actpath.intake import needs_one_more_fact
 from actpath.ui.common import (
+    cached_screening,
     ensure_legal_database,
     friendly_error_message,
+    legal_graph_stamp,
     show_evidence,
     show_graph_paths,
 )
@@ -132,9 +134,22 @@ def _build_profile(description: str) -> AuditProfile:
         profiles_natural_persons=st.session_state.get("form_profiles_natural_persons", False),
         human_final_decision=True if human_final == "Yes" else False if human_final == "No" else None,
         role=str(st.session_state.get("form_role_selection", "provider")).casefold(),
-        as_of_date=st.session_state["legal_as_of_date"].isoformat(),
-        as_known_on=st.session_state["legal_as_known_on"].isoformat(),
+        as_of_date=_screening_day(st.session_state.get("legal_as_of_date")).isoformat(),
+        as_known_on=_screening_day(st.session_state.get("legal_as_known_on")).isoformat(),
     )
+
+
+def _screening_day(value: object) -> date:
+    return value if isinstance(value, date) else date.today()
+
+
+def _normalize_legal_dates(state: Any) -> None:
+    today = date.today()
+    for key in ("legal_as_of_date", "legal_as_known_on"):
+        if not isinstance(state.get(key), date):
+            state[key] = today
+    if state["legal_as_known_on"] > today:
+        state["legal_as_known_on"] = today
 
 
 def _combined_graph(paths: list[dict], *, main_chain: bool) -> dict:
@@ -265,7 +280,10 @@ def _render_experts(result: AuditResult, profile: AuditProfile, key_date: str | 
                 show_evidence(result.related_sources, "")
         if result.paths:
             with st.expander("Full evidence paths and Cypher"):
-                show_graph_paths(result.paths, "Path details")
+                render_paths = st.toggle(
+                    "Render individual path graphs", value=False, key="render_individual_path_graphs"
+                )
+                show_graph_paths(result.paths, "Path details", render_path_graphs=render_paths)
         with st.expander("Legal time and assumptions"):
             time_col1, time_col2 = st.columns(2)
             time_col1.date_input("Screening date", key="legal_as_of_date")
@@ -281,8 +299,7 @@ def _render_experts(result: AuditResult, profile: AuditProfile, key_date: str | 
 
 def render_screening_tab() -> None:
     """Render the four-step intake and the graph-backed screening result."""
-    st.session_state.setdefault("legal_as_of_date", date.today())
-    st.session_state.setdefault("legal_as_known_on", date.today())
+    _normalize_legal_dates(st.session_state)
     if not render_intake_wizard():
         return
 
@@ -297,7 +314,7 @@ def render_screening_tab() -> None:
     profile = _build_profile(description)
     try:
         ensure_legal_database()
-        result = run_audit(profile)
+        result = cached_screening(profile, str(DEFAULT_DATABASE), legal_graph_stamp())
     except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
         st.error(friendly_error_message(exc))
         return
@@ -318,7 +335,7 @@ def render_screening_tab() -> None:
         "minimal" if "MINIMAL" in verdict else None
     )
     verdict_copy = WIZARD_COPY["result"]["verdicts"].get(verdict_key) if verdict_key else None
-    key_date = key_application_date(result, today=st.session_state["legal_as_of_date"])
+    key_date = key_application_date(result, today=_screening_day(st.session_state.get("legal_as_of_date")))
     articles = sorted({item.get("article", "") for item in [*result.obligations, *result.transparency_obligations] if item.get("article")})
     article_basis = ", ".join(articles[:5]) or "the graph-linked provisions shown below"
     verdict_url = next((official_article_url(article) for article in articles if official_article_url(article)), None)

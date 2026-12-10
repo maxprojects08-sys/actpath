@@ -168,7 +168,7 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
             for obligation_id in outgoing.get(("high_risk_annex_iii", "REQUIRES"), []):
                 if obligation_id == "provider_obligations":
                     add_obligation(obligation_id)
-                    for ensured in outgoing.get((obligation_id, "ENSURES"), []):
+                    for ensured in outgoing.get((obligation_id, "ENSURED_BY"), []):
                         if role_id in outgoing.get((ensured, "BINDS"), []):
                             add_obligation(ensured)
 
