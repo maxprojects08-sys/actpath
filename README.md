@@ -1,5 +1,7 @@
 # ActPath
 
+[![Tests](https://github.com/maxprojects08-sys/actpath/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/maxprojects08-sys/actpath/actions/workflows/tests.yml)
+
 ![ActPath evidence graph](submission/screenshots/01-recruitment-evidence-path.png)
 
 **ActPath follows graph paths from an AI use case to EU AI Act risks, role-specific duties, articles, and dates.**
