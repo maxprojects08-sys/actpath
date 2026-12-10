@@ -15,18 +15,16 @@ from actpath.proposals import (
     list_proposals,
 )
 from actpath.storage import save_audit
-from scripts.build_graph import create_database
 from scripts import actpath_mcp
-
-SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
 
 
 @pytest.fixture
-def mcp_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
-    legal = tmp_path / "legal.rl"
+def mcp_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legal_database: Path,
+) -> dict[str, Path]:
+    legal = legal_database
     audit_dir = tmp_path / "audits"
     portfolio = tmp_path / "portfolio.rl"
-    create_database(SOURCE, legal)
     seed_demo_workspace(audit_dir, portfolio, legal)
     profile = AuditProfile(
         system_name="MCP hiring demo",

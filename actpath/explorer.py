@@ -11,6 +11,7 @@ from typing import Any
 
 import relate
 
+from actpath.db import read_connection
 from actpath.graph_audit import _native_path, _node
 from scripts.build_graph import DEFAULT_DATABASE
 
@@ -103,7 +104,7 @@ def run_read_only_query(
     safe_query = prepare_read_only_query(query)
     rows: list[dict[str, Any]] = []
     paths: list[dict[str, Any]] = []
-    with relate.connect(str(database_path.resolve()), read_only=True) as connection:
+    with read_connection(database_path.resolve()) as connection:
         connection.statement_timeout = 5
         cursor = connection.execute(safe_query, params or {})
         columns = list(cursor.keys())
@@ -163,7 +164,7 @@ def graph_schema(database: Path = DEFAULT_DATABASE) -> dict[str, list[dict[str, 
         raise FileNotFoundError(
             f"Relate database not found: {database_path}. Build it with 'python scripts/build_graph.py' or seed the demo workspace."
         )
-    with relate.connect(str(database_path.resolve()), read_only=True) as connection:
+    with read_connection(database_path.resolve()) as connection:
         nodes = [dict(row) for row in connection.execute(
             "MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS node_count ORDER BY label"
         ).fetchall()]

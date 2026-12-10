@@ -3,17 +3,12 @@
 import json
 from pathlib import Path
 
-from scripts.build_graph import create_database
 from scripts.run_eval import CASES_PATH, _evaluate
 
 
-def test_reference_rules_match_graph_for_thirty_eval_and_fifteen_golden_cases(tmp_path: Path) -> None:
+def test_reference_rules_match_graph_for_thirty_eval_and_fifteen_golden_cases(legal_database: Path) -> None:
     cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
-    database = tmp_path / "reference-compare.rl"
-    source = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
-    create_database(source, database)
-
-    _, metrics = _evaluate(cases, database)
+    _, metrics = _evaluate(cases, legal_database)
 
     assert len(metrics["parity_rows"]) == 45
     assert all(

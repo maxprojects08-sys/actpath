@@ -123,6 +123,9 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
             "FOR (n:LegalNode) ON EACH [n.title, n.summary, n.search_text] "
             "OPTIONS {indexConfig: {'fulltext.analyzer': 'standard-folding'}}"
         )
+        connection.execute(
+            "CREATE INDEX legal_node_kind IF NOT EXISTS FOR (n:LegalNode) ON (n.kind)"
+        )
         connection.commit()
     return len(data["nodes"]), len(data["edges"])
 

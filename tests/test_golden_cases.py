@@ -3,21 +3,8 @@
 import json
 from pathlib import Path
 
-import pytest
-
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
-from scripts.build_graph import create_database
-
-
-@pytest.fixture
-def legal_database(tmp_path: Path) -> Path:
-    source = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
-    database = tmp_path / "legal.rl"
-    create_database(source, database)
-    return database
-
-
 def _verdict(result) -> str:
     categories = " ".join(result.risk_categories).casefold()
     if "prohibited" in categories:

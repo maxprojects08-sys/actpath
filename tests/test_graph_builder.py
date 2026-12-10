@@ -168,6 +168,7 @@ def test_builder_creates_queryable_graph(tmp_path):
 
     with relate.connect(str(database)) as connection:
         counts = connection.execute("MATCH (n) RETURN count(n) AS count").single()
+        indexes = connection.execute("SHOW INDEXES").fetchall()
         rule = connection.execute(
             "MATCH (risk:RiskCategory {id: 'high_risk_annex_iii'}) "
             "-[:REQUIRES]->(obligation:Obligation {id: 'human_oversight'}) "
@@ -178,6 +179,13 @@ def test_builder_creates_queryable_graph(tmp_path):
     assert edge_count > 0
     assert rule["applies"] == "2027-12-02"
     assert rule["article"] == "Article 14"
+    index_specs = {
+        (row["name"], row["type"], tuple(row["labelsOrTypes"] or []), tuple(row["properties"] or []))
+        for row in indexes
+    }
+    assert ("legal_node_embedding", "VECTOR", ("LegalNode",), ("embedding",)) in index_specs
+    assert ("legal_node_text", "FULLTEXT", ("LegalNode",), ("title", "summary", "search_text")) in index_specs
+    assert ("legal_node_kind", "RANGE", ("LegalNode",), ("kind",)) in index_specs
     assert database_matches_source(DATA_FILE, database)
 
 

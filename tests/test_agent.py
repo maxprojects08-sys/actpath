@@ -10,17 +10,9 @@ from streamlit.testing.v1 import AppTest
 
 from actpath.agent import ask_actpath, plan_with_optional_llm, read_agent_session
 from actpath.demo_workspace import seed_demo_workspace
-from scripts.build_graph import create_database
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
 APP_FILE = SOURCE.parents[1] / "app.py"
-
-
-@pytest.fixture
-def legal_database(tmp_path: Path) -> Path:
-    database = tmp_path / "legal.rl"
-    create_database(SOURCE, database)
-    return database
 
 
 def test_ask_actpath_routes_offline_and_persists_session_trajectory(

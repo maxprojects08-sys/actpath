@@ -1,9 +1,5 @@
 """Tests for the company AI system portfolio graph and law-change blast radius."""
 
-from pathlib import Path
-
-import pytest
-
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.portfolio import (
@@ -13,18 +9,6 @@ from actpath.portfolio import (
     register_system_in_portfolio,
 )
 from actpath.visualization import graphviz_for_path
-from scripts.build_graph import create_database
-
-SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
-
-
-@pytest.fixture
-def legal_database(tmp_path: Path) -> Path:
-    database = tmp_path / "legal.rl"
-    create_database(SOURCE, database)
-    return database
-
-
 def test_portfolio_registers_systems_and_computes_law_change_blast_radius(legal_database, tmp_path):
     portfolio_db = tmp_path / "portfolio.rl"
 

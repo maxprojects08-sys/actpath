@@ -12,6 +12,7 @@ import zlib
 from typing import Any
 
 from actpath.audit_types import AuditProfile, AuditResult
+from actpath.db import read_connection
 from actpath.explorer import prepare_read_only_query
 from actpath.graph_audit import _native_path
 
@@ -84,7 +85,7 @@ def _verified_paths(result: dict[str, Any], node_ids: list[str], relationships: 
 def _replay_query(cypher: str, params: dict[str, Any], database: Any) -> dict[str, Any]:
     query = prepare_read_only_query(cypher)
     paths: list[dict[str, Any]] = []
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         connection.statement_timeout = 5
         cursor = connection.execute(query, params)
         rows = cursor.fetchall()
@@ -275,7 +276,7 @@ def bind_and_verify_evidence(result: AuditResult, database: Path) -> AuditResult
     """Assign evidence IDs, replay each cited Cypher query, and mark unsupported claims uncertain."""
     path_runs: dict[int, dict[str, Any]] = {}
     query_cache: dict[tuple[str, str], bool] = {}
-    with relate.connect(str(Path(database).resolve()), read_only=True) as connection:
+    with read_connection(Path(database).resolve()) as connection:
         for index, path in enumerate(result.paths):
             run = _query_for_path(path, result.query_runs)
             if run is None:

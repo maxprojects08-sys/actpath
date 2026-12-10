@@ -45,6 +45,7 @@ from actpath.api_models import (
     WhatIfResponse,
 )
 from actpath.audit import run_audit
+from actpath.db import cached_reads, read_connection
 from actpath.demos import DEMOS
 from actpath.evidence import decorate_screen, verify_claim
 from actpath.explorer import graph_schema, run_read_only_query
@@ -82,6 +83,13 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+
+@app.middleware("http")
+async def cache_relate_reads_for_request(request: Request, call_next: Any) -> Any:
+    """Share a serialized process-local Relate connection across API queries."""
+    with cached_reads():
+        return await call_next(request)
 
 
 def _metric_from_ratio(value: str) -> BenchmarkMetric:
@@ -177,8 +185,9 @@ def _relate_version() -> str:
         return "unknown"
 
 
+@lru_cache(maxsize=4)
 def _graph_metadata(database: Path) -> dict[str, Any]:
-    with relate.connect(str(database.resolve()), read_only=True) as connection:
+    with read_connection(database) as connection:
         row = connection.execute(
             "MATCH (law:Law {id: 'ai_act'}) "
             "CALL { MATCH (n) RETURN count(n) AS nodes } "
@@ -206,6 +215,10 @@ def _api_demos() -> list[dict[str, Any]]:
 
 
 DEMO_BY_ID = {item["id"]: item for item in _api_demos()}
+_DEMO_PROFILE_CACHE_KEYS = frozenset(
+    AuditProfilePayload.model_validate(item["profile"]).model_dump_json()
+    for item in DEMO_BY_ID.values()
+)
 
 
 def _request_profile(request: ScreenRequest | WhatIfRequest) -> tuple[AuditProfilePayload, dict[str, Any]]:
@@ -261,6 +274,30 @@ def _empty_screen_response(missing: MissingFact, graph: dict[str, Any], fingerpr
     })
 
 
+def _build_screen_payload(
+    profile_json: str, as_of_iso: str, database_name: str, fingerprint: str,
+) -> dict[str, Any]:
+    """Run and serialize one screen using the canonical read-only graph."""
+    payload = AuditProfilePayload.model_validate_json(profile_json)
+    profile = payload.to_audit_profile()
+    database = Path(database_name)
+    graph = _graph_metadata(database)
+    result = run_audit(profile, database, as_of_date=date.fromisoformat(as_of_iso))
+    serialized = serialize_audit(
+        result, profile, graph_version=graph["graph_version"], node_count=graph["nodes"],
+        relationship_count=graph["relationships"], relate_version=_relate_version(),
+    )
+    return decorate_screen(serialized, result, profile, database)
+
+
+@lru_cache(maxsize=64)
+def _cached_screen_payload(
+    profile_json: str, as_of_iso: str, database_name: str, fingerprint: str,
+) -> dict[str, Any]:
+    """Memoize public demo screens; arbitrary user profiles are never retained in this cache."""
+    return _build_screen_payload(profile_json, as_of_iso, database_name, fingerprint)
+
+
 def _screen_payload(
     payload: AuditProfilePayload, facts: dict[str, Any], as_of: date | None = None
 ) -> ScreenResponse:
@@ -270,14 +307,14 @@ def _screen_payload(
     if missing:
         return _empty_screen_response(missing, graph, _fingerprint)
     effective_payload = payload.model_copy(update={"as_of_date": as_of}) if as_of else payload
-    profile = effective_payload.to_audit_profile()
-    result = run_audit(profile, database, as_of_date=as_of)
-    serialized = serialize_audit(
-        result, profile, graph_version=graph["graph_version"], node_count=graph["nodes"],
-        relationship_count=graph["relationships"], relate_version=_relate_version(),
+    profile_json = effective_payload.model_dump_json()
+    args = (profile_json, (as_of or date.today()).isoformat(), str(database.resolve()), _fingerprint)
+    serialized = (
+        _cached_screen_payload(*args)
+        if profile_json in _DEMO_PROFILE_CACHE_KEYS
+        else _build_screen_payload(*args)
     )
-    serialized = decorate_screen(serialized, result, profile, database)
-    serialized["cypher_queries"] = int(serialized["cypher_queries"]) + 1
+    serialized = {**serialized, "cypher_queries": int(serialized["cypher_queries"]) + 1}
     return ScreenResponse.model_validate(serialized)
 
 

@@ -9,9 +9,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import relate
-
 from actpath.audit_types import AuditProfile
+from actpath.db import read_connection
 from actpath.query_log import record_query_run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,7 +102,7 @@ def retrieve_legal_nodes(
     # Retrieve a broad candidate set before fusion so focused legal duties are not
     # displaced by generic umbrella categories that happen to share a few tokens.
     candidate_limit = max(limit * 5, 25)
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         rows = record_query_run(
             connection,
             "hybrid_retrieval",
@@ -162,7 +161,7 @@ def suggest_annex_iii_points(description: str, database: Path = DEFAULT_DATABASE
     if not description.strip():
         return []
     vector = hashed_embedding(description)
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         rows = connection.execute(
             "MATCH (node:LegalNode) "
             "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score "
@@ -221,7 +220,7 @@ def annex_iii_match_provenance(
         "candidate_limit": 200,
         "limit": max(1, min(limit, 3)),
     }
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         if tokens:
             rows = connection.execute(
                 ANNEX_III_MATCH_QUERY,
@@ -264,9 +263,9 @@ def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABAS
     category_codes = list(profile.category_codes)
     if not category_codes:
         return []
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         rows = connection.execute(
-            "MATCH (category:RiskCategory)-[requirement:REQUIRES]->(obligation:LegalNode) "
+            "MATCH (category:RiskCategory)-[requirement:REQUIRES]->(obligation:Obligation) "
             "WHERE category.intake_code IN $category_codes "
             "RETURN DISTINCT category.id AS category_id, category.title AS category, "
             "category.effective_date AS applies_from, obligation.id AS obligation_id, "
@@ -282,7 +281,7 @@ def nodes_by_id(node_ids: list[str], database: Path = DEFAULT_DATABASE) -> list[
     """Fetch exact legal graph nodes when an input selects a specific statutory issue."""
     if not node_ids:
         return []
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         rows = connection.execute(
             "MATCH (node:LegalNode) WHERE node.id IN $ids "
             "RETURN node.id AS id, node.kind AS label, node.title AS title, "
@@ -308,7 +307,7 @@ def transition_sources(
         category_codes.append("transparency")
     if not category_codes:
         return []
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         rows = record_query_run(
             connection,
             "transition_sources",
@@ -336,7 +335,7 @@ def transparency_obligations(profile: AuditProfile, database: Path = DEFAULT_DAT
     selected = set(profile.transparency_codes)
     if not selected:
         return []
-    with relate.connect(str(database), read_only=True) as connection:
+    with read_connection(database) as connection:
         rows = connection.execute(
             "MATCH (category:RiskCategory {id: 'limited_risk_transparency'}) "
             "-[:INCLUDES]->(obligation:Obligation) "

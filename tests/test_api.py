@@ -4,12 +4,14 @@ import os
 import json
 import subprocess
 import sys
+import time
 
 import pytest
 from fastapi.testclient import TestClient
 
 from actpath.audit import run_audit
 from actpath.api_models import AuditProfilePayload
+from actpath.db import clear_read_connections
 from actpath.demos import DEMOS
 from api import index as api
 from scripts.export_openapi import OPENAPI_PATH, openapi_json
@@ -22,7 +24,10 @@ def client(tmp_path_factory: pytest.TempPathFactory):
     os.environ["ACTPATH_DATA_DIR"] = str(api_dir)
     api.legal_graph_snapshot.cache_clear()
     yield TestClient(api.app, raise_server_exceptions=False)
+    clear_read_connections()
     api.legal_graph_snapshot.cache_clear()
+    api._graph_metadata.cache_clear()
+    api._cached_screen_payload.cache_clear()
     os.environ.pop("ACTPATH_DATA_DIR", None)
 
 
@@ -43,6 +48,17 @@ def test_health_and_demos_endpoints(client):
     by_id = {item["id"]: item for item in demos["demos"]}
     assert "recruitment-screening" in by_id
     assert "cv-formatting-tool" in by_id
+
+
+def test_warm_recruitment_screen_stays_under_one_second(client):
+    request = {"demo_id": "recruitment-screening"}
+    warmup = client.post("/api/screen", json=request)
+    assert warmup.status_code == 200
+    started = time.perf_counter()
+    response = client.post("/api/screen", json=request)
+    elapsed = time.perf_counter() - started
+    assert response.status_code == 200
+    assert elapsed < 1.0, f"Warm /api/screen took {elapsed:.3f}s (limit: 1.000s)."
 
 
 def test_intake_returns_local_points_and_questions(client):

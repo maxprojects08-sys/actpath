@@ -2,23 +2,9 @@
 
 from pathlib import Path
 
-import pytest
-
 from actpath.demo_workspace import seed_demo_workspace
 from actpath.portfolio import law_change_blast_radius, list_portfolio_systems
 from actpath.storage import list_saved_audits
-from scripts.build_graph import create_database
-
-SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
-
-
-@pytest.fixture
-def legal_database(tmp_path: Path) -> Path:
-    database = tmp_path / "legal.rl"
-    create_database(SOURCE, database)
-    return database
-
-
 def test_seed_demo_workspace_is_idempotent_and_shows_direct_and_downstream_blast_radius(
     legal_database: Path,
     tmp_path: Path,

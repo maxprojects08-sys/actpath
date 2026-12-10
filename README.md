@@ -66,6 +66,8 @@ ActPath uses Relate as an embedded, single-file graph engine rather than a separ
 
 Measured on Python 3.11.9 with the shipped graph (1,838 nodes and 4,199 relationships, per-label uniqueness constraints, and vector/full-text indexes): median clean graph build was **8,353.8 ms** across five builds; median Recruitment audit was **1,914.0 ms** across ten runs, using **10 read-only Relate Cypher queries** (**143.6 ms** combined query time). These timings were measured locally and are not a hosted-demo service-level guarantee.
 
+The FastAPI Recruitment screen was measured locally through `TestClient` with a fresh process and the 31.3 MB Relate store: first request **0.52 s**, repeated identical requests **0.008 s median** (0.012 s max across ten) with the bounded deterministic demo-response cache; the warm-path regression test enforces **<1 s**. The first request remains below the 2 s cold-start target. A compressed archive of tracked files matched by Vercel's `data/` and `submission/` include set was **7.4 MB** (42.7 MB uncompressed, including the 31.3 MB `.rl` file); this excludes the Python runtime and installed function dependencies, which Vercel packages separately. The API caches its read-only Relate connection per worker thread because the driver enforces thread affinity.
+
 | Relate feature | Where it is in the code | Why it matters |
 | --- | --- | --- |
 | Local `.rl` files & `read_only=True` connections | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py), [`actpath/storage.py`](actpath/storage.py) | Embeds the legal graph in `data/ai_act.rl` with zero external database setup and enforces read-only isolation during audits, Explorer queries, and saved-audit scans. |

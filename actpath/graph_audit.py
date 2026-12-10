@@ -6,9 +6,8 @@ from datetime import date as dt_date
 from pathlib import Path
 from typing import Any
 
-import relate
-
 from actpath.audit_types import AuditProfile
+from actpath.db import read_connection
 from actpath.query_log import record_query_run
 from scripts.build_graph import DEFAULT_DATABASE
 
@@ -73,7 +72,7 @@ ORDER BY area.id, point.id
 OBLIGATION_QUERY = """
 UNWIND $point_ids AS point_id
 MATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)
-      -[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: $role_id})
+      -[:REQUIRES]->(obligation:Obligation)-[:BINDS]->(role:Role {id: $role_id})
 WHERE risk.id = 'high_risk_annex_iii'
   AND (obligation.id <> 'deployer_explanation_right' OR $art86_applies)
   AND (obligation.id <> 'deployer_worker_notice' OR
@@ -95,12 +94,12 @@ UNWIND $point_ids AS point_id
 MATCH p=(point:AnnexIIIPoint {id: point_id})-[:PART_OF]->(:AnnexIIIArea)-[:CLASSIFIED_AS]->
       (risk:RiskCategory)-[:REQUIRES]->(obligation:Obligation)-[:ENSURED_BY]->
       (provider_duties:Obligation)-[:DEFINED_IN]->(article_16:Article {id: 'article_16'})
-MATCH (obligation)-[:BINDS]->(:Role {intake_code: 'provider'})
+MATCH (obligation:Obligation)-[:BINDS]->(:Role {intake_code: 'provider'})
 RETURN DISTINCT p
 """.strip()
 
 ANNEX_I_OBLIGATION_QUERY = """
-MATCH p=(risk:RiskCategory {id: 'high_risk_annex_i'})-[:REQUIRES]->(obligation:LegalNode)
+MATCH p=(risk:RiskCategory {id: 'high_risk_annex_i'})-[:REQUIRES]->(obligation:Obligation)
       -[:BINDS]->(role:Role {id: $role_id})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 MATCH date_path=(obligation)-[:APPLIES_FROM]->(date:ApplicationDate {id: $annex_i_date_id})
@@ -324,7 +323,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
     confirmed_codes.extend(profile.exception_task_codes)
     selected_transparency = list(profile.transparency_codes)
 
-    with relate.connect(str(database.resolve()), read_only=True) as connection:
+    with read_connection(database) as connection:
         role_rows = record_query_run(
             connection, "resolve_role", ROLE_RESOLUTION_QUERY,
             {"role_code": profile.role.lower()}, runs,

@@ -14,14 +14,6 @@ from actpath.storage import find_audits_using_article, list_saved_audits, read_s
 from actpath.what_if import compare_what_if
 
 
-@pytest.fixture
-def legal_database(tmp_path: Path) -> Path:
-    source = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
-    database = tmp_path / "legal.rl"
-    create_database(source, database)
-    return database
-
-
 def test_annex_iii_profile_returns_graph_linked_obligations(legal_database):
     profile = AuditProfile(
         system_name="Hiring ranker",

@@ -1,6 +1,5 @@
 """Tests for the bounded read-only Cypher console."""
 
-from pathlib import Path
 import shutil
 
 import pytest
@@ -14,18 +13,6 @@ from actpath.explorer import (
     prepare_read_only_query,
     run_read_only_query,
 )
-from scripts.build_graph import create_database
-
-SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
-
-
-@pytest.fixture
-def legal_database(tmp_path: Path) -> Path:
-    database = tmp_path / "legal.rl"
-    create_database(SOURCE, database)
-    return database
-
-
 def test_explorer_returns_table_and_native_paths(legal_database):
     result = run_read_only_query(
         "MATCH p=(point:AnnexIIIPoint {id: 'annex_iii_4a'})-[:PART_OF]->(area:AnnexIIIArea) "
