@@ -40,7 +40,7 @@ A clean local demo workspace contains five saved audit graphs and five AI portfo
 
 ## Accomplishments
 
-- Built a 165-node, 492-relationship curated graph with all eight Annex III areas and their 25 points, lettered Article 5(1) practices, exception conditions, roles, articles, application dates, the Article 111(2) legacy-system transition, 10 separately typed Commission guidance examples, and an Article 27 scope condition.
+- Built a 1,838-node, 4,199-relationship Relate graph with the consolidated Act's articles, paragraphs, enumerated points and subpoints, chapters, sections and annexes; all 180 recitals; explicit external references; Article 3 definitions; cited Article 99/101 penalty tiers; Digital Omnibus amendments; and the decision layer for Annex III, Article 5, risks, roles, duties and dates.
 - Made Relate Cypher paths the source of the audit conclusions and displayed those paths in a combined evidence graph.
 - Added five reproducible audit/portfolio demos, a direct and downstream law-change chain, per-query provenance, and an Ask ActPath Relate memory graph.
 - Added the conditional Article 49(3) public-deployer registration path and a clean-checkout AppTest that verifies all six tabs, seeded demo data, and direct/downstream migration impact.

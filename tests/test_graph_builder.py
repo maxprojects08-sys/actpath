@@ -69,7 +69,7 @@ def test_legal_audit_citations_and_scope_notes_are_precise():
 def test_every_obligation_has_a_plain_language_title_and_summary():
     data = load_graph_data(DATA_FILE)
     obligations = [node for node in data["nodes"] if node["label"] == "Obligation"]
-    assert len(obligations) == 38
+    assert len(obligations) == 39
     assert all(node.get("plain_title", "").strip() for node in obligations)
     assert all(node.get("plain_summary", "").strip() for node in obligations)
     assert len({node["plain_title"] for node in obligations}) == len(obligations)
@@ -81,7 +81,10 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     points = [node for node in data["nodes"] if node["label"] == "AnnexIIIPoint"]
     areas = [node for node in data["nodes"] if node["label"] == "AnnexIIIArea"]
     practices = [node for node in data["nodes"] if node["label"] == "ProhibitedPractice"]
-    assert 80 <= len(data["nodes"]) <= 170
+    assert len(data["nodes"]) >= 1500
+    assert len(data["edges"]) >= 3000
+    assert len([node for node in data["nodes"] if node["label"] == "TextRecital"]) == 180
+    assert len([node for node in data["nodes"] if node["label"] == "TextArticle"]) >= 113
     assert len(areas) == 8
     assert len(points) == 25
     assert all(node.get("search_text") for node in points)

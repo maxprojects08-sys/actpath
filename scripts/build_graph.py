@@ -82,6 +82,7 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
         destination.unlink()
 
     with relate.connect(str(destination)) as connection:
+        connection.autocommit = False
         labels = sorted({node["label"] for node in data["nodes"]})
         for label in ["LegalNode", *labels]:
             connection.execute(
@@ -103,10 +104,13 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
             props = ", ".join(rendered)
             connection.execute(f"CREATE (n:{node['label']}:LegalNode {{{props}}})")
         for edge in data["edges"]:
+            edge_properties = {key: value for key, value in edge.items() if key not in {"from", "type", "to"}}
+            rendered_edge = ", ".join(f"{key}: {cypher_literal(value)}" for key, value in edge_properties.items())
+            property_map = f" {{{rendered_edge}}}" if rendered_edge else ""
             connection.execute(
                 "MATCH (source {id: " + cypher_literal(edge["from"]) + "}), "
                 "(target {id: " + cypher_literal(edge["to"]) + "}) "
-                f"CREATE (source)-[:{edge['type']}]->(target)"
+                f"CREATE (source)-[:{edge['type']}{property_map}]->(target)"
             )
         connection.execute(
             "CREATE VECTOR INDEX legal_node_embedding IF NOT EXISTS "
@@ -119,6 +123,7 @@ def create_database(source: Path = DEFAULT_SOURCE, destination: Path = DEFAULT_D
             "FOR (n:LegalNode) ON EACH [n.title, n.summary, n.search_text] "
             "OPTIONS {indexConfig: {'fulltext.analyzer': 'standard-folding'}}"
         )
+        connection.commit()
     return len(data["nodes"]), len(data["edges"])
 
 

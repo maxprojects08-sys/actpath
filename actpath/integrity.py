@@ -25,8 +25,8 @@ DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
 DUTY_LABELS = ("Obligation", "ProhibitedPractice")
 
 # README.md claims these counts; keep in sync with Codex-owned edits to the README.
-README_NODE_CLAIM = 165
-README_EDGE_CLAIM = 492
+README_NODE_CLAIM = 1838
+README_EDGE_CLAIM = 4199
 
 
 def load_source(path: Path = DEFAULT_SOURCE) -> dict[str, Any]:
@@ -83,6 +83,18 @@ def check_json(data: dict[str, Any]) -> list[dict[str, Any]]:
         _finding(findings, "error", "citations", f"{node_id}: duty node without a non-empty source/article citation.")
     if not missing_citation:
         _finding(findings, "pass", "citations", "Every Obligation and ProhibitedPractice cites a source and an article.")
+
+    # --- links from decision data to verbatim legal text ------------------
+    grounded_labels = {"Obligation", "ProhibitedPractice", "AnnexIIIPoint", "Exception", "ApplicationDate"}
+    ungrounded = [
+        node["id"] for node in nodes
+        if node.get("label") in grounded_labels
+        and not any(kind == "GROUNDED_IN" for kind, _target in outgoing.get(node["id"], []))
+    ]
+    for node_id in ungrounded:
+        _finding(findings, "error", "grounded_in", f"Decision node {node_id} has no GROUNDED_IN link to official text.")
+    if not ungrounded:
+        _finding(findings, "pass", "grounded_in", "Every decision node links to official text.")
 
     # --- obligation wiring -------------------------------------------------
     obligations = [node for node in nodes if node.get("label") == "Obligation"]
@@ -170,6 +182,12 @@ def check_relate_store(database: Path = DEFAULT_DATABASE, data: dict[str, Any] |
                 connection,
                 "MATCH (n) WITH n.id AS id, count(*) AS c WHERE c > 1 RETURN count(id) AS total",
             )
+            ungrounded = _scalar(
+                connection,
+                "MATCH (n) WHERE (n:Obligation OR n:ProhibitedPractice OR n:AnnexIIIPoint "
+                "OR n:Exception OR n:ApplicationDate) AND NOT (n)-[:GROUNDED_IN]->() "
+                "RETURN count(n) AS total",
+            )
     except Exception as exc:  # pragma: no cover - depends on engine errors
         _finding(findings, "error", "relate_store", f"Could not query the Relate store: {exc}")
         return findings
@@ -186,7 +204,10 @@ def check_relate_store(database: Path = DEFAULT_DATABASE, data: dict[str, Any] |
     if dup:
         _finding(findings, "error", "relate_store",
                  f"Store contains {dup} duplicated node id(s) despite uniqueness constraints.")
-    if node_count == expected_nodes and rel_count == expected_edges and not sample and not dup:
+    if ungrounded:
+        _finding(findings, "error", "relate_store",
+                 f"Store contains {ungrounded} decision node(s) without GROUNDED_IN edges.")
+    if node_count == expected_nodes and rel_count == expected_edges and not sample and not dup and not ungrounded:
         _finding(findings, "pass", "relate_store",
                  f"Relate store matches the source: {node_count} nodes, {rel_count} relationships, "
                  "no unbound obligations, no duplicate ids.")

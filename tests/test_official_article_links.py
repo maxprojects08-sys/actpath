@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_every_obligation_has_a_valid_official_article_link() -> None:
     graph = json.loads((ROOT / "data" / "ai_act.json").read_text(encoding="utf-8"))
     obligations = [node for node in graph["nodes"] if node["label"] == "Obligation"]
-    assert len(obligations) == 38
+    assert len(obligations) == 39
     for node in obligations:
         url = urlparse(node.get("source_url", ""))
         assert url.scheme == "https", node["id"]
