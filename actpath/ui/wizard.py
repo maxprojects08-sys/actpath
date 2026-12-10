@@ -9,6 +9,7 @@ import streamlit as st
 
 from actpath.extraction import extract_with_optional_llm, openai_key_available
 from actpath.intake import suggest_analysis_facts
+from actpath.question_engine import apply_answer, next_question
 from actpath.ui.common import (
     ANNEX_III_POINT_DATA,
     PROHIBITIONS,
@@ -311,76 +312,300 @@ def _render_quick_questions() -> None:
             )
 
 
+def _finalize_intake() -> None:
+    facts = st.session_state.get("intake_facts", {})
+    if not facts.get("role"):
+        facts["role"] = "provider"
+        facts["role_defaulted"] = True
+        facts.setdefault("fact_reasons", {})["role"] = "Role was unclear; defaulted to provider duties, the broader screening perspective."
+    st.session_state["intake_facts"] = facts
+    facts["open_questions"] = []
+    ignored = {"role_unclear", "human_decision_unclear", "nearby_annex_iii_points", "fact_confidence", "fact_reasons", "open_questions", "review_note", "description", "question_answers"}
+    for key, value in facts.items():
+        if key not in ignored:
+            st.session_state[f"form_{key}"] = value
+    st.session_state["form_role_selection"] = "provider" if facts.get("role") == "gpai_provider" else facts.get("role", "provider")
+    st.session_state["form_annex_iii_points"] = list(facts.get("annex_iii_points", []))
+    st.session_state["analysis_ready"] = True
+    st.session_state["wizard_step"] = 4
+    st.session_state.pop("current_question", None)
+
+
+def _begin_minimal_screening() -> None:
+    description = st.session_state.get("intake_description", "").strip()
+    if not description:
+        st.session_state["wizard_error"] = "Write one sentence about what the AI does."
+        return
+    try:
+        ensure_legal_database()
+        facts = suggest_analysis_facts(description, DEFAULT_DATABASE)
+    except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+        st.session_state["wizard_error"] = friendly_error_message(exc)
+        return
+    facts["description"] = description
+    facts["question_answers"] = {}
+    if openai_key_available() and st.session_state.get("intake_llm_consent", False):
+        try:
+            llm_facts = extract_with_optional_llm(description, user_opted_in=True)
+            for key, value in llm_facts.items():
+                if key == "annex_iii_points":
+                    facts[key] = sorted(set(facts.get(key, [])) | set(value))
+                elif isinstance(value, bool) and value:
+                    facts[key] = True
+                elif isinstance(value, list) and value:
+                    facts[key] = sorted(set(facts.get(key, [])) | set(value))
+        except Exception:
+            st.session_state["analysis_notice"] = "Optional OpenAI extraction was unavailable; local keyword suggestions were used."
+    st.session_state["intake_facts"] = facts
+    st.session_state["question_count"] = 0
+    st.session_state["question_answers"] = {}
+    question = next_question(facts, set())
+    facts["open_questions"] = [question] if question else []
+    st.session_state["intake_facts"] = facts
+    if question is None:
+        _finalize_intake()
+    else:
+        st.session_state["current_question"] = question
+        st.session_state["wizard_step"] = 2
+
+
+def _answer_intake_question() -> None:
+    question = st.session_state.get("current_question")
+    if not question:
+        return
+    selected = st.session_state.get("intake_question_answer", [])
+    answer_ids = selected if question["kind"] == "multi_select" else ([selected] if selected else [])
+    if not answer_ids:
+        st.session_state["wizard_error"] = "Choose an answer to continue."
+        return
+    facts = apply_answer(st.session_state["intake_facts"], question, answer_ids)
+    if question["id"] == "area":
+        facts["ruled_out_area_options"] = [option["id"] for option in question["options"] if option["id"] not in answer_ids]
+    answers = st.session_state.get("question_answers", {})
+    answers[question["id"]] = answer_ids
+    facts["question_answers"] = answers
+    st.session_state["intake_facts"] = facts
+    st.session_state["question_answers"] = answers
+    st.session_state["question_count"] = len(answers)
+    st.session_state.pop("intake_question_answer", None)
+    if len(answers) >= 2:
+        facts["open_questions"] = []
+        _finalize_intake()
+        return
+    next_item = next_question(facts, set(answers))
+    if next_item is None:
+        facts["open_questions"] = []
+        _finalize_intake()
+    else:
+        facts["open_questions"] = [next_item]
+        st.session_state["current_question"] = next_item
+
+
+def _fact_chip_options(facts: dict[str, Any]) -> tuple[list[str], dict[str, tuple[str, Any]]]:
+    choices: list[str] = []
+    mapping: dict[str, tuple[str, Any]] = {}
+    for role, label in (("provider", "Role: provider — built or sell the AI"), ("deployer", "Role: deployer — use an AI built by someone else")):
+        choices.append(label)
+        mapping[label] = ("role", role)
+    point_titles = {item["point_code"]: item["summary"] for item in ANNEX_III_POINT_DATA}
+    for code in point_titles:
+        label = f"Annex III {code}: {point_titles.get(code, code)}"
+        choices.append(label)
+        mapping[label] = ("annex_iii_points", code)
+    boolean_labels = {
+        "direct_human_interaction": "People interact directly with the AI",
+        "generates_synthetic_content": "AI generates or alters content",
+        "emotion_recognition": "AI infers emotions",
+        "biometric_categorisation": "AI categorises people using biometrics",
+        "public_interest_text": "Content concerns a public-interest topic",
+        "uses_third_party_gpai_model": "Uses a third-party GPAI model",
+        "provides_gpai_model": "Provides a general-purpose AI model",
+        "annex_i_product": "Part of a regulated Annex I product",
+        "annex_i_non_safety_only_use": "Annex I use is only non-safety-related",
+        "annex_i_failure_endangers_safety": "Product failure could endanger health or safety",
+        "annex_i_conformity_assessment_only_non_safety_risks": "Conformity assessment covers only non-safety risks",
+        "profiles_natural_persons": "Profiles natural persons",
+        "deployer_is_public_body": "Deployer is a public authority",
+        "deployer_is_employer": "Deployer is the employer using the AI at work",
+        "used_at_workplace": "AI is used in a workplace",
+        "deployer_provides_public_services": "Deployer provides a public service",
+        "affected_person_explanation_trigger": "A decision may significantly affect a person",
+        "exception_no_significant_risk": "No significant risk of harm under Article 6(3)",
+        "exception_no_material_influence": "No material influence on the final decision",
+        "gpai_systemic_risk": "GPAI model has systemic risk",
+    }
+    for key, label in boolean_labels.items():
+        choices.append(label)
+        mapping[label] = (key, True)
+    for code in PROHIBITIONS:
+        label = f"Potential Article 5 practice: {PROHIBITIONS.get(code, code)}"
+        choices.append(label)
+        mapping[label] = ("possible_prohibited_practices", code)
+    return choices, mapping
+
+
+def _selected_fact_chips(facts: dict[str, Any]) -> list[str]:
+    choices, mapping = _fact_chip_options(facts)
+    selected: list[str] = []
+    for label in choices:
+        field, value = mapping[label]
+        if field == "role" and facts.get("role") == value:
+            selected.append(label)
+        elif field == "annex_iii_points" and value in facts.get(field, []):
+            selected.append(label)
+        elif field == "possible_prohibited_practices" and value in facts.get(field, []):
+            selected.append(label)
+        elif field not in {"role", "annex_iii_points", "possible_prohibited_practices"} and bool(facts.get(field)):
+            selected.append(label)
+    return selected
+
+
+def _sync_assumption_chips() -> None:
+    facts = st.session_state.get("intake_facts", {})
+    selected = set(st.session_state.get("assumption_chips", []))
+    _, mapping = _fact_chip_options(facts)
+    old_role = facts.get("role")
+    selected_roles = [(label, value) for label, (field, value) in mapping.items() if field == "role" and label in selected]
+    if len(selected_roles) > 1:
+        chosen = next(((label, value) for label, value in selected_roles if value != old_role), selected_roles[0])
+        selected = {label for label in selected if not (label.startswith("Role:") and label != chosen[0])}
+        st.session_state["assumption_chips"] = [label for label in st.session_state["assumption_chips"] if label in selected]
+        selected_roles = [chosen]
+    selected_role = selected_roles[0][1] if selected_roles else None
+    facts["role"] = selected_role
+    facts["provides_gpai_model"] = "Provides a general-purpose AI model" in selected
+    facts["annex_iii_points"] = sorted(
+        value for label, (field, value) in mapping.items() if field == "annex_iii_points" and label in selected
+    )
+    facts["possible_prohibited_practices"] = sorted(
+        value for label, (field, value) in mapping.items() if field == "possible_prohibited_practices" and label in selected
+    )
+    for label, (field, value) in mapping.items():
+        if field not in {"role", "annex_iii_points", "possible_prohibited_practices"}:
+            facts[field] = label in selected
+        if label in selected and not facts.get("fact_reasons", {}).get(label):
+            facts.setdefault("fact_reasons", {})[label] = "User-confirmed assumption from the editable chips."
+    st.session_state["intake_facts"] = facts
+    if not facts.get("role"):
+        facts["role"] = "provider"
+        facts["role_defaulted"] = True
+        facts.setdefault("fact_reasons", {})["role"] = "Role was unclear; defaulted to provider duties, the broader screening perspective."
+    st.session_state["form_role_selection"] = facts.get("role") or "provider"
+    st.session_state["form_annex_iii_points"] = list(facts.get("annex_iii_points", []))
+    for key in (
+        "direct_human_interaction", "generates_synthetic_content", "emotion_recognition",
+        "biometric_categorisation", "public_interest_text", "uses_third_party_gpai_model",
+        "provides_gpai_model", "annex_i_product", "annex_i_non_safety_only_use",
+        "annex_i_failure_endangers_safety", "annex_i_conformity_assessment_only_non_safety_risks",
+        "profiles_natural_persons", "deployer_is_public_body", "deployer_is_employer",
+        "used_at_workplace", "deployer_provides_public_services", "affected_person_explanation_trigger",
+        "exception_no_significant_risk", "exception_no_material_influence", "gpai_systemic_risk",
+        "possible_prohibited_practices",
+    ):
+        if key in facts:
+            st.session_state[f"form_{key}"] = facts[key]
+
+
+def _render_advanced_facts() -> None:
+    facts = st.session_state.get("intake_facts", {})
+    with st.expander("Advanced: fill in all facts yourself"):
+        with st.form("advanced_facts_form"):
+            role = st.selectbox("Screen this role", ["provider", "deployer"], format_func=lambda value: value.title(), index=["provider", "deployer"].index(facts.get("role") or "provider"), key="advanced_role")
+            points = st.multiselect("Annex III points", [item["point_code"] for item in ANNEX_III_POINT_DATA], default=facts.get("annex_iii_points", []), key="advanced_points")
+            fields = (
+                ("annex_i_product", "Part of an Annex I regulated product"),
+                ("annex_i_non_safety_only_use", "Annex I use is only non-safety-related"),
+                ("annex_i_failure_endangers_safety", "Product failure could endanger health or safety"),
+                ("annex_i_conformity_assessment_only_non_safety_risks", "Conformity assessment covers only non-safety risks"),
+                ("direct_human_interaction", "People interact directly with the AI"),
+                ("generates_synthetic_content", "Generates or alters content"),
+                ("emotion_recognition", "Infers emotions"),
+                ("biometric_categorisation", "Categorises people using biometrics"),
+                ("public_interest_text", "Publishes AI-generated text on a public-interest topic"),
+                ("uses_third_party_gpai_model", "Uses a third-party GPAI model"),
+                ("provides_gpai_model", "Provides the GPAI model itself"),
+                ("profiles_natural_persons", "Profiles natural persons"),
+                ("deployer_is_public_body", "Deployer is a public body"),
+                ("deployer_is_employer", "Deployer is the employer using the system at work"),
+                ("used_at_workplace", "System is used at a workplace"),
+                ("deployer_provides_public_services", "Deployer provides a public service"),
+                ("affected_person_explanation_trigger", "A decision may significantly affect a person"),
+                ("exception_no_significant_risk", "No significant risk of harm under Article 6(3)"),
+                ("exception_no_material_influence", "No material influence on the final decision"),
+                ("gpai_systemic_risk", "GPAI model has systemic risk"),
+            )
+            boolean_values = {
+                key: st.checkbox(label, value=bool(facts.get(key, False)), key=f"advanced_{key}")
+                for key, label in fields
+            }
+            human_value = facts.get("human_final_decision")
+            human_label = "Yes" if human_value is True else "No" if human_value is False else "Not sure"
+            human_choice = st.selectbox("Does a person make the final decision?", ["Not sure", "Yes", "No"], index=["Not sure", "Yes", "No"].index(human_label), key="advanced_human_decision")
+            exception_tasks = st.multiselect("Article 6(3) limited task types", ["narrow_procedural", "improve_human_work", "pattern_detection", "preparatory"], default=facts.get("exception_task_codes", []), key="advanced_exception_tasks")
+            practices = st.multiselect("Potential Article 5 practices", list(PROHIBITIONS), default=facts.get("possible_prohibited_practices", []), format_func=lambda value: PROHIBITIONS[value], key="advanced_prohibitions")
+            apply = st.form_submit_button("Apply advanced facts")
+        if apply:
+            facts["role"] = role
+            facts["annex_iii_points"] = points
+            facts.update(boolean_values)
+            facts["human_final_decision"] = True if human_choice == "Yes" else False if human_choice == "No" else None
+            facts["exception_task_codes"] = exception_tasks
+            facts["possible_prohibited_practices"] = practices
+            facts.setdefault("fact_reasons", {})["advanced"] = "User edited the full fact form."
+            st.session_state["intake_facts"] = facts
+            st.session_state["form_role_selection"] = role
+            st.session_state["form_annex_iii_points"] = points
+            for key, value in facts.items():
+                if key in {"role_unclear", "human_decision_unclear", "nearby_annex_iii_points", "fact_confidence", "fact_reasons", "open_questions", "review_note", "description", "question_answers"}:
+                    continue
+                st.session_state[f"form_{key}"] = value
+            st.session_state["pending_assumption_chips"] = _selected_fact_chips(facts)
+
+
 def render_intake_wizard() -> bool:
-    """Render steps 1–3; return True when a completed result should be shown."""
+    """Render one sentence, at most two multiple-choice questions, and assumptions."""
     st.session_state.setdefault("wizard_step", 1)
-    st.session_state.setdefault("form_system_name", "")
+    st.session_state.setdefault("form_system_name", "AI system")
     st.session_state.setdefault("intake_description", "")
-    st.session_state.setdefault("form_annex_iii_points", [])
-    st.session_state.setdefault("form_human_final_decision", "Not sure")
-    st.session_state.setdefault("form_role_selection", "")
     st.session_state.setdefault("analysis_ready", False)
-    if st.session_state.get("analysis_ready") and st.session_state.get("wizard_step") == 4:
+    if st.session_state.get("analysis_ready"):
+        pending_chips = st.session_state.pop("pending_assumption_chips", None)
+        if pending_chips is not None:
+            # Set the widget value before Streamlit instantiates the keyed widget.
+            st.session_state["assumption_chips"] = pending_chips
+        facts = st.session_state.get("intake_facts", {})
+        choices, _ = _fact_chip_options(facts)
+        if st.session_state.get("assumption_chips") is None:
+            st.session_state["assumption_chips"] = _selected_fact_chips(facts)
+        reasons = facts.get("fact_reasons", {})
+        if reasons:
+            st.caption(" · ".join(reasons.values()))
+        if not any(facts.get(key) for key in ("annex_iii_points", "possible_prohibited_practices", "direct_human_interaction", "generates_synthetic_content", "annex_i_product")):
+            st.caption("No Annex III, Article 5, Article 50, or Annex I trigger matched the description. Review the editable assumptions or Advanced facts.")
+        st.multiselect("Assumptions — edit a chip to rerun the screening", options=choices, key="assumption_chips", on_change=_sync_assumption_chips)
+        _render_advanced_facts()
         return True
-
-    step = int(st.session_state["wizard_step"])
-    st.progress(step / 4, text=f"Step {step} of 4")
-    if step == 1:
-        st.subheader("What does your AI do?")
-        st.text_input("System name", key="form_system_name", on_change=_reset_for_description_edit)
-        st.text_area(
-            "Describe your AI system",
-            key="intake_description",
-            height=125,
-            placeholder="In one or two sentences, describe what the AI does, who uses it, and who it affects.",
-            on_change=_reset_for_description_edit,
-        )
-        st.caption("Try a starting point, then edit it to match your system.")
-        example_columns = st.columns(3)
-        for index, (label, description) in enumerate(EXAMPLES.items()):
-            example_columns[index % 3].button(
-                label,
-                key=f"example_{index}",
-                on_click=_load_example,
-                args=(description,),
-                width="stretch",
-            )
-        if openai_key_available():
-            st.checkbox(
-                "I consent to send this description to OpenAI for optional fact extraction",
-                key="intake_llm_consent",
-                help="Local extraction is used when you do not opt in. Your API key is never displayed or stored by the app.",
-            )
-        st.button("Continue", type="primary", on_click=_prepare_intake, width="stretch")
-    elif step == 2:
-        st.subheader("Who are you in relation to this AI?")
-        detected_choice = st.session_state.get("wizard_role_choice")
-        default_index = ROLE_CHOICES.index(detected_choice) if detected_choice in ROLE_CHOICES else None
-        choice = st.radio(
-            "Choose the role you want to screen",
-            ROLE_CHOICES,
-            index=default_index,
-            key="wizard_role_choice",
-        )
-        st.caption(ROLE_EXPLANATIONS[choice] if choice else "Choose the option that best describes your role.")
-        if choice == ROLE_CHOICES[2]:
-            st.radio(
-                "Which role should this screening assess?",
-                ["Provider", "Deployer"],
-                key="wizard_combined_perspective",
-                help="The current screening evaluates one role at a time. Run a second screening for the other role.",
-            )
-        back, forward = st.columns(2)
-        back.button("Back", on_click=lambda: st.session_state.update(wizard_step=1), width="stretch")
-        forward.button("Continue", type="primary", on_click=_continue_from_role, width="stretch")
-    elif step == 3:
-        st.subheader("A few quick questions")
-        _render_point_cards()
-        _render_quick_questions()
-        back, analyze = st.columns(2)
-        back.button("Back", on_click=lambda: st.session_state.update(wizard_step=2), width="stretch")
-        analyze.button("Analyze", type="primary", on_click=_start_screening, width="stretch")
-
+    if not st.session_state.get("intake_facts"):
+        st.subheader("Describe your AI system")
+        st.text_area("One sentence is enough", key="intake_description", height=110, placeholder="For example: Our tool scores loan applicants and decides who gets credit.")
+        st.button("Analyze", type="primary", on_click=_begin_minimal_screening, width="stretch")
+    else:
+        question = st.session_state.get("current_question")
+        if question:
+            st.subheader(question["prompt"])
+            st.caption(question["why"])
+            st.caption(f"Why we ask: {question['article']}")
+            labels = {item["id"]: item["label"] for item in question["options"]}
+            def format_option(value: str) -> str:
+                return labels[value]
+            if question["kind"] == "multi_select":
+                st.multiselect("Select all that apply", options=list(labels.keys()), format_func=format_option, key="intake_question_answer")
+            else:
+                st.radio("Choose one", options=list(labels.keys()), format_func=format_option, index=None, key="intake_question_answer")
+            st.button("Continue", type="primary", on_click=_answer_intake_question, width="stretch")
+        else:
+            _finalize_intake()
+            return True
     if st.session_state.get("wizard_error"):
         st.error(st.session_state.pop("wizard_error"))
     if st.session_state.get("analysis_notice"):

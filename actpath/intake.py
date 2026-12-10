@@ -7,6 +7,7 @@ from typing import Any
 
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
 from actpath.retrieval import DEFAULT_DATABASE, suggest_annex_iii_points
+from actpath.question_engine import next_question
 
 VECTOR_POINT_THRESHOLD = 0.72
 
@@ -20,17 +21,30 @@ def _suggest_local_analysis_facts(
     """Combine explicit keyword matches with only high-confidence local point matches."""
     facts = suggest_from_description(description)
     nearby = suggest_annex_iii_points(description, database, limit=3)
-    matched = set(facts.get("annex_iii_points", []))
+    keyword_points = set(facts.get("annex_iii_points", []))
+    matched = set(keyword_points)
     matched.update(
         item["point_code"] for item in nearby
         if float(item.get("vector_score") or 0) >= vector_threshold
     )
     facts["annex_iii_points"] = sorted(matched)
     facts["nearby_annex_iii_points"] = nearby
+    confidence = facts.setdefault("fact_confidence", {}).setdefault("annex_iii_points", {})
+    reasons = facts.setdefault("fact_reasons", {})
+    for point in matched:
+        candidate = next((item for item in nearby if item["point_code"] == point), None)
+        confidence.setdefault(point, 0.9 if point in keyword_points else float(candidate.get("vector_score") or 0) if candidate else 0.0)
+        if candidate and f"Annex III {point}" not in reasons:
+            reasons[f"Annex III {point}"] = (
+                f"Closest local point suggestion (score {float(candidate.get('vector_score') or 0):.2f}); confirm this matches the intended use."
+            )
     facts["human_decision_unclear"] = (
         bool(matched & {"4(a)", "4(b)"})
         and facts.get("human_final_decision") is None
     )
+    facts["description"] = description
+    open_question = next_question(facts, set())
+    facts["open_questions"] = [open_question] if open_question else []
     return facts
 
 

@@ -1,4 +1,4 @@
-"""Offline natural-language smoke evaluation for the eight demos and GPAI provider flow."""
+"""Offline natural-language screening flow and bounded question coverage."""
 
 import json
 from dataclasses import fields
@@ -10,6 +10,7 @@ from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.intake import suggest_analysis_facts
 from actpath.presentation import verdict_for_result
+from actpath.question_engine import apply_answer, next_question
 from scripts.build_graph import create_database
 
 
@@ -26,64 +27,64 @@ def natural_cases() -> list[dict]:
     return json.loads(source.read_text(encoding="utf-8"))
 
 
-@pytest.fixture(scope="module")
-def variant_cases() -> list[dict]:
-    source = Path(__file__).with_name("natural_language_variant_cases.json")
-    return json.loads(source.read_text(encoding="utf-8"))
+def _answer_case(description: str, answers: list[dict], database: Path) -> tuple[dict, list[str]]:
+    facts = suggest_analysis_facts(description, database)
+    facts["description"] = description
+    asked: list[str] = []
+    answer_index = 0
+    while True:
+        question = next_question(facts, set(asked))
+        if question is None:
+            break
+        assert len(asked) < 2, f"More than two questions for: {description}"
+        assert answer_index < len(answers), f"Unexpected open question {question['id']} for: {description}"
+        expected_answer = answers[answer_index]
+        assert question["id"] == expected_answer["question"], description
+        facts = apply_answer(facts, question, expected_answer["options"])
+        asked.append(question["id"])
+        answer_index += 1
+    assert answer_index == len(answers), f"Unused answers for: {description}"
+    if not facts.get("role"):
+        facts["role"] = "provider"
+        facts["role_defaulted"] = True
+    return facts, asked
 
 
-def test_natural_language_demo_descriptions_classify_without_api_key(monkeypatch, legal_database, natural_cases):
+def test_forty_four_natural_language_cases_reach_expected_result(monkeypatch, legal_database, natural_cases):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     profile_fields = {item.name for item in fields(AuditProfile)}
+    assert len(natural_cases) >= 30
     for case in natural_cases:
-        facts = suggest_analysis_facts(case["description"], legal_database)
-        assert not facts["role_unclear"], case["name"]
-        assert not facts["human_decision_unclear"], case["name"]
-        if case["name"] == "Customer support chatbot":
-            assert facts["uses_third_party_gpai_model"]
-        if case["name"] == "Deepfake generator for public-interest content":
-            assert "8(b)" not in facts["annex_iii_points"]
-        if case["name"] == "Electoral microtargeting":
-            assert "8(b)" in facts["annex_iii_points"]
+        facts, asked = _answer_case(case["description"], case["answers"], legal_database)
+        assert len(asked) <= 2, case["name"]
+        for key, expected in case["expected_facts"].items():
+            actual = facts.get(key, []) if key in {"annex_iii_points", "possible_prohibited_practices"} else facts.get(key)
+            assert (set(expected) <= set(actual) if isinstance(expected, list) else actual == expected), case["name"]
         profile_data = {key: value for key, value in facts.items() if key in profile_fields}
-        profile_data["annex_iii_points"] = tuple(profile_data.get("annex_iii_points", []))
-        profile_data["possible_prohibited_practices"] = tuple(profile_data.get("possible_prohibited_practices", []))
-        profile_data["exception_task_codes"] = tuple(profile_data.get("exception_task_codes", []))
+        for key in ("annex_iii_points", "possible_prohibited_practices", "exception_task_codes"):
+            profile_data[key] = tuple(profile_data.get(key, []))
         profile = AuditProfile(case["name"], case["description"], case["description"], **profile_data)
         result = run_audit(profile, legal_database)
         assert verdict_for_result(result)[0] == case["expected_category"], case["name"]
 
 
-def test_nearest_annex_points_need_a_high_score_or_direct_keyword(legal_database):
-    facts = suggest_analysis_facts(
-        "We use an AI filter to classify unwanted email as junk.",
+def test_none_of_these_is_minimal_risk_and_keeps_article_4_path(legal_database):
+    description = "I built my own automation that picks which clients I take on."
+    facts, asked = _answer_case(
+        description,
+        [{"question": "area", "options": ["internal_business"]}],
         legal_database,
     )
+    assert asked == ["area"]
+    assert facts["annex_iii_points"] == []
+    assert facts["possible_prohibited_practices"] == []
+    profile = AuditProfile("Internal automation", description, description, role=facts["role"])
+    result = run_audit(profile, legal_database)
+    assert verdict_for_result(result)[0] == "MINIMAL"
+    assert any(item.get("article") == "Article 4(1)" for item in result.obligations)
+
+
+def test_nearest_annex_points_are_suggestions_not_automatic_selections(legal_database):
+    facts = suggest_analysis_facts("We use an AI filter to classify unwanted email as junk.", legal_database)
     assert facts["nearby_annex_iii_points"]
     assert facts["annex_iii_points"] == []
-
-
-def test_thirty_reworded_descriptions_classify_offline(legal_database, variant_cases):
-    """Check differently worded scenarios through local extraction and Relate."""
-    profile_fields = {item.name for item in fields(AuditProfile)}
-    for case in variant_cases:
-        facts = suggest_analysis_facts(case["description"], legal_database)
-        assert facts["role"] == case["expected_role"], case["name"]
-        assert set(case.get("expected_points", [])) <= set(facts["annex_iii_points"]), case["name"]
-        assert set(case.get("expected_prohibition", [])) <= set(facts["possible_prohibited_practices"]), case["name"]
-        for expected_key, expected_value in case.items():
-            if expected_key.startswith("expected_") and expected_key not in {
-                "expected_category", "expected_role", "expected_points", "expected_prohibition",
-                "expected_related_articles",
-            }:
-                assert facts.get(expected_key.removeprefix("expected_")) == expected_value, case["name"]
-        profile_data = {key: value for key, value in facts.items() if key in profile_fields}
-        profile_data["annex_iii_points"] = tuple(profile_data.get("annex_iii_points", []))
-        profile_data["possible_prohibited_practices"] = tuple(profile_data.get("possible_prohibited_practices", []))
-        profile_data["exception_task_codes"] = tuple(profile_data.get("exception_task_codes", []))
-        profile = AuditProfile(case["name"], case["description"], case["description"], **profile_data)
-        result = run_audit(profile, legal_database)
-        assert verdict_for_result(result)[0] == case["expected_category"], case["name"]
-        expected_articles = case.get("expected_related_articles", [])
-        actual_related_articles = {item.get("article") for item in result.related_sources}
-        assert set(expected_articles) <= actual_related_articles, case["name"]

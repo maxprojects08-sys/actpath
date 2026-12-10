@@ -23,6 +23,7 @@ from actpath.ui.common import (
 from actpath.ui.wizard import render_intake_wizard
 from actpath.visualization import graphviz_for_path
 from actpath.what_if import compare_what_if
+from actpath.question_engine import would_change_if
 from scripts.build_graph import DEFAULT_DATABASE
 
 
@@ -34,6 +35,7 @@ def _new_screening() -> None:
     for key in (
         "intake_description", "nearby_annex_iii_points", "last_result", "last_profile",
         "last_saved_path", "last_portfolio_system_id", "portfolio_depends_on", "portfolio_model_vendor",
+        "intake_facts", "question_answers", "question_count", "current_question", "assumption_chips",
     ):
         st.session_state.pop(key, None)
     st.session_state["wizard_step"] = 1
@@ -303,6 +305,12 @@ def render_screening_tab() -> None:
     st.caption(f"Answered by {query_count} Relate Cypher queries (read-only, data/ai_act.rl)")
 
     _render_duties(result, date.fromisoformat(profile.as_of_date or date.today().isoformat()))
+    change_lines = would_change_if(
+        st.session_state.get("intake_facts", {}),
+        st.session_state.get("intake_facts", {}).get("ruled_out_area_options", []),
+    )
+    if change_lines:
+        st.markdown("**Would change if…** " + " ".join(change_lines))
     if key_date:
         st.info(key_date)
 

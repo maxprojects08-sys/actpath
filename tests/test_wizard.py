@@ -1,6 +1,4 @@
-"""App-level checks for the guided screening and its demo entry points."""
-
-from __future__ import annotations
+"""App-level checks for minimal-intake question flows and direct demo results."""
 
 from pathlib import Path
 
@@ -10,36 +8,70 @@ from streamlit.testing.v1 import AppTest
 APP_FILE = Path(__file__).resolve().parents[1] / "app.py"
 
 
-def test_guided_intake_reaches_a_cited_result() -> None:
-    app = AppTest.from_file(APP_FILE, default_timeout=60).run(timeout=60)
-    app.text_area(key="intake_description").set_value(
-        "Our bank uses AI to evaluate a person's creditworthiness for a consumer loan."
-    )
-    next(button for button in app.button if button.label == "Continue").click()
-    app.run(timeout=60)
-    assert app.session_state["wizard_step"] == 2
+def _app() -> AppTest:
+    return AppTest.from_file(APP_FILE, default_timeout=60).run(timeout=60)
 
-    app.radio(key="wizard_role_choice").set_value("We use an AI system someone else built")
-    next(button for button in app.button if button.label == "Continue").click()
-    app.run(timeout=60)
-    assert app.session_state["wizard_step"] == 3
 
+def test_internal_business_answer_needs_only_one_question_and_has_article_4():
+    app = _app()
+    app.text_area(key="intake_description").set_value("I built my own automation that picks which clients I take on.")
     next(button for button in app.button if button.label == "Analyze").click()
     app.run(timeout=60)
+    assert any(item.value == "What does it decide or influence?" for item in app.subheader)
+    app.multiselect(key="intake_question_answer").set_value(["internal_business"])
+    next(button for button in app.button if button.label == "Continue").click()
+    app.run(timeout=60)
+    assert app.session_state["question_count"] == 1
     assert not app.exception
     assert any(item.value == "Evidence graph" for item in app.subheader)
-    assert any(item.value == "What you need to do" for item in app.subheader)
-    assert any(item.label == "For experts" for item in app.expander)
-    assert any(item.label == "What if? Change facts and compare" for item in app.expander)
-    next(button for button in app.button if button.label == "Compare scenarios").click()
+    assert any("Article 4" in item.value for item in app.markdown)
+    chips = app.multiselect(key="assumption_chips")
+    updated = list(chips.value)
+    point_chip = next(value for value in chips.options if value.startswith("Annex III 4(a):"))
+    updated.append(point_chip)
+    chips.set_value(updated)
     app.run(timeout=60)
+    assert "4(a)" in app.session_state["form_annex_iii_points"]
+    assert app.session_state["last_result"].risk_categories
     assert not app.exception
-    assert any(item.value == "Before — graph paths" for item in app.subheader)
-    assert any(item.value == "After — graph paths" for item in app.subheader)
 
 
-def test_every_demo_opens_directly_on_its_result() -> None:
-    app = AppTest.from_file(APP_FILE, default_timeout=60).run(timeout=60)
+def test_credit_screening_asks_at_most_two_multiple_choice_questions():
+    app = _app()
+    app.text_area(key="intake_description").set_value("Our tool scores loan applicants and decides who gets credit.")
+    next(button for button in app.button if button.label == "Analyze").click()
+    app.run(timeout=60)
+    assert any(item.value == "Who built or provides the AI?" for item in app.subheader)
+    app.radio(key="intake_question_answer").set_value("deployer")
+    next(button for button in app.button if button.label == "Continue").click()
+    app.run(timeout=60)
+    assert any(item.value.startswith("Are you a public body") for item in app.subheader)
+    app.radio(key="intake_question_answer").set_value("no")
+    next(button for button in app.button if button.label == "Continue").click()
+    app.run(timeout=60)
+    assert app.session_state["question_count"] == 2
+    assert app.session_state["analysis_ready"] is True
+    assert not app.exception
+    assert any(item.value == "Evidence graph" for item in app.subheader)
+
+
+def test_chatbot_role_question_changes_provider_transparency_path():
+    app = _app()
+    app.text_area(key="intake_description").set_value("A bot on our website answers customer questions.")
+    next(button for button in app.button if button.label == "Analyze").click()
+    app.run(timeout=60)
+    assert any(item.value == "Who built or provides the AI?" for item in app.subheader)
+    app.radio(key="intake_question_answer").set_value("provider")
+    next(button for button in app.button if button.label == "Continue").click()
+    app.run(timeout=60)
+    assert app.session_state["analysis_ready"] is True
+    assert app.session_state["question_count"] == 1
+    assert any("TRANSPARENCY" in item.value for item in app.markdown)
+    assert not app.exception
+
+
+def test_every_demo_opens_directly_on_its_result():
+    app = _app()
     demo_picker = next(item for item in app.selectbox if item.label == "Choose a demo scenario")
     demo_names = list(demo_picker.options[1:])
     assert len(demo_names) == 9

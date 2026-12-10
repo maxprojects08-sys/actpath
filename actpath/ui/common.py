@@ -179,11 +179,15 @@ def load_demo(name: str) -> None:
         else:
             st.session_state[f"form_{key}"] = value
             if key == "role":
-                st.session_state["form_role_selection"] = value.title()
+                st.session_state["form_role_selection"] = value
     st.session_state["analysis_ready"] = True
     st.session_state["wizard_step"] = 4
     st.session_state["pending_role_question"] = False
     st.session_state["pending_human_question"] = False
+    st.session_state.pop("intake_facts", None)
+    st.session_state.pop("question_answers", None)
+    st.session_state.pop("current_question", None)
+    st.session_state.pop("assumption_chips", None)
     st.session_state.pop("last_result", None)
     st.session_state.pop("last_profile", None)
 
