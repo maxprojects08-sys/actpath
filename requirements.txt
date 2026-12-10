@@ -1,4 +1,4 @@
-# Full tested dependency set, resolved in a clean Python 3.11.9 environment.
+# Direct pins resolved on Python 3.11.9; transitive dependencies resolve at install time.
 altair==6.4.0
 anyio==4.16.0
 annotated-types==0.8.0
@@ -8,7 +8,7 @@ cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
-cryptography==51.0.1
+cryptography==48.0.1
 graphviz==0.21
 h11==0.16.0
 httpx-sse==0.4.3

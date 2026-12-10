@@ -56,22 +56,20 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
-Measured local timings in Python 3.11.9 on the pre-guidance graph snapshot (`data/ai_act.rl`, 153 nodes and 480 relationships with per-label uniqueness constraints and vector/full-text indexes):
-- **Initial graph build (`scripts/build_graph.py`):** `1813.4 ms` (~1.81 s; cached once per Streamlit session via `@st.cache_resource`).
-- **Full screening (`run_audit` on Recruitment screening):** `150.5 ms` end-to-end across **7 read-only Relate Cypher queries** (`24.3 ms` total Cypher execution time).
+Measured on Python 3.11.9 with the shipped `data/ai_act.rl` graph (164 nodes and 489 relationships, per-label uniqueness constraints, and vector/full-text indexes): median initial build was **1,634.4 ms** across five builds; median Recruitment screening was **292.6 ms** across ten runs, using **8 read-only Relate Cypher queries** (**17.0 ms** combined query time).
 
 | Relate feature | Where it is in the code | Why it matters |
 | --- | --- | --- |
 | Local `.rl` files & `read_only=True` connections | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py), [`actpath/storage.py`](actpath/storage.py) | Embeds the legal graph in `data/ai_act.rl` with zero external database setup and enforces read-only isolation during audits, Explorer queries, and saved-audit scans. |
 | Native Cypher paths (`relate.Path`) | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`_native_path`, `_combined_native_path`), [`actpath/explorer.py`](actpath/explorer.py) | Returns connected `AnnexIIIPoint` -> `RiskCategory` -> `Obligation` -> `Role` -> `Article` -> `ApplicationDate` chains and variable-length `[ *1..5 ]` paths directly for visual explanation. |
 | Shortest paths and quantified path patterns | [`actpath/explorer.py`](actpath/explorer.py) (`SHORTEST_SYSTEM_OBLIGATION_QUERY`), [`actpath/ui/explorer.py`](actpath/ui/explorer.py) | The prepared portfolio query uses `SHORTEST 1` from an AI system to an applied obligation reference. `shortestPath()` and quantified path patterns were also executed against Relate 1.5.0 in the regression tests. |
-| `PROFILE` query plans | [`actpath/explorer.py`](actpath/explorer.py) (`profile_read_only_query`), [`actpath/ui/explorer.py`](actpath/ui/explorer.py) | The Explorer can show a bounded query's execution plan. The Python `relate-db==1.5.0` API executes `PROFILE` but does not expose the plan object; ActPath obtains it from the separately installed Relate CLI in read-only envelope mode. |
+| `PROFILE` query plans | [`actpath/explorer.py`](actpath/explorer.py) (`profile_read_only_query`), [`actpath/ui/explorer.py`](actpath/ui/explorer.py) | The Explorer can show a bounded query's execution plan with the local Relate CLI. PROFILE plans are disabled on the hosted demo; ordinary read-only queries remain available. |
 | Relate `clone` and `info` for auditor exports | [`actpath/auditor_package.py`](actpath/auditor_package.py), [`actpath/ui/saved_audits.py`](actpath/ui/saved_audits.py) | The Saved audits tab exports a ZIP containing a cloned `.rl` audit and a manifest with SHA-256 hashes, legal graph version, profile, and replay queries. The optional CLI supplies `clone` and `info`; without the CLI, the audit file is copied and its manifest still contains the integrity metadata. |
 | Parameterized Cypher queries | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py) (`EXPLAIN_CONCLUSION_QUERY`) | Passes user facts (`$point_ids`, `$role_id`, `$confirmed_ids`, `$code`) as bound parameters so user inputs never mutate or inject Cypher into the legal database. |
 | Single-query hybrid vector + full-text search | [`actpath/retrieval.py`](actpath/retrieval.py) (`HYBRID_RETRIEVAL_QUERY`, `retrieve_legal_nodes`), [`scripts/build_graph.py`](scripts/build_graph.py) | Combines `VECTOR INDEX legal_node_embedding` and `FULLTEXT INDEX legal_node_text` via `CALL { ... UNION ALL ... }`, computes Reciprocal Rank Fusion in Cypher, and follows `SUPERSEDED_BY` to current provisions. |
 | Uniqueness constraints per legal label | [`scripts/build_graph.py`](scripts/build_graph.py) (`create_database`) | Enforces `CREATE CONSTRAINT ... REQUIRE n.id IS UNIQUE` on `LegalNode` and every legal node label so duplicate legal IDs fail at the database boundary. |
 | Explicit transactions (`commit` / `rollback`) | [`actpath/storage.py`](actpath/storage.py) (`save_audit`), [`actpath/law_updates.py`](actpath/law_updates.py) (`_apply_migration`) | Writes each audit snapshot and migration atomically with `autocommit = False`, rolling back and cleaning up if any step fails so partial `.rl` files are never left behind. |
-| Bitemporal legal time | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`APPLICATION_VERSION_QUERY`, `OMNIBUS_DATE_IMPACT_QUERY`), [`data/ai_act.json`](data/ai_act.json) | Separates `recorded_from` (publication) from `valid_from` (effective date) and links original deadlines via `SUPERSEDED_BY` to reproduce historical vs. Omnibus legal schedules. |
+| Bitemporal legal time | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`APPLICATION_VERSION_QUERY`, `OMNIBUS_DATE_IMPACT_QUERY`), [`data/ai_act.json`](data/ai_act.json) | ActPath's own modelling pattern separates `recorded_from` (publication) from `valid_from` (effective date) and links original deadlines via `SUPERSEDED_BY`; it is not a built-in Relate engine feature. |
 | Migration rehearsal & graph fingerprinting | [`actpath/law_updates.py`](actpath/law_updates.py) (`rehearse_digital_omnibus`), [`data/migrations/2026_1744.json`](data/migrations/2026_1744.json) | Reconstructs a disposable pre-amendment copy, applies the Omnibus migration transactionally, compares SHA-256 fingerprints for undeclared losses, and flags affected saved audits read-only. |
 | `QueryRun` provenance graph | [`actpath/query_log.py`](actpath/query_log.py) (`record_query_run`), [`actpath/storage.py`](actpath/storage.py) (`save_audit`, `find_audits_using_article`) | Records every Cypher query executed by `run_audit` as `(:Audit)-[:RAN]->(:QueryRun)-[:TOUCHED]->(:LegalRef)` inside each audit `.rl`, powering timelines and cross-audit "Which saved audits used Article X?" queries. |
 | Read-only MCP server | [`scripts/check_mcp.py`](scripts/check_mcp.py), `relate serve --mcp stdio --read-only` | Exposes only `get_schema` and `read_cypher` over `data/ai_act.rl` or any `data/audits/*.rl` snapshot for external AI agents without write access. |
@@ -101,10 +99,10 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | Evaluation set | Correct | Accuracy | Command |
 | --- | ---: | ---: | --- |
 | ActPath 30-case evaluation | 30/30 | 100% | `python -m scripts.run_eval` |
-| ActPath graph-backed claims | 922/922 | 100% | `python -m scripts.run_eval` |
-| Keyword JSON baseline verdicts | 12/30 | 40% | `python -m scripts.run_eval` |
+| ActPath graph-backed claims | 808/808 | 100% | `python -m scripts.run_eval` |
+| Keyword JSON baseline verdicts | 13/30 | 43.3% | `python -m scripts.run_eval` |
 | Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 | 100% | `python -m scripts.run_eval` |
-| Natural-language descriptions, no API key (5 challenge prompts + 30 reworded variants + 9 demos) | 44/44 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
+| Natural-language descriptions, no API key (5 challenge prompts + 30 reworded variants + 9 demo descriptions) | 44/44 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
 | Held-out point and prohibited-practice suggestions (27 unseen paraphrases + 8 new diagnostics) | 35/35 | 100%; 0 incorrect confident detections | `python -m scripts.run_heldout_eval` |
 
 The evaluation tests enforce at least 29/30 correct ActPath cases, zero fallen traps, graph evidence for every reported conclusion claim, and exact parity from a pure-Python rules engine that reads `data/ai_act.json` without Relate. The two independent verdict paths, article sets, and dates match across all 30 evaluation and 15 golden profiles. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
@@ -119,6 +117,7 @@ The separate held-out extraction set is not used to author or tune the 44-case i
 - **Customer support chatbot** — Articles 50(1)/(2) and third-party GPAI information under Article 53(1)(b).
 - **School exam emotion monitoring** — prohibited-practice screen under Article 5(1)(f).
 - **Credit scoring** — Annex III 5(b), Article 27 assessment, and the absence of an Article 26(7) notice.
+- **CV formatting tool** — Article 6(3) narrow-task example; the What-if panel shows profiling flips the result to high-risk.
 - **Deepfake generator for public-interest content** — Article 50(2)/(4) transparency.
 - **Electoral microtargeting** — Annex III point 8(b).
 - **Spam filter** — minimum-risk baseline and Article 4 literacy.
@@ -152,7 +151,7 @@ Use the one-command launcher for your operating system:
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-Both launchers require Python 3.11 or newer, create a local `.venv`, install the pinned dependencies when missing, and start Streamlit. The committed `data/ai_act.rl` is used as-is; the standalone build command only regenerates it from `data/ai_act.json`.
+Both launchers require Python 3.11 or newer, create a local `.venv`, install the pinned dependencies when missing, remove a broken or mismatched environment, and start Streamlit. On first run, package installation downloads about 560 MB and usually takes 1–3 minutes. The committed `data/ai_act.rl` is used as-is; the standalone build command only regenerates it from `data/ai_act.json`.
 
 For manual setup, use Python 3.11:
 
@@ -163,6 +162,24 @@ python -m pip install -r requirements.txt
 python scripts/build_graph.py
 python -m streamlit run app.py
 ```
+
+On macOS or Linux, use the same commands with `python3` and the POSIX environment path:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/build_graph.py
+python -m streamlit run app.py
+```
+
+| Problem | Fix |
+| --- | --- |
+| Ubuntu reports `ensurepip` or `venv` is missing | Install `python3-venv` (or the matching version, such as `python3.12-venv`) with `sudo apt install python3-venv`. |
+| Ubuntu 22.04 does not provide a supported Python | Install Python 3.12 from the deadsnakes PPA, including `python3.12-venv`, or set `PYTHON_BIN` to another Python 3.11+ interpreter. |
+| Windows on ARM cannot install a dependency wheel | Use x64 Python 3.11+ under emulation. |
+
+The Python `relate-db` wheel does not include the `relate` CLI. PROFILE plans require a separately installed local Relate CLI; they are disabled on the hosted demo.
 
 Open the local URL printed by Streamlit, usually `http://localhost:8501`. Dependencies, including Streamlit 1.68.0 and `relate-db` 1.5.0, are pinned in `requirements.txt`.
 
@@ -184,7 +201,7 @@ python -m pytest -q tests/test_judge_smoke.py
 
 ## Deploy to Streamlit Community Cloud
 
-The repository is public on GitHub, but the Community Cloud app has not been deployed. The `python -m scripts.check_cloud_readiness` check verifies pinned dependencies, the Windows-only package marker, the committed Relate file, and Linux CI configuration; it does not deploy or test a live Cloud instance. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
+The live Community Cloud demo is published at [actpath.streamlit.app](https://actpath.streamlit.app). The `python -m scripts.check_cloud_readiness` check verifies pinned dependencies, the Windows-only package marker, the committed Relate file, and Linux CI configuration; it does not deploy or test a live Cloud instance. Community Cloud deploys from GitHub; the app entry point is `app.py` at the repository root, and the pinned `requirements.txt` and `.streamlit/config.toml` are already in place. The pinned `relate-db==1.5.0` release provides Linux manylinux wheels, so no additional `apt` packages are required.
 
 1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) and authorize access to [`maxprojects08-sys/actpath`](https://github.com/maxprojects08-sys/actpath).
 2. In your Community Cloud workspace choose **Create app**, then select the repository, `main` branch, and `app.py` entry point.
@@ -192,7 +209,7 @@ The repository is public on GitHub, but the Community Cloud app has not been dep
 4. Choose **Deploy**. ActPath opens the committed `data/ai_act.rl`; it rebuilds the file from `data/ai_act.json` only if the source fingerprint differs.
 5. To enable the optional LLM, add `OPENAI_API_KEY` in the app's Community Cloud **Secrets** settings. Never commit the key. The app also works without this secret.
 
-Community Cloud runs on Linux and copies the files in the GitHub repository into the app environment. Its local filesystem is not guaranteed to persist; treat saved `.rl` audits as temporary in a hosted demo and download any checklist you need to keep.
+Community Cloud runs on Linux and copies the files in the GitHub repository into the app environment. Its local filesystem is not guaranteed to persist; treat saved `.rl` audits as temporary in a hosted demo and download any checklist you need to keep. PROFILE query plans require a local Relate CLI and are disabled on the hosted demo.
 
 References: [Community Cloud dependencies and Python versions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [select Python during deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/upgrade-python), [local storage persistence limits](https://docs.streamlit.io/develop/concepts/connections/connecting-to-data), and [`relate-db` Linux wheels](https://pypi.org/project/relate-db/1.5.0/).
 

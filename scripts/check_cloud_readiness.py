@@ -33,9 +33,15 @@ def check_cloud_readiness() -> list[str]:
             capture_output=True,
             check=False,
         )
-    except OSError:
+    except (OSError, FileNotFoundError):
         tracked = None
-    if tracked is None or tracked.returncode != 0:
+    if tracked is not None and tracked.returncode != 0 and not (ROOT / ".git").exists():
+        # A source archive or copied folder has the required file but no Git index to inspect.
+        pass
+    elif tracked is None:
+        # Git is optional when checking a source copy; the filesystem checks above still apply.
+        pass
+    elif tracked.returncode != 0:
         issues.append("Track data/ai_act.rl in Git so judges and Cloud receive the persistent store.")
     return issues
 
@@ -49,8 +55,13 @@ def main() -> int:
         return 1
     print("Streamlit Community Cloud readiness: configuration checks passed")
     print("- Python dependencies are pinned and platform markers preserve Linux compatibility.")
-    print("- The canonical Relate graph is present and tracked.")
+    if (ROOT / ".git").exists():
+        print("- The canonical Relate graph is present and tracked.")
+    else:
+        print("- The canonical Relate graph file is present on disk.")
     print("- A clean-install Ubuntu CI job is configured.")
+    if not (ROOT / ".git").exists():
+        print("- Note: this folder is not a Git checkout; checked the required graph file on disk instead of Git tracking.")
     print("- This script does not deploy the app or test a live Cloud instance.")
     return 0
 
