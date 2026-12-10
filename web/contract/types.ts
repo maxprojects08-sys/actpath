@@ -39,6 +39,8 @@ export interface AuditProfilePayload {
 }
 
 export interface ScreenRequest { profile?: AuditProfilePayload; demo_id?: string; as_of?: string }
+export interface ChecklistRequest { profile?: AuditProfilePayload; demo_id?: string; as_of?: string }
+export type ChecklistResponse = string;
 export interface IntakeRequest { description: string }
 export interface WhatIfRequest {
   profile?: AuditProfilePayload;

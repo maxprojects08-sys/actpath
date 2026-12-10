@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import json
 import subprocess
 import sys
 
@@ -146,6 +147,45 @@ def test_benchmark_reads_generated_evaluation_and_commission_reports(client):
     assert payload["evaluation"]["independent_engine_parity"]["count"] == 45
     assert payload["evaluation"]["independent_engine_parity"]["total"] == 45
     assert payload["cypher_queries"] == 0
+
+
+def test_checklist_exports_demo_as_markdown_with_paths_and_articles(client):
+    response = client.get("/api/checklist", params={"demo_id": "cv-formatting-tool"})
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/markdown")
+    assert "CV Formatter" in response.text
+    assert "provider" in response.text
+    assert "not high-risk under article 6(3)" in response.text.casefold()
+    assert "Article 6(4)" in response.text
+    assert "Art. 49(2)" in response.text
+    assert "eur-lex.europa.eu" in response.text
+    assert "Evidence query" in response.text
+    assert "Evidence path" in response.text
+
+
+def test_checklist_accepts_profile_and_as_of_query(client):
+    profile = {
+        "system_name": "Hiring shortlist",
+        "system_description": "A system screens and ranks applicants.",
+        "intended_purpose": "Support recruitment selection.",
+        "role": "deployer",
+        "annex_iii_points": ["4(a)"],
+        "profiles_natural_persons": True,
+        "deployer_is_employer": True,
+        "used_at_workplace": True,
+    }
+    response = client.get("/api/checklist", params={"profile": json.dumps(profile), "as_of": "2027-01-01"})
+    assert response.status_code == 200, response.text
+    assert "Hiring shortlist" in response.text
+    assert "deployer" in response.text
+    assert "2027-01-01" in response.text
+    assert "Article 26" in response.text
+    assert "not yet in force" in response.text
+
+
+def test_checklist_requires_exactly_one_input(client):
+    response = client.get("/api/checklist")
+    assert response.status_code == 422
 
 
 def test_ambiguous_demo_returns_needs_more_fact_without_classifying(client):

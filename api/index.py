@@ -6,6 +6,7 @@ from functools import lru_cache
 from datetime import date
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
+import json
 import os
 from pathlib import Path
 import re
@@ -17,7 +18,7 @@ from typing import Any
 import relate
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.exceptions import RequestValidationError
 
 from actpath.api_models import (
@@ -353,6 +354,78 @@ def verify(claim_id: str = Query(min_length=1, max_length=16_384)) -> VerifyResp
 def benchmark() -> BenchmarkResponse:
     """Return metrics parsed from the generated evaluation and Commission reports."""
     return _benchmark_from_generated_files()
+
+
+@app.get("/api/checklist", response_class=PlainTextResponse)
+def checklist(
+    demo_id: str | None = Query(default=None, min_length=1),
+    profile: str | None = Query(default=None, max_length=10_000),
+    as_of: date | None = Query(default=None),
+) -> PlainTextResponse:
+    """Export a screening as a portable Markdown compliance checklist."""
+    if (demo_id is None) == (profile is None):
+        raise HTTPException(status_code=422, detail="Provide exactly one of 'demo_id' or JSON 'profile'.")
+    if demo_id is not None:
+        if demo_id not in DEMO_BY_ID:
+            raise HTTPException(status_code=400, detail=f"Unknown demo_id '{demo_id}'.")
+        request = ScreenRequest(demo_id=demo_id, as_of=as_of)
+        system_name = str(DEMO_BY_ID[demo_id]["profile"].get("system_name", "AI system"))
+        role = str(DEMO_BY_ID[demo_id].get("role") or "needs clarification")
+    else:
+        try:
+            raw_profile = json.loads(profile or "")
+            if not isinstance(raw_profile, dict):
+                raise ValueError("The profile must be a JSON object.")
+            profile_payload = AuditProfilePayload.model_validate(raw_profile)
+        except (json.JSONDecodeError, ValueError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail=f"Invalid JSON profile: {exc}") from exc
+        request = ScreenRequest(profile=profile_payload, as_of=as_of)
+        system_name = profile_payload.system_name.strip() or "Unnamed AI system"
+        role = profile_payload.role or "needs clarification"
+
+    result = screen(request)
+    lines = [
+        "# ActPath compliance checklist",
+        "",
+        f"- **System:** {system_name}",
+        f"- **Role:** {role}",
+        f"- **Screened as of:** {result.meta.as_of_date or as_of or date.today().isoformat()}",
+        f"- **Verdict:** {result.verdict.plain_label if result.verdict else 'Needs one more fact'}",
+    ]
+    if result.needs_more_fact:
+        lines.extend(["", f"> {result.needs_more_fact.question}"])
+    lines.extend(["", "## Duties", ""])
+    if not result.duties:
+        lines.append("No specific duty was returned. Review the unresolved fact or check other applicable AI Act provisions.")
+    for duty in result.duties:
+        deadline = duty.applies_from or "No application date returned"
+        if duty.applies_from and not duty.in_force_on_as_of:
+            deadline += " (not yet in force on the screening date)"
+        elif duty.in_force_on_as_of:
+            deadline += " (in force on the screening date)"
+        lines.extend([
+            f"### {duty.plain_title}",
+            "",
+            f"- **Article:** {duty.article}",
+            f"- **Deadline:** {deadline}",
+            f"- **Article text:** {duty.eurlex_url or 'Official EUR-Lex link unavailable'}",
+        ])
+        if duty.evidence:
+            path = " → ".join(duty.evidence.path_node_ids) or "No node IDs returned"
+            lines.extend([
+                f"- **Evidence query:** `{duty.evidence.query_name}`",
+                f"- **Evidence path:** `{path}`",
+            ])
+        else:
+            lines.append("- **Evidence path:** No verified graph path returned")
+        lines.append("")
+    lines.extend([
+        "## Review note",
+        "",
+        "This screening is legal information, not legal advice. Verify the facts, current law, and applicable duties with a qualified reviewer.",
+        "",
+    ])
+    return PlainTextResponse("\n".join(lines), media_type="text/markdown; charset=utf-8")
 
 
 @app.post("/api/what-if", response_model=WhatIfResponse)
