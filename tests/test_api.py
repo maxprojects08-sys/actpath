@@ -103,6 +103,28 @@ def test_screen_rejects_non_iso_as_of_date(client):
     assert response.status_code == 422
 
 
+def test_hiring_and_cv_claims_replay_against_read_only_relate_paths(client):
+    for demo_id in ("recruitment-screening", "cv-formatting-tool"):
+        response = client.post("/api/screen", json={"demo_id": demo_id})
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        claims = [payload["verdict"]["evidence"], *(duty["evidence"] for duty in payload["duties"])]
+        assert claims and all(claim and claim["verified"] for claim in claims)
+        assert all(claim["path_node_ids"] and claim["cypher"] for claim in claims)
+        for claim in claims:
+            verified = client.get("/api/verify", params={"claim_id": claim["claim_id"]})
+            assert verified.status_code == 200, verified.text
+            checked = verified.json()
+            assert checked["evidence"]["verified"] is True
+            assert checked["evidence"]["query_name"] == claim["query_name"]
+            assert set(claim["path_node_ids"]) <= {node["id"] for node in checked["path"]["nodes"]}
+
+
+def test_verify_rejects_invalid_claim_token(client):
+    response = client.get("/api/verify", params={"claim_id": "not-a-claim"})
+    assert response.status_code == 400
+
+
 def test_ambiguous_demo_returns_needs_more_fact_without_classifying(client):
     payload = client.post("/api/screen", json={"demo_id": "ambiguous-hiring-role"}).json()
     assert payload["verdict"] is None

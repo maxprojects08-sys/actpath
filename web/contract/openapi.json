@@ -423,6 +423,16 @@
             ],
             "title": "Eurlex Url"
           },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidencePayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -599,6 +609,53 @@
           "eurlex_url"
         ],
         "title": "EvidenceNode",
+        "type": "object"
+      },
+      "EvidencePayload": {
+        "properties": {
+          "claim_id": {
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "cypher": {
+            "title": "Cypher",
+            "type": "string"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": "number"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "path_node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Path Node Ids",
+            "type": "array"
+          },
+          "query_name": {
+            "title": "Query Name",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "claim_id",
+          "query_name",
+          "cypher",
+          "params",
+          "path_node_ids",
+          "verified",
+          "ms"
+        ],
+        "title": "EvidencePayload",
         "type": "object"
       },
       "ExploreQueriesResponse": {
@@ -1217,6 +1274,16 @@
             "title": "Colour Key",
             "type": "string"
           },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidencePayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -1250,6 +1317,27 @@
           "verified"
         ],
         "title": "VerdictPayload",
+        "type": "object"
+      },
+      "VerifyResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidencePayload"
+          },
+          "path": {
+            "$ref": "#/components/schemas/EvidenceGraphPart"
+          }
+        },
+        "required": [
+          "evidence",
+          "path",
+          "cypher_queries"
+        ],
+        "title": "VerifyResponse",
         "type": "object"
       },
       "WhatIfRequest": {
@@ -1561,6 +1649,47 @@
           }
         },
         "summary": "Timeline"
+      }
+    },
+    "/api/verify": {
+      "get": {
+        "operationId": "verify_api_verify_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "maxLength": 16384,
+              "minLength": 1,
+              "title": "Claim Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify"
       }
     },
     "/api/what-if": {

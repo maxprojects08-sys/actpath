@@ -15,7 +15,7 @@ import time
 from typing import Any
 
 import relate
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -36,11 +36,13 @@ from actpath.api_models import (
     ScreenRequest,
     ScreenResponse,
     TimelineResponse,
+    VerifyResponse,
     WhatIfRequest,
     WhatIfResponse,
 )
 from actpath.audit import run_audit
 from actpath.demos import DEMOS
+from actpath.evidence import decorate_screen, verify_claim
 from actpath.explorer import graph_schema, run_read_only_query
 from actpath.intake import needs_one_more_fact, suggest_analysis_facts
 from actpath.retrieval import DEFAULT_DATABASE
@@ -199,6 +201,7 @@ def _screen_payload(
         result, profile, graph_version=graph["graph_version"], node_count=graph["nodes"],
         relationship_count=graph["relationships"], relate_version=_relate_version(),
     )
+    serialized = decorate_screen(serialized, result, profile, database)
     serialized["cypher_queries"] = int(serialized["cypher_queries"]) + 1
     return ScreenResponse.model_validate(serialized)
 
@@ -279,6 +282,16 @@ def timeline(request: ScreenRequest) -> TimelineResponse:
     return TimelineResponse(dates=timeline_dates, cypher_queries=selected.cypher_queries)
 
 
+@app.get("/api/verify", response_model=VerifyResponse)
+def verify(claim_id: str = Query(min_length=1, max_length=16_384)) -> VerifyResponse:
+    database, _ = legal_graph_snapshot()
+    verification = verify_claim(claim_id, database)
+    graph = EvidenceGraphPart.model_validate(
+        _evidence_graph([verification["path"]], main_chain=False)
+    )
+    return VerifyResponse(evidence=verification["evidence"], path=graph, cypher_queries=1)
+
+
 @app.post("/api/what-if", response_model=WhatIfResponse)
 def what_if(request: WhatIfRequest) -> WhatIfResponse:
     payload, facts = _request_profile(request)
@@ -302,9 +315,11 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
     before_data = serialize_audit(before_result, before_profile, graph_version=graph["graph_version"],
                                    node_count=graph["nodes"], relationship_count=graph["relationships"],
                                    relate_version=_relate_version(), today=request.as_of)
+    before_data = decorate_screen(before_data, before_result, before_profile, database)
     after_data = serialize_audit(after_result, after_profile, graph_version=graph["graph_version"],
                                  node_count=graph["nodes"], relationship_count=graph["relationships"],
                                  relate_version=_relate_version(), today=request.as_of)
+    after_data = decorate_screen(after_data, after_result, after_profile, database)
     before_data["cypher_queries"] += 1
     after_data["cypher_queries"] += 1
     before_nodes = {node["id"]: node for node in before_data["evidence_graph"]["full"]["nodes"]}
@@ -326,7 +341,7 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
         "delta": {"added_duties": changes["added_obligations"], "removed_duties": changes["removed_obligations"],
                "verdict_changed": before_data["verdict"]["label"] != after_data["verdict"]["label"]},
         "diff_graph": {"nodes": nodes, "edges": edges},
-        "cypher_queries": len(before_result.query_runs) + len(after_result.query_runs) + 1,
+        "cypher_queries": before_data["cypher_queries"] + after_data["cypher_queries"] - 1,
     })
 
 

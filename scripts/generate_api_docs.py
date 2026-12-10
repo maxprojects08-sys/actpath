@@ -28,10 +28,24 @@ def _profile(demo_id: str) -> AuditProfilePayload:
 
 def _compact_screen(result: Any) -> dict[str, Any]:
     data = result.model_dump(mode="json", by_alias=True)
+    def compact_evidence(evidence: dict[str, Any] | None) -> dict[str, Any] | None:
+        if evidence is None:
+            return None
+        return {key: evidence[key] for key in ("query_name", "verified", "ms")}
+
+    verdict = data["verdict"]
+    if verdict:
+        verdict["evidence"] = compact_evidence(verdict.get("evidence"))
+    duties = []
+    for duty in data["duties"][:4]:
+        duties.append({
+            key: duty[key]
+            for key in ("id", "plain_title", "article", "applies_from", "original_applies_from", "in_force_on_as_of")
+        } | {"evidence": compact_evidence(duty.get("evidence"))})
     return {
-        "verdict": data["verdict"],
+        "verdict": verdict,
         "needs_more_fact": data["needs_more_fact"],
-        "duties": data["duties"][:6],
+        "duties": duties,
         "duties_by_deadline": data["duties_by_deadline"],
         "omnibus_changes": data["omnibus_changes"],
         "evidence_graph": {
@@ -83,13 +97,14 @@ def document() -> str:
 | `POST /api/screen` | Audit a profile or `demo_id`, returning duties, dates, evidence, and provenance | 1 + audit query count |
 | `POST /api/what-if` | Re-run the same audit with changed facts and return a graph diff | 1 + before/after audit query counts |
 | `POST /api/timeline` | Return duty sets in force on requested schedule dates for a profile or `demo_id` | 1 + audit query count |
+| `GET /api/verify` | Re-run one claim's parameterized Cypher on the read-only legal graph | 1 |
 | `GET /api/explore/queries` | List named prepared read-only Cypher queries | 0 |
 | `POST /api/explore/run` | Run one prepared query by ID with validated parameters | 1 |
 | `GET /api/graph/stats` | Count graph labels and relationship types | 2 |
 
 All responses include `cypher_queries`; errors return `{ "error": { "message": "…" }, "cypher_queries": 0 }`. Input validation errors are JSON with HTTP 422. Other invalid selections and unknown IDs return a friendly JSON error with HTTP 400. The Cypher console accepts only a prepared `query_id`; it never accepts arbitrary query text from the request.
 
-`GET /api/demos` returns scenario identifiers with the shape `id`, `title`, `description`, `role`, and `profile`. `POST /api/intake` expects `{"description":"…"}`. `POST /api/screen`, `/api/what-if`, and `/api/timeline` accept either a profile or a demo ID. Screen and what-if accept an optional ISO `as_of` date. Each duty includes `in_force_on_as_of` and, when changed by the Digital Omnibus, `original_applies_from`. Timeline returns common reference dates plus every distinct duty start date and the duty IDs in force on each. A missing decisive fact returns `verdict: null` and `needs_more_fact` with the field, question, and answer options.
+`GET /api/demos` returns scenario identifiers with the shape `id`, `title`, `description`, `role`, and `profile`. `POST /api/intake` expects `{"description":"…"}`. `POST /api/screen`, `/api/what-if`, and `/api/timeline` accept either a profile or a demo ID. Screen and what-if accept an optional ISO `as_of` date. Each duty and the verdict carries re-run evidence: a compact claim ID, query name, Cypher, parameters, path node IDs, timing and verification status. `GET /api/verify?claim_id=…` executes that parameterized query again in read-only mode and returns the matching path. Each duty includes `in_force_on_as_of` and, when changed by the Digital Omnibus, `original_applies_from`. Timeline returns common reference dates plus every distinct duty start date and the duty IDs in force on each. A missing decisive fact returns `verdict: null` and `needs_more_fact` with the field, question, and answer options.
 
 The API reads a fingerprinted copy of `data/ai_act.rl` in a writable temp directory. Set `ACTPATH_DATA_DIR` to choose that directory. It does not expose saved audits, proposals, or the portfolio store. CORS allows `http://localhost:3000` and HTTPS subdomains of `vercel.app`.
 """

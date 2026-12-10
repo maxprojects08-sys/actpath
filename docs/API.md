@@ -10,13 +10,14 @@ Generated from actual calls to the current FastAPI handlers on 10 December 2026.
 | `POST /api/screen` | Audit a profile or `demo_id`, returning duties, dates, evidence, and provenance | 1 + audit query count |
 | `POST /api/what-if` | Re-run the same audit with changed facts and return a graph diff | 1 + before/after audit query counts |
 | `POST /api/timeline` | Return duty sets in force on requested schedule dates for a profile or `demo_id` | 1 + audit query count |
+| `GET /api/verify` | Re-run one claim's parameterized Cypher on the read-only legal graph | 1 |
 | `GET /api/explore/queries` | List named prepared read-only Cypher queries | 0 |
 | `POST /api/explore/run` | Run one prepared query by ID with validated parameters | 1 |
 | `GET /api/graph/stats` | Count graph labels and relationship types | 2 |
 
 All responses include `cypher_queries`; errors return `{ "error": { "message": "…" }, "cypher_queries": 0 }`. Input validation errors are JSON with HTTP 422. Other invalid selections and unknown IDs return a friendly JSON error with HTTP 400. The Cypher console accepts only a prepared `query_id`; it never accepts arbitrary query text from the request.
 
-`GET /api/demos` returns scenario identifiers with the shape `id`, `title`, `description`, `role`, and `profile`. `POST /api/intake` expects `{"description":"…"}`. `POST /api/screen`, `/api/what-if`, and `/api/timeline` accept either a profile or a demo ID. Screen and what-if accept an optional ISO `as_of` date. Each duty includes `in_force_on_as_of` and, when changed by the Digital Omnibus, `original_applies_from`. Timeline returns common reference dates plus every distinct duty start date and the duty IDs in force on each. A missing decisive fact returns `verdict: null` and `needs_more_fact` with the field, question, and answer options.
+`GET /api/demos` returns scenario identifiers with the shape `id`, `title`, `description`, `role`, and `profile`. `POST /api/intake` expects `{"description":"…"}`. `POST /api/screen`, `/api/what-if`, and `/api/timeline` accept either a profile or a demo ID. Screen and what-if accept an optional ISO `as_of` date. Each duty and the verdict carries re-run evidence: a compact claim ID, query name, Cypher, parameters, path node IDs, timing and verification status. `GET /api/verify?claim_id=…` executes that parameterized query again in read-only mode and returns the matching path. Each duty includes `in_force_on_as_of` and, when changed by the Digital Omnibus, `original_applies_from`. Timeline returns common reference dates plus every distinct duty start date and the duty IDs in force on each. A missing decisive fact returns `verdict: null` and `needs_more_fact` with the field, question, and answer options.
 
 The API reads a fingerprinted copy of `data/ai_act.rl` in a writable temp directory. Set `ACTPATH_DATA_DIR` to choose that directory. It does not expose saved audits, proposals, or the portfolio store. CORS allows `http://localhost:3000` and HTTPS subdomains of `vercel.app`.
 
@@ -54,93 +55,55 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "duties": [
     {
       "applies_from": "2025-02-02",
-      "applies_from_all": [
-        "2025-02-02"
-      ],
       "article": "Article 4(1)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+      "evidence": {
+        "ms": 43.495,
+        "query_name": "minimal_baseline",
+        "verified": true
+      },
       "id": "ai_literacy",
       "in_force_on_as_of": true,
       "original_applies_from": null,
-      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-      "plain_title": "Help your staff understand the AI they use",
-      "role_id": "role_deployer",
-      "verified": true
+      "plain_title": "Help your staff understand the AI they use"
     },
     {
       "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
       "article": "Article 26(1)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "ms": 44.87,
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
       "id": "deployer_use_as_instructed",
       "in_force_on_as_of": false,
       "original_applies_from": "2026-08-02",
-      "plain_summary": "Use the high-risk AI system in line with the instructions supplied with it.",
-      "plain_title": "Use the system as its instructions say",
-      "role_id": "role_deployer",
-      "verified": true
+      "plain_title": "Use the system as its instructions say"
     },
     {
       "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
       "article": "Article 26(2)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "ms": 44.87,
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
       "id": "deployer_human_oversight",
       "in_force_on_as_of": false,
       "original_applies_from": "2026-08-02",
-      "plain_summary": "Give oversight to people who have the skills, training, authority and support needed to actually intervene.",
-      "plain_title": "Put trained, empowered people in charge",
-      "role_id": "role_deployer",
-      "verified": true
+      "plain_title": "Put trained, empowered people in charge"
     },
     {
       "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
       "article": "Article 26(4)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+      "evidence": {
+        "ms": 44.87,
+        "query_name": "annex_iii_obligations",
+        "verified": true
+      },
       "id": "deployer_input_data",
       "in_force_on_as_of": false,
       "original_applies_from": "2026-08-02",
-      "plain_summary": "Make sure input data fits and represents the intended use, as far as you control that data.",
-      "plain_title": "Check the data you feed the system",
-      "role_id": "role_deployer",
-      "verified": true
-    },
-    {
-      "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
-      "article": "Article 26(5)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
-      "id": "deployer_monitoring_and_notice",
-      "in_force_on_as_of": false,
-      "original_applies_from": "2026-08-02",
-      "plain_summary": "Monitor how the system runs following its instructions, and tell the relevant parties about risks or serious incidents.",
-      "plain_title": "Watch the system and report problems",
-      "role_id": "role_deployer",
-      "verified": true
-    },
-    {
-      "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
-      "article": "Article 26(6)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
-      "id": "deployer_log_retention",
-      "in_force_on_as_of": false,
-      "original_applies_from": "2026-08-02",
-      "plain_summary": "Keep the logs the system generates automatically, where you control them, for at least six months unless other law differs.",
-      "plain_title": "Keep system logs at least six months",
-      "role_id": "role_deployer",
-      "verified": true
+      "plain_title": "Check the data you feed the system"
     }
   ],
   "duties_by_deadline": [
@@ -188,9 +151,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "original_date": "2026-08-02"
     }
   ],
-  "query_count": 9,
+  "query_count": 14,
   "verdict": {
     "colour_key": "orange",
+    "evidence": {
+      "ms": 48.257,
+      "query_name": "profiling_override",
+      "verified": true
+    },
     "label": "HIGH-RISK",
     "legal_basis": [
       "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
@@ -235,48 +203,42 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "duties": [
     {
       "applies_from": "2025-02-02",
-      "applies_from_all": [
-        "2025-02-02"
-      ],
       "article": "Article 4(1)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+      "evidence": {
+        "ms": 42.282,
+        "query_name": "minimal_baseline",
+        "verified": true
+      },
       "id": "ai_literacy",
       "in_force_on_as_of": true,
       "original_applies_from": null,
-      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-      "plain_title": "Help your staff understand the AI they use",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Help your staff understand the AI they use"
     },
     {
       "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
       "article": "Article 6(4)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+      "evidence": {
+        "ms": 43.792,
+        "query_name": "exception_follow_up",
+        "verified": true
+      },
       "id": "article_6_4_assessment_record",
       "in_force_on_as_of": false,
       "original_applies_from": null,
-      "plain_summary": "Document your reasoning for treating the system as not high-risk before you sell it or first use it.",
-      "plain_title": "Write down why you exempted the system",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Write down why you exempted the system"
     },
     {
       "applies_from": "2027-12-02",
-      "applies_from_all": [
-        "2027-12-02"
-      ],
       "article": "Article 49(2)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49",
+      "evidence": {
+        "ms": 43.792,
+        "query_name": "exception_follow_up",
+        "verified": true
+      },
       "id": "article_49_2_exception_registration",
       "in_force_on_as_of": false,
       "original_applies_from": null,
-      "plain_summary": "Before selling or first using the system, register yourself and it, even though you decided it is not high-risk.",
-      "plain_title": "Register a system you decided is not high-risk",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Register a system you decided is not high-risk"
     }
   ],
   "duties_by_deadline": [
@@ -313,9 +275,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "graph_version": "2026-12-10-legal-audit-safe-fixes-v19",
   "needs_more_fact": null,
   "omnibus_changes": [],
-  "query_count": 8,
+  "query_count": 12,
   "verdict": {
     "colour_key": "green",
+    "evidence": {
+      "ms": 41.077,
+      "query_name": "exception_classification",
+      "verified": true
+    },
     "label": "NOT HIGH-RISK",
     "legal_basis": [
       "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
@@ -360,93 +327,55 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
     "duties": [
       {
         "applies_from": "2025-02-02",
-        "applies_from_all": [
-          "2025-02-02"
-        ],
         "article": "Article 4(1)",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+        "evidence": {
+          "ms": 38.004,
+          "query_name": "minimal_baseline",
+          "verified": true
+        },
         "id": "ai_literacy",
         "in_force_on_as_of": true,
         "original_applies_from": null,
-        "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-        "plain_title": "Help your staff understand the AI they use",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Help your staff understand the AI they use"
       },
       {
         "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
         "article": "Article 9",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_9",
+        "evidence": {
+          "ms": 43.479,
+          "query_name": "annex_iii_obligations",
+          "verified": true
+        },
         "id": "risk_management",
         "in_force_on_as_of": false,
         "original_applies_from": "2026-08-02",
-        "plain_summary": "Set up, run, document and keep updating a risk management process for the system's entire life.",
-        "plain_title": "Manage risks across the whole lifecycle",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Manage risks across the whole lifecycle"
       },
       {
         "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
         "article": "Article 10",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_10",
+        "evidence": {
+          "ms": 43.479,
+          "query_name": "annex_iii_obligations",
+          "verified": true
+        },
         "id": "data_governance",
         "in_force_on_as_of": false,
         "original_applies_from": "2026-08-02",
-        "plain_summary": "Apply the required rules for managing data to the datasets used to train, validate and test the system.",
-        "plain_title": "Control the data used to build and test",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Control the data used to build and test"
       },
       {
         "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
         "article": "Article 11",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_11",
+        "evidence": {
+          "ms": 43.479,
+          "query_name": "annex_iii_obligations",
+          "verified": true
+        },
         "id": "technical_documentation",
         "in_force_on_as_of": false,
         "original_applies_from": "2026-08-02",
-        "plain_summary": "Draw up and keep updated the technical documentation required to show how the high-risk system works and complies.",
-        "plain_title": "Write and maintain the technical file",
-        "role_id": "role_provider",
-        "verified": true
-      },
-      {
-        "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
-        "article": "Article 12",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_12",
-        "id": "record_keeping",
-        "in_force_on_as_of": false,
-        "original_applies_from": "2026-08-02",
-        "plain_summary": "Design the system so it records events automatically, and keep the logs you control.",
-        "plain_title": "Build in automatic logging of events",
-        "role_id": "role_provider",
-        "verified": true
-      },
-      {
-        "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
-        "article": "Article 13",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_13",
-        "id": "transparency_instructions",
-        "in_force_on_as_of": false,
-        "original_applies_from": "2026-08-02",
-        "plain_summary": "Supply the companies using your system with the information and instructions they need to understand and use it correctly.",
-        "plain_title": "Give users clear instructions and information",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Write and maintain the technical file"
       }
     ],
     "duties_by_deadline": [
@@ -506,9 +435,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
         "original_date": "2026-08-02"
       }
     ],
-    "query_count": 11,
+    "query_count": 17,
     "verdict": {
       "colour_key": "orange",
+      "evidence": {
+        "ms": 37.524,
+        "query_name": "exception_classification",
+        "verified": false
+      },
       "label": "HIGH-RISK",
       "legal_basis": [
         "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
@@ -561,48 +495,42 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
     "duties": [
       {
         "applies_from": "2025-02-02",
-        "applies_from_all": [
-          "2025-02-02"
-        ],
         "article": "Article 4(1)",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+        "evidence": {
+          "ms": 38.084,
+          "query_name": "minimal_baseline",
+          "verified": true
+        },
         "id": "ai_literacy",
         "in_force_on_as_of": true,
         "original_applies_from": null,
-        "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-        "plain_title": "Help your staff understand the AI they use",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Help your staff understand the AI they use"
       },
       {
         "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
         "article": "Article 6(4)",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6",
+        "evidence": {
+          "ms": 38.083,
+          "query_name": "exception_follow_up",
+          "verified": true
+        },
         "id": "article_6_4_assessment_record",
         "in_force_on_as_of": false,
         "original_applies_from": null,
-        "plain_summary": "Document your reasoning for treating the system as not high-risk before you sell it or first use it.",
-        "plain_title": "Write down why you exempted the system",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Write down why you exempted the system"
       },
       {
         "applies_from": "2027-12-02",
-        "applies_from_all": [
-          "2027-12-02"
-        ],
         "article": "Article 49(2)",
-        "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49",
+        "evidence": {
+          "ms": 38.083,
+          "query_name": "exception_follow_up",
+          "verified": true
+        },
         "id": "article_49_2_exception_registration",
         "in_force_on_as_of": false,
         "original_applies_from": null,
-        "plain_summary": "Before selling or first using the system, register yourself and it, even though you decided it is not high-risk.",
-        "plain_title": "Register a system you decided is not high-risk",
-        "role_id": "role_provider",
-        "verified": true
+        "plain_title": "Register a system you decided is not high-risk"
       }
     ],
     "duties_by_deadline": [
@@ -639,9 +567,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
     "graph_version": "2026-12-10-legal-audit-safe-fixes-v19",
     "needs_more_fact": null,
     "omnibus_changes": [],
-    "query_count": 8,
+    "query_count": 12,
     "verdict": {
       "colour_key": "green",
+      "evidence": {
+        "ms": 38.535,
+        "query_name": "exception_classification",
+        "verified": true
+      },
       "label": "NOT HIGH-RISK",
       "legal_basis": [
         "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
@@ -674,7 +607,7 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
       "why": "The confirmed facts meet the limited Article 6(3) exception conditions for the selected activity."
     }
   },
-  "cypher_queries": 18,
+  "cypher_queries": 28,
   "delta": {
     "added_duties": [
       "accuracy_robustness_cybersecurity",
@@ -720,18 +653,16 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "duties": [
     {
       "applies_from": "2025-02-02",
-      "applies_from_all": [
-        "2025-02-02"
-      ],
       "article": "Article 4(1)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+      "evidence": {
+        "ms": 38.159,
+        "query_name": "minimal_baseline",
+        "verified": true
+      },
       "id": "ai_literacy",
       "in_force_on_as_of": true,
       "original_applies_from": null,
-      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-      "plain_title": "Help your staff understand the AI they use",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Help your staff understand the AI they use"
     }
   ],
   "duties_by_deadline": [
@@ -758,9 +689,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "graph_version": "2026-12-10-legal-audit-safe-fixes-v19",
   "needs_more_fact": null,
   "omnibus_changes": [],
-  "query_count": 6,
+  "query_count": 8,
   "verdict": {
     "colour_key": "red",
+    "evidence": {
+      "ms": 41.266,
+      "query_name": "prohibited_practices",
+      "verified": true
+    },
     "label": "PROHIBITED",
     "legal_basis": [
       "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
@@ -795,33 +731,29 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "duties": [
     {
       "applies_from": "2025-02-02",
-      "applies_from_all": [
-        "2025-02-02"
-      ],
       "article": "Article 4(1)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+      "evidence": {
+        "ms": 37.416,
+        "query_name": "minimal_baseline",
+        "verified": true
+      },
       "id": "ai_literacy",
       "in_force_on_as_of": true,
       "original_applies_from": null,
-      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-      "plain_title": "Help your staff understand the AI they use",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Help your staff understand the AI they use"
     },
     {
       "applies_from": "2026-08-02",
-      "applies_from_all": [
-        "2026-08-02"
-      ],
       "article": "Article 50(2)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50",
+      "evidence": {
+        "ms": 37.26,
+        "query_name": "transparency_obligations",
+        "verified": true
+      },
       "id": "synthetic_content_marking",
       "in_force_on_as_of": true,
       "original_applies_from": null,
-      "plain_summary": "Make the system's generated audio, images, video or text carry a machine-readable mark showing it is artificial, subject to exceptions.",
-      "plain_title": "Mark AI-generated content so machines detect it",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Mark AI-generated content so machines detect it"
     }
   ],
   "duties_by_deadline": [
@@ -857,9 +789,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "graph_version": "2026-12-10-legal-audit-safe-fixes-v19",
   "needs_more_fact": null,
   "omnibus_changes": [],
-  "query_count": 6,
+  "query_count": 8,
   "verdict": {
     "colour_key": "yellow",
+    "evidence": {
+      "ms": 37.26,
+      "query_name": "transparency_obligations",
+      "verified": true
+    },
     "label": "TRANSPARENCY",
     "legal_basis": [
       "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
@@ -898,18 +835,16 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "duties": [
     {
       "applies_from": "2025-02-02",
-      "applies_from_all": [
-        "2025-02-02"
-      ],
       "article": "Article 4(1)",
-      "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+      "evidence": {
+        "ms": 38.08,
+        "query_name": "minimal_baseline",
+        "verified": true
+      },
       "id": "ai_literacy",
       "in_force_on_as_of": true,
       "original_applies_from": null,
-      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
-      "plain_title": "Help your staff understand the AI they use",
-      "role_id": "role_provider",
-      "verified": true
+      "plain_title": "Help your staff understand the AI they use"
     }
   ],
   "duties_by_deadline": [
@@ -936,9 +871,14 @@ Request: `POST /api/screen` or `/api/what-if` with the matching `demo_id`. The C
   "graph_version": "2026-12-10-legal-audit-safe-fixes-v19",
   "needs_more_fact": null,
   "omnibus_changes": [],
-  "query_count": 3,
+  "query_count": 4,
   "verdict": {
     "colour_key": "green",
+    "evidence": {
+      "ms": 38.08,
+      "query_name": "minimal_baseline",
+      "verified": true
+    },
     "label": "MINIMAL",
     "legal_basis": [
       "Article 1(5) and Article 4, Regulation (EU) 2026/1744",

@@ -67,13 +67,18 @@ export interface IntakeResponse {
   cypher_queries: number;
 }
 export interface MissingFact { missing_fact: string; question: string; options: string[] }
+export interface ClaimEvidence {
+  claim_id: string; query_name: string; cypher: string; params: Record<string, unknown>;
+  path_node_ids: string[]; verified: boolean; ms: number;
+}
 export interface VerdictPayload {
-  label: VerdictLabel; plain_label: string; why: string; legal_basis: string[]; colour_key: string; verified: boolean;
+  label: VerdictLabel; plain_label: string; why: string; legal_basis: string[]; colour_key: string;
+  verified: boolean; evidence: ClaimEvidence | null;
 }
 export interface DutyPayload {
   id: string; plain_title: string; plain_summary: string; article: string; eurlex_url: string | null;
   applies_from: string | null; applies_from_all: string[]; original_applies_from: string | null;
-  in_force_on_as_of: boolean; role_id: string | null; verified: boolean;
+  in_force_on_as_of: boolean; role_id: string | null; verified: boolean; evidence: ClaimEvidence | null;
 }
 export interface DeadlineGroup {
   date: string | null; heading: string; countdown_days: number | null;
@@ -100,6 +105,7 @@ export interface ScreenResponse {
 }
 export interface TimelineDate { date: string; duty_ids: string[] }
 export interface TimelineResponse { dates: TimelineDate[]; cypher_queries: number }
+export interface VerifyResponse { evidence: ClaimEvidence; path: EvidenceGraphPart; cypher_queries: number }
 export interface DutyDelta { added_duties: string[]; removed_duties: string[]; verdict_changed: boolean }
 export interface DiffGraph {
   nodes: (EvidenceNode & { status: "added" | "removed" | "unchanged" })[];

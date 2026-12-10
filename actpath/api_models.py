@@ -158,6 +158,17 @@ class VerdictPayload(BaseModel):
     legal_basis: list[str]
     colour_key: str
     verified: bool
+    evidence: EvidencePayload | None = None
+
+
+class EvidencePayload(BaseModel):
+    claim_id: str
+    query_name: str
+    cypher: str
+    params: dict[str, Any]
+    path_node_ids: list[str]
+    verified: bool
+    ms: float
 
 
 class DutyPayload(BaseModel):
@@ -172,6 +183,7 @@ class DutyPayload(BaseModel):
     in_force_on_as_of: bool
     role_id: str | None
     verified: bool
+    evidence: EvidencePayload | None = None
 
 
 class DeadlineGroup(BaseModel):
@@ -257,6 +269,12 @@ class TimelineDate(BaseModel):
 
 class TimelineResponse(BaseModel):
     dates: list[TimelineDate]
+    cypher_queries: int
+
+
+class VerifyResponse(BaseModel):
+    evidence: EvidencePayload
+    path: EvidenceGraphPart
     cypher_queries: int
 
 
