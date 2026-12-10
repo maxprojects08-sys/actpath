@@ -14,6 +14,7 @@ from actpath.checklist import build_compliance_checklist
 from actpath.portfolio import list_portfolio_systems, register_system_in_portfolio
 from actpath.presentation import article_sort_key, key_application_date, verdict_for_result
 from actpath.storage import save_audit
+from actpath.intake import needs_one_more_fact
 from actpath.ui.common import (
     ensure_legal_database,
     friendly_error_message,
@@ -41,6 +42,53 @@ def _new_screening() -> None:
         st.session_state.pop(key, None)
     st.session_state["wizard_step"] = 1
     st.session_state["analysis_ready"] = False
+
+
+def _resolve_missing_fact(fact_id: str, value: str) -> None:
+    facts = st.session_state.get("intake_facts", {})
+    if not isinstance(facts, dict):
+        facts = {}
+    answered = set(facts.get("answered_questions", []))
+    if fact_id == "role":
+        facts["role"] = value
+        facts["role_unclear"] = False
+        facts.pop("role_defaulted", None)
+        st.session_state["form_role_selection"] = value
+        st.session_state["form_role_unclear"] = False
+    elif fact_id == "human_final_decision":
+        decision = value == "yes"
+        facts["human_final_decision"] = decision
+        facts["human_decision_unclear"] = False
+        st.session_state["form_human_final_decision"] = "Yes" if decision else "No"
+    answered.add(fact_id if fact_id != "human_final_decision" else "human")
+    facts["answered_questions"] = sorted(answered)
+    st.session_state["intake_facts"] = facts
+
+
+def _render_needs_one_more_fact(missing: dict[str, str]) -> None:
+    st.warning(f"**Needs one more fact — {escape(missing['label'])}**\n\n{escape(missing['question'])}")
+    if missing["id"] == "role":
+        left, right = st.columns(2)
+        left.button(
+            "We built or provide it", key="resolve_missing_role_provider",
+            on_click=_resolve_missing_fact, args=("role", "provider"), width="stretch",
+        )
+        right.button(
+            "We use someone else's AI", key="resolve_missing_role_deployer",
+            on_click=_resolve_missing_fact, args=("role", "deployer"), width="stretch",
+        )
+    elif missing["id"] == "human_final_decision":
+        left, right = st.columns(2)
+        left.button(
+            "Yes, a person decides", key="resolve_missing_human_yes",
+            on_click=_resolve_missing_fact, args=("human_final_decision", "yes"), width="stretch",
+        )
+        right.button(
+            "No, the AI decides", key="resolve_missing_human_no",
+            on_click=_resolve_missing_fact, args=("human_final_decision", "no"), width="stretch",
+        )
+    elif st.button("Adjust all facts", key="resolve_other_missing_fact"):
+        st.session_state.update(wizard_step=3, analysis_ready=False)
 
 
 def _build_profile(description: str) -> AuditProfile:
@@ -210,6 +258,13 @@ def render_screening_tab() -> None:
         return
 
     description = st.session_state.get("intake_description", "")
+    intake_facts = st.session_state.get("intake_facts", {})
+    if st.session_state.get("form_role_unclear"):
+        intake_facts = {**intake_facts, "role_unclear": True}
+    missing_fact = needs_one_more_fact(intake_facts)
+    if missing_fact:
+        _render_needs_one_more_fact(missing_fact)
+        return
     profile = _build_profile(description)
     try:
         ensure_legal_database()

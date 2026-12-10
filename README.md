@@ -113,6 +113,7 @@ The separate held-out extraction set is not used to author or tune the 44-case i
 
 ## Demos
 
+- **Ambiguous hiring role** — stops with “Needs one more fact” and asks whether you provide the AI or use someone else's.
 - **Recruitment screening** — Annex III 4(a), deployer duties, and the workplace notice.
 - **Customer support chatbot** — Articles 50(1)/(2) and third-party GPAI information under Article 53(1)(b).
 - **School exam emotion monitoring** — prohibited-practice screen under Article 5(1)(f).

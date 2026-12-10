@@ -48,6 +48,14 @@ PROHIBITIONS: dict[str, str] = {
 }
 
 DEMOS: dict[str, dict[str, Any]] = {
+    "Ambiguous hiring role": {
+        "system_name": "CandidateMatch",
+        "description": "An AI screens and ranks job applicants, but we have not confirmed whether our organisation provides the AI or uses a vendor's system.",
+        "purpose": "Screen applicants and rank candidates for interview.",
+        "annex_iii_points": ["4(a)"],
+        "role_unclear": True,
+        "profiles_natural_persons": True,
+    },
     "Recruitment screening": {
         "system_name": "CandidateMatch",
         "description": "A recruitment tool ranks job applicants and recommends interview shortlists to HR staff.",
@@ -186,6 +194,7 @@ def load_demo(name: str) -> None:
         "exception_no_significant_risk": False, "exception_no_material_influence": False,
         "exception_task_codes": [], "profiles_natural_persons": False,
         "human_final_decision": None,
+        "role_unclear": False,
     }
     for key, value in defaults.items():
         st.session_state[f"form_{key}"] = value

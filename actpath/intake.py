@@ -12,6 +12,50 @@ from actpath.question_engine import next_question
 VECTOR_POINT_THRESHOLD = 0.72
 
 
+def needs_one_more_fact(facts: dict[str, Any]) -> dict[str, str] | None:
+    """Return the decisive unresolved fact instead of letting the UI guess it."""
+    answered = set(facts.get("answered_questions", []))
+    if facts.get("role_defaulted") or (facts.get("role_unclear") and "role" not in answered):
+        return {
+            "id": "role",
+            "label": "Role",
+            "question": "Did you build or provide the AI, or do you use an AI built by someone else?",
+        }
+
+    points = set(facts.get("annex_iii_points", []))
+    limited_task = bool(facts.get("exception_task_codes"))
+    if (
+        points & {"4(a)", "4(b)"}
+        and limited_task
+        and facts.get("human_final_decision") is None
+        and (facts.get("human_decision_unclear") or "human" in answered)
+    ):
+        return {
+            "id": "human_final_decision",
+            "label": "Final decision",
+            "question": "Does a person make the final decision after reviewing the AI output?",
+        }
+
+    if facts.get("annex_iii_area_unclear") or facts.get("area_unclear"):
+        return {
+            "id": "annex_iii_area",
+            "label": "Annex III area",
+            "question": "Which Annex III activity does the system support?",
+        }
+
+    contradictory = facts.get("contradictory_facts")
+    if contradictory:
+        first = contradictory[0] if isinstance(contradictory, list) else contradictory
+        if isinstance(first, dict):
+            return {
+                "id": str(first.get("id", "fact")),
+                "label": str(first.get("label", "Conflicting fact")),
+                "question": str(first.get("question", "Please confirm the conflicting fact.")),
+            }
+        return {"id": "fact", "label": "Conflicting fact", "question": str(first)}
+    return None
+
+
 def _suggest_local_analysis_facts(
     description: str,
     database: Path = DEFAULT_DATABASE,

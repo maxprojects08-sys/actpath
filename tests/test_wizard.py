@@ -74,7 +74,7 @@ def test_every_demo_opens_directly_on_its_result():
     app = _app()
     demo_picker = next(item for item in app.selectbox if item.label == "Choose a demo scenario")
     demo_names = list(demo_picker.options[1:])
-    assert len(demo_names) == 10
+    assert len(demo_names) == 11
     for demo_name in demo_names:
         demo_picker.set_value(demo_name)
         app.run(timeout=60)
@@ -83,6 +83,12 @@ def test_every_demo_opens_directly_on_its_result():
         assert not app.exception, f"Demo failed: {demo_name}"
         assert app.session_state["wizard_step"] == 4
         assert app.session_state["analysis_ready"] is True
+        if demo_name == "Ambiguous hiring role":
+            assert any("Needs one more fact" in item.value for item in app.warning)
+            assert any("Did you build" in item.value for item in app.warning)
+            assert not any(item.value == "Evidence graph" for item in app.subheader)
+            next(button for button in app.button if button.label == "We built or provide it").click()
+            app.run(timeout=60)
         assert any(item.value == "Evidence graph" for item in app.subheader), demo_name
         demo_picker = next(item for item in app.selectbox if item.label == "Choose a demo scenario")
 
