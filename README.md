@@ -249,6 +249,8 @@ claude mcp add actpath -- relate serve --mcp stdio --database ./data/ai_act.rl -
 
 The MCP server exposes only `get_schema` and `read_cypher`. `python scripts/check_mcp.py` checks the local CLI and read-only server setup.
 
+For ready-to-paste Claude Code and Codex configs, example agent questions, and a transcript of actual read-only Cypher calls and graph results, see [`docs/AGENT_DEMO.md`](docs/AGENT_DEMO.md).
+
 ## Use ActPath from an AI agent
 
 ActPath also includes a separate Python MCP server (`scripts/actpath_mcp.py`) for higher-level screening and legal graph questions. It exposes read-only tools for system screening, obligations, application-date changes, portfolio blast radius, saved-audit verification, and article usage. The legal database is always queried read-only. Two proposal tools can submit a fact correction or a portfolio entry to a separate `data/proposals.rl` queue; an agent cannot apply them. Reviewers approve or reject them in the **Proposals** tab, and an exact repeat of a rejected proposal is blocked.
