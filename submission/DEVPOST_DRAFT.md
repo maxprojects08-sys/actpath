@@ -1,7 +1,5 @@
 # ActPath — Devpost draft
 
-**Status:** Final draft. Before submitting on Friday: paste the YouTube demo link (1–2 min) and the hosted demo link if deployed, then delete this line.
-
 ![ActPath evidence graph](screenshots/01-recruitment-evidence-path.png)
 
 ## Project name
@@ -65,9 +63,9 @@ Python 3.11 · Streamlit · Relate · Cypher · EU AI Act · optional OpenAI API
 ## Source repository
 
 - [Public GitHub repository](https://github.com/maxprojects08-sys/actpath)
-- Hosted demo: not deployed
+- Hosted demo: https://actpath.streamlit.app
 
 ## Links
 
 - Public source repository: [maxprojects08-sys/actpath](https://github.com/maxprojects08-sys/actpath)
-- Hosted demo: not deployed
+- Hosted demo: https://actpath.streamlit.app
