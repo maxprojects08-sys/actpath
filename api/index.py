@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from datetime import date
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 import os
@@ -34,6 +35,7 @@ from actpath.api_models import (
     PointSuggestion,
     ScreenRequest,
     ScreenResponse,
+    TimelineResponse,
     WhatIfRequest,
     WhatIfResponse,
 )
@@ -182,14 +184,17 @@ def _empty_screen_response(missing: MissingFact, graph: dict[str, Any], fingerpr
     })
 
 
-def _screen_payload(payload: AuditProfilePayload, facts: dict[str, Any]) -> ScreenResponse:
+def _screen_payload(
+    payload: AuditProfilePayload, facts: dict[str, Any], as_of: date | None = None
+) -> ScreenResponse:
     database, _fingerprint = legal_graph_snapshot()
     graph = _graph_metadata(database)
     missing = _missing_fact(payload, facts)
     if missing:
         return _empty_screen_response(missing, graph, _fingerprint)
-    profile = payload.to_audit_profile()
-    result = run_audit(profile, database)
+    effective_payload = payload.model_copy(update={"as_of_date": as_of}) if as_of else payload
+    profile = effective_payload.to_audit_profile()
+    result = run_audit(profile, database, as_of_date=as_of)
     serialized = serialize_audit(
         result, profile, graph_version=graph["graph_version"], node_count=graph["nodes"],
         relationship_count=graph["relationships"], relate_version=_relate_version(),
@@ -254,7 +259,24 @@ def intake(request: IntakeRequest) -> IntakeResponse:
 @app.post("/api/screen", response_model=ScreenResponse)
 def screen(request: ScreenRequest) -> ScreenResponse:
     payload, facts = _request_profile(request)
-    return _screen_payload(payload, facts)
+    return _screen_payload(payload, facts, request.as_of)
+
+
+@app.post("/api/timeline", response_model=TimelineResponse)
+def timeline(request: ScreenRequest) -> TimelineResponse:
+    """Return duty in-force sets for the common timeline and this profile's dates."""
+    selected = screen(request)
+    today = date.today()
+    dates = {today.isoformat(), "2026-12-02", "2027-12-02", "2028-08-02"}
+    dates.update(duty.applies_from for duty in selected.duties if duty.applies_from)
+    timeline_dates = []
+    for day in sorted(dates):
+        duty_ids = [
+            duty.id for duty in selected.duties
+            if duty.applies_from and duty.applies_from <= day
+        ]
+        timeline_dates.append({"date": day, "duty_ids": duty_ids})
+    return TimelineResponse(dates=timeline_dates, cypher_queries=selected.cypher_queries)
 
 
 @app.post("/api/what-if", response_model=WhatIfResponse)
@@ -267,8 +289,10 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
     unknown = set(request.changes) - valid_fields
     if unknown:
         raise ValueError(f"Unknown or non-editable fact(s): {', '.join(sorted(unknown))}")
-    before_payload = payload
+    before_payload = payload.model_copy(update={"as_of_date": request.as_of}) if request.as_of else payload
     after_payload = AuditProfilePayload.model_validate({**payload.model_dump(mode="json"), **request.changes})
+    if request.as_of:
+        after_payload = after_payload.model_copy(update={"as_of_date": request.as_of})
     before_profile = before_payload.to_audit_profile()
     after_profile = after_payload.to_audit_profile()
     database, _ = legal_graph_snapshot()
@@ -277,10 +301,10 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
     graph = _graph_metadata(database)
     before_data = serialize_audit(before_result, before_profile, graph_version=graph["graph_version"],
                                    node_count=graph["nodes"], relationship_count=graph["relationships"],
-                                   relate_version=_relate_version())
+                                   relate_version=_relate_version(), today=request.as_of)
     after_data = serialize_audit(after_result, after_profile, graph_version=graph["graph_version"],
                                  node_count=graph["nodes"], relationship_count=graph["relationships"],
-                                 relate_version=_relate_version())
+                                 relate_version=_relate_version(), today=request.as_of)
     before_data["cypher_queries"] += 1
     after_data["cypher_queries"] += 1
     before_nodes = {node["id"]: node for node in before_data["evidence_graph"]["full"]["nodes"]}

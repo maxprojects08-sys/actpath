@@ -72,6 +72,11 @@ def _duties(result: AuditResult, as_of: date) -> tuple[list[dict[str, Any]], lis
         for path in result.paths if path.get("verified")
         for node in path.get("nodes", []) if node.get("type") == "Obligation"
     }
+    original_by_current = {
+        str(impact.get("current_date")): str(impact.get("original_date"))
+        for impact in result.date_impacts
+        if impact.get("current_date") and impact.get("original_date")
+    }
     for item in [*result.obligations, *result.transparency_obligations]:
         duty_id = str(item.get("obligation_id") or item.get("id") or "")
         if not duty_id:
@@ -91,6 +96,8 @@ def _duties(result: AuditResult, as_of: date) -> tuple[list[dict[str, Any]], lis
             "eurlex_url": item.get("source_url") or official_article_url(article),
             "applies_from": effective if effective_date else None,
             "applies_from_all": [effective] if effective_date else [],
+            "original_applies_from": original_by_current.get(effective),
+            "in_force_on_as_of": bool(effective_date and effective_date <= as_of),
             "role_id": item.get("role_id"),
             "verified": bool(item.get("evidence_certain") and duty_id in verified_ids),
         })

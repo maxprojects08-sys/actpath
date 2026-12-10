@@ -82,13 +82,14 @@ def document() -> str:
 | `POST /api/intake` | Offline fact suggestions, nearest Annex III points, and up to two questions | 1 |
 | `POST /api/screen` | Audit a profile or `demo_id`, returning duties, dates, evidence, and provenance | 1 + audit query count |
 | `POST /api/what-if` | Re-run the same audit with changed facts and return a graph diff | 1 + before/after audit query counts |
+| `POST /api/timeline` | Return duty sets in force on requested schedule dates for a profile or `demo_id` | 1 + audit query count |
 | `GET /api/explore/queries` | List named prepared read-only Cypher queries | 0 |
 | `POST /api/explore/run` | Run one prepared query by ID with validated parameters | 1 |
 | `GET /api/graph/stats` | Count graph labels and relationship types | 2 |
 
 All responses include `cypher_queries`; errors return `{ "error": { "message": "…" }, "cypher_queries": 0 }`. Input validation errors are JSON with HTTP 422. Other invalid selections and unknown IDs return a friendly JSON error with HTTP 400. The Cypher console accepts only a prepared `query_id`; it never accepts arbitrary query text from the request.
 
-`GET /api/demos` returns scenario identifiers with the shape `id`, `title`, `description`, `role`, and `profile`. `POST /api/intake` expects `{"description":"…"}`. `POST /api/screen` and `/api/what-if` accept either a profile or a demo ID. A missing decisive fact returns `verdict: null` and `needs_more_fact` with the field, question, and answer options.
+`GET /api/demos` returns scenario identifiers with the shape `id`, `title`, `description`, `role`, and `profile`. `POST /api/intake` expects `{"description":"…"}`. `POST /api/screen`, `/api/what-if`, and `/api/timeline` accept either a profile or a demo ID. Screen and what-if accept an optional ISO `as_of` date. Each duty includes `in_force_on_as_of` and, when changed by the Digital Omnibus, `original_applies_from`. Timeline returns common reference dates plus every distinct duty start date and the duty IDs in force on each. A missing decisive fact returns `verdict: null` and `needs_more_fact` with the field, question, and answer options.
 
 The API reads a fingerprinted copy of `data/ai_act.rl` in a writable temp directory. Set `ACTPATH_DATA_DIR` to choose that directory. It does not expose saved audits, proposals, or the portfolio store. CORS allows `http://localhost:3000` and HTTPS subdomains of `vercel.app`.
 """

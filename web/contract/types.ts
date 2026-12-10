@@ -38,12 +38,13 @@ export interface AuditProfilePayload {
   area_unclear?: boolean;
 }
 
-export interface ScreenRequest { profile?: AuditProfilePayload; demo_id?: string }
+export interface ScreenRequest { profile?: AuditProfilePayload; demo_id?: string; as_of?: string }
 export interface IntakeRequest { description: string }
 export interface WhatIfRequest {
   profile?: AuditProfilePayload;
   demo_id?: string;
   changes: Record<string, unknown>;
+  as_of?: string;
 }
 export interface ExploreRunRequest { query_id: string; params?: Record<string, unknown> }
 
@@ -71,7 +72,8 @@ export interface VerdictPayload {
 }
 export interface DutyPayload {
   id: string; plain_title: string; plain_summary: string; article: string; eurlex_url: string | null;
-  applies_from: string | null; applies_from_all: string[]; role_id: string | null; verified: boolean;
+  applies_from: string | null; applies_from_all: string[]; original_applies_from: string | null;
+  in_force_on_as_of: boolean; role_id: string | null; verified: boolean;
 }
 export interface DeadlineGroup {
   date: string | null; heading: string; countdown_days: number | null;
@@ -96,6 +98,8 @@ export interface ScreenResponse {
   duties_by_deadline: DeadlineGroup[]; omnibus_changes: OmnibusChange[]; evidence_graph: EvidenceGraphPayload;
   provenance: ProvenancePayload; meta: MetaPayload; cypher_queries: number;
 }
+export interface TimelineDate { date: string; duty_ids: string[] }
+export interface TimelineResponse { dates: TimelineDate[]; cypher_queries: number }
 export interface DutyDelta { added_duties: string[]; removed_duties: string[]; verdict_changed: boolean }
 export interface DiffGraph {
   nodes: (EvidenceNode & { status: "added" | "removed" | "unchanged" })[];

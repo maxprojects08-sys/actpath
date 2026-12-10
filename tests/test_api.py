@@ -68,6 +68,39 @@ def test_screen_endpoint_classifies_demo_scenarios(client, demo_id, label):
     assert payload["cypher_queries"] == payload["provenance"]["query_count"] + 1
     assert payload["meta"]["graph_version"]
     assert payload["meta"]["nodes"] == 164
+    assert all(isinstance(item["in_force_on_as_of"], bool) for item in payload["duties"])
+
+
+def test_hiring_duty_dates_and_timeline_follow_omnibus_schedule(client):
+    before = client.post("/api/screen", json={
+        "demo_id": "recruitment-screening", "as_of": "2027-12-01",
+    })
+    after = client.post("/api/screen", json={
+        "demo_id": "recruitment-screening", "as_of": "2027-12-02",
+    })
+    assert before.status_code == after.status_code == 200
+    high_risk_ids = {
+        duty["id"] for duty in after.json()["duties"]
+        if duty["applies_from"] == "2027-12-02"
+    }
+    assert high_risk_ids
+    before_by_id = {duty["id"]: duty for duty in before.json()["duties"]}
+    after_by_id = {duty["id"]: duty for duty in after.json()["duties"]}
+    assert all(not before_by_id[duty_id]["in_force_on_as_of"] for duty_id in high_risk_ids)
+    assert all(after_by_id[duty_id]["in_force_on_as_of"] for duty_id in high_risk_ids)
+    assert all(after_by_id[duty_id]["original_applies_from"] == "2026-08-02" for duty_id in high_risk_ids)
+
+    timeline = client.post("/api/timeline", json={"demo_id": "recruitment-screening"})
+    assert timeline.status_code == 200
+    points = {item["date"]: set(item["duty_ids"]) for item in timeline.json()["dates"]}
+    assert "2027-12-02" in points and "2028-08-02" in points
+    assert high_risk_ids.isdisjoint(points["2027-12-01"]) if "2027-12-01" in points else True
+    assert high_risk_ids <= points["2027-12-02"]
+
+
+def test_screen_rejects_non_iso_as_of_date(client):
+    response = client.post("/api/screen", json={"demo_id": "recruitment-screening", "as_of": "next Friday"})
+    assert response.status_code == 422
 
 
 def test_ambiguous_demo_returns_needs_more_fact_without_classifying(client):
@@ -81,12 +114,15 @@ def test_ambiguous_demo_returns_needs_more_fact_without_classifying(client):
 def test_cv_formatting_what_if_changes_real_graph_verdict_and_duties(client):
     response = client.post("/api/what-if", json={
         "demo_id": "cv-formatting-tool", "changes": {"profiles_natural_persons": True},
+        "as_of": "2027-12-02",
     })
     assert response.status_code == 200, response.text
     payload = response.json()
     assert payload["before"]["verdict"]["label"] == "NOT HIGH-RISK"
     assert payload["after"]["verdict"]["label"] == "HIGH-RISK"
     assert payload["delta"]["verdict_changed"] is True
+    assert all(item["in_force_on_as_of"] for item in payload["after"]["duties"]
+               if item["applies_from"] == "2027-12-02")
     assert payload["delta"]["added_duties"]
     assert payload["delta"]["removed_duties"]
     assert {node["status"] for node in payload["diff_graph"]["nodes"]} >= {"added", "removed", "unchanged"}

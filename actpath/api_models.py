@@ -67,6 +67,7 @@ class AuditProfilePayload(StrictModel):
 class ScreenRequest(StrictModel):
     profile: AuditProfilePayload | None = None
     demo_id: str | None = None
+    as_of: date | None = None
 
     @model_validator(mode="after")
     def exactly_one_input(self) -> ScreenRequest:
@@ -83,6 +84,7 @@ class WhatIfRequest(StrictModel):
     profile: AuditProfilePayload | None = None
     demo_id: str | None = None
     changes: dict[str, Any]
+    as_of: date | None = None
 
     @model_validator(mode="after")
     def exactly_one_input(self) -> WhatIfRequest:
@@ -166,6 +168,8 @@ class DutyPayload(BaseModel):
     eurlex_url: str | None
     applies_from: str | None
     applies_from_all: list[str]
+    original_applies_from: str | None = None
+    in_force_on_as_of: bool
     role_id: str | None
     verified: bool
 
@@ -243,6 +247,16 @@ class ScreenResponse(BaseModel):
     evidence_graph: EvidenceGraphPayload
     provenance: ProvenancePayload
     meta: MetaPayload
+    cypher_queries: int
+
+
+class TimelineDate(BaseModel):
+    date: str
+    duty_ids: list[str]
+
+
+class TimelineResponse(BaseModel):
+    dates: list[TimelineDate]
     cypher_queries: int
 
 

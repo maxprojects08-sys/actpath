@@ -427,6 +427,21 @@
             "title": "Id",
             "type": "string"
           },
+          "in_force_on_as_of": {
+            "title": "In Force On As Of",
+            "type": "boolean"
+          },
+          "original_applies_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Applies From"
+          },
           "plain_summary": {
             "title": "Plain Summary",
             "type": "string"
@@ -459,6 +474,7 @@
           "eurlex_url",
           "applies_from",
           "applies_from_all",
+          "in_force_on_as_of",
           "role_id",
           "verified"
         ],
@@ -1005,6 +1021,18 @@
       "ScreenRequest": {
         "additionalProperties": false,
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
           "demo_id": {
             "anyOf": [
               {
@@ -1101,6 +1129,48 @@
         "title": "ScreenResponse",
         "type": "object"
       },
+      "TimelineDate": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "duty_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Duty Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "duty_ids"
+        ],
+        "title": "TimelineDate",
+        "type": "object"
+      },
+      "TimelineResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineDate"
+            },
+            "title": "Dates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dates",
+          "cypher_queries"
+        ],
+        "title": "TimelineResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1185,6 +1255,18 @@
       "WhatIfRequest": {
         "additionalProperties": false,
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
           "changes": {
             "additionalProperties": true,
             "title": "Changes",
@@ -1440,6 +1522,45 @@
           }
         },
         "summary": "Screen"
+      }
+    },
+    "/api/timeline": {
+      "post": {
+        "description": "Return duty in-force sets for the common timeline and this profile's dates.",
+        "operationId": "timeline_api_timeline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Timeline"
       }
     },
     "/api/what-if": {
