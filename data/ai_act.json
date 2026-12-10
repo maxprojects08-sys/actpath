@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-10-article-27-and-annex-i-scope-v17",
+  "version": "2026-12-10-official-obligation-links-v18",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -19,7 +19,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep the system accurate, robust and secure",
-      "plain_summary": "Meet the accuracy, robustness and cybersecurity requirements that apply to your system throughout its whole life."
+      "plain_summary": "Meet the accuracy, robustness and cybersecurity requirements that apply to your system throughout its whole life.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_15"
     },
     {
       "id": "ai_act",
@@ -45,7 +46,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Tell people when they are talking to AI",
-      "plain_summary": "Design the system so people know they are interacting with AI, unless that is already obvious from the situation."
+      "plain_summary": "Design the system so people know they are interacting with AI, unless that is already obvious from the situation.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
     },
     {
       "id": "ai_literacy",
@@ -59,7 +61,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Help your staff understand the AI they use",
-      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation."
+      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4"
     },
     {
       "id": "annex_iii_1a",
@@ -754,7 +757,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Register a system you decided is not high-risk",
-      "plain_summary": "Before selling or first using the system, register yourself and it, even though you decided it is not high-risk."
+      "plain_summary": "Before selling or first using the system, register yourself and it, even though you decided it is not high-risk.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49"
     },
     {
       "id": "article_5",
@@ -867,7 +871,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Write down why you exempted the system",
-      "plain_summary": "Document your reasoning for treating the system as not high-risk before you sell it or first use it."
+      "plain_summary": "Document your reasoning for treating the system as not high-risk before you sell it or first use it.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "article_72",
@@ -947,7 +952,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Control the data used to build and test",
-      "plain_summary": "Apply the required rules for managing data to the datasets used to train, validate and test the system."
+      "plain_summary": "Apply the required rules for managing data to the datasets used to train, validate and test the system.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_10"
     },
     {
       "id": "date_annex_i",
@@ -1125,7 +1131,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Label fake videos, audio and public-interest text",
-      "plain_summary": "Disclose realistic fake images, audio or video, and label AI-generated or edited text published to inform the public, subject to exceptions."
+      "plain_summary": "Disclose realistic fake images, audio or video, and label AI-generated or edited text published to inform the public, subject to exceptions.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
     },
     {
       "id": "deployer_affected_person_notice",
@@ -1139,7 +1146,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Tell people when high-risk AI assesses them",
-      "plain_summary": "Inform people that a high-risk AI system is being used on them, wherever this duty applies."
+      "plain_summary": "Inform people that a high-risk AI system is being used on them, wherever this duty applies.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "deployer_explanation_right",
@@ -1153,7 +1161,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Explain harmful decisions the AI helped make",
-      "plain_summary": "Give the person a clear, meaningful explanation when AI output supports a harmful decision with legal or similarly significant effects."
+      "plain_summary": "Give the person a clear, meaningful explanation when AI output supports a harmful decision with legal or similarly significant effects.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_86"
     },
     {
       "id": "deployer_fundamental_rights_assessment",
@@ -1167,7 +1176,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Check rights impacts before you start using it",
-      "plain_summary": "Before use, assess impacts on people's rights if you are a public body, deliver public services, or score credit or price life or health insurance."
+      "plain_summary": "Before use, assess impacts on people's rights if you are a public body, deliver public services, or score credit or price life or health insurance.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_27"
     },
     {
       "id": "deployer_human_oversight",
@@ -1181,7 +1191,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Put trained, empowered people in charge",
-      "plain_summary": "Give oversight to people who have the skills, training, authority and support needed to actually intervene."
+      "plain_summary": "Give oversight to people who have the skills, training, authority and support needed to actually intervene.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "deployer_input_data",
@@ -1195,7 +1206,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Check the data you feed the system",
-      "plain_summary": "Make sure input data fits and represents the intended use, as far as you control that data."
+      "plain_summary": "Make sure input data fits and represents the intended use, as far as you control that data.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "deployer_log_retention",
@@ -1209,7 +1221,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep system logs at least six months",
-      "plain_summary": "Keep the logs the system generates automatically, where you control them, for at least six months unless other law differs."
+      "plain_summary": "Keep the logs the system generates automatically, where you control them, for at least six months unless other law differs.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "deployer_monitoring_and_notice",
@@ -1223,7 +1236,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Watch the system and report problems",
-      "plain_summary": "Monitor how the system runs following its instructions, and tell the relevant parties about risks or serious incidents."
+      "plain_summary": "Monitor how the system runs following its instructions, and tell the relevant parties about risks or serious incidents.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "deployer_use_as_instructed",
@@ -1237,7 +1251,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Use the system as its instructions say",
-      "plain_summary": "Use the high-risk AI system in line with the instructions supplied with it."
+      "plain_summary": "Use the high-risk AI system in line with the instructions supplied with it.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "deployer_worker_notice",
@@ -1251,7 +1266,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Tell workers before using it on them",
-      "plain_summary": "Inform workers and their representatives before you start using a high-risk AI system in the workplace."
+      "plain_summary": "Inform workers and their representatives before you start using a high-risk AI system in the workplace.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
     },
     {
       "id": "emotion_biometric_notice",
@@ -1265,7 +1281,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Tell people when AI reads emotions or traits",
-      "plain_summary": "Inform anyone exposed to a system that infers their emotions or sorts them by biometric traits."
+      "plain_summary": "Inform anyone exposed to a system that infers their emotions or sorts them by biometric traits.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
     },
     {
       "id": "exception_improve_human_work",
@@ -1346,7 +1363,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Meet the duties for general-purpose AI models",
-      "plain_summary": "If you supply a general-purpose AI model, meet the model-level duties; models placed before 2 August 2025 must comply by 2 August 2027."
+      "plain_summary": "If you supply a general-purpose AI model, meet the model-level duties; models placed before 2 August 2025 must comply by 2 August 2027.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_53"
     },
     {
       "id": "gpai_downstream_information_right",
@@ -1396,7 +1414,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Take extra steps for high-impact models",
-      "plain_summary": "For a model classed as systemic risk, evaluate it, assess and reduce risks, report serious incidents, and secure it."
+      "plain_summary": "For a model classed as systemic risk, evaluate it, assess and reduce risks, report serious incidents, and secure it.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_55"
     },
     {
       "id": "high_risk_annex_i",
@@ -1434,7 +1453,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Design the system so people can intervene",
-      "plain_summary": "Build the system and its controls so that a person can effectively oversee how it works."
+      "plain_summary": "Build the system and its controls so that a person can effectively oversee how it works.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_14"
     },
     {
       "id": "limited_risk_transparency",
@@ -1636,7 +1656,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Give regulators the evidence they request",
-      "plain_summary": "On a reasoned request, give the authority the information and documents proving compliance in a usable form, and cooperate."
+      "plain_summary": "On a reasoned request, give the authority the information and documents proving compliance in a usable form, and cooperate.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_21"
     },
     {
       "id": "provider_ce_marking",
@@ -1650,7 +1671,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Add the CE mark to your system",
-      "plain_summary": "Attach the CE marking so it is visible, readable and permanent, following the applicable rules."
+      "plain_summary": "Attach the CE marking so it is visible, readable and permanent, following the applicable rules.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_48"
     },
     {
       "id": "provider_conformity_assessment",
@@ -1664,7 +1686,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Get the required compliance check before launch",
-      "plain_summary": "Complete the required conformity assessment — the formal check that the system meets the rules — before selling or first using it."
+      "plain_summary": "Complete the required conformity assessment — the formal check that the system meets the rules — before selling or first using it.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_43"
     },
     {
       "id": "provider_corrective_action",
@@ -1678,7 +1701,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Fix systems that break the rules",
-      "plain_summary": "Take corrective action and give the required information and cooperation when your system is non-compliant or creates a risk."
+      "plain_summary": "Take corrective action and give the required information and cooperation when your system is non-compliant or creates a risk.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_20"
     },
     {
       "id": "provider_documentation_retention",
@@ -1692,7 +1716,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep your technical and compliance records",
-      "plain_summary": "Keep the technical file, the compliance-check records and the EU declaration available for the required retention period."
+      "plain_summary": "Keep the technical file, the compliance-check records and the EU declaration available for the required retention period.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_18"
     },
     {
       "id": "provider_eu_declaration",
@@ -1706,7 +1731,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Write an EU declaration for each system",
-      "plain_summary": "Draw up a written EU declaration of conformity stating the system meets the rules, for each high-risk system."
+      "plain_summary": "Draw up a written EU declaration of conformity stating the system meets the rules, for each high-risk system.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_47"
     },
     {
       "id": "provider_logs_retention",
@@ -1720,7 +1746,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep the logs your system generates",
-      "plain_summary": "Keep the automatically generated logs that you control for the period the rules require."
+      "plain_summary": "Keep the automatically generated logs that you control for the period the rules require.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_19"
     },
     {
       "id": "provider_obligations",
@@ -1734,7 +1761,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Make sure your high-risk system complies",
-      "plain_summary": "Ensure the high-risk system meets the listed requirements and that you meet every duty placed on the company building it."
+      "plain_summary": "Ensure the high-risk system meets the listed requirements and that you meet every duty placed on the company building it.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_16"
     },
     {
       "id": "provider_post_market_monitoring",
@@ -1748,7 +1776,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep watching the system after launch",
-      "plain_summary": "Set up and document post-market monitoring — a planned watch on how the system behaves once sold — proportionate to its risks."
+      "plain_summary": "Set up and document post-market monitoring — a planned watch on how the system behaves once sold — proportionate to its risks.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_72"
     },
     {
       "id": "provider_quality_management",
@@ -1762,7 +1791,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Run a documented quality management system",
-      "plain_summary": "Put a documented quality management system in place."
+      "plain_summary": "Put a documented quality management system in place.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_17"
     },
     {
       "id": "provider_registration",
@@ -1776,7 +1806,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Register yourself and your system before launch",
-      "plain_summary": "Register the company and the high-risk AI system in the EU database wherever registration is required."
+      "plain_summary": "Register the company and the high-risk AI system in the EU database wherever registration is required.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49"
     },
     {
       "id": "provider_serious_incidents",
@@ -1790,7 +1821,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Report serious incidents to the authorities",
-      "plain_summary": "Report serious incidents to the national authorities who police product safety, within the applicable deadlines."
+      "plain_summary": "Report serious incidents to the national authorities who police product safety, within the applicable deadlines.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_73"
     },
     {
       "id": "record_keeping",
@@ -1804,7 +1836,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Build in automatic logging of events",
-      "plain_summary": "Design the system so it records events automatically, and keep the logs you control."
+      "plain_summary": "Design the system so it records events automatically, and keep the logs you control.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_12"
     },
     {
       "id": "risk_management",
@@ -1818,7 +1851,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Manage risks across the whole lifecycle",
-      "plain_summary": "Set up, run, document and keep updating a risk management process for the system's entire life."
+      "plain_summary": "Set up, run, document and keep updating a risk management process for the system's entire life.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_9"
     },
     {
       "id": "role_deployer",
@@ -1854,7 +1888,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Mark AI-generated content so machines detect it",
-      "plain_summary": "Make the system's generated audio, images, video or text carry a machine-readable mark showing it is artificial, subject to exceptions."
+      "plain_summary": "Make the system's generated audio, images, video or text carry a machine-readable mark showing it is artificial, subject to exceptions.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
     },
     {
       "id": "technical_documentation",
@@ -1868,7 +1903,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Write and maintain the technical file",
-      "plain_summary": "Draw up and keep updated the technical documentation required to show how the high-risk system works and complies."
+      "plain_summary": "Draw up and keep updated the technical documentation required to show how the high-risk system works and complies.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_11"
     },
     {
       "id": "third_party_gpai_model",
@@ -1893,7 +1929,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Give users clear instructions and information",
-      "plain_summary": "Supply the companies using your system with the information and instructions they need to understand and use it correctly."
+      "plain_summary": "Supply the companies using your system with the information and instructions they need to understand and use it correctly.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_13"
     },
     {
       "id": "voluntary_ai_codes",
@@ -1943,7 +1980,8 @@
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Register public-sector use of high-risk AI",
-      "plain_summary": "Public bodies must register themselves and their use of a listed high-risk system before using it, except critical-infrastructure systems."
+      "plain_summary": "Public bodies must register themselves and their use of a listed high-risk system before using it, except critical-infrastructure systems.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49"
     },
     {
       "id": "guidance_annex_i_cumulative_conditions",

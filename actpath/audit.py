@@ -8,7 +8,7 @@ from pathlib import Path
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.evidence import bind_and_verify_evidence
 from actpath.graph_audit import graph_audit
-from actpath.presentation import article_sort_key
+from actpath.presentation import article_sort_key, official_article_url
 from actpath.retrieval import DEFAULT_DATABASE, retrieve_legal_nodes, transition_sources
 from scripts.build_graph import DEFAULT_SOURCE, create_database, database_matches_source
 
@@ -88,6 +88,7 @@ def run_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         node = graph_obligations.get(item["obligation_id"], {})
         item["plain_title"] = node.get("plain_title", item["title"])
         item["plain_summary"] = node.get("plain_summary", item["summary"])
+        item["source_url"] = node.get("source_url") or official_article_url(str(item.get("article", "")))
     result.related_sources.extend(result.obligations)
     result.related_sources.extend(result.transparency_obligations)
     result.related_sources.extend(graph["related_sources"])

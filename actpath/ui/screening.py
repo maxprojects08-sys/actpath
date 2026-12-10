@@ -12,7 +12,7 @@ from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.checklist import build_compliance_checklist
 from actpath.portfolio import list_portfolio_systems, register_system_in_portfolio
-from actpath.presentation import article_sort_key, key_application_date, verdict_for_result
+from actpath.presentation import article_sort_key, key_application_date, official_article_url, verdict_for_result
 from actpath.storage import save_audit
 from actpath.intake import needs_one_more_fact
 from actpath.ui.common import (
@@ -202,7 +202,11 @@ def _render_duties(result: AuditResult, as_of: date) -> None:
             title = item.get("plain_title") or item.get("title") or "Applicable duty"
             summary = item.get("plain_summary") or item.get("summary") or "Review the cited provision."
             article = item.get("article") or "Legal basis in the evidence graph"
-            st.markdown(f"**{escape(str(title))}** · {escape(str(article))}")
+            source_url = item.get("source_url") or official_article_url(str(article))
+            article_label = (
+                f"[{escape(str(article))}]({source_url})" if source_url else escape(str(article))
+            )
+            st.markdown(f"**{escape(str(title))}** · {article_label}")
             st.write(summary)
 
 
@@ -292,6 +296,7 @@ def render_screening_tab() -> None:
     key_date = key_application_date(result, today=st.session_state["legal_as_of_date"])
     articles = sorted({item.get("article", "") for item in [*result.obligations, *result.transparency_obligations] if item.get("article")})
     article_basis = ", ".join(articles[:5]) or "the graph-linked provisions shown below"
+    verdict_url = next((official_article_url(article) for article in articles if official_article_url(article)), None)
     verdict_explanation = (
         f'<div style="font-size:.9rem;margin-top:.35rem">{escape(verdict_copy["explanation"])}</div>'
         if verdict_copy else ""
@@ -302,7 +307,9 @@ def render_screening_tab() -> None:
         f"<div style='font-size:1.5rem;font-weight:700;margin:.2rem 0'>{escape(headline)}</div>"
         f"<div>{escape(verdict_copy['title']) + ' · ' if verdict_copy else ''}{escape(_why_this_result(result))}</div>"
         f"{verdict_explanation}"
-        f"<div style='font-size:.85rem;margin-top:.5rem'>Legal basis: {escape(article_basis)}</div></div>",
+        f"<div style='font-size:.85rem;margin-top:.5rem'>Legal basis: {escape(article_basis)}"
+        + (f" · <a href='{escape(verdict_url, quote=True)}' target='_blank' rel='noopener noreferrer'>View the article</a>" if verdict_url else "")
+        + "</div></div>",
         unsafe_allow_html=True,
     )
     query_count = len(result.query_runs)

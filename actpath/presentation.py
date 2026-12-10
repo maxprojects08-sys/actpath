@@ -25,6 +25,17 @@ def verdict_for_result(result: AuditResult) -> tuple[str, str, str]:
     return "MINIMAL", "#15803d", "#dcfce7"
 
 
+def official_article_url(article: str) -> str | None:
+    """Link an article citation to its heading in the EUR-Lex consolidated text."""
+    match = re.search(r"\bArticle\s+(\d+)\b", article, re.IGNORECASE)
+    if not match:
+        return None
+    return (
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri="
+        f"CELEX%3A02024R1689-20260727#art_{match.group(1)}"
+    )
+
+
 def _date_values(items: list[dict], *keys: str) -> list[date]:
     dates = []
     for item in items:
