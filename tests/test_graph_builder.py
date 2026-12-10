@@ -45,8 +45,16 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert len(areas) == 8
     assert len(points) == 25
     assert all(node.get("search_text") for node in points)
+    assert by_id["role_deployer"]["article"] == "Article 3(4)"
+    assert by_id["high_risk_annex_i"]["article"] == "Article 6(1), (1a)-(1c); Annex I"
     assert {node["practice_code"] for node in practices} >= {"a", "b", "c", "d", "e", "f", "g", "h", "ba", "bb"}
     relations = {(edge["from"], edge["type"], edge["to"]) for edge in data["edges"]}
+    assert not any(
+        edge["from"] == "high_risk_annex_i" and edge["type"] == "REQUIRES"
+        and edge["to"] in {"deployer_fundamental_rights_assessment", "deployer_explanation_right", "deployer_affected_person_notice"}
+        for edge in data["edges"]
+    )
+    assert ("deployer_fundamental_rights_assessment", "ONLY_WHEN", "deployer_public_body_or_public_service") in relations
     assert all((point["id"], "PART_OF", f"annex_iii_area_{point['area_code']}") in relations for point in points)
     assert ("article_6_3_exception", "MAY_EXEMPT", "annex_iii_4a") in relations
     assert ("profiling_natural_persons", "OVERRIDES", "article_6_3_exception") in relations
@@ -82,6 +90,7 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert "healthcare" in point_by_code["5(a)"]["summary"].casefold()
     assert "alternative dispute resolution" in point_by_code["8(a)"]["summary"].casefold()
     assert all("/2026-07-27/oj/eng" not in node["source"] for node in data["nodes"])
+    assert by_id["deployer_public_body_or_public_service"]["label"] == "ScopeCondition"
     practice_by_code = {node["practice_code"]: node for node in practices}
     assert "informed choice" in practice_by_code["a"]["summary"].casefold()
     assert "freely given, specific, informed, unambiguous and explicit consent" in practice_by_code["ba"]["summary"].casefold()

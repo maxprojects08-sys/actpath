@@ -326,9 +326,9 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
         point_ids = _selected_point_ids(profile, connection, runs)
         selected_dates: dict[str, dict[str, Any]] = {}
         requested_schedules = []
-        if point_ids:
+        if point_ids and not selected_practices:
             requested_schedules.append("annex_iii")
-        if profile.annex_i_eligible:
+        if profile.annex_i_eligible and not selected_practices:
             requested_schedules.append("annex_i")
         for schedule in requested_schedules:
             version_row = record_query_run(
@@ -372,7 +372,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
                 "profiling": bool(profile.profiles_natural_persons),
             },
             runs,
-        ) if point_ids else []
+        ) if point_ids and not selected_practices else []
         for row in annex_result_rows:
             risk = _record_node(row, "risk")
             point = _record_node(row, "point")
@@ -402,7 +402,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             for evidence_row in exception_evidence_rows
             for component in (evidence_row["p"], evidence_row["condition_path"])
         )
-        if profile.profiles_natural_persons and point_ids:
+        if profile.profiles_natural_persons and point_ids and not selected_practices:
             override_rows = record_query_run(
                 connection,
                 "profiling_override",
@@ -425,7 +425,7 @@ def graph_audit(profile: AuditProfile, database: Path = DEFAULT_DATABASE, *,
             ))
 
         selected_risk_ids = set(annex_high_ids)
-        if profile.annex_i_eligible:
+        if profile.annex_i_eligible and not selected_practices:
             selected_risk_ids.add("high_risk_annex_i")
             row = record_query_run(
                 connection,

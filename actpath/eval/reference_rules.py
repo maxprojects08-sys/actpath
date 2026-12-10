@@ -106,10 +106,10 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
         point for point in selected_points
         if exception_ok and "article_6_3_exception" in incoming.get((point, "MAY_EXEMPT"), [])
     }
-    high_points = selected_points - exception_points
-    high_i = profile.annex_i_eligible
-    is_high = bool(high_points or high_i)
     is_prohibited = bool(selected_practices)
+    high_points = selected_points - exception_points if not is_prohibited else set()
+    high_i = profile.annex_i_eligible and not is_prohibited
+    is_high = bool(high_points or high_i)
     is_gpai_provider = profile.provides_gpai_model
 
     transparency_ids = {

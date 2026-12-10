@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-10-reviewed-wizard-copy-guidance-v16",
+  "version": "2026-12-10-article-27-and-annex-i-scope-v17",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -1404,7 +1404,7 @@
       "title": "High-risk AI systems embedded in regulated products",
       "summary": "High-risk classification under Article 6(1) requires a product or safety component covered by Annex I and a required third-party conformity assessment. Article 6(1a)-(1c) exclude certain solely non-safety uses unless system failure would endanger health or safety, and exclude conformity assessment required solely for risks unrelated to health or safety.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(1), (1a)-(1c), (113); Annex I",
+      "article": "Article 6(1), (1a)-(1c); Annex I",
       "effective_date": "2028-08-02",
       "needs_review": false,
       "recorded_from": "2024-07-12",
@@ -1826,7 +1826,7 @@
       "title": "Deployer",
       "summary": "An actor with the role of deployer under the AI Act.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 3(3)",
+      "article": "Article 3(4)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01"
@@ -2082,6 +2082,18 @@
       "search_text": "Article 5(1)(d) individual crime-risk assessment The Commission guidance discusses the prohibition on individual risk assessment or prediction of criminal offences solely on profiling or personality traits, alongside the statutory exceptions and scope limits.",
       "recorded_from": "2025-07-29",
       "valid_from": "2025-07-29"
+    },
+    {
+      "id": "deployer_public_body_or_public_service",
+      "label": "ScopeCondition",
+      "title": "Public body or private public-service deployer under Article 27(1)",
+      "summary": "For an Annex III high-risk system other than point 2, the deployer must perform a fundamental-rights impact assessment if it is a body governed by public law or a private entity providing public services. The assessment also applies to deployers of Annex III points 5(b) and 5(c).",
+      "source": "Regulation (EU) 2024/1689, Article 27(1), consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "article": "Article 27(1)",
+      "needs_review": false,
+      "recorded_from": "2024-07-12",
+      "valid_from": "2024-08-01",
+      "search_text": "Article 27 public body private entity public services fundamental rights impact assessment Annex III except point 2"
     }
   ],
   "edges": [
@@ -3209,21 +3221,6 @@
       "from": "high_risk_annex_i",
       "type": "REQUIRES",
       "to": "data_governance"
-    },
-    {
-      "from": "high_risk_annex_i",
-      "type": "REQUIRES",
-      "to": "deployer_affected_person_notice"
-    },
-    {
-      "from": "high_risk_annex_i",
-      "type": "REQUIRES",
-      "to": "deployer_explanation_right"
-    },
-    {
-      "from": "high_risk_annex_i",
-      "type": "REQUIRES",
-      "to": "deployer_fundamental_rights_assessment"
     },
     {
       "from": "high_risk_annex_i",
@@ -4534,6 +4531,11 @@
       "from": "guidance_prohibited_crime_prediction",
       "to": "prohibited_article5_d",
       "type": "GUIDES"
+    },
+    {
+      "from": "deployer_fundamental_rights_assessment",
+      "type": "ONLY_WHEN",
+      "to": "deployer_public_body_or_public_service"
     }
   ]
 }

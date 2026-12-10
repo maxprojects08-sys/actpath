@@ -79,6 +79,17 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
     assert "Article 86(1)" in qualified_articles
     assert all(item.get("plain_title") and item.get("plain_summary") for item in qualified_deployer.obligations)
 
+    municipal_education = run_audit(AuditProfile(
+        "Municipal education system", "A municipality uses AI to grade students", "Education assessment",
+        annex_iii_points=("3(a)",), role="deployer", deployer_is_public_body=True,
+    ), legal_database)
+    assert "Article 27(1)" in {item["article"] for item in municipal_education.obligations}
+    private_public_service = run_audit(AuditProfile(
+        "Public-service education system", "A private provider assesses students for a public service", "Education assessment",
+        annex_iii_points=("3(a)",), role="deployer", deployer_provides_public_services=True,
+    ), legal_database)
+    assert "Article 27(1)" in {item["article"] for item in private_public_service.obligations}
+
     credit_deployer = run_audit(AuditProfile(
         "Credit score", "Evaluates creditworthiness", "Credit scoring", annex_iii_points=("5(b)",), role="deployer"
     ), legal_database)
@@ -109,6 +120,35 @@ def test_provider_duties_and_conditional_deployer_duties_have_correct_scope(lega
         and any(node["id"] == "article_16" for node in path["nodes"])
         for path in provider.paths
     )
+
+
+def test_annex_i_deployers_do_not_get_annex_iii_only_duties(legal_database):
+    result = run_audit(AuditProfile(
+        "Regulated safety product", "A safety component in an Annex I product", "Product safety",
+        role="deployer", annex_i_product=True, annex_i_failure_endangers_safety=True,
+        deployer_is_public_body=True, deployer_provides_public_services=True,
+        affected_person_explanation_trigger=True,
+    ), legal_database)
+    articles = {item["article"] for item in result.obligations}
+    assert "Article 26(11)" not in articles
+    assert "Article 27(1)" not in articles
+    assert "Article 86(1)" not in articles
+    assert "Article 26(1)" in articles
+
+
+@pytest.mark.parametrize("area", ["work", "school"])
+def test_article_5_emotion_prohibition_takes_priority_over_annex_iii(area, legal_database):
+    from actpath.presentation import verdict_for_result
+
+    result = run_audit(AuditProfile(
+        "Emotion inference system", f"Infers emotions in {area}", "Emotion recognition",
+        annex_iii_points=("1(c)",), role="deployer", emotion_recognition=True,
+        possible_prohibited_practices=("emotion_workplace_or_school",),
+    ), legal_database)
+    assert verdict_for_result(result)[0] == "PROHIBITED"
+    assert result.risk_categories == ["Potentially prohibited practice — Article 5"]
+    assert not any(path.get("high_risk") for path in result.paths)
+    assert not any(item["article"].startswith(("Article 26", "Article 27", "Article 86")) for item in result.obligations)
 
 
 def test_article_26_7_requires_employer_and_workplace_context(legal_database):
