@@ -26,7 +26,7 @@ DUTY_LABELS = ("Obligation", "ProhibitedPractice")
 
 # README.md claims these counts; keep in sync with Codex-owned edits to the README.
 README_NODE_CLAIM = 164
-README_EDGE_CLAIM = 489
+README_EDGE_CLAIM = 490
 
 
 def load_source(path: Path = DEFAULT_SOURCE) -> dict[str, Any]:

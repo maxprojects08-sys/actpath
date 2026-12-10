@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-10-official-obligation-links-v18",
+  "version": "2026-12-10-legal-audit-safe-fixes-v19",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -752,13 +752,14 @@
       "summary": "Before placing on the market or putting into service, register the provider and an Annex III system the provider has classified as not high-risk under Article 6(3).",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 49(2)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Register a system you decided is not high-risk",
       "plain_summary": "Before selling or first using the system, register yourself and it, even though you decided it is not high-risk.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "article_5",
@@ -1110,14 +1111,15 @@
       "id": "date_gpai_transition",
       "label": "ApplicationDate",
       "title": "Compliance deadline for pre-existing GPAI models",
-      "summary": "Compliance deadline for pre-existing GPAI models.",
+      "summary": "Providers of general-purpose AI models placed on the market before 2 August 2025 must take the necessary steps to comply with Article 53 by 2 August 2027.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 113 and relevant provision",
+      "article": "Article 111(3)",
       "needs_review": false,
       "effective_date": "2027-08-02",
       "date": "2027-08-02",
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_111"
     },
     {
       "id": "deepfake_disclosure",
@@ -1162,7 +1164,8 @@
       "valid_from": "2024-08-01",
       "plain_title": "Explain harmful decisions the AI helped make",
       "plain_summary": "Give the person a clear, meaningful explanation when AI output supports a harmful decision with legal or similarly significant effects.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_86"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_86",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "deployer_fundamental_rights_assessment",
@@ -1228,7 +1231,7 @@
       "id": "deployer_monitoring_and_notice",
       "label": "Obligation",
       "title": "Deployer - Article 26(5)",
-      "summary": "Monitor operation in line with instructions and notify relevant parties when use may present a risk or a serious incident occurs.",
+      "summary": "Monitor operation in line with instructions. If use may present a risk under Article 79(1), without undue delay inform the provider or distributor and the relevant market surveillance authority, and suspend use. For a serious incident, inform the provider or distributor first; the provider or distributor then reports it under Article 73.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 26(5)",
       "needs_review": false,
@@ -1273,8 +1276,8 @@
       "id": "emotion_biometric_notice",
       "label": "Obligation",
       "title": "Notify people exposed to emotion or biometric categorisation systems",
-      "summary": "Deployers of emotion recognition or biometric categorisation systems must inform natural persons exposed to their operation, subject to the Act's scope and exceptions.",
-      "source": "Regulation (EU) 2024/1689, Article 50(3); European Commission Article 50 FAQ, updated 24 July 2026. https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act",
+      "summary": "Inform natural persons exposed to an emotion-recognition or biometric-categorisation system, and process their personal data in accordance with Regulations (EU) 2016/679 and (EU) 2018/1725 and Directive (EU) 2016/680, as applicable. The statutory law-enforcement exception and safeguards apply.",
+      "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 50(3)",
       "effective_date": "2026-08-02",
       "needs_review": false,
@@ -1290,10 +1293,11 @@
       "title": "Improve the result of a completed human activity",
       "summary": "Improve the result of a previously completed human activity.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(3)(a)-(d)",
+      "article": "Article 6(3)(b)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "exception_narrow_procedural",
@@ -1301,10 +1305,11 @@
       "title": "Narrow procedural task",
       "summary": "Perform a narrow procedural task.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(3)(a)-(d)",
+      "article": "Article 6(3)(a)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "exception_no_material_influence",
@@ -1312,10 +1317,11 @@
       "title": "No material influence on decisions",
       "summary": "The system does not materially influence the outcome of decision-making.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(3)",
+      "article": "Article 6(3), first subparagraph",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "exception_no_significant_risk",
@@ -1323,32 +1329,35 @@
       "title": "No significant risk of harm",
       "summary": "The system poses no significant risk of harm to health, safety or fundamental rights, including because it does not materially influence the outcome of decision-making.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(3)",
+      "article": "Article 6(3), first subparagraph",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "exception_pattern_detection",
       "label": "ExceptionTask",
       "title": "Detect patterns or deviations",
-      "summary": "Detect decision-making patterns or deviations from prior patterns and is not intended to replace or influence the previously completed human assessment without proper human review.",
+      "summary": "Detect decision-making patterns or deviations from prior patterns, without replacing or influencing a completed human assessment unless there is proper human review.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(3)(a)-(d)",
+      "article": "Article 6(3)(c)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "exception_preparatory",
       "label": "ExceptionTask",
       "title": "Preparatory task",
-      "summary": "Perform a preparatory task to an assessment relevant for Annex III use cases.",
+      "summary": "Perform a preparatory task to an assessment relevant for an Annex III use case.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
-      "article": "Article 6(3)(a)-(d)",
+      "article": "Article 6(3)(d)",
       "needs_review": false,
       "recorded_from": "2024-07-12",
-      "valid_from": "2024-08-01"
+      "valid_from": "2024-08-01",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_6"
     },
     {
       "id": "gpai_documentation",
@@ -1611,27 +1620,29 @@
       "id": "prohibited_child_sexual_abuse_material",
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(bb): Child sexual abuse material",
-      "summary": "Generating or manipulating material or a performance within Article 2(c) or (e) of Directive 2011/93/EU, except where a without-right defence applies under national law. For providers, the prohibition covers intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; a deployer is prohibited when using the system for that purpose.",
-      "source": "Regulation (EU) 2026/1744, Article 1(7), inserting Article 5(1)(ba), (bb), (1a) and (1b) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
-      "article": "Article 5(1)(bb), (1b)",
+      "summary": "Generating or manipulating material or a performance within Article 2(c) or (e) of Directive 2011/93/EU, except where a \u201cwithout-right defence\u201d applies under national law. For providers, Article 5(1a)(a) limits the prohibition to intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; for deployers, Article 5(1a)(b) prohibits use for that purpose. Article 5(1b) applies only to point (ba), not this practice.",
+      "source": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+      "article": "Article 5(1)(bb), (1a)",
       "needs_review": false,
       "practice_code": "bb",
       "effective_date": "2026-12-02",
       "recorded_from": "2026-07-24",
-      "valid_from": "2026-07-27"
+      "valid_from": "2026-07-27",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744#art_1"
     },
     {
       "id": "prohibited_nonconsensual_intimate_material",
       "label": "ProhibitedPractice",
       "title": "Article 5(1)(ba): Non-consensual intimate material",
-      "summary": "Generating or manipulating realistic material depicting an identifiable natural person's intimate parts or sexually explicit activity without that person's freely given, specific, informed, unambiguous and explicit consent. For providers, the prohibition covers intended generation or reasonably foreseeable, reproducible generation without adequate safeguards; a deployer is prohibited when using the system for that purpose.",
-      "source": "Regulation (EU) 2026/1744, Article 1(7), inserting Article 5(1)(ba), (bb), (1a) and (1b) into Regulation (EU) 2024/1689; Official Journal, 24 July 2026. https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
-      "article": "Article 5(1)(ba), (1a)",
+      "summary": "Generating or manipulating realistic material depicting an identifiable natural person's intimate parts or sexually explicit activity without that person's freely given, specific, informed, unambiguous and explicit consent. Under Article 5(1a)(a), placing on the market or putting into service is prohibited where this is the intended purpose or a reasonably foreseeable and reproducible outcome without adequate safeguards; under Article 5(1a)(b), use is prohibited only when the deployer uses the system for that purpose. Article 5(1b) excludes manipulation that does not increase exposure of depicted intimate parts or alter the nature of depicted sexually explicit activity.",
+      "source": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+      "article": "Article 5(1)(ba), (1a), (1b)",
       "needs_review": false,
       "practice_code": "ba",
       "effective_date": "2026-12-02",
       "recorded_from": "2026-07-24",
-      "valid_from": "2026-07-27"
+      "valid_from": "2026-07-27",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R1744#art_1"
     },
     {
       "id": "prohibited_practices",
@@ -1666,13 +1677,14 @@
       "summary": "Affix the CE marking visibly, legibly and indelibly, subject to applicable rules.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 48",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Add the CE mark to your system",
       "plain_summary": "Attach the CE marking so it is visible, readable and permanent, following the applicable rules.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_48"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_48",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "provider_conformity_assessment",
@@ -1681,13 +1693,14 @@
       "summary": "Carry out the applicable conformity assessment procedure before placing the system on the market or putting it into service.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 43",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Get the required compliance check before launch",
-      "plain_summary": "Complete the required conformity assessment — the formal check that the system meets the rules — before selling or first using it.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_43"
+      "plain_summary": "Complete the required conformity assessment \u2014 the formal check that the system meets the rules \u2014 before selling or first using it.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_43",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "provider_corrective_action",
@@ -1726,13 +1739,14 @@
       "summary": "Draw up a written EU declaration of conformity for each high-risk AI system.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 47",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Write an EU declaration for each system",
       "plain_summary": "Draw up a written EU declaration of conformity stating the system meets the rules, for each high-risk system.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_47"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_47",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "provider_logs_retention",
@@ -1771,13 +1785,14 @@
       "summary": "Establish and document a post-market monitoring system proportionate to the technology and risks.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 72",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep watching the system after launch",
-      "plain_summary": "Set up and document post-market monitoring — a planned watch on how the system behaves once sold — proportionate to its risks.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_72"
+      "plain_summary": "Set up and document post-market monitoring \u2014 a planned watch on how the system behaves once sold \u2014 proportionate to its risks.",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_72",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "provider_quality_management",
@@ -1807,7 +1822,8 @@
       "valid_from": "2024-08-01",
       "plain_title": "Register yourself and your system before launch",
       "plain_summary": "Register the company and the high-risk AI system in the EU database wherever registration is required.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "provider_serious_incidents",
@@ -1822,7 +1838,8 @@
       "valid_from": "2024-08-01",
       "plain_title": "Report serious incidents to the authorities",
       "plain_summary": "Report serious incidents to the national authorities who police product safety, within the applicable deadlines.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_73"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_73",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "record_keeping",
@@ -1975,13 +1992,14 @@
       "summary": "Before putting into service or using a high-risk AI system listed in Annex III (with the exception of point 2), deployers that are public authorities, Union institutions, bodies, offices or agencies, or persons acting on their behalf, shall register themselves, select the system and register its use in the EU database referred to in Article 71.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 49(3)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Register public-sector use of high-risk AI",
       "plain_summary": "Public bodies must register themselves and their use of a listed high-risk system before using it, except critical-infrastructure systems.",
-      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49"
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_49",
+      "review_note": "Review the interaction between Article 113 general application and its deferred Chapter III schedule: the existing user-facing date remains unchanged; do not treat 2 August 2026 as the operative date for Annex III high-risk obligations deferred to 2 December 2027. Expert confirmation is still required."
     },
     {
       "id": "guidance_annex_i_cumulative_conditions",
@@ -2086,7 +2104,7 @@
       "label": "CommissionGuidance",
       "title": "Objective, non-influencing election information is outside point 8(b)",
       "summary": "The draft distinguishes neutral information presented objectively and transparently from systems whose intended purpose is to influence an election or referendum outcome.",
-      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, practical examples outside the use case in point 8(b), PDF pages 147–148 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, practical examples outside the use case in point 8(b), PDF pages 147\u2013148 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
       "article": "Annex III, point 8(b)",
       "needs_review": false,
       "guidance_kind": "AnnexIIIExample",
@@ -2100,7 +2118,7 @@
       "label": "CommissionGuidance",
       "title": "Article 5(1)(c) social-scoring analysis",
       "summary": "The Commission guidance treats social scoring as an evaluation or classification over time that leads to the detrimental or unfavourable treatment specified by Article 5(1)(c); the statutory elements remain controlling.",
-      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 4, Social scoring, PDF pages 50–63 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 4, Social scoring, PDF pages 50\u201363 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
       "article": "Article 5(1)(c)",
       "needs_review": false,
       "guidance_kind": "ProhibitionGuidance",
@@ -2114,7 +2132,7 @@
       "label": "CommissionGuidance",
       "title": "Article 5(1)(d) individual crime-risk assessment",
       "summary": "The Commission guidance discusses the prohibition on individual risk assessment or prediction of criminal offences solely on profiling or personality traits, alongside the statutory exceptions and scope limits.",
-      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 5, Individual risk assessment and prediction of criminal offences, PDF pages 64–71 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 5, Individual risk assessment and prediction of criminal offences, PDF pages 64\u201371 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
       "article": "Article 5(1)(d)",
       "needs_review": false,
       "guidance_kind": "ProhibitionGuidance",
@@ -4579,6 +4597,11 @@
     },
     {
       "from": "gpai_documentation",
+      "type": "HAS_TRANSITION",
+      "to": "gpai_preexisting_model_transition"
+    },
+    {
+      "from": "gpai_model",
       "type": "HAS_TRANSITION",
       "to": "gpai_preexisting_model_transition"
     }

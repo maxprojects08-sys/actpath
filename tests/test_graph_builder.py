@@ -26,6 +26,33 @@ def test_legal_data_has_sources_and_valid_relationships():
     assert new_prohibitions["preexisting_synthetic_content_transition"]["effective_date"] == "2026-12-02"
 
 
+def test_legal_audit_citations_and_scope_notes_are_precise():
+    data = load_graph_data(DATA_FILE)
+    by_id = {node["id"]: node for node in data["nodes"]}
+    expected_exception_articles = {
+        "exception_narrow_procedural": "Article 6(3)(a)",
+        "exception_improve_human_work": "Article 6(3)(b)",
+        "exception_pattern_detection": "Article 6(3)(c)",
+        "exception_preparatory": "Article 6(3)(d)",
+    }
+    assert {node_id: by_id[node_id]["article"] for node_id in expected_exception_articles} == expected_exception_articles
+    assert by_id["date_gpai_transition"]["article"] == "Article 111(3)"
+    assert by_id["prohibited_child_sexual_abuse_material"]["article"] == "Article 5(1)(bb), (1a)"
+    assert "Article 5(1b) applies only to point (ba)" in by_id["prohibited_child_sexual_abuse_material"]["summary"]
+    assert by_id["prohibited_nonconsensual_intimate_material"]["article"] == "Article 5(1)(ba), (1a), (1b)"
+    assert "does not increase exposure" in by_id["prohibited_nonconsensual_intimate_material"]["summary"]
+    assert "suspend use" in by_id["deployer_monitoring_and_notice"]["summary"]
+    assert "2018/1725" in by_id["emotion_biometric_notice"]["summary"]
+    deferred_ids = {
+        "provider_post_market_monitoring", "provider_serious_incidents", "deployer_explanation_right",
+        "provider_conformity_assessment", "provider_eu_declaration", "provider_ce_marking",
+        "provider_registration", "article_49_2_exception_registration", "deployer_public_registration",
+    }
+    for node_id in deferred_ids:
+        assert by_id[node_id]["needs_review"] is True
+        assert "do not treat 2 August 2026 as the operative date" in by_id[node_id]["review_note"]
+        assert by_id[node_id]["effective_date"] == "2027-12-02"
+
 def test_every_obligation_has_a_plain_language_title_and_summary():
     data = load_graph_data(DATA_FILE)
     obligations = [node for node in data["nodes"] if node["label"] == "Obligation"]

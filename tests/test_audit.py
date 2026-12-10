@@ -339,7 +339,7 @@ def test_new_article_5_prohibition_includes_effective_date_and_citation(legal_da
     result = run_audit(profile, legal_database)
     specific = next(item for item in result.related_sources if item["id"] == "prohibited_nonconsensual_intimate_material")
     assert specific["effective_date"] == "2026-12-02"
-    assert specific["article"] == "Article 5(1)(ba), (1a)"
+    assert specific["article"] == "Article 5(1)(ba), (1a), (1b)"
 
 
 def test_preexisting_system_transitions_are_retrieved_by_graph_path(legal_database):

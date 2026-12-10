@@ -20,7 +20,7 @@ The legal Relate file `data/ai_act.rl` is included, so the first run does not re
 |---|---|
 | Relate mode | **Single file**, embedded through `relate-db==1.5.0` (no server) |
 | Where the data lives | `data/ai_act.rl` — the canonical legal graph, committed to this repository; source of truth: `data/ai_act.json` |
-| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, application dates, 10 separately typed Commission guidance examples and an Article 27 scope condition (164 nodes, 489 relationships) |
+| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, application dates, 10 separately typed Commission guidance examples and an Article 27 scope condition (164 nodes, 490 relationships) |
 | Other Relate files | `data/audits/*.rl` (one per saved screening), `data/audits/portfolio.rl`, `data/proposals.rl`, and Ask ActPath session graphs — all created locally on demand |
 | Inspect it without the app | `relate serve --mcp stdio --database ./data/ai_act.rl --read-only`, or the **Explore the graph** tab |
 | Freshness check | On startup the app compares the stored `graph_version` and the SHA-256 of `ai_act.json` with the file and rebuilds only if they differ |
@@ -56,7 +56,7 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
-Measured on Python 3.11.9 with the shipped `data/ai_act.rl` graph (164 nodes and 489 relationships, per-label uniqueness constraints, and vector/full-text indexes): median initial build was **1,634.4 ms** across five builds; median Recruitment screening was **292.6 ms** across ten runs, using **8 read-only Relate Cypher queries** (**17.0 ms** combined query time).
+Measured on Python 3.11.9 with the shipped `data/ai_act.rl` graph (164 nodes and 490 relationships, per-label uniqueness constraints, and vector/full-text indexes): median initial build was **1,634.4 ms** across five builds; median Recruitment screening was **292.6 ms** across ten runs, using **8 read-only Relate Cypher queries** (**17.0 ms** combined query time).
 
 | Relate feature | Where it is in the code | Why it matters |
 | --- | --- | --- |

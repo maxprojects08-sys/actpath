@@ -20,7 +20,7 @@ def legal_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def _serialized(profile: AuditProfile, database: Path) -> dict:
     result = run_audit(profile, database)
     return serialize_audit(result, profile, graph_version="test-v1", node_count=164,
-                           relationship_count=489, relate_version="1.5.0")
+                           relationship_count=490, relate_version="1.5.0")
 
 
 def test_serialized_recruitment_has_deduplicated_duties_and_connected_paths(legal_database):

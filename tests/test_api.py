@@ -29,7 +29,7 @@ def test_health_and_demos_endpoints(client):
     assert health.status_code == 200
     assert health.json()["ok"] is True
     assert health.json()["nodes"] == 164
-    assert health.json()["relationships"] == 489
+    assert health.json()["relationships"] == 490
     assert health.json()["cypher_queries"] == 1
 
     demos = client.get("/api/demos").json()
