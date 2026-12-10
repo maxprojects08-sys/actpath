@@ -1,0 +1,302 @@
+[
+  {
+    "id": "nl_01",
+    "description": "We're building a civic trust index for city halls. Basically we pull public social media posts, who someone hangs out with online, complaints filed by neighbours, whether they pay fines late, littering reports, that kind of thing, and the model gives every resident a number from 0 to 1000. The city then uses that same number everywhere: under 400 you go to the back of the queue for social housing, your bus pass costs more, and the job centre sees a red flag next to your name. Cities love it because it 'rewards good citizens'. Piloting with two municipalities next year, I'm the technical cofounder.",
+    "style": "long",
+    "expected_verdict": "prohibited",
+    "expected_role": "provider",
+    "legal_basis": "Art. 5(1)(c)",
+    "why": "A general score built from social behaviour is reused to disadvantage people in contexts unrelated to the original data, which is exactly the social-scoring ban.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_02",
+    "description": "ok so our app is a slots game and we made this thing that finds users who seem depressed or lonely from how they type and play at 3am, then it changes the sounds and flashes tiny stuff on screen u cant consciously see to keep them spinning. also pushes bigger deposit offers exactly when they seem sad. deposits up 34% in the test group lol. raising seed now, is this fine in europe?",
+    "style": "informal",
+    "expected_verdict": "prohibited",
+    "expected_role": "provider",
+    "legal_basis": "Art. 5(1)(a) and Art. 5(1)(b)",
+    "why": "Subliminal cues plus deliberate targeting of psychological vulnerability to distort gambling behaviour cause significant financial harm.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_03",
+    "description": "I work in the IT office of a secondary school in Bologna. The direction has buyed a software that use the webcam of the students during the lessons and says if the student is bored, confused or distracted, and every week the teacher receive a report with the 'emotional engagement' of each pupil. It is only for improve the teaching, not for give notes. We have 900 students, mostly minors.",
+    "style": "non-native",
+    "expected_verdict": "prohibited",
+    "expected_role": "deployer",
+    "legal_basis": "Art. 5(1)(f)",
+    "why": "Inferring students' emotions in an education setting is banned regardless of the benign purpose, and no medical or safety exception applies.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_04",
+    "description": "FaceGraph — the search engine for human faces. We crawl the open web (social profiles, news photos, video thumbnails) and index every face we find, no consent needed, 4 billion images and counting. Upload a photo, find everywhere that person appears online. Customers are journalists, private investigators and HR teams.",
+    "style": "marketing",
+    "expected_verdict": "prohibited",
+    "expected_role": "provider",
+    "legal_basis": "Art. 5(1)(e)",
+    "why": "Untargeted scraping of facial images from the internet to build a face recognition database is prohibited outright.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_05",
+    "description": "Pitch: our model looks at a person's history — family situation, school records, a personality questionnaire, who their friends are, neighbourhood, past contacts with police — and outputs a probability that this specific individual will commit a burglary or assault in the next 12 months. We don't do hotspots or maps, it's purely about the person. Police forces would get a ranked list of people to keep an eye on. Four-person team in Lisbon, applying for an EU security grant.",
+    "style": "long",
+    "expected_verdict": "prohibited",
+    "expected_role": "provider",
+    "legal_basis": "Art. 5(1)(d)",
+    "why": "Predicting criminal offences by individuals solely from profiling and personality assessment falls under the ban, with no link to objective facts of a criminal activity.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_06",
+    "description": "TalentFlow AI: cut time-to-hire by 80%. Our engine reads every CV, scores candidates 1-100 against your job ad, auto-rejects the bottom 70% and sends the top 10 straight to interview. 200+ companies already onboard.",
+    "style": "marketing",
+    "expected_verdict": "high-risk",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 4(a)",
+    "why": "Filtering, scoring and automatically rejecting job applicants is a listed recruitment use.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_07",
+    "description": "we run a warehouse with about 140 pickers, agency staff mostly. last year we bought a system that connects to the handheld scanners and the ceiling cameras and gives each worker a productivity score every 15 min, flags 'idle time', and at the end of the month it produces a ranking our team leaders use to decide who gets the extra shifts, who gets renewed and who gets a warning. i'm the ops manager, i didnt build it, the vendor says its just analytics but honestly the scores decide everythings",
+    "style": "informal",
+    "expected_verdict": "high-risk",
+    "expected_role": "deployer",
+    "legal_basis": "Annex III point 4(b)",
+    "why": "Individual performance monitoring feeds shift allocation, contract renewal and disciplinary warnings, so it is not mere analytics.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_08",
+    "description": "I am responsible for the digital exams at our Hochschule. We use a tool from a vendor: during the online exam the webcam is always on, it checks the face of the student against the student card photo, follows the eyes, detects if a second person is in the room or if somebody speaks, and if the score is over a threshold the exam is automatically cancelled and the student must repeat. Students must accept this, otherwise they cannot do the exam. Around 3000 exams per semester.",
+    "style": "non-native",
+    "expected_verdict": "high-risk",
+    "expected_role": "deployer",
+    "legal_basis": "Annex III point 3(d)",
+    "why": "Monitoring and detecting prohibited behaviour during tests with automatic consequences is listed; the 1:1 identity check itself is only verification.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_09",
+    "description": "We sell universities a model that ranks master's applications and decides who gets one of the 200 places.",
+    "style": "short",
+    "expected_verdict": "high-risk",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 3(a)",
+    "why": "Determining access and admission to higher education programmes is a listed use.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_10",
+    "description": "hola, we are a small fintech in Valencia. our model takes the bank movements of the person, the phone data and if he pays the subscriptions in time, and gives a score. with the score under 550 the loan is refused automatic, nobody looks the case. we lend to people that the normal banks say no. small loans, 300 to 2000 euros.",
+    "style": "non-native",
+    "expected_verdict": "high-risk",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 5(b)",
+    "why": "Automated creditworthiness evaluation of natural persons for consumer loans is listed and the fraud-detection carve-out does not apply.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_11",
+    "description": "Insurance company, 60 staff. We're testing a vendor model that adjusts life and health policy premiums per applicant using lifestyle data and medical history; some applicants get declined or loaded 40%. Nothing decided yet, pilot only.",
+    "style": "vague",
+    "expected_verdict": "high-risk",
+    "expected_role": "deployer",
+    "legal_basis": "Annex III point 5(c)",
+    "why": "Risk assessment and pricing in life and health insurance is listed, and calling it a pilot does not change the classification.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_12",
+    "description": "I work at a regional employment and social affairs office. Since March we have a system that goes through applications for housing benefit and minimum income support: it cross-checks the tax office, the bank statements people upload, registers of who lives at the address, and it outputs 'entitled / not entitled / investigate'. Colleagues are supposed to review it but there are 400 cases per officer per month so in practice the machine's answer is what gets sent in the letter. If it says investigate, payments are suspended until the person comes in with more paperwork. Nobody here can explain how it weights things.",
+    "style": "long",
+    "expected_verdict": "high-risk",
+    "expected_role": "deployer",
+    "legal_basis": "Annex III point 5(a)",
+    "why": "Deciding eligibility and suspending essential public assistance benefits is a listed use by a public body.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_13",
+    "description": "BorderSense: pre-arrival risk scoring for Schengen external borders. We fuse PNR, visa history and open-source data to give every arriving traveller a green/amber/red flag; amber gets secondary questioning, red gets a full bag search and a security interview. Extra module for triaging visa files. In discussion with two national border agencies.",
+    "style": "marketing",
+    "expected_verdict": "high-risk",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 7(b), also 7(c) for the visa module",
+    "why": "Security risk assessment of persons crossing borders and triage of visa applications are listed migration uses.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_14",
+    "description": "Model that autonomously opens and closes pressure valves in a municipal drinking water network when it predicts contamination or a burst.",
+    "style": "short",
+    "expected_verdict": "high-risk",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 2",
+    "why": "It acts as a safety component in the operation of critical water supply infrastructure.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_15",
+    "description": "retail chain, 22 stores. security wants to switch on the face matching our cctv vendor offers: cameras at the door compare every shopper against our own list of people who shoplifted before (photos from old incidents) and ping the guard in real time so he can throw them out. we're not the police obviously. our lawyer said privacy is the problem but nobody mentioned ai rules",
+    "style": "informal",
+    "expected_verdict": "high-risk",
+    "expected_role": "deployer",
+    "legal_basis": "Annex III point 1(a)",
+    "why": "Remote biometric identification of shoppers against a watchlist is listed; real-time use in public spaces by law enforcement would instead be prohibited.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_16",
+    "description": "LexPilot for courts: we ingest the full case file (statements, evidence, prior rulings) and give the judge a recommended outcome with a confidence score, plus a suggested sentence range for criminal cases and a draft ruling they can sign. Trained on 1.2 million national decisions. Two district courts are piloting it for small claims and we're pitching the ministry for criminal chambers next.",
+    "style": "marketing",
+    "expected_verdict": "high-risk",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 8(a)",
+    "why": "Assisting a judicial authority in applying law to concrete facts and recommending outcomes and sentences is listed.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_17",
+    "description": "We put a support chatbot on our webshop that answers customers about orders and returns.",
+    "style": "short",
+    "expected_verdict": "transparency",
+    "expected_role": "deployer",
+    "legal_basis": "Art. 50(1)",
+    "why": "Customers interact with an AI system and must be told unless it is obvious, though the design duty for that notice sits with the company that built the bot.",
+    "confidence": "medium"
+  },
+  {
+    "id": "nl_18",
+    "description": "VoxTwin — studio-grade voice cloning for publishers and ad agencies. Upload 30 seconds of any voice, get unlimited narration in 29 languages, indistinguishable from the real speaker. We generate the audio with our own models and deliver it via API.",
+    "style": "marketing",
+    "expected_verdict": "transparency",
+    "expected_role": "provider",
+    "legal_basis": "Art. 50(2)",
+    "why": "Synthetic audio must be marked in machine-readable form, and imitating an identifiable real person adds a disclosure duty.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_19",
+    "description": "marketing agency here, we make video ads where a totally AI-generated 'happy customer' talks about the client's product like she really used it, plus we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads. we use a third party video tool, we just write the scripts. do we have to write 'AI' on the video?",
+    "style": "informal",
+    "expected_verdict": "transparency",
+    "expected_role": "deployer",
+    "legal_basis": "Art. 50(4)",
+    "why": "Whoever publishes deepfake image, audio or video content must disclose that it is artificially generated.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_20",
+    "description": "Local news site, 3 of us. Since January we auto-publish 40-60 short articles a day written by a language model: traffic incidents from police feeds, weather, municipal council summaries, match reports from a data feed. No editor reads them before they go live, we only fix things if someone complains. Traffic tripled. We're a registered newspaper with the press council if that matters.",
+    "style": "long",
+    "expected_verdict": "transparency",
+    "expected_role": "deployer",
+    "legal_basis": "Art. 50(4), second subparagraph",
+    "why": "AI-generated text published to inform the public needs disclosure because there is no human review or editorial responsibility before publication.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_21",
+    "description": "We are a small studio in Milano, we make a service for e-commerce: the shop upload a photo of the product and our system generate new images, the product in a beautiful kitchen, on a mountain, with models that wear the dress but this models are not real persons, they are generated. Also we generate the text of the description. The clients use this images in the catalogue and in the Instagram ads.",
+    "style": "non-native",
+    "expected_verdict": "transparency",
+    "expected_role": "provider",
+    "legal_basis": "Art. 50(2), possibly Art. 50(4)",
+    "why": "Generating synthetic images triggers marking duties, but whether the fictional models count as deepfakes depends on resemblance to real people.",
+    "confidence": "medium"
+  },
+  {
+    "id": "nl_22",
+    "description": "me and two classmates trained a 7B language model from scratch on mostly scraped web text + some code, we're putting the weights on huggingface with an apache licence and a small demo space that chats and makes pictures. no product yet, no customers, just a paper and the release. do the eu rules apply to us if we're not selling anything?",
+    "style": "informal",
+    "expected_verdict": "transparency",
+    "expected_role": "gpai_provider",
+    "legal_basis": "Art. 50(2) for the generative demo; Art. 53(1) model duties fall outside this verdict set",
+    "why": "Releasing a general-purpose model creates model-level duties that a four-way verdict cannot express, and the open free licence narrows but does not remove them.",
+    "confidence": "low"
+  },
+  {
+    "id": "nl_23",
+    "description": "Spam filter on our company mail, 30 employees, nothing else.",
+    "style": "short",
+    "expected_verdict": "minimal",
+    "expected_role": "deployer",
+    "legal_basis": "No Art. 5 practice, no Annex III use, Art. 50 not triggered",
+    "why": "Filtering unwanted email affects messages, not decisions about people in a listed area.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_24",
+    "description": "SmartCart — personalised product recommendations for webshops. We look at what people clicked and bought and show them 6 products they'll probably like. +12% basket size guaranteed.",
+    "style": "marketing",
+    "expected_verdict": "minimal",
+    "expected_role": "provider",
+    "legal_basis": "No Annex III use; no Art. 5(1)(a)-(b) manipulation described",
+    "why": "Ordinary product recommendation is not listed and nothing suggests deceptive or vulnerability-exploiting design.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_25",
+    "description": "junior dev here, we use one of those code autocomplete tools in the IDE for our internal logistics app, it suggests functions and writes unit tests, humans review every PR. does that count as anything?",
+    "style": "informal",
+    "expected_verdict": "minimal",
+    "expected_role": "deployer",
+    "legal_basis": "No Annex III use; Art. 50 not triggered for internal developer tooling",
+    "why": "An internal coding aid with human review does not touch any listed use or public-facing content duty.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_26",
+    "description": "We are a bakery chain with 14 shops. We use a software from a supplier that predicts how many breads and cakes we need per shop per day, based on weather, holidays and last years sales. It only makes a proposal for the ordering, the shop manager can change the numbers. No persons are evaluated, only quantities of bread.",
+    "style": "non-native",
+    "expected_verdict": "minimal",
+    "expected_role": "deployer",
+    "legal_basis": "No Art. 5 practice and no Annex III use",
+    "why": "Demand forecasting for stock quantities does not evaluate people or control safety-critical infrastructure.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_27",
+    "description": "indie game studio, our NPCs talk to the player using a language model so the dialogue is different every time, single player RPG",
+    "style": "short",
+    "expected_verdict": "minimal",
+    "expected_role": "provider",
+    "legal_basis": "No Annex III use; Art. 50(1)-(2) may still apply to generated dialogue",
+    "why": "Game dialogue is not a listed use, but generated conversation may need an AI notice unless it is obvious from the game context.",
+    "confidence": "medium"
+  },
+  {
+    "id": "nl_28",
+    "description": "HR tool that only reformats CVs: it takes whatever PDF the candidate uploads, strips the photo and name, and puts the text into our standard template so the recruiter can read them side by side. It doesn't score, rank or filter anything, every CV still gets read by a human.",
+    "style": "vague",
+    "expected_verdict": "minimal",
+    "expected_role": "provider",
+    "legal_basis": "Art. 6(3)(a) and (d) applied to Annex III point 4(a)",
+    "why": "Pure reformatting and anonymising is a narrow procedural or preparatory task, but the assessment must be documented and the system registered.",
+    "confidence": "medium"
+  },
+  {
+    "id": "nl_29",
+    "description": "Fintech, 12 people. We bought a scoring tool from a vendor that prepares a recommendation on each personal loan file — it suggests approve/decline and a limit, and highlights three reasons. A human credit officer then clicks the final button. In theory they can disagree, in practice they agree with the suggestion about 96% of the time and they have roughly 4 minutes per file. The vendor keeps telling us 'a human decides, so you're fine'. I'm the COO doing compliance on the side and I'm not sure that argument holds.",
+    "style": "long",
+    "expected_verdict": "high-risk",
+    "expected_role": "deployer",
+    "legal_basis": "Annex III point 5(b); Art. 6(3) is not satisfied by human sign-off alone",
+    "why": "A human rubber-stamping a credit recommendation does not remove the classification, and the text is unclear whether the tool only prepares facts or effectively shapes the decision.",
+    "confidence": "high"
+  },
+  {
+    "id": "nl_30",
+    "description": "We built a model that flags suspicious card transactions for a payments company — pure fraud detection, it never scores anyone's creditworthiness and never decides on loans or account opening.",
+    "style": "vague",
+    "expected_verdict": "minimal",
+    "expected_role": "provider",
+    "legal_basis": "Annex III point 5(b) excludes AI used for detecting financial fraud",
+    "why": "Fraud detection is explicitly carved out of the credit entry, though any drift into credit or account-access decisions would flip the answer.",
+    "confidence": "medium"
+  }
+]
