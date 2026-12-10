@@ -16,43 +16,34 @@ from actpath.ui.common import (
     ensure_legal_database,
     friendly_error_message,
 )
+from actpath.ui.copy_text import WIZARD_COPY
 from scripts.build_graph import DEFAULT_DATABASE
 
-ROLE_CHOICES = (
-    "We built it and sell it",
-    "We use an AI system someone else built",
-    "We built it and use it ourselves",
-    "We build a general-purpose AI model others build on",
-)
+ROLE_CHOICES = tuple(option["label"] for option in WIZARD_COPY["step2"]["options"])
 ROLE_BY_DESCRIPTION = {
-    "We built it and sell it": "provider",
-    "We use an AI system someone else built": "deployer",
-    "We build a general-purpose AI model others build on": "gpai_provider",
+    ROLE_CHOICES[0]: "provider",
+    ROLE_CHOICES[1]: "deployer",
+    ROLE_CHOICES[3]: "gpai_provider",
 }
 ROLE_EXPLANATIONS = {
-    "We built it and sell it": "Provider: the organisation that develops, or has developed, an AI system and places it on the market or puts it into service under its name.",
-    "We use an AI system someone else built": "Deployer: the organisation using an AI system under its authority, except for personal, non-professional activity.",
-    "We built it and use it ourselves": "ActPath screens one legal role at a time. Choose whether to review provider duties or deployer duties in this screening.",
-    "We build a general-purpose AI model others build on": "GPAI model provider: the organisation that develops or has developed a general-purpose AI model and places it on the market under its name.",
+    option["label"]: " ".join(filter(None, (option.get("explanation"), option.get("hint"))))
+    for option in WIZARD_COPY["step2"]["options"]
 }
-EXAMPLES = {
-    "Hiring": "We use an AI system to rank job applicants and recommend interview shortlists to HR staff.",
-    "Credit scoring": "Our bank uses AI to evaluate a person's creditworthiness for a consumer loan.",
-    "Customer chatbot": "We provide a customer support chatbot built on a third-party GPT model that answers questions.",
-    "Exam proctoring": "A school uses AI emotion recognition to monitor students during exams.",
-    "Spam filter": "Our mail service uses AI to move unwanted spam into a junk folder.",
-    "Marketing deepfake": "Our service creates realistic synthetic video for a public campaign about a current issue.",
+EXAMPLES = {item["label"]: item["description"] for item in WIZARD_COPY["step1"]["chips"]}
+AREA_CARD_IDS = {
+    "biometrics": "biometrics",
+    "critical_infrastructure": "critical_infrastructure",
+    "education": "education",
+    "employment": "work",
+    "essential_services": "essential_services",
+    "law_enforcement": "law_enforcement",
+    "migration": "migration_borders",
+    "justice": "justice",
+    "democratic_processes": "elections",
 }
 AREA_LABELS = {
-    "biometrics": "Biometrics",
-    "critical_infrastructure": "Critical infrastructure",
-    "education": "Education and exams",
-    "employment": "Work and recruitment",
-    "essential_services": "Credit, insurance and essential services",
-    "law_enforcement": "Law enforcement",
-    "migration": "Migration and border control",
-    "justice": "Courts and justice",
-    "democratic_processes": "Elections and referendums",
+    key: next((card["label"] for card in WIZARD_COPY["step3"]["area_cards"] if card["id"] == card_id), card_id)
+    for key, card_id in AREA_CARD_IDS.items()
 }
 POINTS_BY_AREA: dict[str, list[dict[str, Any]]] = {}
 for _point in ANNEX_III_POINT_DATA:
@@ -334,7 +325,7 @@ def _finalize_intake() -> None:
 def _begin_minimal_screening() -> None:
     description = st.session_state.get("intake_description", "").strip()
     if not description:
-        st.session_state["wizard_error"] = "Write one sentence about what the AI does."
+        st.session_state["wizard_error"] = WIZARD_COPY["result"]["errors"]["description_too_short"]
         return
     try:
         ensure_legal_database()
@@ -586,16 +577,55 @@ def render_intake_wizard() -> bool:
         _render_advanced_facts()
         return True
     if not st.session_state.get("intake_facts"):
-        st.subheader("Describe your AI system")
-        st.text_area("One sentence is enough", key="intake_description", height=110, placeholder="For example: Our tool scores loan applicants and decides who gets credit.")
+        step1 = WIZARD_COPY["step1"]
+        st.subheader(step1["title"])
+        st.caption(step1["helper"])
+        st.text_area("Describe your AI system", key="intake_description", height=110, placeholder=step1["placeholder"])
+        chips = step1["chips"]
+        for start in range(0, len(chips), 3):
+            columns = st.columns(3)
+            for column, chip in zip(columns, chips[start : start + 3], strict=False):
+                with column:
+                    st.button(
+                        chip["label"],
+                        key=f"load_example_{start}_{chip['label']}",
+                        on_click=_load_example,
+                        args=(chip["description"],),
+                        width="stretch",
+                    )
         st.button("Analyze", type="primary", on_click=_begin_minimal_screening, width="stretch")
     else:
         question = st.session_state.get("current_question")
         if question:
-            st.subheader(question["prompt"])
-            st.caption(question["why"])
+            step2 = WIZARD_COPY["step2"]
+            step3 = WIZARD_COPY["step3"]
+            prompt_id = {"human": "human_review", "public_body": "public_body"}.get(question["id"])
+            prompt_copy = next((item for item in step3["questions"] if item["id"] == prompt_id), None)
+            if question["id"] == "role":
+                st.subheader(step2["title"])
+                st.caption(step2["helper"])
+                with st.expander("Who counts as provider, deployer or model provider?"):
+                    for definition in step2["definitions"].values():
+                        st.write(definition)
+            elif question["id"] == "area":
+                st.subheader(step3["title"])
+                st.caption(step3["helper"])
+                st.subheader(question["prompt"])
+                with st.expander("Examples by area"):
+                    for card in step3["area_cards"]:
+                        st.markdown(f"**{card['label']}** — {card['example']}")
+            elif prompt_copy:
+                st.subheader(prompt_copy["question"])
+                st.caption(prompt_copy["why_we_ask"])
+            else:
+                st.subheader(question["prompt"])
+                st.caption(question["why"])
             st.caption(f"Why we ask: {question['article']}")
-            labels = {item["id"]: item["label"] for item in question["options"]}
+            role_options = {"provider": step2["options"][0], "deployer": step2["options"][1], "gpai_provider": step2["options"][3]}
+            labels = {
+                item["id"]: (role_options[item["id"]]["label"] if question["id"] == "role" else item["label"])
+                for item in question["options"]
+            }
             def format_option(value: str) -> str:
                 return labels[value]
             if question["kind"] == "multi_select":

@@ -20,7 +20,7 @@ The legal Relate file `data/ai_act.rl` is included, so the first run does not re
 |---|---|
 | Relate mode | **Single file**, embedded through `relate-db==1.5.0` (no server) |
 | Where the data lives | `data/ai_act.rl` — the canonical legal graph, committed to this repository; source of truth: `data/ai_act.json` |
-| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, and original vs. Digital Omnibus application dates (153 nodes, 480 relationships) |
+| What the graph models | EU AI Act Annex III points and areas, Article 5 prohibitions, risk categories, provider/deployer roles, obligations, articles, application dates, and 10 separately typed Commission guidance examples (163 nodes, 490 relationships) |
 | Other Relate files | `data/audits/*.rl` (one per saved screening), `data/audits/portfolio.rl`, `data/proposals.rl`, and Ask ActPath session graphs — all created locally on demand |
 | Inspect it without the app | `relate serve --mcp stdio --database ./data/ai_act.rl --read-only`, or the **Explore the graph** tab |
 | Freshness check | On startup the app compares the stored `graph_version` and the SHA-256 of `ai_act.json` with the file and rebuilds only if they differ |
@@ -34,6 +34,8 @@ Relate returns native Cypher path values. ActPath presents the connected path co
 The graph includes typed `AnnexIIIPoint`, `AnnexIIIArea`, `RiskCategory`, `Obligation`, `Role`, `Article`, and `ApplicationDate` nodes. Article 6(3) exceptions connect to assessment and registration duties. GPAI model-provider duties under Article 53 are separated from the Article 53(1)(b) information supplied to downstream providers that integrate a third-party model.
 
 Relate also maintains local vector and full-text indexes. A deterministic 512-dimensional feature-hash vector suggests the three closest Annex III **points** for user confirmation. Retrieval helps find legal text; it does not determine risk. The bounded **Explore the graph** console runs read-only Cypher and displays graph/table results and schema counts. Saved audits use separate `.rl` files in `data/audits/`; **Re-verify against current law** reruns their saved facts and cited paths, then reports **still holds**, **changed**, or **no longer supported** with the current evidence graph.
+
+The legal store also contains a small, separately typed set of Commission classification examples and interpretations. They link to the statutory nodes they discuss but are labeled `CommissionGuidance` and `non_binding_guidance`; they never replace the Regulation text or independently decide a verdict. The Annex I and Annex III files are Commission consultation drafts published 19 May 2026. Their examples are indicative, non-exhaustive and may change. The Article 5 guidance is also non-binding. Source PDFs, official landing-page citations, page/paragraph references, hashes, and scope notes are recorded in [`data/commission_benchmarks/README.md`](data/commission_benchmarks/README.md).
 
 ```mermaid
 flowchart LR
@@ -54,7 +56,7 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
-Measured local timings in Python 3.11.9 (`data/ai_act.rl`, 153 nodes and 480 relationships with per-label uniqueness constraints and vector/full-text indexes):
+Measured local timings in Python 3.11.9 on the pre-guidance graph snapshot (`data/ai_act.rl`, 153 nodes and 480 relationships with per-label uniqueness constraints and vector/full-text indexes):
 - **Initial graph build (`scripts/build_graph.py`):** `1813.4 ms` (~1.81 s; cached once per Streamlit session via `@st.cache_resource`).
 - **Full screening (`run_audit` on Recruitment screening):** `150.5 ms` end-to-end across **7 read-only Relate Cypher queries** (`24.3 ms` total Cypher execution time).
 

@@ -20,6 +20,7 @@ from actpath.ui.common import (
     show_evidence,
     show_graph_paths,
 )
+from actpath.ui.copy_text import WIZARD_COPY
 from actpath.ui.wizard import render_intake_wizard
 from actpath.visualization import graphviz_for_path
 from actpath.what_if import compare_what_if
@@ -194,6 +195,7 @@ def _render_experts(result: AuditResult, profile: AuditProfile, key_date: str | 
             time_col2.date_input("Law version known on", key="legal_as_known_on", max_value=date.today())
             for assumption in result.assumptions:
                 st.write(f"- {assumption}")
+            st.write(WIZARD_COPY["disclaimer"])
             st.write(result.legal_notice)
             st.write("This prototype covers selected categories and duties. It is not a full legal conformity assessment.")
 
@@ -290,14 +292,27 @@ def render_screening_tab() -> None:
     if category_claim and not category_claim["certain"]:
         verdict = "UNCERTAIN — EVIDENCE NOT VERIFIED"
         foreground, background = "#374151", "#e5e7eb"
+        st.warning(WIZARD_COPY["result"]["errors"]["low_confidence"])
+    verdict_key = (
+        "prohibited" if "PROHIBITED" in verdict else
+        "high_risk" if "HIGH-RISK" in verdict else
+        "transparency" if "TRANSPARENCY" in verdict else
+        "minimal" if "MINIMAL" in verdict else None
+    )
+    verdict_copy = WIZARD_COPY["result"]["verdicts"].get(verdict_key) if verdict_key else None
     key_date = key_application_date(result, today=st.session_state["legal_as_of_date"])
     articles = sorted({item.get("article", "") for item in [*result.obligations, *result.transparency_obligations] if item.get("article")})
     article_basis = ", ".join(articles[:5]) or "the graph-linked provisions shown below"
+    verdict_explanation = (
+        f'<div style="font-size:.9rem;margin-top:.35rem">{escape(verdict_copy["explanation"])}</div>'
+        if verdict_copy else ""
+    )
     st.markdown(
         f"<div style='padding:1.2rem 1.4rem;border-radius:16px;background:{background};color:{foreground};margin:.5rem 0 1rem'>"
         f"<div style='font-size:.8rem;font-weight:700;letter-spacing:.08em'>{escape(verdict)}</div>"
         f"<div style='font-size:1.5rem;font-weight:700;margin:.2rem 0'>{escape(headline)}</div>"
-        f"<div>{escape(_why_this_result(result))}</div>"
+        f"<div>{escape(verdict_copy['title']) + ' · ' if verdict_copy else ''}{escape(_why_this_result(result))}</div>"
+        f"{verdict_explanation}"
         f"<div style='font-size:.85rem;margin-top:.5rem'>Legal basis: {escape(article_basis)}</div></div>",
         unsafe_allow_html=True,
     )
@@ -319,7 +334,7 @@ def render_screening_tab() -> None:
     if graph["nodes"]:
         st.graphviz_chart(graphviz_for_path(graph), width="stretch", height=430)
     else:
-        st.info("No legal path was returned for the confirmed facts. Review the source and assumptions.")
+        st.info(WIZARD_COPY["result"]["errors"]["no_match"])
 
     with st.expander("Show full graph"):
         full_graph = _combined_graph(result.paths, main_chain=False)

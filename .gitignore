@@ -19,3 +19,5 @@ audits/*.rl-*
 *.log
 *.mp4
 *.webm
+/data/commission_benchmarks/_working/
+_inputs/

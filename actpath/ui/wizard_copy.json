@@ -1,0 +1,178 @@
+{
+  "step1": {
+    "title": "What does your AI do?",
+    "helper": "Describe it like you'd explain it to a friend. What it does matters more than the tech.",
+    "placeholder": "e.g. We rank job applicants from their CVs and reject the lowest scores automatically.",
+    "chips": [
+      {
+        "label": "Hiring / CV screening",
+        "description": "Our tool reads CVs, scores applicants and rejects the bottom half before a human sees them."
+      },
+      {
+        "label": "Credit scoring",
+        "description": "We score loan applicants from bank data. Below the cut-off, the loan is refused automatically."
+      },
+      {
+        "label": "Customer chatbot",
+        "description": "A chatbot on our shop answers questions about orders, returns and delivery times."
+      },
+      {
+        "label": "Exam proctoring",
+        "description": "During online exams the webcam watches students and flags possible cheating."
+      },
+      {
+        "label": "Spam filter",
+        "description": "It sorts incoming email into spam and inbox for our team of 20."
+      },
+      {
+        "label": "Marketing deepfake",
+        "description": "We make ads with an AI-generated presenter who looks and sounds like a real person."
+      }
+    ]
+  },
+  "step2": {
+    "title": "Who are you in relation to this AI?",
+    "helper": "Pick the closest one. This changes which rules land on you.",
+    "options": [
+      {
+        "label": "We built it and sell it",
+        "explanation": "You made the system and offer it to customers under your own name."
+      },
+      {
+        "label": "We use an AI someone else built",
+        "explanation": "You bought or licensed a tool and use it in your own work."
+      },
+      {
+        "label": "We built it and use it ourselves",
+        "explanation": "You made it in-house and run it inside your own organisation.",
+        "hint": "Building it for your own team usually counts the same as selling it."
+      },
+      {
+        "label": "We build a general-purpose AI model others build on",
+        "explanation": "You train or fine-tune a broad model that others use to build their own apps."
+      }
+    ],
+    "definitions": {
+      "provider": "Provider: whoever builds an AI system and puts it on the market or into use under their name.",
+      "deployer": "Deployer: whoever uses an AI system in their own work, under their own responsibility.",
+      "gpai_model": "General-purpose model: an AI trained to do many tasks, which others build applications on."
+    }
+  },
+  "step3": {
+    "title": "A few quick questions",
+    "helper": "Answer as best you can. Not sure is a valid answer.",
+    "questions": [
+      {
+        "id": "decides_about_people",
+        "question": "Does it make or shape decisions about people?",
+        "why_we_ask": "Decisions about jobs, money or rights get much stricter rules."
+      },
+      {
+        "id": "human_review",
+        "question": "Does a person really check the final decision?",
+        "why_we_ask": "A real check can help, but a quick rubber stamp does not remove the rules."
+      },
+      {
+        "id": "profiling",
+        "question": "Does it build profiles of people from their data?",
+        "why_we_ask": "Profiling people in these areas almost always means stricter rules."
+      },
+      {
+        "id": "talks_to_people",
+        "question": "Does it talk to people directly?",
+        "why_we_ask": "People must know when they are chatting with a machine."
+      },
+      {
+        "id": "generates_content",
+        "question": "Does it create or edit images, audio, video or text?",
+        "why_we_ask": "AI-made content usually needs a label or a hidden machine-readable mark."
+      },
+      {
+        "id": "public_body",
+        "question": "Are you a public body, or working for one?",
+        "why_we_ask": "Public bodies face extra duties in several of these areas."
+      }
+    ],
+    "area_cards": [
+      {
+        "id": "work",
+        "label": "Work and jobs",
+        "example": "Scoring staff performance to decide shifts, bonuses or dismissals."
+      },
+      {
+        "id": "education",
+        "label": "Education",
+        "example": "Choosing who gets a place, or watching students during a test."
+      },
+      {
+        "id": "credit_insurance",
+        "label": "Credit and insurance",
+        "example": "Deciding who gets a loan, or pricing life and health cover."
+      },
+      {
+        "id": "essential_services",
+        "label": "Essential public services",
+        "example": "Deciding who gets benefits or housing support, or triaging emergency calls."
+      },
+      {
+        "id": "law_enforcement",
+        "label": "Law enforcement",
+        "example": "Weighing how reliable evidence is, or judging the risk a person poses."
+      },
+      {
+        "id": "migration_borders",
+        "label": "Migration and borders",
+        "example": "Risk-scoring arriving travellers or triaging visa files."
+      },
+      {
+        "id": "justice",
+        "label": "Justice",
+        "example": "Helping a court apply the law to a case or suggest an outcome."
+      },
+      {
+        "id": "elections",
+        "label": "Elections",
+        "example": "Targeting voters with messages designed to change how they vote."
+      },
+      {
+        "id": "biometrics",
+        "label": "Biometrics",
+        "example": "Matching faces against a list to identify people in a venue."
+      },
+      {
+        "id": "critical_infrastructure",
+        "label": "Critical infrastructure",
+        "example": "Controlling water, power, gas or traffic systems where failure could hurt people."
+      }
+    ]
+  },
+  "result": {
+    "verdicts": {
+      "prohibited": {
+        "title": "Not allowed in the EU",
+        "explanation": "This use is banned. You cannot run it, even with consent or a human checking."
+      },
+      "high_risk": {
+        "title": "Allowed, with strict rules",
+        "explanation": "You can use it, but you must meet safety, record-keeping and human oversight duties first."
+      },
+      "transparency": {
+        "title": "Allowed, just be open",
+        "explanation": "Tell people they are dealing with AI, and label the content it makes."
+      },
+      "minimal": {
+        "title": "Few or no AI Act duties",
+        "explanation": "Nothing here triggers the main rules, but privacy and consumer law still apply."
+      }
+    },
+    "empty_state": "Nothing to show yet. Describe your AI in step 1 and we'll map it to the rules.",
+    "errors": {
+      "generic": "Something broke on our side. Your answers are saved, so just try again.",
+      "graph_unreachable": "We couldn't reach the rules graph. Check your connection and retry.",
+      "description_too_short": "That's too short to judge. Tell us what the AI does and who it affects.",
+      "no_match": "We couldn't match this to a rule. Try naming who is affected and what happens to them.",
+      "low_confidence": "We're not confident about this one. Have a lawyer check it before you rely on it."
+    }
+  },
+  "disclaimer": "Legal information, not legal advice. Check with a qualified lawyer before you rely on it."
+}

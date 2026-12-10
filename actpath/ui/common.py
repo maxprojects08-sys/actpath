@@ -14,6 +14,7 @@ from actpath.demo_workspace import seed_demo_workspace
 from actpath.portfolio import DEFAULT_PORTFOLIO_DATABASE
 from actpath.storage import DEFAULT_AUDIT_DIRECTORY, list_saved_audits
 from actpath.visualization import graphviz_for_path
+from actpath.ui.copy_text import WIZARD_COPY
 from scripts.build_graph import (
     DEFAULT_DATABASE,
     DEFAULT_SOURCE,
@@ -288,7 +289,8 @@ def friendly_error_message(exc: Exception, context: str = "") -> str:
     lower = message.casefold()
     if isinstance(exc, FileNotFoundError) or "database not found" in lower:
         return (
-            "Legal or audit database file not found. Run `python scripts/build_graph.py` "
+            WIZARD_COPY["result"]["errors"]["graph_unreachable"] + " "
+            + "Run `python scripts/build_graph.py` "
             "or click **Load demo workspace** in the sidebar, then try again."
         )
     if isinstance(exc, relate.Error):
@@ -303,10 +305,7 @@ def friendly_error_message(exc: Exception, context: str = "") -> str:
         )
     if isinstance(exc, (ValueError, json.JSONDecodeError, KeyError)):
         return f"Action could not be completed: {message}. Verify the selected inputs or rebuild the database."
-    return (
-        f"Unexpected error: {message}. Rebuild `data/ai_act.rl` with `python scripts/build_graph.py` "
-        "and retry."
-    )
+    return f"{WIZARD_COPY['result']['errors']['generic']} ({message})"
 
 
 @st.cache_resource(show_spinner="Building the local legal graph…")

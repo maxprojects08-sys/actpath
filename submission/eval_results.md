@@ -7,7 +7,7 @@ No external LLM baseline was run because it requires an API key and explicit con
 | System | Verdict correctness | Article assertions | Exact application date | Traps fallen | Claims with graph proof |
 |---|---:|---:|---:|---:|---:|
 | ActPath (Relate) | 100.0% (30/30) | 100.0% (30/30) | 100.0% (30/30) | 0/17 | 100.0% (922/922) |
-| Keyword JSON baseline | 40.0% (12/30) | 30.0% (9/30) | 0.0% (0/30) | n/a | 0.0% (0/30) |
+| Keyword JSON baseline | 43.3% (13/30) | 30.0% (9/30) | 0.0% (0/30) | n/a | 0.0% (0/30) |
 
 ## Independent rule-engine parity
 

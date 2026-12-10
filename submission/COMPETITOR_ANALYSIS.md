@@ -61,7 +61,7 @@ The 15 projects below were selected for a second pass based on clarity of use ca
 
 ## Implications for ActPath
 
-The baseline already has a substantive Relate story: a committed 153-node / 480-relationship legal graph, Cypher-generated paths, saved audit/portfolio graphs, law-change blast-radius paths, read-only exploration, and Ask ActPath memory. Its clearest competitive gap is **first-minute legibility and reproducibility**: a local multi-tab Streamlit product asks judges to understand the layout before they see the core evidence path. The improvement plan ranks onboarding polish and proven offline language coverage ahead of adding more legal graph volume.
+The baseline already has a substantive Relate story: a committed 163-node / 490-relationship legal graph, Cypher-generated paths, saved audit/portfolio graphs, law-change blast-radius paths, read-only exploration, and Ask ActPath memory. Its clearest competitive gap is **first-minute legibility and reproducibility**: a local multi-tab Streamlit product asks judges to understand the layout before they see the core evidence path. The improvement plan ranks onboarding polish and proven offline language coverage ahead of adding more legal graph volume.
 
 ### Sources
 

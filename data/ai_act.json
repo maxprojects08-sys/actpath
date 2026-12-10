@@ -1,6 +1,6 @@
 {
   "title": "ActPath EU AI Act knowledge graph",
-  "version": "2026-12-09-bitemporal-law-v14-plain-obligations",
+  "version": "2026-12-10-reviewed-wizard-copy-guidance-v16",
   "sources": {
     "ai_act": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
     "omnibus": "Regulation (EU) 2026/1744 (Digital Omnibus on AI): https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
@@ -15,11 +15,11 @@
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 15",
       "effective_date": "2027-12-02",
-      "needs_review": false,
+      "needs_review": true,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
       "plain_title": "Keep the system accurate, robust and secure",
-      "plain_summary": "Meet applicable accuracy, robustness and cybersecurity requirements throughout the lifecycle."
+      "plain_summary": "Meet the accuracy, robustness and cybersecurity requirements that apply to your system throughout its whole life."
     },
     {
       "id": "ai_act",
@@ -44,8 +44,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Tell people when they interact with AI",
-      "plain_summary": "Providers must design direct human-facing AI interactions so people are informed they are interacting with an AI system, unless this is obvious in context."
+      "plain_title": "Tell people when they are talking to AI",
+      "plain_summary": "Design the system so people know they are interacting with AI, unless that is already obvious from the situation."
     },
     {
       "id": "ai_literacy",
@@ -54,12 +54,12 @@
       "summary": "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 4(1)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2025-02-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Help staff build practical AI literacy",
-      "plain_summary": "Providers and deployers must take measures supporting the AI literacy development of staff and other people operating or using AI on their behalf. Consider knowledge, experience, education, training, use context and affected people. No specific literacy level must be guaranteed for any individual."
+      "plain_title": "Help your staff understand the AI they use",
+      "plain_summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation."
     },
     {
       "id": "annex_iii_1a",
@@ -753,8 +753,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Register an Annex III system classified as not high-risk",
-      "plain_summary": "Before placing on the market or putting into service, register the provider and an Annex III system the provider has classified as not high-risk under Article 6(3)."
+      "plain_title": "Register a system you decided is not high-risk",
+      "plain_summary": "Before selling or first using the system, register yourself and it, even though you decided it is not high-risk."
     },
     {
       "id": "article_5",
@@ -866,8 +866,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Record the Article 6(3) assessment before launch",
-      "plain_summary": "Document the provider's Article 6(3) assessment before placing the system on the market or putting it into service."
+      "plain_title": "Write down why you exempted the system",
+      "plain_summary": "Document your reasoning for treating the system as not high-risk before you sell it or first use it."
     },
     {
       "id": "article_72",
@@ -943,11 +943,11 @@
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 10",
       "effective_date": "2027-12-02",
-      "needs_review": false,
+      "needs_review": true,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Use suitable data for training and testing",
-      "plain_summary": "Apply the required data and data-governance practices to training, validation and testing data."
+      "plain_title": "Control the data used to build and test",
+      "plain_summary": "Apply the required rules for managing data to the datasets used to train, validate and test the system."
     },
     {
       "id": "date_annex_i",
@@ -1124,8 +1124,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Disclose deepfakes and certain public-interest text",
-      "plain_summary": "Deployers must disclose deepfake content and label certain AI-generated or manipulated text published to inform the public on matters of public interest, with statutory exceptions."
+      "plain_title": "Label fake videos, audio and public-interest text",
+      "plain_summary": "Disclose realistic fake images, audio or video, and label AI-generated or edited text published to inform the public, subject to exceptions."
     },
     {
       "id": "deployer_affected_person_notice",
@@ -1134,12 +1134,12 @@
       "summary": "Inform natural persons that they are subject to the use of a high-risk AI system where the provision applies.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 26(11)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Tell people when high-risk AI is used on them",
-      "plain_summary": "Inform natural persons that they are subject to the use of a high-risk AI system where the provision applies."
+      "plain_title": "Tell people when high-risk AI assesses them",
+      "plain_summary": "Inform people that a high-risk AI system is being used on them, wherever this duty applies."
     },
     {
       "id": "deployer_explanation_right",
@@ -1148,12 +1148,12 @@
       "summary": "Provide an affected person with a clear and meaningful explanation when an Annex III high-risk system output supports an adverse decision with legal or similarly significant effects, subject to the statutory scope and exceptions.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 86(1)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Explain significant adverse decisions supported by AI",
-      "plain_summary": "Provide an affected person with a clear and meaningful explanation when an Annex III high-risk system output supports an adverse decision with legal or similarly significant effects, subject to the statutory scope and exceptions."
+      "plain_title": "Explain harmful decisions the AI helped make",
+      "plain_summary": "Give the person a clear, meaningful explanation when AI output supports a harmful decision with legal or similarly significant effects."
     },
     {
       "id": "deployer_fundamental_rights_assessment",
@@ -1162,12 +1162,12 @@
       "summary": "Before deployment, assess fundamental-rights impacts when the deployer is a public body, a private entity providing public services, or deploys an Annex III point 5(b) or 5(c) system; the Article 27(1) exclusion for point 2 applies.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 27(1)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Assess fundamental-rights impacts before deployment",
-      "plain_summary": "Before deployment, assess fundamental-rights impacts when the deployer is a public body, a private entity providing public services, or deploys an Annex III point 5(b) or 5(c) system; the Article 27(1) exclusion for point 2 applies."
+      "plain_title": "Check rights impacts before you start using it",
+      "plain_summary": "Before use, assess impacts on people's rights if you are a public body, deliver public services, or score credit or price life or health insurance."
     },
     {
       "id": "deployer_human_oversight",
@@ -1180,8 +1180,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Assign competent people to oversee the AI",
-      "plain_summary": "Assign human oversight to natural persons with the necessary competence, training, authority and support."
+      "plain_title": "Put trained, empowered people in charge",
+      "plain_summary": "Give oversight to people who have the skills, training, authority and support needed to actually intervene."
     },
     {
       "id": "deployer_input_data",
@@ -1194,8 +1194,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Check input data when you control it",
-      "plain_summary": "Ensure input data is relevant and sufficiently representative for the intended purpose, to the extent the deployer controls the data."
+      "plain_title": "Check the data you feed the system",
+      "plain_summary": "Make sure input data fits and represents the intended use, as far as you control that data."
     },
     {
       "id": "deployer_log_retention",
@@ -1208,8 +1208,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Keep system logs for at least six months",
-      "plain_summary": "Keep automatically generated logs under the deployer's control for an appropriate period of at least six months, unless other Union or national law provides otherwise."
+      "plain_title": "Keep system logs at least six months",
+      "plain_summary": "Keep the logs the system generates automatically, where you control them, for at least six months unless other law differs."
     },
     {
       "id": "deployer_monitoring_and_notice",
@@ -1222,8 +1222,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Monitor the system and report risks or incidents",
-      "plain_summary": "Monitor operation in line with instructions and notify relevant parties when use may present a risk or a serious incident occurs."
+      "plain_title": "Watch the system and report problems",
+      "plain_summary": "Monitor how the system runs following its instructions, and tell the relevant parties about risks or serious incidents."
     },
     {
       "id": "deployer_use_as_instructed",
@@ -1236,8 +1236,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Use the system according to its instructions",
-      "plain_summary": "Use the high-risk AI system in accordance with its instructions for use."
+      "plain_title": "Use the system as its instructions say",
+      "plain_summary": "Use the high-risk AI system in line with the instructions supplied with it."
     },
     {
       "id": "deployer_worker_notice",
@@ -1250,8 +1250,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Tell workers before workplace use of high-risk AI",
-      "plain_summary": "Inform workers and their representatives before putting a high-risk AI system to use in the workplace."
+      "plain_title": "Tell workers before using it on them",
+      "plain_summary": "Inform workers and their representatives before you start using a high-risk AI system in the workplace."
     },
     {
       "id": "emotion_biometric_notice",
@@ -1264,8 +1264,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Inform people exposed to emotion or biometric categorisation",
-      "plain_summary": "Deployers of emotion recognition or biometric categorisation systems must inform natural persons exposed to their operation, subject to the Act's scope and exceptions."
+      "plain_title": "Tell people when AI reads emotions or traits",
+      "plain_summary": "Inform anyone exposed to a system that infers their emotions or sorts them by biometric traits."
     },
     {
       "id": "exception_improve_human_work",
@@ -1340,13 +1340,13 @@
       "summary": "The provider of a general-purpose AI model must meet the applicable Article 53(1) duties. For models placed on the market before 2 August 2025, the necessary compliance steps are due by 2 August 2027.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 53(1); Article 111(3)",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2025-08-02",
       "transition_date": "2027-08-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Meet the GPAI model-provider duties in Article 53",
-      "plain_summary": "The provider of a general-purpose AI model must meet the applicable Article 53(1) duties. For models placed on the market before 2 August 2025, the necessary compliance steps are due by 2 August 2027."
+      "plain_title": "Meet the duties for general-purpose AI models",
+      "plain_summary": "If you supply a general-purpose AI model, meet the model-level duties; models placed before 2 August 2025 must comply by 2 August 2027."
     },
     {
       "id": "gpai_downstream_information_right",
@@ -1395,8 +1395,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Take extra steps for a GPAI model with systemic risk",
-      "plain_summary": "Providers of GPAI models classified as presenting systemic risk must meet the additional model-level obligations in Article 55, including model evaluation, risk assessment and mitigation, serious incident reporting, and cybersecurity."
+      "plain_title": "Take extra steps for high-impact models",
+      "plain_summary": "For a model classed as systemic risk, evaluate it, assess and reduce risks, report serious incidents, and secure it."
     },
     {
       "id": "high_risk_annex_i",
@@ -1433,8 +1433,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Design effective human oversight",
-      "plain_summary": "Human oversight: design the system and its human-machine interface so that natural persons can effectively oversee its operation."
+      "plain_title": "Design the system so people can intervene",
+      "plain_summary": "Build the system and its controls so that a person can effectively oversee how it works."
     },
     {
       "id": "limited_risk_transparency",
@@ -1635,8 +1635,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Cooperate with competent authorities",
-      "plain_summary": "Upon a reasoned request, provide the competent authority with the information and documentation needed to demonstrate compliance, in an accessible form, and cooperate with the authority's action."
+      "plain_title": "Give regulators the evidence they request",
+      "plain_summary": "On a reasoned request, give the authority the information and documents proving compliance in a usable form, and cooperate."
     },
     {
       "id": "provider_ce_marking",
@@ -1649,8 +1649,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Affix the CE marking",
-      "plain_summary": "Affix the CE marking visibly, legibly and indelibly, subject to applicable rules."
+      "plain_title": "Add the CE mark to your system",
+      "plain_summary": "Attach the CE marking so it is visible, readable and permanent, following the applicable rules."
     },
     {
       "id": "provider_conformity_assessment",
@@ -1663,8 +1663,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Complete the required conformity assessment",
-      "plain_summary": "Carry out the applicable conformity assessment procedure before placing the system on the market or putting it into service."
+      "plain_title": "Get the required compliance check before launch",
+      "plain_summary": "Complete the required conformity assessment — the formal check that the system meets the rules — before selling or first using it."
     },
     {
       "id": "provider_corrective_action",
@@ -1677,8 +1677,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Fix non-compliant or risky systems",
-      "plain_summary": "Take corrective action and provide required information and cooperation when the system is non-compliant or presents a risk."
+      "plain_title": "Fix systems that break the rules",
+      "plain_summary": "Take corrective action and give the required information and cooperation when your system is non-compliant or creates a risk."
     },
     {
       "id": "provider_documentation_retention",
@@ -1687,12 +1687,12 @@
       "summary": "Keep the technical documentation, conformity assessment records and EU declaration available for the required period.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 18",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Keep technical and conformity records",
-      "plain_summary": "Keep the technical documentation, conformity assessment records and EU declaration available for the required period."
+      "plain_title": "Keep your technical and compliance records",
+      "plain_summary": "Keep the technical file, the compliance-check records and the EU declaration available for the required retention period."
     },
     {
       "id": "provider_eu_declaration",
@@ -1705,8 +1705,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Issue an EU declaration of conformity",
-      "plain_summary": "Draw up a written EU declaration of conformity for each high-risk AI system."
+      "plain_title": "Write an EU declaration for each system",
+      "plain_summary": "Draw up a written EU declaration of conformity stating the system meets the rules, for each high-risk system."
     },
     {
       "id": "provider_logs_retention",
@@ -1715,12 +1715,12 @@
       "summary": "Keep automatically generated logs under the provider's control for the required period.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 19",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Keep provider-controlled system logs",
-      "plain_summary": "Keep automatically generated logs under the provider's control for the required period."
+      "plain_title": "Keep the logs your system generates",
+      "plain_summary": "Keep the automatically generated logs that you control for the period the rules require."
     },
     {
       "id": "provider_obligations",
@@ -1730,11 +1730,11 @@
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 16",
       "effective_date": "2027-12-02",
-      "needs_review": false,
+      "needs_review": true,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Ensure the high-risk system meets its requirements",
-      "plain_summary": "The provider must ensure that the high-risk AI system complies with the requirements in Chapter III, Section 2, and must meet the provider obligations listed in Article 16."
+      "plain_title": "Make sure your high-risk system complies",
+      "plain_summary": "Ensure the high-risk system meets the listed requirements and that you meet every duty placed on the company building it."
     },
     {
       "id": "provider_post_market_monitoring",
@@ -1747,8 +1747,8 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Monitor the system after it reaches the market",
-      "plain_summary": "Establish and document a post-market monitoring system proportionate to the technology and risks."
+      "plain_title": "Keep watching the system after launch",
+      "plain_summary": "Set up and document post-market monitoring — a planned watch on how the system behaves once sold — proportionate to its risks."
     },
     {
       "id": "provider_quality_management",
@@ -1757,11 +1757,11 @@
       "summary": "Put a documented quality management system in place.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 17",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Maintain a quality-management system",
+      "plain_title": "Run a documented quality management system",
       "plain_summary": "Put a documented quality management system in place."
     },
     {
@@ -1771,12 +1771,12 @@
       "summary": "Register the provider and high-risk AI system in the EU database where required.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 49",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Register the provider and high-risk system",
-      "plain_summary": "Register the provider and high-risk AI system in the EU database where required."
+      "plain_title": "Register yourself and your system before launch",
+      "plain_summary": "Register the company and the high-risk AI system in the EU database wherever registration is required."
     },
     {
       "id": "provider_serious_incidents",
@@ -1785,12 +1785,12 @@
       "summary": "Report serious incidents to the relevant market surveillance authorities under applicable timelines.",
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 73",
-      "needs_review": false,
+      "needs_review": true,
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Report serious incidents",
-      "plain_summary": "Report serious incidents to the relevant market surveillance authorities under applicable timelines."
+      "plain_title": "Report serious incidents to the authorities",
+      "plain_summary": "Report serious incidents to the national authorities who police product safety, within the applicable deadlines."
     },
     {
       "id": "record_keeping",
@@ -1803,8 +1803,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Enable automatic event logging",
-      "plain_summary": "Design the system to enable automatic event logging and retain logs under the provider's control."
+      "plain_title": "Build in automatic logging of events",
+      "plain_summary": "Design the system so it records events automatically, and keep the logs you control."
     },
     {
       "id": "risk_management",
@@ -1817,8 +1817,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Manage risks throughout the system lifecycle",
-      "plain_summary": "Establish, implement, document and maintain a risk management system throughout the AI system lifecycle."
+      "plain_title": "Manage risks across the whole lifecycle",
+      "plain_summary": "Set up, run, document and keep updating a risk management process for the system's entire life."
     },
     {
       "id": "role_deployer",
@@ -1853,8 +1853,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Mark AI-generated or altered outputs",
-      "plain_summary": "Providers of systems generating synthetic audio, image, video or text content must ensure outputs are marked in a machine-readable format and detectable, subject to statutory scope and exceptions."
+      "plain_title": "Mark AI-generated content so machines detect it",
+      "plain_summary": "Make the system's generated audio, images, video or text carry a machine-readable mark showing it is artificial, subject to exceptions."
     },
     {
       "id": "technical_documentation",
@@ -1864,11 +1864,11 @@
       "source": "Regulation (EU) 2024/1689, consolidated text dated 27 July 2026. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
       "article": "Article 11",
       "effective_date": "2027-12-02",
-      "needs_review": false,
+      "needs_review": true,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Prepare and maintain technical documentation",
-      "plain_summary": "Draw up and keep the technical documentation required for the high-risk AI system."
+      "plain_title": "Write and maintain the technical file",
+      "plain_summary": "Draw up and keep updated the technical documentation required to show how the high-risk system works and complies."
     },
     {
       "id": "third_party_gpai_model",
@@ -1892,8 +1892,8 @@
       "needs_review": false,
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Give deployers clear instructions",
-      "plain_summary": "Provide deployers with the information and instructions needed to interpret and use the system."
+      "plain_title": "Give users clear instructions and information",
+      "plain_summary": "Supply the companies using your system with the information and instructions they need to understand and use it correctly."
     },
     {
       "id": "voluntary_ai_codes",
@@ -1940,8 +1940,148 @@
       "effective_date": "2027-12-02",
       "recorded_from": "2024-07-12",
       "valid_from": "2024-08-01",
-      "plain_title": "Register qualifying public-sector use of high-risk AI",
-      "plain_summary": "Before putting into service or using a high-risk AI system listed in Annex III (with the exception of point 2), deployers that are public authorities, Union institutions, bodies, offices or agencies, or persons acting on their behalf, shall register themselves, select the system and register its use in the EU database referred to in Article 71."
+      "plain_title": "Register public-sector use of high-risk AI",
+      "plain_summary": "Public bodies must register themselves and their use of a listed high-risk system before using it, except critical-infrastructure systems."
+    },
+    {
+      "id": "guidance_annex_i_cumulative_conditions",
+      "label": "CommissionGuidance",
+      "title": "Article 6(1) has cumulative product and conformity-assessment conditions",
+      "summary": "The Commission draft explains that the system must itself be a covered product or a safety component, and the product must require a third-party conformity assessment. Consumer products are not automatically excluded, but all conditions still apply.",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex I, paragraph 27, PDF page 5 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Article 6(1)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIClassification",
+      "document_status": "non_binding_guidance",
+      "search_text": "Article 6(1) has cumulative product and conformity-assessment conditions The Commission draft explains that the system must itself be a covered product or a safety component, and the product must require a third-party conformity assessment. Consumer products are not automatically excluded, but all conditions still apply.",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_i_robot_safety_stop",
+      "label": "CommissionGuidance",
+      "title": "Robot-cell presence detection can be a safety component",
+      "summary": "The draft gives a machine-vision system that detects a person in a robot cell and triggers a safe stop or speed reduction to prevent injury as an indicative safety-component example.",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex I, paragraph 45, PDF page 8 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Article 3(14); Article 6(1)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "Robot-cell presence detection can be a safety component The draft gives a machine-vision system that detects a person in a robot cell and triggers a safe stop or speed reduction to prevent injury as an indicative safety-component example.",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_i_connected_toy_recommendation",
+      "label": "CommissionGuidance",
+      "title": "A connected toy music recommender is not itself a safety component",
+      "summary": "The draft uses music recommendation in a connected toy to illustrate a function that is neither safety-related nor hazardous on failure; Article 6(1) still depends on its cumulative statutory conditions.",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex I, paragraph 47, PDF page 10 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Article 3(14); Article 6(1)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "A connected toy music recommender is not itself a safety component The draft uses music recommendation in a connected toy to illustrate a function that is neither safety-related nor hazardous on failure; Article 6(1) still depends on its cumulative statutory conditions.",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_iii_cv_format_conversion",
+      "label": "CommissionGuidance",
+      "title": "Descriptive CV file conversion may be preparatory",
+      "summary": "Converting application files or categorising degrees without evaluative weighting may be a preparatory task under Article 6(3)(d); it is distinct from scoring or filtering that restricts access to jobs.",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, paragraph 253, PDF page 67 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Annex III, point 4(a); Article 6(3)(d)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIIIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "Descriptive CV file conversion may be preparatory Converting application files or categorising degrees without evaluative weighting may be a preparatory task under Article 6(3)(d); it is distinct from scoring or filtering that restricts access to jobs.",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_iii_job_suitability_scoring",
+      "label": "CommissionGuidance",
+      "title": "Suitability scores that condition shortlisting fall within point 4(a)",
+      "summary": "The draft identifies suitability scores, candidate-profile compatibility assessments and competence profiles that condition shortlisting as examples within Annex III point 4(a).",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, paragraph 253, PDF page 67 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Annex III, point 4(a)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIIIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "Suitability scores that condition shortlisting fall within point 4(a) The draft identifies suitability scores, candidate-profile compatibility assessments and competence profiles that condition shortlisting as examples within Annex III point 4(a).",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_iii_emotion_education",
+      "label": "CommissionGuidance",
+      "title": "Education emotion recognition may be prohibited and is otherwise assessed under Annex III",
+      "summary": "The draft says emotion recognition in education is within Article 5(1)(f), subject to its statutory medical-or-safety exception; where the prohibition does not apply, Annex III point 1(c) may still classify it as high-risk.",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, paragraph 126, PDF page 17 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Article 5(1)(f); Annex III, point 1(c)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIIIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "Education emotion recognition may be prohibited and is otherwise assessed under Annex III The draft says emotion recognition in education is within Article 5(1)(f), subject to its statutory medical-or-safety exception; where the prohibition does not apply, Annex III point 1(c) may still classify it as high-risk.",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_iii_emotion_high_risk",
+      "label": "CommissionGuidance",
+      "title": "Non-prohibited emotion recognition may remain high-risk",
+      "summary": "Emotion recognition that does not meet the Article 5(1)(f) prohibition may still be high-risk under Annex III point 1(c), subject to Article 6(3).",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, paragraph 126, PDF page 17 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Annex III, point 1(c); Article 6(3)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIIIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "Non-prohibited emotion recognition may remain high-risk Emotion recognition that does not meet the Article 5(1)(f) prohibition may still be high-risk under Annex III point 1(c), subject to Article 6(3).",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_annex_iii_election_neutral_information",
+      "label": "CommissionGuidance",
+      "title": "Objective, non-influencing election information is outside point 8(b)",
+      "summary": "The draft distinguishes neutral information presented objectively and transparently from systems whose intended purpose is to influence an election or referendum outcome.",
+      "source": "European Commission, Draft Commission guidelines on the classification of high-risk AI systems, Annex III, practical examples outside the use case in point 8(b), PDF pages 147–148 (draft, non-binding), published 19 May 2026. https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems",
+      "article": "Annex III, point 8(b)",
+      "needs_review": false,
+      "guidance_kind": "AnnexIIIExample",
+      "document_status": "non_binding_guidance",
+      "search_text": "Objective, non-influencing election information is outside point 8(b) The draft distinguishes neutral information presented objectively and transparently from systems whose intended purpose is to influence an election or referendum outcome.",
+      "recorded_from": "2026-05-19",
+      "valid_from": "2026-05-19"
+    },
+    {
+      "id": "guidance_prohibited_social_scoring",
+      "label": "CommissionGuidance",
+      "title": "Article 5(1)(c) social-scoring analysis",
+      "summary": "The Commission guidance treats social scoring as an evaluation or classification over time that leads to the detrimental or unfavourable treatment specified by Article 5(1)(c); the statutory elements remain controlling.",
+      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 4, Social scoring, PDF pages 50–63 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "article": "Article 5(1)(c)",
+      "needs_review": false,
+      "guidance_kind": "ProhibitionGuidance",
+      "document_status": "non_binding_guidance",
+      "search_text": "Article 5(1)(c) social-scoring analysis The Commission guidance treats social scoring as an evaluation or classification over time that leads to the detrimental or unfavourable treatment specified by Article 5(1)(c); the statutory elements remain controlling.",
+      "recorded_from": "2025-07-29",
+      "valid_from": "2025-07-29"
+    },
+    {
+      "id": "guidance_prohibited_crime_prediction",
+      "label": "CommissionGuidance",
+      "title": "Article 5(1)(d) individual crime-risk assessment",
+      "summary": "The Commission guidance discusses the prohibition on individual risk assessment or prediction of criminal offences solely on profiling or personality traits, alongside the statutory exceptions and scope limits.",
+      "source": "European Commission, Guidelines on prohibited artificial intelligence practices under Regulation (EU) 2024/1689, section 5, Individual risk assessment and prediction of criminal offences, PDF pages 64–71 (non-binding). https://digital-strategy.ec.europa.eu/en/library/commission-publishes-guidelines-prohibited-artificial-intelligence-ai-practices-defined-ai-act",
+      "article": "Article 5(1)(d)",
+      "needs_review": false,
+      "guidance_kind": "ProhibitionGuidance",
+      "document_status": "non_binding_guidance",
+      "search_text": "Article 5(1)(d) individual crime-risk assessment The Commission guidance discusses the prohibition on individual risk assessment or prediction of criminal offences solely on profiling or personality traits, alongside the statutory exceptions and scope limits.",
+      "recorded_from": "2025-07-29",
+      "valid_from": "2025-07-29"
     }
   ],
   "edges": [
@@ -4344,6 +4484,56 @@
       "from": "deployer_public_registration",
       "type": "APPLIES_FROM",
       "to": "date_annex_iii_original"
+    },
+    {
+      "from": "guidance_annex_i_cumulative_conditions",
+      "to": "high_risk_annex_i",
+      "type": "GUIDES"
+    },
+    {
+      "from": "guidance_annex_i_robot_safety_stop",
+      "to": "high_risk_annex_i",
+      "type": "EXEMPLIFIES"
+    },
+    {
+      "from": "guidance_annex_i_connected_toy_recommendation",
+      "to": "high_risk_annex_i",
+      "type": "EXEMPLIFIES_BOUNDARY"
+    },
+    {
+      "from": "guidance_annex_iii_cv_format_conversion",
+      "to": "annex_iii_4a",
+      "type": "EXEMPLIFIES_BOUNDARY"
+    },
+    {
+      "from": "guidance_annex_iii_job_suitability_scoring",
+      "to": "annex_iii_4a",
+      "type": "EXEMPLIFIES"
+    },
+    {
+      "from": "guidance_annex_iii_emotion_education",
+      "to": "prohibited_article5_f",
+      "type": "GUIDES"
+    },
+    {
+      "from": "guidance_annex_iii_emotion_high_risk",
+      "to": "annex_iii_1c",
+      "type": "GUIDES"
+    },
+    {
+      "from": "guidance_annex_iii_election_neutral_information",
+      "to": "annex_iii_8b",
+      "type": "EXEMPLIFIES_BOUNDARY"
+    },
+    {
+      "from": "guidance_prohibited_social_scoring",
+      "to": "prohibited_article5_c",
+      "type": "GUIDES"
+    },
+    {
+      "from": "guidance_prohibited_crime_prediction",
+      "to": "prohibited_article5_d",
+      "type": "GUIDES"
     }
   ]
 }

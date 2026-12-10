@@ -41,7 +41,7 @@ def test_credit_screening_asks_at_most_two_multiple_choice_questions():
     app.text_area(key="intake_description").set_value("Our tool scores loan applicants and decides who gets credit.")
     next(button for button in app.button if button.label == "Analyze").click()
     app.run(timeout=60)
-    assert any(item.value == "Who built or provides the AI?" for item in app.subheader)
+    assert any(item.value == "Who are you in relation to this AI?" for item in app.subheader)
     app.radio(key="intake_question_answer").set_value("deployer")
     next(button for button in app.button if button.label == "Continue").click()
     app.run(timeout=60)
@@ -60,7 +60,7 @@ def test_chatbot_role_question_changes_provider_transparency_path():
     app.text_area(key="intake_description").set_value("A bot on our website answers customer questions.")
     next(button for button in app.button if button.label == "Analyze").click()
     app.run(timeout=60)
-    assert any(item.value == "Who built or provides the AI?" for item in app.subheader)
+    assert any(item.value == "Who are you in relation to this AI?" for item in app.subheader)
     app.radio(key="intake_question_answer").set_value("provider")
     next(button for button in app.button if button.label == "Continue").click()
     app.run(timeout=60)
@@ -85,3 +85,14 @@ def test_every_demo_opens_directly_on_its_result():
         assert app.session_state["analysis_ready"] is True
         assert any(item.value == "Evidence graph" for item in app.subheader), demo_name
         demo_picker = next(item for item in app.selectbox if item.label == "Choose a demo scenario")
+
+
+def test_reviewed_wizard_copy_renders_scenarios_and_reuses_engine_fact_ids():
+    app = _app()
+    assert any(item.value == "What does your AI do?" for item in app.subheader)
+    assert any(item.value == "Describe it like you'd explain it to a friend. What it does matters more than the tech." for item in app.caption)
+    chip = next(button for button in app.button if button.label == "Hiring / CV screening")
+    chip.click()
+    app.run(timeout=60)
+    assert app.session_state["intake_description"].startswith("Our tool reads CVs")
+    assert not app.exception
