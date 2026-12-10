@@ -17,6 +17,7 @@ from typing import Any
 
 import relate
 from fastapi import FastAPI, HTTPException, Query, Request
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.exceptions import RequestValidationError
@@ -54,14 +55,33 @@ from actpath.what_if import compare_what_if
 
 
 app = FastAPI(title="ActPath API", version="1.0.0", description="Read-only EU AI Act screening backed by Relate.")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+API_VERSION = app.version
+API_RUNTIME_PATHS = (
+    Path("data/ai_act.rl"),
+    Path("data/ai_act.json"),
+    Path("submission/eval_results.md"),
+    Path("submission/commission_examples.md"),
+)
+BENCHMARK_REPORT_PATHS = (
+    PROJECT_ROOT / "submission" / "eval_results.md",
+    PROJECT_ROOT / "submission" / "commission_examples.md",
+)
+
+
+def configured_cors_origins(value: str | None = None) -> list[str]:
+    """Parse the configured browser origins; the public demo is permissive by default."""
+    raw = os.getenv("ACTPATH_CORS_ORIGINS", "*") if value is None else value
+    origins = [origin.strip() for origin in raw.split(",") if origin.strip()]
+    return origins or ["*"]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_origin_regex=r"https://([a-z0-9-]+\.)*vercel\.app",
+    allow_origins=configured_cors_origins(),
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _metric_from_ratio(value: str) -> BenchmarkMetric:
@@ -77,8 +97,7 @@ def _metric_from_ratio(value: str) -> BenchmarkMetric:
 
 
 def _benchmark_from_generated_files() -> BenchmarkResponse:
-    evaluation_path = PROJECT_ROOT / "submission" / "eval_results.md"
-    commission_path = PROJECT_ROOT / "submission" / "commission_examples.md"
+    evaluation_path, commission_path = BENCHMARK_REPORT_PATHS
     try:
         evaluation_text = evaluation_path.read_text(encoding="utf-8")
         commission_text = commission_path.read_text(encoding="utf-8")
@@ -280,11 +299,27 @@ async def relate_error_handler(_request: Request, exc: relate.Error) -> JSONResp
                                                    "cypher_queries": 0})
 
 
+@app.exception_handler(StarletteHTTPException)
+async def http_error_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    detail = exc.detail
+    message = detail if isinstance(detail, str) else json.dumps(detail, ensure_ascii=False)
+    return JSONResponse(status_code=exc.status_code,
+                        content={"error": {"message": message}, "cypher_queries": 0},
+                        headers=exc.headers)
+
+
+@app.exception_handler(Exception)
+async def unexpected_error_handler(_request: Request, _exc: Exception) -> JSONResponse:
+    return JSONResponse(status_code=500,
+                        content={"error": {"message": "Internal API error."}, "cypher_queries": 0})
+
+
 @app.get("/api/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     database, _ = legal_graph_snapshot()
     graph = _graph_metadata(database)
-    return HealthResponse(ok=True, **graph, cypher_queries=1)
+    return HealthResponse(ok=True, **graph, relate_version=_relate_version(), api_version=API_VERSION,
+                          cypher_queries=1)
 
 
 @app.get("/api/demos", response_model=DemosResponse)
@@ -305,7 +340,8 @@ def intake(request: IntakeRequest) -> IntakeResponse:
                                       confidence=max(0.0, min(1.0, confidence))))
     question = needs_one_more_fact(facts)
     if question is None:
-        question = facts.get("open_questions", [None])[0]
+        open_questions = facts.get("open_questions", [])
+        question = open_questions[0] if open_questions else None
     questions = [question] if question else []
     return IntakeResponse(
         suggested_facts=facts,

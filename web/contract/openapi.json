@@ -886,6 +886,10 @@
       },
       "HealthResponse": {
         "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "string"
+          },
           "cypher_queries": {
             "title": "Cypher Queries",
             "type": "integer"
@@ -902,6 +906,10 @@
             "title": "Ok",
             "type": "boolean"
           },
+          "relate_version": {
+            "title": "Relate Version",
+            "type": "string"
+          },
           "relationships": {
             "title": "Relationships",
             "type": "integer"
@@ -912,6 +920,8 @@
           "graph_version",
           "nodes",
           "relationships",
+          "relate_version",
+          "api_version",
           "cypher_queries"
         ],
         "title": "HealthResponse",

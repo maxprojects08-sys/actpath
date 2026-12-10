@@ -13,6 +13,7 @@ from actpath.api_models import AuditProfilePayload
 from actpath.demos import DEMOS
 from api import index as api
 from scripts.export_openapi import OPENAPI_PATH, openapi_json
+from scripts.build_graph import DEFAULT_SOURCE, load_graph_data
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +21,7 @@ def client(tmp_path_factory: pytest.TempPathFactory):
     api_dir = tmp_path_factory.mktemp("actpath-api-data")
     os.environ["ACTPATH_DATA_DIR"] = str(api_dir)
     api.legal_graph_snapshot.cache_clear()
-    yield TestClient(api.app)
+    yield TestClient(api.app, raise_server_exceptions=False)
     api.legal_graph_snapshot.cache_clear()
     os.environ.pop("ACTPATH_DATA_DIR", None)
 
@@ -29,8 +30,12 @@ def test_health_and_demos_endpoints(client):
     health = client.get("/api/health")
     assert health.status_code == 200
     assert health.json()["ok"] is True
-    assert health.json()["nodes"] == 164
-    assert health.json()["relationships"] == 490
+    graph_data = load_graph_data(DEFAULT_SOURCE)
+    assert health.json()["nodes"] == len(graph_data["nodes"])
+    assert health.json()["relationships"] == len(graph_data["edges"])
+    assert health.json()["graph_version"]
+    assert health.json()["relate_version"]
+    assert health.json()["api_version"]
     assert health.json()["cypher_queries"] == 1
 
     demos = client.get("/api/demos").json()
@@ -58,6 +63,12 @@ def test_intake_returns_local_points_and_questions(client):
     assert payload["why_we_ask"]
 
 
+def test_intake_handles_description_without_follow_up_questions(client):
+    response = client.post("/api/intake", json={"description": "We use an AI that ranks job applicants"})
+    assert response.status_code == 200, response.text
+    assert response.json()["matching"]["candidates"]
+
+
 @pytest.mark.parametrize(
     ("demo_id", "label"),
     [
@@ -75,7 +86,7 @@ def test_screen_endpoint_classifies_demo_scenarios(client, demo_id, label):
     assert payload["verdict"]["label"] == label
     assert payload["cypher_queries"] == payload["provenance"]["query_count"] + 1
     assert payload["meta"]["graph_version"]
-    assert payload["meta"]["nodes"] == 164
+    assert payload["meta"]["nodes"] == len(load_graph_data(DEFAULT_SOURCE)["nodes"])
     assert all(isinstance(item["in_force_on_as_of"], bool) for item in payload["duties"])
 
 
@@ -259,12 +270,45 @@ def test_api_cors_and_import_do_not_load_streamlit(client):
     preflight = client.options("/api/health", headers={
         "Origin": "http://localhost:3000", "Access-Control-Request-Method": "GET",
     })
-    assert preflight.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert preflight.headers["access-control-allow-origin"] == "*"
     result = subprocess.run(
         [sys.executable, "-c", "import api.index, sys; print('streamlit' in sys.modules)"],
         check=True, capture_output=True, text=True,
     )
     assert result.stdout.strip() == "False"
+
+
+def test_api_cors_origins_are_configurable():
+    assert api.configured_cors_origins("https://judge.example, http://localhost:3000") == [
+        "https://judge.example", "http://localhost:3000",
+    ]
+    assert api.configured_cors_origins("") == ["*"]
+
+
+def test_api_errors_are_json_and_graph_snapshot_is_cached(client, monkeypatch):
+    not_found = client.get("/not-an-api-route")
+    assert not_found.status_code == 404
+    assert not_found.headers["content-type"].startswith("application/json")
+    assert not_found.json()["error"]["message"]
+
+    invalid = client.post("/api/screen", json={})
+    assert invalid.status_code == 422
+    assert invalid.headers["content-type"].startswith("application/json")
+    assert invalid.json()["error"]["message"]
+
+    monkeypatch.setattr(api, "_benchmark_from_generated_files", lambda: (_ for _ in ()).throw(RuntimeError()))
+    internal = client.get("/api/benchmark")
+    assert internal.status_code == 500
+    assert internal.headers["content-type"].startswith("application/json")
+    assert internal.json()["error"]["message"] == "Internal API error."
+
+    api.legal_graph_snapshot.cache_clear()
+    first = api.legal_graph_snapshot()
+    hits_before = api.legal_graph_snapshot.cache_info().hits
+    second = api.legal_graph_snapshot()
+    assert second == first
+    assert api.legal_graph_snapshot.cache_info().hits == hits_before + 1
+    api.legal_graph_snapshot.cache_clear()
 
 
 def test_exported_openapi_matches_the_live_api_schema():

@@ -52,7 +52,8 @@ export interface ExploreRunRequest { query_id: string; params?: Record<string, u
 
 export interface ErrorResponse { error: { message: string }; cypher_queries: number }
 export interface HealthResponse {
-  ok: boolean; graph_version: string; nodes: number; relationships: number; cypher_queries: number;
+  ok: boolean; graph_version: string; nodes: number; relationships: number;
+  relate_version: string; api_version: string; cypher_queries: number;
 }
 export interface DemoItem {
   id: string; title: string; description: string; role: Role | null; profile: Record<string, unknown>;

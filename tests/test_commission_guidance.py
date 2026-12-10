@@ -33,7 +33,7 @@ def test_commission_guidance_nodes_are_cited_and_link_to_statutory_rules(tmp_pat
 
     database = tmp_path / "commission-guidance.rl"
     node_count, edge_count = create_database(DEFAULT_SOURCE, database)
-    assert (node_count, edge_count) == (164, 490)
+    assert (node_count, edge_count) == (len(data["nodes"]), len(data["edges"]))
     with relate.connect(str(database), read_only=True) as connection:
         paths = connection.execute(
             "MATCH p=(guidance:CommissionGuidance)-[r]->(legal:LegalNode) "

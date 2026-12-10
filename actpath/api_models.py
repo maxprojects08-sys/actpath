@@ -114,6 +114,8 @@ class HealthResponse(BaseModel):
     graph_version: str
     nodes: int
     relationships: int
+    relate_version: str
+    api_version: str
     cypher_queries: int
 
 
