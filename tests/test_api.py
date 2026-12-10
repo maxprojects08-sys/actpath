@@ -43,9 +43,16 @@ def test_intake_returns_local_points_and_questions(client):
     response = client.post("/api/intake", json={"description": "Our AI screens and ranks job candidates."})
     assert response.status_code == 200
     payload = response.json()
-    assert payload["cypher_queries"] == 1
+    assert payload["cypher_queries"] == 2
     assert payload["annex_iii_points"]
     assert all(0 <= item["confidence"] <= 1 for item in payload["annex_iii_points"])
+    matching = payload["matching"]
+    assert len(matching["candidates"]) == 3
+    assert matching["index_names_used"] == ["legal_node_embedding", "legal_node_text"]
+    assert "determine the legal risk verdict" in matching["note"]
+    assert [item["combined_rank"] for item in matching["candidates"]] == [1, 2, 3]
+    assert all(item["vector_score"] is not None for item in matching["candidates"])
+    assert any(item["fulltext_score"] is not None for item in matching["candidates"])
     assert len(payload["next_questions"]) <= 2
     assert payload["why_we_ask"]
 

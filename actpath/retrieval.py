@@ -175,6 +175,89 @@ def suggest_annex_iii_points(description: str, database: Path = DEFAULT_DATABASE
     return [dict(row) for row in rows]
 
 
+ANNEX_III_MATCH_QUERY = """
+CALL {
+  MATCH (node:LegalNode)
+  SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score
+  WHERE node.kind = 'AnnexIIIPoint'
+  WITH node, score ORDER BY score DESC, node.id
+  WITH collect({node: node, score: score}) AS items
+  UNWIND CASE WHEN size(items) = 0 THEN [] ELSE range(0, size(items) - 1) END AS idx
+  RETURN items[idx].node AS node, idx AS vector_rank, items[idx].score AS vector_score,
+         null AS fulltext_rank, null AS fulltext_score
+  UNION ALL
+  MATCH (node:LegalNode)
+  SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $candidate_limit) SCORE AS score
+  WHERE node.kind = 'AnnexIIIPoint'
+  WITH node, score ORDER BY score DESC, node.id
+  WITH collect({node: node, score: score}) AS items
+  UNWIND CASE WHEN size(items) = 0 THEN [] ELSE range(0, size(items) - 1) END AS idx
+  RETURN items[idx].node AS node, null AS vector_rank, null AS vector_score,
+         idx AS fulltext_rank, items[idx].score AS fulltext_score
+}
+WITH node, min(vector_rank) AS vector_rank, max(vector_score) AS vector_score,
+     min(fulltext_rank) AS fulltext_rank, max(fulltext_score) AS fulltext_score
+WITH node, vector_rank, vector_score, fulltext_rank, fulltext_score,
+     (CASE WHEN vector_rank IS NOT NULL THEN 1.0 / (61 + vector_rank) ELSE 0.0 END) +
+     (CASE WHEN fulltext_rank IS NOT NULL THEN 1.0 / (61 + fulltext_rank) ELSE 0.0 END) AS combined_score
+RETURN node.id AS id, node.point_code AS point_code, node.title AS title,
+       node.summary AS summary, node.article AS article, vector_score,
+       fulltext_score, combined_score
+ORDER BY combined_score DESC, point_code
+LIMIT $limit
+""".strip()
+
+
+def annex_iii_match_provenance(
+    description: str, database: Path = DEFAULT_DATABASE, limit: int = 3,
+) -> dict[str, Any]:
+    """Return hybrid retrieval evidence for candidate points, without classifying risk."""
+    if not description.strip():
+        return {"candidates": [], "index_names_used": [], "note": _MATCHING_NOTE, "query_count": 0}
+    tokens = TOKEN_PATTERN.findall(description.casefold())
+    vector_params: dict[str, Any] = {
+        "embedding": hashed_embedding(description),
+        "candidate_limit": 200,
+        "limit": max(1, min(limit, 3)),
+    }
+    with relate.connect(str(database), read_only=True) as connection:
+        if tokens:
+            rows = connection.execute(
+                ANNEX_III_MATCH_QUERY,
+                vector_params | {"query": " ".join(tokens)},
+            ).fetchall()
+            index_names = ["legal_node_embedding", "legal_node_text"]
+        else:
+            rows = connection.execute(
+                "MATCH (node:LegalNode) "
+                "SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score "
+                "WHERE node.kind = 'AnnexIIIPoint' "
+                "RETURN node.id AS id, node.point_code AS point_code, node.title AS title, "
+                "node.summary AS summary, node.article AS article, score AS vector_score, "
+                "null AS fulltext_score, score AS combined_score "
+                "ORDER BY vector_score DESC, point_code LIMIT $limit",
+                vector_params,
+            ).fetchall()
+            index_names = ["legal_node_embedding"]
+    candidates = []
+    for rank, row in enumerate(rows, start=1):
+        item = dict(row)
+        candidates.append({
+            "id": str(item["id"]),
+            "point_code": str(item["point_code"]),
+            "title": str(item["title"]),
+            "vector_score": float(item["vector_score"]) if item.get("vector_score") is not None else None,
+            "fulltext_score": float(item["fulltext_score"]) if item.get("fulltext_score") is not None else None,
+            "combined_rank": rank,
+        })
+    return {"candidates": candidates, "index_names_used": index_names, "note": _MATCHING_NOTE, "query_count": 1}
+
+
+_MATCHING_NOTE = (
+    "Hybrid retrieval ranks candidate Annex III points only; the graph-backed screening rules determine the legal risk verdict."
+)
+
+
 def required_obligations(profile: AuditProfile, database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
     """Follow graph relationships from relevant risk categories to obligations."""
     category_ids = list(profile.category_ids)

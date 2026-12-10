@@ -1,6 +1,58 @@
 {
   "components": {
     "schemas": {
+      "AnnexIIIMatchCandidate": {
+        "properties": {
+          "combined_rank": {
+            "title": "Combined Rank",
+            "type": "integer"
+          },
+          "fulltext_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fulltext Score"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "point_code": {
+            "title": "Point Code",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "vector_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vector Score"
+          }
+        },
+        "required": [
+          "id",
+          "point_code",
+          "title",
+          "vector_score",
+          "fulltext_score",
+          "combined_rank"
+        ],
+        "title": "AnnexIIIMatchCandidate",
+        "type": "object"
+      },
       "AuditProfilePayload": {
         "additionalProperties": false,
         "properties": {
@@ -846,6 +898,9 @@
             "title": "Cypher Queries",
             "type": "integer"
           },
+          "matching": {
+            "$ref": "#/components/schemas/MatchingProvenance"
+          },
           "next_questions": {
             "items": {
               "additionalProperties": true,
@@ -871,11 +926,41 @@
         "required": [
           "suggested_facts",
           "annex_iii_points",
+          "matching",
           "next_questions",
           "why_we_ask",
           "cypher_queries"
         ],
         "title": "IntakeResponse",
+        "type": "object"
+      },
+      "MatchingProvenance": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/AnnexIIIMatchCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "index_names_used": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Index Names Used",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidates",
+          "index_names_used",
+          "note"
+        ],
+        "title": "MatchingProvenance",
         "type": "object"
       },
       "MetaPayload": {

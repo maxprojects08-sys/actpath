@@ -45,7 +45,7 @@ from actpath.demos import DEMOS
 from actpath.evidence import decorate_screen, verify_claim
 from actpath.explorer import graph_schema, run_read_only_query
 from actpath.intake import needs_one_more_fact, suggest_analysis_facts
-from actpath.retrieval import DEFAULT_DATABASE
+from actpath.retrieval import DEFAULT_DATABASE, annex_iii_match_provenance
 from actpath.serialize import _evidence_graph, serialize_audit
 from actpath.what_if import compare_what_if
 
@@ -240,6 +240,7 @@ def demos() -> DemosResponse:
 def intake(request: IntakeRequest) -> IntakeResponse:
     database, _ = legal_graph_snapshot()
     facts = suggest_analysis_facts(request.description, database)
+    matching = annex_iii_match_provenance(request.description, database)
     points = []
     for item in facts.get("nearby_annex_iii_points", []):
         confidence = float(item.get("vector_score") or 0.0)
@@ -253,9 +254,10 @@ def intake(request: IntakeRequest) -> IntakeResponse:
     return IntakeResponse(
         suggested_facts=facts,
         annex_iii_points=points,
+        matching=matching,
         next_questions=questions[:2],
         why_we_ask=[str(question.get("why") or question.get("question")) for question in questions if question],
-        cypher_queries=1 if request.description.strip() else 0,
+        cypher_queries=(1 if request.description.strip() else 0) + int(matching["query_count"]),
     )
 
 

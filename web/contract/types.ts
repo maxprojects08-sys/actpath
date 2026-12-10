@@ -59,9 +59,17 @@ export interface DemosResponse { demos: DemoItem[]; cypher_queries: number }
 export interface PointSuggestion {
   point_code: string; title: string; description: string; confidence: number;
 }
+export interface AnnexIIIMatchCandidate {
+  id: string; point_code: string; title: string; vector_score: number | null;
+  fulltext_score: number | null; combined_rank: number;
+}
+export interface MatchingProvenance {
+  candidates: AnnexIIIMatchCandidate[]; index_names_used: string[]; note: string;
+}
 export interface IntakeResponse {
   suggested_facts: Record<string, unknown>;
   annex_iii_points: PointSuggestion[];
+  matching: MatchingProvenance;
   next_questions: Record<string, unknown>[];
   why_we_ask: string[];
   cypher_queries: number;

@@ -137,9 +137,25 @@ class PointSuggestion(BaseModel):
     confidence: float
 
 
+class AnnexIIIMatchCandidate(BaseModel):
+    id: str
+    point_code: str
+    title: str
+    vector_score: float | None
+    fulltext_score: float | None
+    combined_rank: int
+
+
+class MatchingProvenance(BaseModel):
+    candidates: list[AnnexIIIMatchCandidate]
+    index_names_used: list[str]
+    note: str
+
+
 class IntakeResponse(BaseModel):
     suggested_facts: dict[str, Any]
     annex_iii_points: list[PointSuggestion]
+    matching: MatchingProvenance
     next_questions: list[dict[str, Any]] = Field(max_length=2)
     why_we_ask: list[str]
     cypher_queries: int
