@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ErrorNote, Skeleton } from "../ui";
 
 /* Shape of /coverage.json, written by `python -m scripts.coverage_report`. */
 interface Kind { key: string; kind: string; present: number; official: number; wording_exact: number; missing: string[] }
@@ -20,9 +21,12 @@ interface CoverageData {
 
 const th = "py-2 pr-4 text-left align-bottom text-[13px] font-medium text-ink-3";
 const td = "py-2.5 pr-4 align-top tabular-nums";
+const panel = "glass min-w-0 rounded-[24px] p-6 sm:p-8";
+const h3 = "display text-[22px] leading-tight text-ink";
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).replace(/_/g, " ");
 
-/** Judge-mode section: how much of the official EUR-Lex text is in the graph. Self-contained; not mounted yet. */
+/** Judge-mode section: how much of the official EUR-Lex text is in the graph. Mounted in judge mode. */
 export default function Coverage() {
   const [data, setData] = useState<CoverageData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,35 +41,31 @@ export default function Coverage() {
   useEffect(load, [load]);
 
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="official-text-coverage">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-6 border-t border-line pt-8 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id="official-text-coverage" className="display text-[28px] font-semibold leading-tight">Official text coverage</h2>
-          <p className="mt-2 max-w-[40ch] text-[16px] text-ink-2">
+    <section aria-labelledby="official-text-coverage">
+      <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="label">Checked against EUR-Lex</p>
+          <h2 id="official-text-coverage" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Official text <span className="text-gold">coverage</span></h2>
+          <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             Each kind of provision in the official EUR-Lex text, counted in the source and in the graph, with the wording compared character for character.
           </p>
-          {data && (
-            <ul className="mt-4 space-y-1 text-[13px] text-ink-3">
-              {Object.entries(data.sources).map(([name, source]) => (
-                <li key={name}>
-                  <a className="underline" href={source.url}>{source.celex}</a>{" "}
-                  <span className="break-all font-mono text-[12px]">SHA-256 {source.sha256}</span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
+        {data && (
+          <ul className="glass space-y-2 rounded-[24px] px-6 py-5 text-[13.5px] text-ink-3 lg:col-span-5">
+            {Object.entries(data.sources).map(([name, source]) => (
+              <li key={name} className="min-w-0">
+                <a className="inline-flex min-h-11 items-center font-medium text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold" href={source.url} target="_blank" rel="noreferrer">CELEX {source.celex}</a>
+                <span className="block break-all font-mono text-[12px]">SHA-256 {source.sha256}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
-        <div className="min-w-0 lg:col-span-7">
-          {failed && (
-            <p role="alert" className="text-[14.5px] text-ink-2">
-              The coverage numbers could not be loaded.{" "}
-              <button type="button" className="underline" onClick={load}>Retry</button>
-            </p>
-          )}
-          {!data && !failed && <div className="h-64 animate-pulse rounded bg-line" aria-hidden="true" />}
-          {data && <Body data={data} />}
-        </div>
+      <div className="mt-10 min-w-0">
+        {failed && <ErrorNote message="The coverage numbers could not be loaded." onRetry={load} />}
+        {!data && !failed && <Skeleton className="h-64" />}
+        {data && <Body data={data} />}
       </div>
     </section>
   );
@@ -74,9 +74,11 @@ export default function Coverage() {
 function Body({ data }: { data: CoverageData }) {
   const hashes = data.paragraph_hashes;
   return (
-    <div className="space-y-10">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[30rem] border-t border-ink text-[14.5px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className={panel}>
+        <h3 className={h3}>Provisions in the graph</h3>
+        <div className="mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="region" aria-label="Provisions in the graph, table">
+        <table className="w-full min-w-[30rem] mt-0 border-t border-line text-[14.5px]">
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className={th}>Kind</th>
@@ -94,11 +96,10 @@ function Body({ data }: { data: CoverageData }) {
             ))}
           </tbody>
         </table>
-      </div>
-
+        </div>
       {data.kinds.filter((k) => k.missing.length > 0).map((k) => (
-        <details key={k.key} className="border-t border-line pt-3">
-          <summary className="cursor-pointer text-[15px] font-semibold">
+        <details key={k.key} className="mt-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-ink">
             {label(k.kind)} missing as separate nodes: {k.missing.length}
           </summary>
           <ul className="mt-2 list-disc pl-5 text-[13.5px] text-ink-2">
@@ -106,9 +107,10 @@ function Body({ data }: { data: CoverageData }) {
           </ul>
         </details>
       ))}
+      </div>
 
-      <div>
-        <h3 className="text-[17px] font-semibold">Paragraph hashes</h3>
+      <div className={panel}>
+        <h3 className={h3}>Paragraph hashes</h3>
         <p className="mt-1 max-w-[62ch] text-[14.5px] text-ink-2">
           {hashes.count} paragraphs hashed. {hashes.graph_list_sha256 === hashes.official_list_sha256
             ? "The digest of the graph list equals the digest of the official list."
@@ -118,8 +120,8 @@ function Body({ data }: { data: CoverageData }) {
         <p className="mt-1 text-[13px] text-ink-3">{hashes.list_digest_definition}.</p>
       </div>
 
-      <div>
-        <h3 className="text-[17px] font-semibold">Duties grounded in official text</h3>
+      <div className={cx(panel, "xl:col-span-2")}>
+        <h3 className={h3}>Duties grounded in official text</h3>
         <ul className="mt-3 border-t border-line text-[14.5px] text-ink-2">
           {Object.entries(data.grounding).map(([name, g]) => (
             <li key={name} className="border-b border-line py-2.5">

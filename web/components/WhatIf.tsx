@@ -179,6 +179,12 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
           )}
         </AnimatePresence>
         {data?.after.verdict && <p className="mt-8 max-w-[65ch] text-[16px] leading-relaxed text-white/70">{data.after.verdict.why}</p>}
+        {/* Reported by the API for this very request: the change never touches the served graph. */}
+        {data?.execution?.transaction === "rolled_back" && data.execution.store === "disposable copy" && (
+          <p className="mt-4 inline-flex items-center gap-2 font-mono text-[13px] text-[#3fe0cc]">
+            <span aria-hidden>&#10003;</span> Ran in a rolled-back transaction on a disposable copy
+          </p>
+        )}
         {data && (added.length > 0 || removed.length > 0) && (
           <div className="no-print mt-6 flex flex-wrap gap-x-6 gap-y-2">
             <button onClick={() => setShowList(!showList)} aria-expanded={showList} className="min-h-11 text-[15px] font-medium text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">

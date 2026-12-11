@@ -9,7 +9,9 @@ import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
+import Coverage from "./judge/Coverage";
 import LlmBaseline from "./judge/LlmBaseline";
+import WhatIfTransaction from "./judge/WhatIfTransaction";
 import Overview from "./result/Overview";
 import DutyDetail from "./result/DutyDetail";
 import YourWords from "./result/YourWords";
@@ -244,6 +246,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
         {verdict && screen && (
           <WhatIf page input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
         )}
+        {judge && verdict && screen && <div className="mt-12"><WhatIfTransaction /></div>}
       </div>
     );
   }
@@ -355,6 +358,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
 
           <div id="panel-whatif" role="tabpanel" className={cx("mt-8", tab === "whatif" ? "" : "hidden")}>
             <WhatIf input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+            {judge && tab === "whatif" && <div className="mt-12"><WhatIfTransaction /></div>}
           </div>
 
           {tab === "graph" && (
@@ -374,6 +378,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
                 <QueryList provenance={screen.provenance} />
               </Section>
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
+              <div className="py-10"><Coverage /></div>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
               <div className="py-10"><LlmBaseline /></div>

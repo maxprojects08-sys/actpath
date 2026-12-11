@@ -89,7 +89,7 @@ function Body({ data }: { data: Baseline }) {
         <p className="mt-1 max-w-[62ch] text-[14.5px] text-ink-2">
           Strict: verdict, the exact required provisions with no forbidden one, and the key date. Lenient: the whole article counts, and the date is checked on the {data.dated_cases} dated cases.
         </p>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="region" aria-label="Correct cases, table">
           <table className="w-full min-w-[34rem] border-t border-line text-[14.5px]">
             <thead>
               <tr className="border-b border-line">
@@ -130,7 +130,7 @@ function Body({ data }: { data: Baseline }) {
         <p className="mt-1 max-w-[62ch] text-[14.5px] text-ink-2">
           b: cases ActPath gets right and the model run does not. c: the reverse. Two-sided exact binomial p-value; below {data.alpha} is marked significant.
         </p>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="region" aria-label="McNemar test, table">
           <table className="w-full min-w-[34rem] border-t border-line text-[14.5px]">
             <thead>
               <tr className="border-b border-line">

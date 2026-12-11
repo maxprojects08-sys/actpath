@@ -2,6 +2,7 @@
 
 import type { Subject } from "./App";
 import { StorePanel } from "./Judge";
+import Coverage from "./judge/Coverage";
 import LlmBaseline from "./judge/LlmBaseline";
 
 /** Shown on the landing page in judge mode: where to look first, and the live store. */
@@ -40,6 +41,8 @@ export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject)
         </div>
         <div className="min-w-0 lg:col-span-8"><StorePanel compact /></div>
       </section>
+      {/* How much of the official EUR-Lex text is in the graph, from the generated coverage report. */}
+      <div className="mt-20"><Coverage /></div>
       {/* Measured results only: the same cases answered by general-purpose models alone. */}
       <div className="mt-20"><LlmBaseline /></div>
     </>
