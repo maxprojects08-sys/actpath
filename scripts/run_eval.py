@@ -215,7 +215,7 @@ def _render_report(metrics: dict[str, Any]) -> str:
     return "\n".join([
         "# Evaluation results", "", "Evaluation cases were authored by the ActPath project author.",
         "The keyword baseline searches legal JSON text only; it has no graph traversal or date logic.",
-        "No external LLM baseline was run because it requires an API key and explicit consent.", "",
+        "This script runs no LLM. Answers collected by hand from general-purpose models (tools off) are scored separately in `submission/llm_baseline.md`.", "",
         "| System | Verdict correctness | Article assertions | Exact application date | Traps fallen | Claims with graph proof |",
         "|---|---:|---:|---:|---:|---:|",
         f"| ActPath (Relate) | {_rate(metrics['actpath_correct'], cases)} | {_rate(sum(r['articles_ok'] for r in metrics['rows']), cases)} | {_rate(sum(r['date_ok'] for r in metrics['rows']), cases)} | {metrics['traps_fallen']}/{metrics['traps']} | {metrics['graph_proof_percent']:.1f}% ({metrics['graph_proofs']}/{metrics['graph_claims']}) |",
