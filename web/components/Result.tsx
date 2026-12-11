@@ -237,6 +237,21 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     window.scrollTo({ top: 0, behavior: "auto" });
   };
   useEffect(() => { setOpenDuty(null); setLastDuty(null); }, [subject]);
+  // Keyboard and screen-reader users follow the view: an opened duty takes focus at its title, and
+  // closing it hands focus back to its row in the list.
+  const dutyShown = useRef(false);
+  useEffect(() => {
+    if (openDuty !== null) {
+      dutyShown.current = true;
+      const title = document.getElementById("duty-title");
+      if (title) { if (!title.hasAttribute("tabindex")) title.setAttribute("tabindex", "-1"); title.focus({ preventScroll: true }); }
+      return;
+    }
+    if (!dutyShown.current || !lastDuty) return;
+    dutyShown.current = false;
+    const row = document.querySelector<HTMLElement>(`[data-duty="${CSS.escape(lastDuty)}"]`);
+    if (row) { row.focus({ preventScroll: true }); row.scrollIntoView({ block: "center" }); }
+  }, [openDuty, lastDuty]);
   const profileRole = "profile" in subject.input ? subject.input.profile.role : (demo?.profile as Record<string, unknown> | undefined)?.role;
   const roleLabel = typeof profileRole === "string" && profileRole ? profileRole : null;
   // "CV formatting tool, used by you": the system's name or topic and the role, for the what-if heading.

@@ -294,6 +294,8 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
   const stageRef = useRef<HTMLDivElement>(null);
   const flip = (key: string) => {
     setFacts((f) => ({ ...f, [key]: !f[key] })); setLastFlip(key);
+    // The flipped row changes its frame (and remounts its button): keep keyboard focus on the switch.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-fact="${key}"]`)?.focus({ preventScroll: true }));
     if (window.innerWidth < 1024) stageRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
@@ -320,7 +322,7 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
           {FACTS.map(([key, label], i) => {
             const on = Boolean(facts[key]);
             const row = (
-              <button role="switch" aria-checked={on} onClick={() => flip(key)}
+              <button role="switch" aria-checked={on} onClick={() => flip(key)} data-fact={key}
                 className="flex min-h-[56px] w-full items-center justify-between gap-4 rounded-[14px] px-4 text-left transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b915] sm:px-5">
                 <span className="text-[15.5px] font-semibold text-white sm:text-[16px]">{label}</span>
                 <Switch on={on} />

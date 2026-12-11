@@ -144,7 +144,8 @@ export default function App() {
           id="main"
           ref={mainRef}
           tabIndex={-1}
-          className="focus:outline-none"
+          // At least a screen tall, so the footer does not jump while a view loads or changes.
+          className="min-h-[calc(100svh-4rem)] focus:outline-none"
           key={(view === "whatif" ? "result" : view) + (subject?.demoId ?? subject?.name ?? "")}
           // One motion for every change of view: a short fade with a slight lift (a plain fade with reduced motion).
           // MotionConfig reducedMotion="user" drops the lift for people who ask for less motion; the fade stays.
