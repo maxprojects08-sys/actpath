@@ -300,7 +300,7 @@ export default function Explore({ judge }: { judge: boolean }) {
 
       <div className="mt-16 space-y-3">
         <Fold title="Write your own query" hint="Relate runs in this tab as WebAssembly; nothing is sent to a server." open={judge}>
-          <RelateConsole judge={judge} />
+          <RelateConsole judge={judge} bare />
         </Fold>
         {judge && <Fold title="The store that answered" hint="One file, opened read-only, checked against its source."><StorePanel /></Fold>}
       </div>

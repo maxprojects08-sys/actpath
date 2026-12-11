@@ -60,6 +60,11 @@ export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject)
           <Fold title="Two engines, every combination" hint="The app's engine against an independent one."><ExhaustiveParity bare /></Fold>
           <Fold title="AI alone vs ActPath" hint="The same cases answered by general-purpose models."><LlmBaseline bare /></Fold>
         </div>
+        <p className="mt-4 text-[13.5px] text-ink-3">
+          Reported upstream:{" "}
+          <a href="https://github.com/relatedb/relate/issues/1803" target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-mono text-[13px] text-ink-2 underline decoration-white/20 underline-offset-4 hover:text-ink hover:decoration-white/60 sm:min-h-0">relatedb/relate#1803</a>
+        </p>
       </section>
     </>
   );

@@ -23,11 +23,11 @@ export default function EvidenceFrame({ onTurnOff }: { onTurnOff: () => void }) 
       <motion.div aria-hidden {...fade} className="evidence-aurora no-print" />
       <motion.aside
         aria-label="Expert mode"
-        className="no-print fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6"
+        className="pointer-events-none no-print fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 lg:justify-end lg:px-8"
         initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : 0.1 }}
       >
-        <div className="evidence-bar flex items-center gap-3 rounded-full py-1.5 pl-4 pr-1.5 sm:gap-4 sm:pl-5">
+        <div className="evidence-bar pointer-events-auto flex items-center gap-3 rounded-full py-1.5 pl-4 pr-1.5 sm:gap-4 sm:pl-5">
           <span aria-hidden className="evidence-dot" />
           <p className="text-[14px] font-medium text-ink sm:text-[15px]">
             Expert mode is on<span className="hidden text-ink-2 sm:inline">: graphs, queries and checks are shown</span>

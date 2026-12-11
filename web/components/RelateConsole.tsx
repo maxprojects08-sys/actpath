@@ -55,7 +55,9 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 
-export default function RelateConsole({ judge = false }: { judge?: boolean }) {
+export default function RelateConsole({ judge = false, bare = false }: { judge?: boolean;
+  /** Inside a panel that already names it: no card, no heading. */
+  bare?: boolean }) {
   const db = useRef<WasmDb | null>(null);
   const [status, setStatus] = useState("Loading the Relate WebAssembly engine");
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -99,12 +101,14 @@ export default function RelateConsole({ judge = false }: { judge?: boolean }) {
   }
 
   return (
-    <section className="glass max-w-5xl rounded-[36px] p-6 sm:p-10" aria-labelledby="console-title">
-      <h2 id="console-title" className="display text-[28px] leading-tight text-ink sm:text-[36px]">Query the decision layer in your browser</h2>
-      <p className="mt-2 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2">
-        The Relate engine runs here as WebAssembly on a copy of the legal rules. Nothing you type is sent to a server.
-      </p>
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 border-y border-line py-3 text-[13.5px]" aria-live="polite">
+    <section className={bare ? "max-w-5xl" : "glass max-w-5xl rounded-[36px] p-6 sm:p-10"} {...(bare ? { "aria-label": "Query the decision layer in your browser" } : { "aria-labelledby": "console-title" })}>
+      {!bare && <>
+        <h2 id="console-title" className="display text-[28px] leading-tight text-ink sm:text-[36px]">Query the decision layer in your browser</h2>
+        <p className="mt-2 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2">
+          The Relate engine runs here as WebAssembly on a copy of the legal rules. Nothing you type is sent to a server.
+        </p>
+      </>}
+      <dl className={bare ? "grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 border-b border-line pb-3 text-[13.5px]" : "mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 border-y border-line py-3 text-[13.5px]"} aria-live="polite">
         <dt className="text-ink-3">Engine</dt><dd className={error ? "text-risk-banned" : "text-ink"}>{error ?? status}</dd>
         {manifest && (
           <>
