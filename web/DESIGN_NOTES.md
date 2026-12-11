@@ -154,6 +154,11 @@ Pages that ask something use one asymmetric grid on wide screens (`lg:grid-cols-
 - On phones everything stacks in reading order: heading, lead, then the content.
 - The wizard uses the same grid: question on the left (with the person's own description quoted
   under it, gold left rule), answer rows on the right.
+- Answer options: two to four are big bordered rows (8 px radius, 60 px min height, a radio drawn
+  as a path node that fills ink with a gold centre). Five or more become a ruled list (rules between
+  rows, no boxes), like a table of contents.
+- Judge-only sections on the home page (`JudgeIntro` included) should sit on the same grid: H2 in
+  the left five columns, content in the right seven, a `border-line` rule above.
 - The ask box is a ruled sheet: 44 px ruled lines, the description in the serif at 24 px, like
   filling in an official form. Its note line says which day the Act is applied as of.
 
