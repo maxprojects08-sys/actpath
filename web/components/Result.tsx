@@ -10,6 +10,7 @@ import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
 import Coverage from "./judge/Coverage";
+import ExhaustiveParity from "./judge/ExhaustiveParity";
 import LlmBaseline from "./judge/LlmBaseline";
 import WhatIfTransaction from "./judge/WhatIfTransaction";
 import Overview from "./result/Overview";
@@ -379,6 +380,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
               </Section>
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
               <div className="py-10"><Coverage /></div>
+              <div className="py-10"><ExhaustiveParity /></div>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
               <div className="py-10"><LlmBaseline /></div>

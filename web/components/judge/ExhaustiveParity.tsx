@@ -25,6 +25,8 @@ interface Summary {
 const FIELDS: Field[] = ["verdict", "articles", "date"];
 const th = "py-2 pr-4 text-left align-bottom text-[13px] font-medium text-ink-3";
 const td = "py-2.5 pr-4 align-top tabular-nums";
+const panel = "glass min-w-0 rounded-[24px] p-6 sm:p-8";
+const h3 = "display text-[22px] leading-tight text-ink";
 const label = (key: string) => key.replace(/_/g, " ");
 
 /** Judge-mode section: every valid input combination screened by the Cypher engine and the Python reference engine. */
@@ -42,22 +44,28 @@ export default function ExhaustiveParity() {
   useEffect(load, [load]);
 
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="exhaustive-parity">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-6 border-t border-line pt-8 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id="exhaustive-parity" className="display text-[28px] font-semibold leading-tight">Two engines, every combination</h2>
-          <p className="mt-2 max-w-[40ch] text-[16px] text-ink-2">
+    <section aria-labelledby="exhaustive-parity">
+      <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="label">Cypher engine vs reference engine</p>
+          <h2 id="exhaustive-parity" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Two engines, <span className="text-gold">every combination</span></h2>
+          <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             Every valid combination of the input facts below is screened by the Cypher engine behind the app and by an independent Python engine that never touches Relate. Verdict, article set and key date are compared.
           </p>
         </div>
-        <div className="lg:col-span-7">
+        <div className="glass rounded-[24px] px-6 py-6 lg:col-span-5 sm:px-8">
           {failed && <ErrorNote message="The exhaustive parity numbers could not be loaded." onRetry={load} />}
-          {!data && !failed && <Skeleton className="h-40" />}
+          {!data && !failed && <Skeleton className="h-32" />}
           {data && (
-            <p className="text-[44px] font-semibold leading-none tabular-nums">
-              {data.matching}/{data.profiles}
-              <span className="ml-3 text-[16px] font-normal text-ink-2">profiles matching</span>
-            </p>
+            <>
+              <p className="display tnum text-[48px] leading-none text-gold sm:text-[64px]">{data.matching.toLocaleString("en")}/{data.profiles.toLocaleString("en")}</p>
+              <p className="mt-3 text-[16px] text-ink-2">profiles matching on all three fields</p>
+              {data.before_fix && (
+                <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink-2">
+                  <span className="tnum font-semibold text-ink">{data.before_fix.matching.toLocaleString("en")}/{data.before_fix.profiles.toLocaleString("en")}</span> before a fix to the reference engine
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -69,9 +77,9 @@ export default function ExhaustiveParity() {
 function Body({ data }: { data: Summary }) {
   const before = data.before_fix;
   return (
-    <div className="mt-10 grid grid-cols-1 gap-8 xl:grid-cols-2">
-      <div>
-        <h3 className="text-[18px] font-semibold">Inputs</h3>
+    <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className={panel}>
+        <h3 className={h3}>Inputs</h3>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14.5px]">
           {Object.entries(data.dimensions).map(([key, values]) => (
             <div key={key} className="contents">
@@ -88,9 +96,9 @@ function Body({ data }: { data: Summary }) {
         </p>
       </div>
 
-      <div>
-        <h3 className="text-[18px] font-semibold">By field</h3>
-        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Parity by field, table">
+      <div className={panel}>
+        <h3 className={h3}>By field</h3>
+        <div className="mt-3 overflow-x-auto focus-visible:outline-2 focus-visible:outline-gold" tabIndex={0} role="region" aria-label="Parity by field, table">
           <table className="w-full min-w-[22rem] border-t border-line text-[14.5px]">
             <thead>
               <tr className="border-b border-line">
@@ -127,7 +135,7 @@ function Body({ data }: { data: Summary }) {
           </ul>
         )}
         {before && (
-          <div className="mt-4 space-y-2 border-l-2 border-ink pl-3 text-[14.5px] leading-relaxed text-ink-2">
+          <div className="mt-4 space-y-2 border-l-2 border-gold pl-4 text-[14.5px] leading-relaxed text-ink-2">
             <p>{before.summary}</p>
             <p>{before.root_cause}</p>
             <p>{before.fix}</p>
@@ -136,8 +144,8 @@ function Body({ data }: { data: Summary }) {
       </div>
 
       {data.observations && data.observations.length > 0 && (
-        <div className="xl:col-span-2">
-          <h3 className="text-[18px] font-semibold">Where both engines agree but a reviewer should look</h3>
+        <div className={cx(panel, "xl:col-span-2")}>
+          <h3 className={h3}>Where both engines agree but a reviewer should look</h3>
           <ul className="mt-3 max-w-[90ch] list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-ink-2">
             {data.observations.map((item) => <li key={item}>{item}</li>)}
           </ul>
