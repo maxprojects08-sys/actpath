@@ -180,7 +180,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const [travelling, setTravelling] = useState(false);
   const [drawer, setDrawer] = useState<DrawerRequest | null>(null);
   const [demo, setDemo] = useState<DemoItem | null>(null);
-  const [fullGraph, setFullGraph] = useState(false);
+  const [graphView, setGraphView] = useState<"path" | "chain" | "full">("path");
   const [checklistBusy, setChecklistBusy] = useState(false);
 
   const load = useCallback(async (date?: string) => {
@@ -237,7 +237,16 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const groups = screen?.duties_by_deadline ?? [];
   const dutyById = new Map(duties.map((d) => [d.id, d]));
   const profiles = "profile" in subject.input ? Boolean(subject.input.profile.profiles_natural_persons) : Boolean((demo?.profile as Record<string, unknown> | undefined)?.profiles_natural_persons);
-  const graph = fullGraph ? screen?.evidence_graph.full : screen?.evidence_graph.main_chain;
+  const graph = (() => {
+    if (!screen) return undefined;
+    if (graphView === "full") return screen.evidence_graph.full;
+    if (graphView === "chain") return screen.evidence_graph.main_chain;
+    // The verdict's own proof: only the nodes on its verified path and the relationships between them.
+    const ids = new Set(verdict?.evidence?.path_node_ids ?? []);
+    const full = screen.evidence_graph.full;
+    const nodes = full.nodes.filter((n) => ids.has(n.id));
+    return nodes.length ? { nodes, edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) } : screen.evidence_graph.main_chain;
+  })();
   const omnibus = screen?.omnibus_changes ?? [];
 
   return (
@@ -344,9 +353,16 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
           )}
 
-          <Section id="graph-title" title="The evidence graph" lead={`Every box is a node in the graph and every line a relationship the answer walked. Faded boxes do not apply yet on ${formatDate(asOf)}.`}
-            aside={<Button variant="secondary" onClick={() => setFullGraph(!fullGraph)}>{fullGraph ? "Show the main chain" : "Show full graph"}</Button>}>
-            {graph && <EvidenceGraph nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={fullGraph ? 640 : 480} label="Evidence graph for this result" />}
+          <Section id="graph-title" title="The evidence graph" lead={`Every box is a node in the graph and every line a relationship the answer walked, starting with the verdict's own proof. Faded boxes do not apply yet on ${formatDate(asOf)}.`}
+            aside={
+              <div className="inline-flex rounded-full bg-line-2 p-1" role="tablist" aria-label="Graph view">
+                {([["path", "Verdict path"], ["chain", "Verdict and duties"], ["full", "Full graph"]] as const).map(([id, label]) => (
+                  <button key={id} role="tab" aria-selected={graphView === id} onClick={() => setGraphView(id)}
+                    className={cx("rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors", graphView === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
+                ))}
+              </div>
+            }>
+            {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
           </Section>
 
           {judge && (

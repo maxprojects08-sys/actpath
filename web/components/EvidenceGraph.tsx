@@ -80,7 +80,10 @@ export default function EvidenceGraph({ nodes, edges, asOf, highlightIds, height
     const tallest = Math.max(1, ...[...byColumn.values()].map((c) => c.length));
     const ROW = 92;
     const flowNodes: Node<Data>[] = [];
-    for (const [col, list] of byColumn) {
+    // Compact the layout: only columns that hold nodes take horizontal space.
+    const used = [...byColumn.keys()].sort((a, b) => a - b);
+    for (const [column, list] of byColumn) {
+      const col = used.indexOf(column);
       const sorted = [...list].sort((a, b) => (a.article || a.id).localeCompare(b.article || b.id));
       const offset = ((tallest - sorted.length) * ROW) / 2;
       sorted.forEach((node, row) => {
@@ -115,7 +118,7 @@ export default function EvidenceGraph({ nodes, edges, asOf, highlightIds, height
         edges={flowEdges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.1, minZoom: 0.55, maxZoom: 1 }}
+        fitViewOptions={{ padding: 0.16, minZoom: 0.5, maxZoom: 1 }}
         minZoom={0.2}
         maxZoom={1.6}
         nodesConnectable={false}
