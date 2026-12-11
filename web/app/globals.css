@@ -56,7 +56,7 @@
   --ease-out-path: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
+html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 88px; }
 body {
   font-family: var(--font-sans);
   font-size: 16px;

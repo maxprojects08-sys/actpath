@@ -270,7 +270,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
               <h1 className="display text-[34px] font-semibold leading-[1.08] sm:text-[44px]">What does your AI do?</h1>
               <div className="mt-7"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Continue" /></div>
               {examples.length > 0 && (
-                <p className="mt-5 pl-[28px] text-[14.5px] leading-relaxed text-ink-2 sm:pl-[44px]">
+                <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
                   <span className="text-ink-3">Start from an example: </span>
                   {examples.slice(0, 4).map((ex, i, list) => (
                     <span key={ex.id}>

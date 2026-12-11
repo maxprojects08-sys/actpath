@@ -53,9 +53,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      <a href="#main" className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
       <Header judge={judge} onToggleJudge={toggleJudge} view={view} onNavigate={go} />
       <AnimatePresence mode="wait">
         <motion.main
+          id="main"
+          tabIndex={-1}
+          className="focus:outline-none"
           key={view + (subject?.demoId ?? subject?.name ?? "")}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
