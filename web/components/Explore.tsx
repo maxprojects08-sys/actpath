@@ -143,22 +143,18 @@ function ActSearch({ judge }: { judge: boolean }) {
       <form onSubmit={submit} role="search" className="flex max-w-3xl items-stretch gap-2">
         <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
         <input id="act-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official wording"
-          className="min-w-0 flex-1 rounded-control border border-line bg-card px-4 py-2.5 text-[17px] placeholder:text-ink-3 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink" />
+          className="min-w-0 flex-1 rounded-control border border-line bg-card px-4 py-2.5 text-[17px] placeholder:text-ink-3 focus-visible:border-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold" />
         <button type="submit" disabled={q.trim().length < 2 || loading}
           className="shrink-0 rounded-control bg-gold px-5 text-[15px] font-semibold text-[#120d00] transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-50">
           {loading ? "Searching" : "Search"}
         </button>
       </form>
-      <p className="mt-3 text-[14px] text-ink-3">
-        Try{" "}
-        {SUGGESTIONS.map((s, i) => (
-          <span key={s}>
-            <button onClick={() => void run(s)} aria-pressed={result?.query === s}
-              className={cx("relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] text-ink-2", linkStyle, result?.query === s && "font-medium text-ink decoration-gold decoration-2")}>{s}</button>
-            {i < SUGGESTIONS.length - 1 ? ", " : ""}
-          </span>
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-[14px]">
+        <span className="mr-1 text-ink-3">Try</span>
+        {SUGGESTIONS.map((s) => (
+          <button key={s} onClick={() => void run(s)} aria-pressed={result?.query === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
         ))}
-      </p>
+      </div>
       {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       {result && (
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -167,7 +163,7 @@ function ActSearch({ judge }: { judge: boolean }) {
               {result.hits.length} {result.hits.length === 1 ? "passage" : "passages"} for &ldquo;{result.query}&rdquo;
               {judge && result.steps[0] && `, ${ms(result.steps[0].ms)} in the full-text index`}
             </p>
-            <ul className="mt-2 border-t border-ink">
+            <ul className="mt-2 border-t border-white/20">
               {result.hits.map((hit) => {
                 const on = trail[0] === hit.id;
                 return (
@@ -301,10 +297,10 @@ function Questions({ judge }: { judge: boolean }) {
             })}
           </ul>
         </div>
-        <motion.div {...rise(2)} className="relative min-h-[420px] lg:sticky lg:top-28 lg:-mr-16 lg:h-[min(80vh,860px)] lg:self-start">
+        <motion.div {...rise(2)} className="relative h-[440px] md:h-[560px] lg:sticky lg:top-28 lg:-mr-16 lg:h-[min(80vh,860px)] lg:self-start">
           <Constellation highlight={lit} className="absolute inset-0" />
           {run && (
-            <p className="pointer-events-none absolute right-5 top-5 rounded-full border border-gold/40 bg-black/50 px-4 py-2 font-mono text-[13px] text-gold">
+            <p className="pointer-events-none absolute left-0 top-0 rounded-full md:left-auto md:right-5 md:top-5 border border-gold/40 bg-black/50 px-4 py-2 font-mono text-[13px] text-gold">
               {run.graph.nodes.length} {run.graph.nodes.length === 1 ? "node" : "nodes"} lit
             </p>
           )}
@@ -345,7 +341,7 @@ export default function Explore({ judge }: { judge: boolean }) {
       <section className="mt-24" aria-labelledby="tools-h">
         <h2 id="tools-h" className="display text-[32px] leading-tight text-ink sm:text-[44px]">Read the text, or run your own query</h2>
         <p className="mt-3 max-w-[62ch] text-[17px] leading-normal text-ink-2">Search the official wording and see which duties each paragraph creates, or open the same graph in your browser and ask it anything.</p>
-        <Tabs className="mt-8" group="explore" label="Explore tools" value={tab} onChange={setTab}
+        <Tabs className="mt-8 [&_button]:min-h-11" group="explore" label="Explore tools" value={tab} onChange={setTab}
           items={[{ id: "act", label: "Search the text" }, { id: "browser", label: "Relate in your browser" }]} />
         <div className="mt-8" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : <RelateConsole judge={judge} />}</div>
       </section>

@@ -71,10 +71,13 @@ function DutyRing({ count, children }: { count: number; children: React.ReactNod
  * Change one fact: the engine walks the graph again and the panel shows the verdict before and after,
  * the duties the change adds as orbs, and the counts from the API's delta.
  */
-export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, judge }: {
+export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, judge, page = false }: {
   input: ScreenInput; current: ScreenResponse; baseFacts: Record<string, boolean>; subjectLine?: string; asOf?: string; judge: boolean;
+  /** Shown as its own page (from the header), so its title is the page's h1. */
+  page?: boolean;
 }) {
   const rise = useRise();
+  const Title = page ? motion.h1 : motion.h2;
   const [facts, setFacts] = useState<Record<string, boolean>>(baseFacts);
   const [data, setData] = useState<WhatIfResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -119,9 +122,9 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
   return (
     <section aria-labelledby="whatif-title" className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
       <div className="min-w-0">
-        <motion.h2 {...rise(0)} id="whatif-title" className={cx(displayType, "text-[44px] leading-[1.02] text-white sm:text-[64px]")}>
+        <Title {...rise(0)} id="whatif-title" className={cx(displayType, "text-[44px] leading-[1.02] text-white sm:text-[64px]", page && "2xl:text-[80px]")}>
           Change <span className="text-[#f5b915]">one fact.</span>
-        </motion.h2>
+        </Title>
         {subjectLine && <motion.p {...rise(1)} className="mt-4 text-[18px] text-white/65 sm:text-[20px]">{subjectLine}</motion.p>}
         <ul className="mt-8 space-y-3">
           {FACTS.map(([key, label], i) => {
@@ -176,6 +179,12 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
           )}
         </AnimatePresence>
         {data?.after.verdict && <p className="mt-8 max-w-[65ch] text-[16px] leading-relaxed text-white/70">{data.after.verdict.why}</p>}
+        {/* Reported by the API for this very request: the change never touches the served graph. */}
+        {data?.execution?.transaction === "rolled_back" && data.execution.store === "disposable copy" && (
+          <p className="mt-4 inline-flex items-center gap-2 font-mono text-[13px] text-[#3fe0cc]">
+            <span aria-hidden>&#10003;</span> Ran in a rolled-back transaction on a disposable copy
+          </p>
+        )}
         {data && (added.length > 0 || removed.length > 0) && (
           <div className="no-print mt-6 flex flex-wrap gap-x-6 gap-y-2">
             <button onClick={() => setShowList(!showList)} aria-expanded={showList} className="min-h-11 text-[15px] font-medium text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">

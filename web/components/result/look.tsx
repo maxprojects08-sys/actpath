@@ -80,7 +80,7 @@ export function Chip({ children, tone = "gold", className, as = "span", ...rest 
       tone === "gold" && "border border-[#f5b915]/45 bg-[#f5b915]/[0.06] text-[#f5b915]",
       tone === "grey" && "bg-white/[0.08] text-white/75",
       tone === "teal" && "border border-[#19c3b0]/50 bg-[#19c3b0]/[0.08] text-[#3fe0cc]",
-      (as === "button" || as === "a") && "transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b915]",
+      (as === "button" || as === "a") && "min-h-11 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b915]",
       className)}>
       {children}
     </Tag>

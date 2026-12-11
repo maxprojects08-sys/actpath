@@ -9,7 +9,9 @@ import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
+import Coverage from "./judge/Coverage";
 import LlmBaseline from "./judge/LlmBaseline";
+import WhatIfTransaction from "./judge/WhatIfTransaction";
 import Overview from "./result/Overview";
 import DutyDetail from "./result/DutyDetail";
 import YourWords from "./result/YourWords";
@@ -33,11 +35,11 @@ function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButto
 
 function Section({ id, title, lead, children, aside }: { id: string; title: string; lead?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="print-break">
+    <section aria-labelledby={id} className="print-break glass min-w-0 rounded-[36px] p-6 sm:p-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
-          <h2 id={id} className="display text-[26px] font-semibold">{title}</h2>
-          {lead && <p className="mt-1 text-[15px] text-ink-2">{lead}</p>}
+          <h2 id={id} className="display text-[28px] leading-tight text-ink sm:text-[36px]">{title}</h2>
+          {lead && <p className="mt-2 text-[16px] text-ink-2">{lead}</p>}
         </div>
         {aside}
       </div>
@@ -46,8 +48,11 @@ function Section({ id, title, lead, children, aside }: { id: string; title: stri
   );
 }
 
-export default function Result({ judge, subject, onRestart, onSubject }: {
+export default function Result({ judge, subject, onRestart, onSubject, page, onPage }: {
   judge: boolean; subject: Subject; onRestart: () => void; onSubject: (s: Subject) => void;
+  /** Which page to show: the full result, or What-if on its own (the header's What-if). Optional: without it the
+   *  result follows ?tab=whatif and the "actpath:tab" event itself. */
+  page?: "result" | "whatif"; onPage?: (p: "result" | "whatif") => void;
 }) {
   const [screen, setScreen] = useState<ScreenResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,13 +66,30 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
   const [tab, setTab] = useState<Tab>("duties");
   const sections = useRef<HTMLDivElement>(null);
+  const [ownPage, setOwnPage] = useState<"result" | "whatif">("result");
+  const whatifPage = (page ?? ownPage) === "whatif";
+  // Leaving the What-if page: the app is told (prop, or the "actpath:view" event for the header), the URL drops ?tab=.
+  const leaveWhatIf = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url);
+    if (onPage) onPage("result");
+    else { setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" })); }
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const [pendingScroll, setPendingScroll] = useState(false);
 
   // The header's What-if view opens this screen on its What-if section: by ?tab= on arrival and by an
   // "actpath:tab" event while the result is already showing.
   useEffect(() => {
     const valid = (t: unknown): t is Tab => t === "duties" || t === "law" || t === "whatif" || t === "graph" || (t === "hood" && judge);
-    const select = (t: unknown) => { if (!valid(t)) return; setTab(t); setOpenDuty(null); if (t !== "duties") setPendingScroll(true); };
+    // "whatif" opens What-if as its own page; any other section returns to the full result on that section.
+    const select = (t: unknown) => {
+      if (!valid(t)) return;
+      setOpenDuty(null);
+      if (t === "whatif") { setOwnPage("whatif"); return; }
+      setOwnPage("result"); setTab(t); if (t !== "duties") setPendingScroll(true);
+    };
     select(new URLSearchParams(window.location.search).get("tab"));
     const onTab = (e: Event) => select((e as CustomEvent).detail);
     window.addEventListener("actpath:tab", onTab);
@@ -209,6 +231,26 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const subjectLine = [demo?.title ?? (topic ? topic : subject.name && subject.name !== "Your AI system" ? subject.name : null),
     roleLabel === "deployer" ? "used by you" : roleLabel === "provider" ? "built by you" : null].filter(Boolean).join(", ") || undefined;
 
+  // What-if as its own page (the header's What-if): only the switches and the before/after panel.
+  if (whatifPage && !screen?.needs_more_fact) {
+    return (
+      <div className="mx-auto max-w-[1800px] px-5 pt-4 sm:px-8 2xl:px-16">
+        <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+          <button onClick={leaveWhatIf} className="inline-flex min-h-11 items-center gap-2 rounded-full text-[16px] font-medium text-ink-2 hover:text-ink">
+            <span aria-hidden>&larr;</span> {verdict ? `Full result: ${style.word}` : "Full result"}
+          </button>
+          <TextButton onClick={onRestart}>New check</TextButton>
+        </div>
+        {error && <ErrorNote message={error} onRetry={() => void load()} />}
+        {!screen && !error && <Checking subject={topic ?? (titled || undefined)} description={description || undefined} />}
+        {verdict && screen && (
+          <WhatIf page input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+        )}
+        {judge && verdict && screen && <div className="mt-12"><WhatIfTransaction /></div>}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">
       <section aria-labelledby="verdict-title">
@@ -286,7 +328,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
       {verdict && screen && openDuty === null && (
         <>
           <div ref={sections} className="no-print sticky top-[88px] z-20 -mx-5 mt-14 scroll-mt-28 bg-paper/75 px-5 backdrop-blur-md lg:top-[144px] pt-2 sm:-mx-8 sm:px-8">
-            <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
+            <Tabs variant="bar" className="[&_button]:min-h-11 [&_button]:min-w-11" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
           </div>
 
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
@@ -316,6 +358,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
           <div id="panel-whatif" role="tabpanel" className={cx("mt-8", tab === "whatif" ? "" : "hidden")}>
             <WhatIf input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+            {judge && tab === "whatif" && <div className="mt-12"><WhatIfTransaction /></div>}
           </div>
 
           {tab === "graph" && (
@@ -323,21 +366,22 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <p className="mb-5 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
                 Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
               </p>
-              <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
+              <Tabs className="mb-4 [&_button]:min-h-11" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
               {graph && <EvidenceGraph key={graphView} group={graphView === "full"} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
             </div>
           )}
 
           {judge && tab === "hood" && (
-            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-14">
+            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-8">
               <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
                 <QueryList provenance={screen.provenance} />
               </Section>
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
+              <div className="py-10"><Coverage /></div>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
-              <div className="-mx-5 sm:-mx-8 [&>section]:pt-0"><LlmBaseline /></div>
+              <div className="py-10"><LlmBaseline /></div>
               <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
             </div>
           )}
