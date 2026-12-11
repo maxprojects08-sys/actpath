@@ -45,7 +45,13 @@ The web app never contains legal text, articles or dates: everything on screen c
 
 ## Inspect the graph in 10 seconds
 
-Run `python -m actpath.verify`. It checks the shipped store against the JSON source and prints its SHA-256, Relate version, decision/text layer counts, relationship types, indexes, and five timed read-only queries. It exits non-zero if the store is stale, incomplete, missing required indexes, or any headline query fails. The equivalent script command is `python scripts/verify_store.py`; the same report is available at `GET /api/graph/stats`.
+```bash
+make judge        # or: python -m actpath.judge (no make on Windows)
+```
+
+It opens `data/ai_act.rl` read-only and prints the store path, SHA-256, Relate version, decision-layer and official-text-layer counts, then runs three named Cypher queries (the recruitment-screening verdict path, the cv-formatting-tool what-if flip when profiling is switched on, and a whole-Act full-text search for "human oversight") with their rows and timings. It finishes in about a second and exits non-zero if any check fails.
+
+For the full integrity report, run `python -m actpath.verify`. It checks the shipped store against the JSON source and prints its SHA-256, Relate version, decision/text layer counts, relationship types, indexes, and five timed read-only queries. It exits non-zero if the store is stale, incomplete, missing required indexes, or any headline query fails. The equivalent script command is `python scripts/verify_store.py`; the same report is available at `GET /api/graph/stats`.
 
 ## Relate at a glance
 

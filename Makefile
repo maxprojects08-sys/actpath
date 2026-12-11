@@ -1,0 +1,16 @@
+PYTHON ?= python
+
+.PHONY: judge verify test eval
+
+# Read-only judge smoke: store hash, layer counts and three timed headline Cypher queries (< 30 s).
+judge:
+	$(PYTHON) scripts/judge_smoke.py
+
+verify:
+	$(PYTHON) -m actpath.verify
+
+test:
+	$(PYTHON) -m pytest -q
+
+eval:
+	$(PYTHON) -m scripts.run_eval
