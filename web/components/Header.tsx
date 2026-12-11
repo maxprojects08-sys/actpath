@@ -34,16 +34,16 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
 
   return (
     <header className="sticky top-0 z-40 bg-paper/70 backdrop-blur-md">
-      <div className="mx-auto grid h-[88px] max-w-[1920px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-8 lg:h-[144px] lg:px-16">
+      <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-8 lg:h-[68px]">
         <button onClick={() => onNavigate("home")} className="flex min-h-11 min-w-11 items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
-          <Logo size={34} />
-          <span className="display hidden text-[30px] leading-none tracking-[-0.03em] text-ink min-[420px]:inline lg:text-[34px]">ActPath</span>
+          <Logo size={24} />
+          <span className="display hidden text-[21px] leading-none tracking-[-0.03em] text-ink min-[420px]:inline">ActPath</span>
         </button>
         <nav aria-label="Main" className="justify-self-center">
           <div className="seg">
             {items.map(({ target, label, on }) => (
               <button key={target} onClick={() => onNavigate(target)} aria-current={on ? "page" : undefined}
-                className={cx("min-h-11 whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold transition-colors duration-300 sm:px-7 sm:py-2.5 sm:text-[20px]",
+                className={cx("min-h-9 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold transition-colors duration-300 sm:px-4 sm:text-[14.5px]",
                   on ? "bg-gold text-[#120d00]" : "text-ink-2 hover:text-ink")}>
                 {label}
               </button>
@@ -52,7 +52,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
         </nav>
         <div className="flex items-center justify-end gap-5">
           {stats && (
-            <span className="label hidden whitespace-nowrap text-[15px] tracking-[0.12em] xl:inline">
+            <span className="label hidden whitespace-nowrap text-[11.5px] tracking-[0.1em] xl:inline">
               Graph · {fmt(stats.nodes)} nodes · {fmt(stats.rels)} rels
             </span>
           )}

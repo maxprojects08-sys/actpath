@@ -62,7 +62,7 @@
   --ease-out-path: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 104px; color-scheme: dark; }
+html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 84px; color-scheme: dark; }
 body {
   position: relative;
   font-family: var(--font-sans);
@@ -119,9 +119,9 @@ body::before {
 /* Small uppercase mono label: "EU AI ACT SCREENING", "VERDICT · DEPLOYER". */
 .label {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55);
 }
@@ -152,8 +152,8 @@ body::before {
 }
 .seg {
   display: inline-flex;
-  padding: 5px;
-  gap: 4px;
+  padding: 3px;
+  gap: 2px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);

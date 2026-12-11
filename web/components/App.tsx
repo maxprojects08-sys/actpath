@@ -112,8 +112,8 @@ export default function App() {
           {view === "explore" && <Explore judge={judge} />}
         </motion.main>
       </AnimatePresence>
-      <footer className="no-print mx-auto max-w-[1920px] px-4 pb-8 pt-24 sm:px-8 lg:px-16">
-        <div className="flex flex-col gap-2 text-[14px] text-ink-3 sm:flex-row sm:items-baseline sm:justify-between">
+      <footer className="no-print mx-auto max-w-[1440px] px-4 pb-6 pt-16 sm:px-8">
+        <div className="flex flex-col gap-2 text-[13px] text-ink-3 sm:flex-row sm:items-baseline sm:justify-between">
           <p className="font-medium text-ink-2">Legal-information screening, not legal advice.</p>
           <p>
             Every answer links to the official text on EUR-Lex.{" "}
