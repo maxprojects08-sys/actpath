@@ -124,40 +124,45 @@ MATCHER_SUGGEST = 0.5  # a matcher reading fills a gap the rules left only at or
 MATCHER_OVERRIDE = 0.7  # ... and adds a second reading next to weak rules only at or above this
 MATCHER_PROHIBITED = 0.7  # an Article 5 practice from the matcher alone needs this (and its legal elements)
 MATCHER_MINIMAL = 0.7  # an everyday reading from the matcher alone needs this
-# ... or this when the text affirms no decision about people (10-fold CV: precision 0.88 in 0.5-0.7 then, 0.90 at 0.7-0.8 overall)
+# ... or this when the text affirms no decision about people (10-fold CV: precision 0.886 in 0.5-0.7 then, about 0.89 at 0.7-0.8 before this rule)
 MATCHER_MINIMAL_NO_DECISION = 0.5
 SURE_RULE = 0.8  # rule readings at or above this are strong; the wizard pre-selects them
 # A matcher reading's fact confidence is the precision the matcher measured in 10-fold cross-validation for its
 # score band (python -m scripts.eval_intent_match, "precision_by_confidence"), so 0.7+ reads as sure as a rule.
-MATCHER_PRECISION_BY_SCORE = ((0.9, 0.9906), (0.7, 0.9581), (0.5, 0.7893), (0.3, 0.6024))
+MATCHER_PRECISION_BY_SCORE = ((0.9, 0.9863), (0.7, 0.942), (0.5, 0.7737), (0.3, 0.6412))
 
 
 # The same, measured only on the Annex III readings whose area a rule topic of the same area corroborates (e.g. the
 # "hiring" topic next to a 4(a) reading): 10-fold cross-validation over the exemplar bank, topics from the rules.
 # Corroborated: a rule topic of the same area plus an affirmed action concept (ACTION_CONCEPTS), or a concept of the same
 # area (AREA_CONCEPTS) plus an affirmed decision about people (PERSON_DECISION_CONCEPTS).
-MATCHER_PRECISION_CORROBORATED = ((0.9, 0.99), (0.7, 0.957), (0.5, 0.819), (0.3, 0.703))
-# Concepts (actpath.concepts) that say the system decides about, sorts or evaluates people. Read only in clauses without a
-# negation, so "it doesn't rank or filter anything" carries none.
-# (GRADE, STREAM, PROMOTE and ALLOCATE are left out here: "points", "level", "rewards" and "schedule" are everyday words too.)
+MATCHER_PRECISION_CORROBORATED = ((0.9, 0.987), (0.7, 0.962), (0.5, 0.816), (0.3, 0.702))
+# Concepts (actpath.concepts) that say the system decides about, sorts or evaluates people. Read outside negated spans,
+# so "it doesn't rank or filter anything" carries none.
+# (ADMIT, GRADE, STREAM, PROMOTE and ALLOCATE are left out here: "admissions office", "points", "level", "rewards" and
+# "schedule" name a context as often as a decision.)
 PERSON_DECISION_CONCEPTS = frozenset((
-    "DECISION_ABOUT_PERSON", "DENIAL", "SCREEN", "ADMIT", "FIRE", "SCORE_PEOPLE", "PENALISE",
+    "DECISION_ABOUT_PERSON", "DENIAL", "SCREEN", "FIRE", "SCORE_PEOPLE", "PENALISE",
     "REVOKE", "PROFILE", "IDENTIFY", "WATCHLIST", "CONTROL", "LIE", "CHEAT", "PROCTOR"))
 ACTION_CONCEPTS = PERSON_DECISION_CONCEPTS | frozenset((
-    "GRADE", "STREAM", "PROMOTE", "ALLOCATE", "MONITOR", "PREDICT", "INFER", "EMOTION", "PRICE", "VERIFY", "SECURITY_RISK", "PERSUADE", "EVIDENCE"))
+    "ADMIT", "GRADE", "STREAM", "PROMOTE", "ALLOCATE", "MONITOR", "PREDICT", "INFER", "EMOTION", "PRICE", "VERIFY", "SECURITY_RISK", "PERSUADE", "EVIDENCE"))
 AREA_CONCEPTS = {
     "1": frozenset(("FACE", "BIOMETRIC", "EMOTION", "WATCHLIST", "SENSITIVE")), "2": frozenset(("INFRASTRUCTURE",)),
     "3": frozenset(("STUDENT", "SCHOOL", "EXAM", "ADMIT", "GRADE", "STREAM", "PROCTOR", "CHEAT")),
     "4": frozenset(("JOB", "APPLICANT", "CV", "INTERVIEW", "WORKER", "EMPLOYER", "FIRE", "PROMOTE", "PRODUCTIVITY")),
     "5": frozenset(("CREDIT", "INSURANCE", "BENEFIT", "EMERGENCY")), "6": frozenset(("POLICE", "CRIME", "VICTIM", "EVIDENCE")),
     "7": frozenset(("MIGRANT", "BORDER")), "8": frozenset(("COURT", "LAW", "ELECTION"))}
-_NEGATED_CLAUSE = re.compile(r"\b(no|not|never|without|nothing|doesn't|does not|don't|do not|isn't|is not|won't|cannot|can't|nor)\b")
+_NEGATED_CLAUSE = re.compile(r"\b(no|not|never|without|nothing|doesn't|does not|don't|do not|isn't|is not|won't|cannot|can't|nor|doesnt|dont|isnt|wont|cant|didnt)\b")
 
 
 def affirmed_concepts(description: str) -> set[str]:
-    """Concepts of the clauses that carry no negation."""
+    """Concepts of the text outside negated spans (from a negation word to the end of its clause)."""
     parts = re.split(r"[.;,!?()]|\bbut\b", description.casefold().replace("\u2019", "'"))
-    return set(concepts_in(" . ".join(part for part in parts if not _NEGATED_CLAUSE.search(part))))
+    kept = []
+    for part in parts:
+        negation = _NEGATED_CLAUSE.search(part)
+        kept.append(part[:negation.start()] if negation else part)  # a negation covers the rest of its clause
+    return set(concepts_in(" . ".join(kept)))
 # Rule topics that name an Annex III area (the first character of the point code).
 TOPIC_AREA = {
     "face_recognition": "1", "biometric_categorisation": "1", "emotion_detection": "1", "energy_grid": "2", "water_gas_network": "2",
@@ -236,12 +241,16 @@ def apply_intent_matcher(facts: dict[str, Any], description: str) -> dict[str, A
         if point in points:
             note["agrees_with_rules"] = True
             return facts
-        # A gap (nothing, or only a topic): fill it at MATCHER_SUGGEST. A different use than the rules: offer the matcher's
-        # reading too at MATCHER_OVERRIDE (the person picks in the wizard); rule readings are never removed.
-        if (not rule_signal and confidence >= MATCHER_SUGGEST) or (not practices and confidence >= MATCHER_OVERRIDE):
+        # A gap (no use or practice, or only a topic or flag): fill it at MATCHER_SUGGEST. A different use than the rules: offer the
+        # matcher's reading too at MATCHER_OVERRIDE, or at MATCHER_SUGGEST when the text corroborates its area (the person picks
+        # in the wizard); rule readings are never removed.
+        # An Article 50, GPAI or Annex I flag is no competing use: it can come with an Annex III use.
+        use_signal = bool(strong_points or practices)
+        corroborated = ((any(TOPIC_AREA.get(topic) == point[0] for topic in topic_ids) and bool(concepts & ACTION_CONCEPTS))
+                        or (bool(concepts & AREA_CONCEPTS.get(point[0], frozenset())) and bool(concepts & PERSON_DECISION_CONCEPTS)))
+        override = MATCHER_SUGGEST if corroborated else MATCHER_OVERRIDE
+        if (not use_signal and confidence >= MATCHER_SUGGEST) or (not practices and confidence >= override):
             facts["annex_iii_points"] = sorted(set(points) | {point})
-            corroborated = ((any(TOPIC_AREA.get(topic) == point[0] for topic in topic_ids) and bool(concepts & ACTION_CONCEPTS))
-                            or (bool(concepts & AREA_CONCEPTS.get(point[0], frozenset())) and bool(concepts & PERSON_DECISION_CONCEPTS)))
             confidence_by_point[point] = matcher_precision(confidence, corroborated=corroborated)
             facts.setdefault("fact_reasons", {})[f"Annex III {point}"] = reason
             facts["human_decision_unclear"] = bool(set(facts["annex_iii_points"]) & {"4(a)", "4(b)"}) and facts.get("human_final_decision") is None
