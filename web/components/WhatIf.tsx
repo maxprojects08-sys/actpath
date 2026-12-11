@@ -315,7 +315,7 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
     <section aria-labelledby="whatif-title" className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
       <div className="min-w-0">
         <Title {...rise(0)} id="whatif-title" className={cx(displayType, "text-[32px] leading-[1.05] text-white sm:text-[40px]")}>
-          Change one fact
+          Change a fact
         </Title>
         {subjectLine && <motion.p {...rise(1)} className="mt-2 text-[16px] text-white/65">{subjectLine}</motion.p>}
         <ul className="mt-6 space-y-2">
