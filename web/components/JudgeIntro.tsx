@@ -13,22 +13,27 @@ export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject)
     ["The whole Act as a graph", "Full-text search over the official wording, CONTAINS and REFERS_TO navigation, saved Cypher questions and Relate in the browser.", onExplore],
   ];
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="judge-intro">
-      <div className="border-t border-ink pt-8">
-        <h2 id="judge-intro" className="display text-[28px] font-semibold leading-tight">For judges: where to look</h2>
-        <p className="mt-2 max-w-[62ch] text-[16px] text-ink-2">Under the hood is on, so every screen also shows the queries and the store that answered.</p>
-        <ul className="mt-6 grid grid-cols-1 gap-x-10 md:grid-cols-3">
+    <>
+      <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="judge-intro">
+        <div className="lg:col-span-5">
+          <h2 id="judge-intro" className="display text-[22px] font-semibold">Where to look</h2>
+          <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">Under the hood is on, so every screen also shows its queries and the store that answered.</p>
+        </div>
+        <ul className="mt-4 lg:col-span-7 lg:mt-0">
           {tours.map(([title, body, go]) => (
-            <li key={title} className="border-t border-line">
+            <li key={title} className="border-b border-line first:border-t first:lg:border-t-0">
               <button onClick={go} className="group block w-full py-4 text-left">
                 <span className="block text-[17px] font-semibold text-ink underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-gold">{title}</span>
-                <span className="mt-1 block text-[14.5px] leading-relaxed text-ink-2">{body}</span>
+                <span className="mt-1 block max-w-[62ch] text-[15px] leading-relaxed text-ink-2">{body}</span>
               </button>
             </li>
           ))}
         </ul>
-        <div className="mt-12"><StorePanel /></div>
-      </div>
-    </section>
+      </section>
+      <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="judge-store">
+        <h2 id="judge-store" className="display text-[22px] font-semibold lg:col-span-5">The Relate store</h2>
+        <div className="mt-4 lg:col-span-7 lg:mt-0"><StorePanel /></div>
+      </section>
+    </>
   );
 }

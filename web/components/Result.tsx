@@ -99,7 +99,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     finally { setChecklistBusy(false); }
   };
 
-  const name = subject.name || demo?.title || "Your AI system";
+  const titled = subject.name || demo?.title || "";
+  const name = titled || "Your AI system";
   const description = subject.description || demo?.description || "";
   const verdict = screen?.verdict;
   const style = verdictStyle(verdict?.label);
@@ -139,6 +140,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
       ...(nowCount ? [`${nowCount} ${nowCount === 1 ? "applies" : "apply"} now`] : []),
       ...upcoming.map((g) => `${g.duty_ids.length} from ${formatDate(g.date, true)}`),
     ];
+    if (nowCount === duties.length) return `${duties.length === 1 ? "Your 1 duty applies" : `All ${duties.length} of your duties apply`} now.`;
     const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] ?? "";
     return `${duties.length} ${duties.length === 1 ? "duty" : "duties"} for you${list ? `: ${list}` : ""}.`;
   })();
@@ -154,12 +156,18 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 max-w-2xl">
-            <p className="text-[15px] font-medium text-ink">{name}</p>
-            {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
+            {titled || !description ? (
+              <>
+                <p className="text-[15px] font-medium text-ink">{name}</p>
+                {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
+              </>
+            ) : (
+              <p className="line-clamp-2 text-[15px] text-ink-2" title={description}>&ldquo;{description}&rdquo;</p>
+            )}
           </div>
           <div className="no-print -ml-2 flex shrink-0 items-center gap-1 text-[14px] sm:ml-0 sm:-mr-2">
-            <TextButton onClick={downloadChecklist} disabled={!verdict || checklistBusy}>Checklist</TextButton>
-            <TextButton onClick={() => window.print()} disabled={!verdict}>Save as PDF</TextButton>
+            {verdict && <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>}
+            {verdict && <TextButton onClick={() => window.print()}>Save as PDF</TextButton>}
             <TextButton onClick={onRestart}>New check</TextButton>
           </div>
         </div>
@@ -175,11 +183,12 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           <div className="mt-10 max-w-2xl">
             <p className="text-[14px] text-ink-3">One more fact decides the result</p>
             <h1 id="verdict-title" className="display mt-2 text-[28px] font-semibold leading-tight sm:text-[34px]">{screen.needs_more_fact.question}</h1>
-            <div className="mt-6 divide-y divide-line border-y border-line">
+            <div className="mt-8 grid grid-cols-1 gap-2.5" role="group" aria-labelledby="verdict-title">
               {screen.needs_more_fact.options.map((o) => (
                 <button key={o} onClick={() => void answer(o)}
-                  className="block w-full px-1 py-4 text-left text-[17px] font-medium transition-colors hover:bg-card hover:px-3 focus-visible:px-3">
-                  {OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}
+                  className="group flex min-h-[60px] items-center gap-4 rounded-control bg-card px-4 py-4 text-left shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow duration-150 hover:shadow-[inset_0_0_0_2px_var(--color-ink)] sm:px-5">
+                  <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-full border-2 border-ink-3/70 bg-card group-hover:border-ink" />
+                  <span className="text-[17px] font-medium leading-snug sm:text-[18px]">{OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}</span>
                 </button>
               ))}
             </div>
@@ -193,7 +202,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                 {style.word}
               </h1>
               <p className="mt-4 max-w-3xl text-[18px] font-medium leading-snug text-ink sm:text-[20px]">{verdict.plain_label}</p>
-              <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-2">{verdict.why} {summary}</p>
+              <p className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
+              <p className="mt-3 max-w-[62ch] text-[16px] font-medium leading-relaxed text-ink">{summary}</p>
               {judge && (
                 <button onClick={() => setTab("hood")} className="no-print mt-3 text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
                   See the {screen.provenance.query_count} Cypher queries behind this answer
@@ -227,8 +237,11 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           </div>
 
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
-            <TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} />
-            <div className="mt-10">
+            {/* The calendar only matters when some duty starts later; otherwise the ledger says it all. */}
+            {duties.some((d) => d.applies_from && d.applies_from > todayIso()) && (
+              <div className="no-print"><TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
+            )}
+            <div className="mt-10 first:mt-0">
               <DutyLedger groups={groups} duties={duties} asOf={asOf}
                 onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title, edges: screen.evidence_graph.full.edges })}
                 onGround={(duty) => setDrawer({ kind: "ground", dutyId: duty.id, title: duty.plain_title })} />
@@ -257,6 +270,9 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
           {tab === "graph" && (
             <div id="panel-graph" role="tabpanel" className="mt-8 no-print">
+              <p className="mb-5 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
+                Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
+              </p>
               <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
               {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
@@ -275,6 +291,11 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             </div>
           )}
         </>
+      )}
+      {verdict && (
+        <p className="mt-12 hidden border-t border-line pt-4 text-[12px] text-ink-2 print:block">
+          Screened with ActPath on {formatDate(todayIso(), true)} against graph {screen?.meta.graph_version}. Legal information, not legal advice.
+        </p>
       )}
       <Drawer request={drawer} judge={judge} onClose={() => setDrawer(null)} />
     </div>
