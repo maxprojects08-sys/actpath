@@ -47,10 +47,11 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
   );
 }
 
-export function StorePanel() {
+/** The store that answered. `compact` keeps only the facts list, for the home page. */
+export function StorePanel({ compact = false }: { compact?: boolean }) {
   const [stats, setStats] = useState<StoreStats | null>(null);
   useEffect(() => { api.stats().then(setStats).catch(() => setStats(null)); }, []);
-  if (!stats) return <Skeleton className="h-72" />;
+  if (!stats) return <Skeleton className={compact ? "h-48" : "h-72"} />;
   const layer = (title: string, data: StoreStats["decision_layer"], note: string) => {
     const entries = Object.entries(data.by_label).sort((a, b) => b[1] - a[1]).slice(0, 7);
     const max = Math.max(...entries.map((e) => e[1]));
@@ -84,6 +85,7 @@ export function StorePanel() {
           <div className={row}><dt className="text-ink-3">Check it</dt><dd className="font-mono text-[12.5px]">python scripts/verify_store.py</dd></div>
         </dl>
       </div>
+      {!compact && <>
       <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
         {layer("Decision layer", stats.decision_layer, "Hand-checked legal rules: every node carries its exact citation.")}
         {layer("Official text layer", stats.text_layer, "The full AI Act wording, imported from EUR-Lex snapshots.")}
@@ -105,6 +107,7 @@ export function StorePanel() {
           </ul>
         </div>
       </div>
+      </>}
     </div>
   );
 }

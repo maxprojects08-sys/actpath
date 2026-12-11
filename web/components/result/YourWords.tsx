@@ -49,7 +49,7 @@ export default function YourWords({ text, sources, hot, onHot }: {
   const linked = sources.filter((s) => s.nodeId && s.at).length;
   // Facts read from the sentence as a whole (no single phrase) that still put a step on the path.
   const whole = sources.filter((s) => s.nodeId && !s.at);
-  const others = sources.filter((s) => !s.nodeId);
+  const others = sources.filter((s) => !s.nodeId && s.fact.kind !== "topic");
   const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
   return (
     <div className="mb-8 max-w-3xl">

@@ -11,10 +11,11 @@ import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judg
 import WhatIf from "./WhatIf";
 import VerdictPath from "./result/VerdictPath";
 import YourWords from "./result/YourWords";
+import Checking, { midSentence } from "./result/Checking";
 import { linkUnderstood } from "./result/understood";
 import { DutyLedger, TimeRail } from "./result/Duties";
 import LawChange from "./result/LawChange";
-import { Button, ErrorNote, Skeleton, Tabs, cx, verdictStyle, type TabItem } from "./ui";
+import { Button, ErrorNote, Tabs, cx, verdictStyle, type TabItem } from "./ui";
 
 const OPTION_LABEL: Record<string, string> = {
   provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
@@ -104,6 +105,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const titled = subject.name || demo?.title || "";
   const name = titled || "Your AI system";
   const description = subject.description || demo?.description || "";
+  // What the description is about, in everyday words, when the wizard recognised a topic.
+  const topic = subject.understood?.find((u) => u.kind === "topic")?.label;
   const verdict = screen?.verdict;
   const style = verdictStyle(verdict?.label);
   const duties = screen?.duties ?? [];
@@ -176,7 +179,12 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 max-w-2xl">
-            {showWords && verdict ? (
+            {topic ? (
+              <>
+                <p className="text-[15px] text-ink-2">You described <span className="font-semibold text-ink">{midSentence(topic)}</span>.</p>
+                {description && !showWords && screen && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>&ldquo;{description}&rdquo;</p>}
+              </>
+            ) : (showWords && verdict) || !screen ? (
               <p className="text-[15px] font-medium text-ink">{name}</p>
             ) : titled || !description ? (
               <>
@@ -196,9 +204,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
         {error && <div className="mt-8"><ErrorNote message={error} onRetry={() => void load()} /></div>}
         {!screen && !error && (
-          <div className="mt-10 space-y-4" aria-label="Loading the result">
-            <Skeleton className="h-16 w-72" /><Skeleton className="h-5 w-[min(100%,36rem)]" /><Skeleton className="mt-10 h-28" />
-          </div>
+          <Checking subject={topic ?? (titled || undefined)} description={description || undefined} />
         )}
 
         {screen?.needs_more_fact && (
