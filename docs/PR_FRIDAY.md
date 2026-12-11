@@ -1,0 +1,47 @@
+# Friday: React app on Vercel (Claude)
+
+## Resum per al Max (català)
+
+**Fet**
+- App React (Next.js) en línia i pública, sense login: https://actpath-eu.vercel.app — vista de jutge: https://actpath-eu.vercel.app/?mode=judge
+- API FastAPI en línia: https://actpath-api.vercel.app/api/health
+- Landing amb comptadors reals (30/30, 808/808, 9/10), camí real del graf a la portada, assistent de 4 passos, veredicte amb "Verified path", viatge en el temps, deures per data, "When the law changes", what-if del CV (passa de Not high-risk a High-risk, +19/−2), graf d'evidències, calaix "Exact wording" amb el paràgraf oficial, mode "Under the hood" (consultes Cypher, SHA-256, capes, índexs, resultats, MCP), "Explore the whole Act" (cerca al text oficial i preguntes desades amb Cypher modern), checklist i PDF.
+- API nova: `/api/act/search`, `/api/act/node`, `/api/duty/grounding`, `/api/law-change`, 5 preguntes desades amb Cypher modern, i `"cached": true` honest a les respostes de demo en memòria cau. Tests a `tests/test_friday_api.py`.
+- `pyproject.toml` ara declara les dependències de l'API (Vercel les llegia d'allà i per això l'API de `main` fallava a Vercel).
+- Documents: `submission/DEVPOST_FINAL.md`, `VIDEO_PLAN.md`, `LINKS.md`, `JUDGE_QA.md`, `GALLERY.md`, `FRIDAY_CHECKLIST.md`, captures `submission/screenshots/web-*.png`, README nou.
+
+**No fet / limitacions**
+- No tenia permís de push a GitHub: el codi va en un patch (`actpath-claude-friday.patch`). Instruccions a `submission/FRIDAY_CHECKLIST.md`.
+- `actpath.vercel.app` és d'un altre compte, per això el domini és `actpath-eu.vercel.app`.
+- No hi ha `submission/llm_baseline.md`, així que no hi ha taula "LLM sol vs ActPath".
+- L'app a Vercel es desplega des de fitxers (no des de Git): després del merge no cal fer res perquè continuï funcionant.
+
+**El que has de fer tu avui**: aplicar el patch i fer merge, gravar el vídeo amb `VIDEO_PLAN.md`, omplir Devpost amb `DEVPOST_FINAL.md` i enviar abans de les 23:00.
+
+## What exists after this branch
+
+| Item | State |
+|---|---|
+| FastAPI endpoints health, demos, intake, screen (as_of), timeline, verify, what-if, explore, graph/stats, benchmark, checklist | From main, unchanged |
+| Whole-Act text search, node reader, duty grounding, law change | New (`api/friday.py`) |
+| Modern-Cypher saved questions (quantified paths, ANY SHORTEST, COUNT { }, EXISTS { }, text layer) | New |
+| Honest cache provenance (`provenance.cached`) | New |
+| React app (`web/`) | New |
+| Vercel projects `actpath` and `actpath-api`, public | New |
+
+## Deployment notes
+
+- `actpath-api` is deployed from a small bundle (`deploy/vercel-api/`): `build.sh` downloads a pinned public commit (with the 31 MB `.rl`) and applies the API changes. The project's Ignored Build Step skips Git pushes without `build.sh` at the root, so pushes to main cannot replace the working API.
+- `actpath` (web) rewrites `/api/*` to `https://actpath-api.vercel.app`, so the browser sees one domain.
+
+## Visual critique log
+
+**Round 1** (after v1 screenshots at 1440 and 390): (1) the hero overflowed horizontally on mobile because grid tracks took the max-content width of truncated lines; (2) the drawer overlay did not cover the page because the page transition transforms `<main>` and traps `position: fixed`; (3) the official wording rendered as one wall of text; (4) the evidence graph zoomed out until labels were unreadable; (5) no way to reach Explore on mobile. All fixed.
+
+**Round 2**: (1) the hero background was a flat dot grid with no link to the subject; replaced by a quiet network with one gold path; (2) the landing jumped from numbers to cards without explaining how an answer is made; added a three-step sequence; (3) edge labels cluttered the graph; now only on the highlighted path and changed edges; (4) duty column cards overlapped; more row spacing; (5) wizard results titled with a truncated sentence; now "Your AI system" with the description below. Grammar fix for "1 deadline".
+
+**Round 3**: the what-if list showed 19 added duties at once and pushed the diff graph off screen; now 6 with "Show 13 more".
+
+## Checks
+
+`ruff`, `mypy`, `pytest`, `run_eval` (30/30, 808/808, 45/45), `validate_graph.py`, `web: tsc --noEmit`, `eslint`, `next build`: all green before each commit.
