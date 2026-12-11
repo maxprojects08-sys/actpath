@@ -538,13 +538,13 @@ def raw_tokens(text: str) -> list[str]:
         lowered = pattern.sub(repl, lowered)
     out: list[str] = []
     for tok in _TOKEN_RE.findall(lowered):
-        repl = ABBREVIATIONS.get(tok)
-        if repl is None:
-            repl = BUZZWORDS.get(tok)
-        if repl is None:
+        expansion = ABBREVIATIONS.get(tok)
+        if expansion is None:
+            expansion = BUZZWORDS.get(tok)
+        if expansion is None:
             out.append(tok)
-        elif repl:
-            out.extend(repl.split())
+        elif expansion:
+            out.extend(expansion.split())
     return out
 
 
