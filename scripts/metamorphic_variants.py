@@ -263,9 +263,15 @@ def graph_codes() -> tuple[list[str], list[str]]:
 
 
 def breakpoints() -> list[date]:
-    """Every ISO date that appears in any node of the canonical legal data."""
+    """Every ISO date that appears in any AI Act node of the canonical legal data.
+
+    GDPR nodes are skipped: their dates (such as the consolidation date) are source-version dates,
+    not dates on which an AI Act duty or prohibition takes effect.
+    """
     found: set[date] = set()
     for node in legal_data()["nodes"]:
+        if node.get("instrument") == "GDPR":
+            continue
         for value in node.values():
             if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
                 found.add(date.fromisoformat(value))

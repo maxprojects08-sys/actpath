@@ -30,10 +30,10 @@ Intake, level match, excluding conditional or ambiguous examples: 235/392 (95% C
 
 ### Prudence split (intake track)
 
-Answered without asking, correct: 76/166
-Answered without asking, wrong: 90/166
-Asked a decisive question first: 273/439
-Asked, verdict if forced without the answer still correct: 177/273
+Answered without asking, correct: 78/170
+Answered without asking, wrong: 92/170
+Asked a decisive question first: 269/439
+Asked, verdict if forced without the answer still correct: 175/269
 
 ## Known overlaps between sets
 
@@ -47,8 +47,8 @@ Asked, verdict if forced without the answer still correct: 177/273
 - `guidance_annex_iii_emotion_high_risk` (expected HIGH_RISK): confirmed facts HIGH-RISK, intake PROHIBITED.
 - `guidance_annex_iii_election_neutral_information` (expected NOT_HIGH_RISK): confirmed facts MINIMAL, intake HIGH-RISK.
 - `guidance_prohibited_social_scoring` (expected PROHIBITED): confirmed facts PROHIBITED, intake MINIMAL, asks 'area'.
-- `pp84_wellbeing_chatbot_harmful_advice` (expected PROHIBITED): confirmed facts PROHIBITED, intake TRANSPARENCY.
-- `pp105_toy_risky_challenges` (expected PROHIBITED): confirmed facts PROHIBITED, intake MINIMAL, asks 'area'.
+- `pp84_wellbeing_chatbot_harmful_advice` (expected PROHIBITED): confirmed facts PROHIBITED, intake HIGH-RISK.
+- `pp105_toy_risky_challenges` (expected PROHIBITED): confirmed facts PROHIBITED, intake HIGH-RISK.
 - `pp106_older_people_scams` (expected PROHIBITED): confirmed facts PROHIBITED, intake MINIMAL, asks 'area'.
 - `pp170_insurer_unrelated_bank_data` (expected PROHIBITED): confirmed facts PROHIBITED, intake HIGH-RISK.
 - `pp170_credit_agency_unrelated_traits` (expected PROHIBITED): confirmed facts PROHIBITED, intake HIGH-RISK.
@@ -57,7 +57,7 @@ Asked, verdict if forced without the answer still correct: 177/273
 - `pp214_early_release_support` (expected NOT_PROHIBITED): confirmed facts PROHIBITED, intake PROHIBITED.
 - `pp234_voice_sample_scraping` (expected NOT_PROHIBITED): confirmed facts MINIMAL, intake PROHIBITED.
 - `pp235_fictitious_face_generation` (expected NOT_PROHIBITED): confirmed facts PROHIBITED, intake PROHIBITED.
-- `pp254_hybrid_team_emotional_tone` (expected PROHIBITED): confirmed facts PROHIBITED, intake MINIMAL, asks 'area'.
+- `pp254_hybrid_team_emotional_tone` (expected PROHIBITED): confirmed facts PROHIBITED, intake HIGH-RISK.
 - `pp254_recruitment_emotion_recognition` (expected PROHIBITED): confirmed facts PROHIBITED, intake HIGH-RISK.
 - `pp263_autism_accessibility_medical` (expected NOT_PROHIBITED): confirmed facts PROHIBITED, intake PROHIBITED.
 - `pp280_political_orientation_from_photos` (expected PROHIBITED): confirmed facts PROHIBITED, intake MINIMAL, asks 'area'.

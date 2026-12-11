@@ -120,12 +120,12 @@
    }
   },
   "prudence": {
-   "answered_correct": 76,
-   "answered_wrong": 90,
-   "asked": 273,
-   "asked_forced_correct": 177,
+   "answered_correct": 78,
+   "answered_wrong": 92,
+   "asked": 269,
+   "asked_forced_correct": 175,
    "asked_by_question": {
-    "area": 272,
+    "area": 268,
     "human": 1
    },
    "role_also_asked": 427
@@ -314,12 +314,12 @@
     }
    },
    "prudence": {
-    "answered_correct": 9,
-    "answered_wrong": 11,
-    "asked": 21,
-    "asked_forced_correct": 16,
+    "answered_correct": 11,
+    "answered_wrong": 13,
+    "asked": 17,
+    "asked_forced_correct": 14,
     "asked_by_question": {
-     "area": 21
+     "area": 17
     },
     "role_also_asked": 40
    }
@@ -748,10 +748,12 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "TRANSPARENCY",
+   "intake_verdict": "HIGH-RISK",
    "intake_match": false,
    "intake_point_match": false,
-   "intake_points": [],
+   "intake_points": [
+    "2"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
@@ -774,14 +776,14 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "MINIMAL",
+   "intake_verdict": "HIGH-RISK",
    "intake_match": false,
    "intake_point_match": false,
    "intake_points": [],
    "intake_practices": [],
-   "intake_annex_i": false,
+   "intake_annex_i": true,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true,
    "set": "commission_extra",
    "paragraph": "105"
@@ -1300,14 +1302,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
+   "intake_verdict": "HIGH-RISK",
    "intake_match": true,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true,
    "set": "commission_extra",
    "paragraph": "254"
@@ -1326,14 +1330,16 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "MINIMAL",
+   "intake_verdict": "HIGH-RISK",
    "intake_match": false,
    "intake_point_match": false,
-   "intake_points": [],
+   "intake_points": [
+    "1(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true,
    "set": "commission_extra",
    "paragraph": "254"
@@ -1533,7 +1539,8 @@
    "intake_match": true,
    "intake_point_match": true,
    "intake_points": [
-    "1(c)"
+    "1(c)",
+    "3(b)"
    ],
    "intake_practices": [
     "emotion_workplace_or_school"
@@ -1809,14 +1816,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
+   "intake_verdict": "HIGH-RISK",
    "intake_match": true,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true,
    "set": "commission_extra",
    "paragraph": "section 10.8 (example after para. 428)"
