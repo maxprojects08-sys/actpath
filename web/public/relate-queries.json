@@ -1,0 +1,44 @@
+{
+  "note": "Prepared read-only queries for the in-browser Relate panel (web/components/RelateConsole.tsx). The worker web/public/relate-worker.js runs these by id and nothing else: there is no free-form Cypher. Every path is bounded (4 hops or fewer) and every query ends with a LIMIT of 50 or less; tests/test_browser_prepared_queries.py checks that.",
+  "counts": {
+    "nodes": "MATCH (n) RETURN count(n) AS nodes",
+    "relationships": "MATCH ()-[r]->() RETURN count(r) AS relationships"
+  },
+  "queries": [
+    {
+      "id": "fixed_path",
+      "title": "Fixed-length path, four hops",
+      "cypher": "MATCH p = (point:AnnexIIIPoint {point_code: '4(a)'})-[:PART_OF]->(area:AnnexIIIArea)\n      -[:CLASSIFIED_AS]->(risk:RiskCategory)-[:REQUIRES]->(duty:Obligation)-[:BINDS]->(role:Role)\nRETURN area.title AS area, risk.title AS risk, duty.title AS duty, duty.article AS article, role.title AS role\nORDER BY article, role\nLIMIT 25"
+    },
+    {
+      "id": "any_shortest",
+      "title": "ANY SHORTEST path, at most 4 hops",
+      "cypher": "MATCH (a:AnnexIIIPoint {id: 'annex_iii_4a'}), (r:Role {id: 'role_deployer'})\nMATCH p = ANY SHORTEST (a)-[:PART_OF|CLASSIFIED_AS|REQUIRES|BINDS]->{1,4}(r)\nRETURN [n IN nodes(p) | n.title] AS path, [l IN relationships(p) | type(l)] AS links, length(p) AS hops\nLIMIT 1"
+    },
+    {
+      "id": "quantified_path",
+      "title": "Quantified path pattern {1,3}",
+      "cypher": "MATCH (a:AnnexIIIPoint {id: 'annex_iii_4a'}) ((x)-[:PART_OF|CLASSIFIED_AS|REQUIRES]->(y)){1,3} (z)\nRETURN z.kind AS kind, count(DISTINCT z) AS reached\nORDER BY kind\nLIMIT 20"
+    },
+    {
+      "id": "variable_length",
+      "title": "Variable-length relationship *1..2",
+      "cypher": "MATCH p = (old:ApplicationDate)-[:SUPERSEDED_BY*1..2]->(current:ApplicationDate)\nRETURN old.schedule AS schedule, old.effective_date AS original, current.effective_date AS current, length(p) AS hops\nORDER BY schedule, hops\nLIMIT 20"
+    },
+    {
+      "id": "count_subquery",
+      "title": "COUNT { } subquery per risk category",
+      "cypher": "MATCH (r:RiskCategory)\nRETURN r.title AS risk,\n       COUNT { (r)-[:REQUIRES]->(:Obligation) } AS duties,\n       COUNT { (r)-[:INCLUDES]->() } AS includes\nORDER BY duties DESC, risk\nLIMIT 10"
+    },
+    {
+      "id": "exists_subquery",
+      "title": "EXISTS { } subquery as a filter",
+      "cypher": "MATCH (o:Obligation)\nWHERE EXISTS { (o)-[:ENSURED_BY]->(:Obligation) }\nRETURN o.title AS duty, o.article AS article\nORDER BY article, duty\nLIMIT 20"
+    },
+    {
+      "id": "role_duties_dates",
+      "title": "Join with ORDER BY: Role, Obligation, ApplicationDate",
+      "cypher": "MATCH (role:Role {id: 'role_deployer'})<-[:BINDS]-(duty:Obligation)-[:APPLIES_FROM]->(date:ApplicationDate)\nWHERE NOT EXISTS { (date)-[:SUPERSEDED_BY]->(:ApplicationDate) }\nRETURN role.title AS role, duty.title AS duty, duty.article AS article, date.title AS date, date.effective_date AS effective_date\nORDER BY effective_date, article, date\nLIMIT 50"
+    }
+  ]
+}

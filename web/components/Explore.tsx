@@ -8,6 +8,7 @@ import { ms } from "@/lib/format";
 import type { ActNodeResponse, ActSearchResponse } from "@/lib/types";
 import { StorePanel } from "./Judge";
 import Constellation from "./explore/Constellation";
+import RelateInBrowser from "./explore/RelateInBrowser";
 import Fold from "./judge/Fold";
 import { useMedia } from "./result/VerdictPath";
 import { CypherBlock, ErrorNote, Skeleton, cx } from "./ui";
@@ -285,6 +286,8 @@ export default function Explore({ judge }: { judge: boolean }) {
           <Fold title="The store that answered" hint="One file, opened read-only, checked against its source."><StorePanel /></Fold>
         </div>
       )}
+
+      <RelateInBrowser judge={judge} className={judge ? "mt-3" : "mt-16"} />
     </div>
   );
 }
