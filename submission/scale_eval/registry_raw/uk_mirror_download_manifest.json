@@ -1,0 +1,1101 @@
+[
+  {
+    "path": "metadata/search_response.json",
+    "url": "https://www.gov.uk/api/search.json?filter_format=algorithmic_transparency_record&count=1000&order=title",
+    "retrieved_at_utc": "2026-10-26T09:10:58.390647+00:00",
+    "sha256": "f9be1ed191c6f1cdb8b56facabc4c1fffec90454452d8174e8a4cdee97dd373b",
+    "bytes": 1551425
+  },
+  {
+    "path": "metadata/finder_definition.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records",
+    "retrieved_at_utc": "2026-10-26T09:10:58.479652+00:00",
+    "sha256": "2bc524c84fa1c5f247bd212fe873beb2b7ad3f6cb4c5a707dc00d07b985b4b40",
+    "bytes": 13683
+  },
+  {
+    "path": "raw/api/bduk-intervention-area-design-algorithms.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/bduk-intervention-area-design-algorithms",
+    "retrieved_at_utc": "2026-10-26T09:10:58.657606+00:00",
+    "sha256": "80019e3c991084eaf86be1845761ec8cd864965a5bcbc1159ec52640c71e8dbe",
+    "bytes": 43328
+  },
+  {
+    "path": "raw/api/barnet-council-ami-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/barnet-council-ami-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:10:58.619978+00:00",
+    "sha256": "394af11d8d403ced9d1fba01d5e2a9dc62c6e571f7b4a95d6c893577270a8090",
+    "bytes": 42652
+  },
+  {
+    "path": "raw/api/bristol-city-council-not-in-education-employment-or-training-model.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/bristol-city-council-not-in-education-employment-or-training-model",
+    "retrieved_at_utc": "2026-10-26T09:10:58.614530+00:00",
+    "sha256": "822ba5e9fee188f5f338243e123ad1c3cfd9a7456f7efb31aad46911b318bc69",
+    "bytes": 33639
+  },
+  {
+    "path": "raw/api/bduk-project-gigabit-voucher-eligibility-engine.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/bduk-project-gigabit-voucher-eligibility-engine",
+    "retrieved_at_utc": "2026-10-26T09:10:58.703889+00:00",
+    "sha256": "50a0595781d3ab7636e66ae0fe14c4c5e12b0a6b305229c878075382d75e9171",
+    "bytes": 34165
+  },
+  {
+    "path": "raw/api/care-quality-commission-fees-calculator-application.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/care-quality-commission-fees-calculator-application",
+    "retrieved_at_utc": "2026-10-26T09:10:58.773915+00:00",
+    "sha256": "1de808eb49f0e0aff2989f0be720fa6dec131c45e1fd54ef54d82ac945486ca1",
+    "bytes": 27347
+  },
+  {
+    "path": "raw/api/camden-council-rentsense.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/camden-council-rentsense",
+    "retrieved_at_utc": "2026-10-26T09:10:58.842922+00:00",
+    "sha256": "afa8be0c1af5e19ff5173793c83ee40ba6e121d8bb99d2dd721266340f40f2d0",
+    "bytes": 42502
+  },
+  {
+    "path": "raw/api/cabinet-office-civil-service-verbal-and-numerical-tests.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/cabinet-office-civil-service-verbal-and-numerical-tests",
+    "retrieved_at_utc": "2026-10-26T09:10:58.746639+00:00",
+    "sha256": "18239c61286cd12644e49ed020160dfa21778bd087dedabddc0d4991087ffdbd",
+    "bytes": 47259
+  },
+  {
+    "path": "raw/api/cabinet-office-assist.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/cabinet-office-assist",
+    "retrieved_at_utc": "2026-10-26T09:10:58.697218+00:00",
+    "sha256": "e54eed5701b8c3c1eb3df71d5cd416d87f20487e290f667c80ac3a1c0984cd2a",
+    "bytes": 41652
+  },
+  {
+    "path": "raw/api/cabinet-office-automated-digital-document-review.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/cabinet-office-automated-digital-document-review",
+    "retrieved_at_utc": "2026-10-26T09:10:58.632355+00:00",
+    "sha256": "4e0de3f1ebb28b8aa0343ca30602f7aa778621bfc333c529488e0351eb40f141",
+    "bytes": 54777
+  },
+  {
+    "path": "raw/api/cafcass-genesys-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/cafcass-genesys-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:10:58.794750+00:00",
+    "sha256": "7ac63d6f9f48da191abf019c9b0a674b6683867c7d8a93c1a8672ad5dbb9c9a1",
+    "bytes": 34616
+  },
+  {
+    "path": "raw/api/care-quality-commission-risk-categorisation.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/care-quality-commission-risk-categorisation",
+    "retrieved_at_utc": "2026-10-26T09:10:58.885838+00:00",
+    "sha256": "fc31558d034cf465d4fe132bed648e972479fa1503f480d239399734bc4076ce",
+    "bytes": 31039
+  },
+  {
+    "path": "raw/api/dbt-ai-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dbt-ai-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:10:58.890957+00:00",
+    "sha256": "66768453447a59a53251ce6813adcae4099d7e9ead1078fa194fb531e51c840c",
+    "bytes": 31963
+  },
+  {
+    "path": "raw/api/care-quality-commission-relativity-active-learning.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/care-quality-commission-relativity-active-learning",
+    "retrieved_at_utc": "2026-10-26T09:10:58.820385+00:00",
+    "sha256": "54a8981cfa6a443c4d26e1ead22d65d0149da4ee07042c928e78dfe6440d85e9",
+    "bytes": 33514
+  },
+  {
+    "path": "raw/api/career-choices-dewis-gyrfa-ltd-ccdg-cari-16-18-triage-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/career-choices-dewis-gyrfa-ltd-ccdg-cari-16-18-triage-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:10:58.952966+00:00",
+    "sha256": "4f074005b42a96b7e389d6c0441e95556ca5a140544ff7e2d0c6b5e64521c9be",
+    "bytes": 34628
+  },
+  {
+    "path": "raw/api/dbt-business-intelligence-bi-subject-tagger.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dbt-business-intelligence-bi-subject-tagger",
+    "retrieved_at_utc": "2026-10-26T09:10:59.063308+00:00",
+    "sha256": "f58e0614cc3229030507f0c3324e26ffa4b1a2423d6fae15871325ebbd399eef",
+    "bytes": 45242
+  },
+  {
+    "path": "raw/api/dbt-business-growth-service-ai-summariser.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dbt-business-growth-service-ai-summariser",
+    "retrieved_at_utc": "2026-10-26T09:10:58.910836+00:00",
+    "sha256": "315d3e84eb4e370df5544148f471e68c294d2c1bb89949cdcee25d6c7ac1c31a",
+    "bytes": 37561
+  },
+  {
+    "path": "raw/api/dbt-expenses-fraud-detector.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dbt-expenses-fraud-detector",
+    "retrieved_at_utc": "2026-10-26T09:10:58.967529+00:00",
+    "sha256": "5d3ed1c7d33818bdcd11d6775f0025e4b20c9c0d7d48de65146fa65d4f57dd2f",
+    "bytes": 34578
+  },
+  {
+    "path": "raw/api/department-for-health-and-social-care-and-nhs-digital-qcovid-algorithm.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/department-for-health-and-social-care-and-nhs-digital-qcovid-algorithm",
+    "retrieved_at_utc": "2026-10-26T09:10:59.170511+00:00",
+    "sha256": "cb1441c72631fcf6c14e36e7bbd86afbf2b5410af1244d86cebfbb772fee3b13",
+    "bytes": 38123
+  },
+  {
+    "path": "raw/api/dbt-find-exporters.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dbt-find-exporters",
+    "retrieved_at_utc": "2026-10-26T09:10:58.999953+00:00",
+    "sha256": "9fc85dc54acb3905773ca4f1a22509c274474e05ecf2cf81b81f8de9f93ef9a5",
+    "bytes": 33607
+  },
+  {
+    "path": "raw/api/desnz-find-ways-to-save-energy-in-your-home.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/desnz-find-ways-to-save-energy-in-your-home",
+    "retrieved_at_utc": "2026-10-26T09:10:59.109294+00:00",
+    "sha256": "2c07055254475852efbe830dbaa3e282662ad198e07f2ee1a377904208ff59c9",
+    "bytes": 38633
+  },
+  {
+    "path": "raw/api/defra-local-authority-waste-collection-cost-groupings.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/defra-local-authority-waste-collection-cost-groupings",
+    "retrieved_at_utc": "2026-10-26T09:10:59.091177+00:00",
+    "sha256": "048eccbdedd5e1063eb93ff8540f2b8ad4bc2c3d474060587a239f2fae6180fa",
+    "bytes": 40713
+  },
+  {
+    "path": "raw/api/dbt-redbox.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dbt-redbox",
+    "retrieved_at_utc": "2026-10-26T09:10:59.107625+00:00",
+    "sha256": "3e74efbb1581815e4a5c870649547423a4b8e83d40a268252664ac7ceb1c4ecf",
+    "bytes": 41655
+  },
+  {
+    "path": "raw/api/desnz-green-deal-reduction-calculator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/desnz-green-deal-reduction-calculator",
+    "retrieved_at_utc": "2026-10-26T09:10:59.116835+00:00",
+    "sha256": "ec1612dfbfdee3771cd672b8d9f3d92adee72fdbedae7b70989493a33a319a1d",
+    "bytes": 35570
+  },
+  {
+    "path": "raw/api/desnz-warm-home-discount-eligibility-energy-cost-modelling.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/desnz-warm-home-discount-eligibility-energy-cost-modelling",
+    "retrieved_at_utc": "2026-10-26T09:10:59.222220+00:00",
+    "sha256": "48244b65b017b70e302e3b4aa26a7471bcb776c781c589b9b90ec86ec7f4036c",
+    "bytes": 43986
+  },
+  {
+    "path": "raw/api/desnz-heat-pump-suitability-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/desnz-heat-pump-suitability-tool",
+    "retrieved_at_utc": "2026-10-26T09:10:59.190426+00:00",
+    "sha256": "a13a995d9d3d1edcb4dbf8ca46f74f989badaf0d0b1c8c411a443a4c1eef3d56",
+    "bytes": 31278
+  },
+  {
+    "path": "raw/api/desnz-warm-homes-local-grant.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/desnz-warm-homes-local-grant",
+    "retrieved_at_utc": "2026-10-26T09:10:59.240372+00:00",
+    "sha256": "4bd570ef949d43cbf3d00bd59b97a067f0235482895910b70bcbb219c97f85fd",
+    "bytes": 42599
+  },
+  {
+    "path": "raw/api/dfe-apprenticeship-withdrawal-rate-ai.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dfe-apprenticeship-withdrawal-rate-ai",
+    "retrieved_at_utc": "2026-10-26T09:10:59.240407+00:00",
+    "sha256": "3d7854c907ac91109df3695278faa646a3610fcf7f060943477169b8a3f475fc",
+    "bytes": 60081
+  },
+  {
+    "path": "raw/api/dfe-correspondence-drafter.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dfe-correspondence-drafter",
+    "retrieved_at_utc": "2026-10-26T09:10:59.314123+00:00",
+    "sha256": "74c2fd36f9269ce08723dad1a125131d4dcc90d65acdde664e52f7d9df945aa5",
+    "bytes": 32800
+  },
+  {
+    "path": "raw/api/dfe-attendance-reports-using-similar-schools.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dfe-attendance-reports-using-similar-schools",
+    "retrieved_at_utc": "2026-10-26T09:10:59.231061+00:00",
+    "sha256": "562b2ed97a20a89599d358158e8d9a963b07ad88b057fe9d3c61dadc9b12a532",
+    "bytes": 39039
+  },
+  {
+    "path": "raw/api/recruit-an-apprentice-ai-vacancy-quality-assurance-api.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/recruit-an-apprentice-ai-vacancy-quality-assurance-api",
+    "retrieved_at_utc": "2026-10-26T09:10:59.320314+00:00",
+    "sha256": "37061297c97e20991ebbe64676d9e62749c0d62f6aed7b1d6bc433ef5a507c39",
+    "bytes": 54704
+  },
+  {
+    "path": "raw/api/dfe-student-loans-forecast-modelling-pipeline.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dfe-student-loans-forecast-modelling-pipeline",
+    "retrieved_at_utc": "2026-10-26T09:10:59.347383+00:00",
+    "sha256": "07333efa040cd39a051e09589a428c7157d3f7174307535a6d43849c9db0963d",
+    "bytes": 48706
+  },
+  {
+    "path": "raw/api/dfe-virtual-assistant-for-education-providers-and-learners-davina.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dfe-virtual-assistant-for-education-providers-and-learners-davina",
+    "retrieved_at_utc": "2026-10-26T09:10:59.435753+00:00",
+    "sha256": "c552975dadd27478fe2cc7234f867b3be731cc1490db5dc971a81dfc76982288",
+    "bytes": 34818
+  },
+  {
+    "path": "raw/api/ev-chargepoint-grant-photos-fraud-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ev-chargepoint-grant-photos-fraud-tool",
+    "retrieved_at_utc": "2026-10-26T09:10:59.358073+00:00",
+    "sha256": "5a9f7ece210bb73c8419f8f257f34cba5036c55ebfc330c1e133eb72f57d8db3",
+    "bytes": 35412
+  },
+  {
+    "path": "raw/api/disclosure-and-barring-service-barring-referral-ai-summary-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/disclosure-and-barring-service-barring-referral-ai-summary-tool",
+    "retrieved_at_utc": "2026-10-26T09:10:59.472975+00:00",
+    "sha256": "32ed22661590e3032b35b9e429a8739683bacb5ef9a4249f7590d5baa2fc4357",
+    "bytes": 42833
+  },
+  {
+    "path": "raw/api/dorset-council-formulate-for-adult-social-care.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dorset-council-formulate-for-adult-social-care",
+    "retrieved_at_utc": "2026-10-26T09:10:59.442459+00:00",
+    "sha256": "5ec0aaa9ec1617ca292aaa68ddc68887c64478d1157e233640a07b20b28bad01",
+    "bytes": 53898
+  },
+  {
+    "path": "raw/api/dsit-parlex.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-parlex",
+    "retrieved_at_utc": "2026-10-26T09:10:59.450456+00:00",
+    "sha256": "44081dccf2d5fd7003ccd5ddf6544035e443f87ef58ebb7d3783209ee32d7b0e",
+    "bytes": 40126
+  },
+  {
+    "path": "raw/api/dsit-ask-ops-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-ask-ops-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:10:59.478022+00:00",
+    "sha256": "f87026e6301188c99dff05ba03884ecab89a35bfbfe82a72c9b47874efcf378a",
+    "bytes": 40007
+  },
+  {
+    "path": "raw/api/dsit-consult.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-consult",
+    "retrieved_at_utc": "2026-10-26T09:10:59.653038+00:00",
+    "sha256": "f6aef3fd0bb3d1e314cc510311c5ade03c5321ce71032257d21b04d2506d5dec",
+    "bytes": 42153
+  },
+  {
+    "path": "raw/api/dsit-redbox.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-redbox",
+    "retrieved_at_utc": "2026-10-26T09:10:59.460926+00:00",
+    "sha256": "09e437a6a720faaedc87c94aefab4033cc10aaaad7356f59591ef28d8a580988",
+    "bytes": 37785
+  },
+  {
+    "path": "raw/api/dsit-gov-dot-uk-chat.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-gov-dot-uk-chat",
+    "retrieved_at_utc": "2026-10-26T09:10:59.674730+00:00",
+    "sha256": "9bdb063b844bee4104a6933cc4ec0ff372ad9dac6a362bb04780452484f0644b",
+    "bytes": 44938
+  },
+  {
+    "path": "raw/api/dsit-gov-dot-uk-one-login-liveness-and-likeness-checks.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-gov-dot-uk-one-login-liveness-and-likeness-checks",
+    "retrieved_at_utc": "2026-10-26T09:10:59.567808+00:00",
+    "sha256": "dbc3ec05523783a23884e12aed6f69153af6f6657f0ce0839c23392e348b532e",
+    "bytes": 40715
+  },
+  {
+    "path": "raw/api/dvla-drivers-medical-casework-system.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dvla-drivers-medical-casework-system",
+    "retrieved_at_utc": "2026-10-26T09:10:59.812540+00:00",
+    "sha256": "e05316e6e71fa82faefd2629ba010be767393af38cf0ec4b053b31fbb3e34703",
+    "bytes": 34527
+  },
+  {
+    "path": "raw/api/dvla-contact-centre-natural-language-ivr.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dvla-contact-centre-natural-language-ivr",
+    "retrieved_at_utc": "2026-10-26T09:10:59.682827+00:00",
+    "sha256": "3fc85bb4a1636e73dfc845cf416d5381b7a445dffd8b9086b978ea7ce77809be",
+    "bytes": 40983
+  },
+  {
+    "path": "raw/api/dvla-contact-centre-chatbot-service.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dvla-contact-centre-chatbot-service",
+    "retrieved_at_utc": "2026-10-26T09:10:59.623170+00:00",
+    "sha256": "fa4e082f60957e45ded013db2baff6e4ff261e9e7def692d40226ec89e301d0a",
+    "bytes": 42394
+  },
+  {
+    "path": "raw/api/dsit-gov-dot-uk-site-search.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-gov-dot-uk-site-search",
+    "retrieved_at_utc": "2026-10-26T09:10:59.663105+00:00",
+    "sha256": "000039b030871817b322208d9e6562e518a7f05af996294b449476b0a30ff29c",
+    "bytes": 36728
+  },
+  {
+    "path": "raw/api/dsit-succession-select.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dsit-succession-select",
+    "retrieved_at_utc": "2026-10-26T09:10:59.602433+00:00",
+    "sha256": "2ac821cea638c22027b49845595230cd657240dc7da74d7311e4c2f1793f220d",
+    "bytes": 42269
+  },
+  {
+    "path": "raw/api/dvsa-mot-risk-rating.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dvsa-mot-risk-rating",
+    "retrieved_at_utc": "2026-10-26T09:10:59.836010+00:00",
+    "sha256": "aa6b83cafe67a945999293744aa5fc613ba03989e64c6b516d7a12e886fc228d",
+    "bytes": 30170
+  },
+  {
+    "path": "raw/api/dwp-child-maintenance-service-cms-predictive-analytics-compliance.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dwp-child-maintenance-service-cms-predictive-analytics-compliance",
+    "retrieved_at_utc": "2026-10-26T09:10:59.902909+00:00",
+    "sha256": "c977ea4bcdaf2a003ed44a3571d4531d5cf26872f27374142ca05abc3cd66697",
+    "bytes": 44271
+  },
+  {
+    "path": "raw/api/dwp-cmg-return-letters-processing.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dwp-cmg-return-letters-processing",
+    "retrieved_at_utc": "2026-10-26T09:10:59.784260+00:00",
+    "sha256": "01d11fa0e7cd335a9541b829a51abc06fbfb73eb111eeaa218f36467f3a13227",
+    "bytes": 28668
+  },
+  {
+    "path": "raw/api/dwp-employment-and-support-allowance-online-medical-matching.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dwp-employment-and-support-allowance-online-medical-matching",
+    "retrieved_at_utc": "2026-10-26T09:10:59.807557+00:00",
+    "sha256": "1e025be86630af332858008739abfc5fd8524de460d8477770a93bd1d82110d6",
+    "bytes": 44013
+  },
+  {
+    "path": "raw/api/dwp-conversational-platform.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dwp-conversational-platform",
+    "retrieved_at_utc": "2026-10-26T09:10:59.875692+00:00",
+    "sha256": "5c7d9ef67d376fc0da6f4ef864d5425a7621402c98b8fa3b4b88949fb7da37f6",
+    "bytes": 36419
+  },
+  {
+    "path": "raw/api/dwp-universal-credit-advances-model.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dwp-universal-credit-advances-model",
+    "retrieved_at_utc": "2026-10-26T09:10:59.983652+00:00",
+    "sha256": "bc585224a20ced5e76444611fa533da9b141fae2ab6002cea489dcced1248468",
+    "bytes": 35799
+  },
+  {
+    "path": "raw/api/dwp-urgent-journal-messages.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/dwp-urgent-journal-messages",
+    "retrieved_at_utc": "2026-10-26T09:10:59.925092+00:00",
+    "sha256": "83accdfb59cacb3803fa26a4f4e327c065c0c1d849f0b6e5d697aa3c1a7b1ec9",
+    "bytes": 30512
+  },
+  {
+    "path": "raw/api/environment-agency-regulatory-guidance-assistant.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/environment-agency-regulatory-guidance-assistant",
+    "retrieved_at_utc": "2026-10-26T09:11:00.032754+00:00",
+    "sha256": "fbee15e441cd9dc63dc922bc23dd4d8bcd86fc7b08819d0b4d8d460147b74cae",
+    "bytes": 49795
+  },
+  {
+    "path": "raw/api/ealing-council-adult-social-care-annual-financial-expenditure-forecast.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ealing-council-adult-social-care-annual-financial-expenditure-forecast",
+    "retrieved_at_utc": "2026-10-26T09:10:59.946761+00:00",
+    "sha256": "21ad464c320a5adacaa8592b09825bdd7f275244782f9a56c378247f703e3ded",
+    "bytes": 34397
+  },
+  {
+    "path": "raw/api/fcdo-consular-digital-triage-written-enquiries-llm.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/fcdo-consular-digital-triage-written-enquiries-llm",
+    "retrieved_at_utc": "2026-10-26T09:11:00.047528+00:00",
+    "sha256": "ceba552b4b9a6a97a4b4852a8f6c8f817441ed733800e1867813c1c2d91d2470",
+    "bytes": 38043
+  },
+  {
+    "path": "raw/api/environment-agency-hello-lamp-post.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/environment-agency-hello-lamp-post",
+    "retrieved_at_utc": "2026-10-26T09:10:59.996103+00:00",
+    "sha256": "16e6b736affb463803ad9cd8c7917935ae170434ffccd304f61f0aa651e16e6c",
+    "bytes": 40265
+  },
+  {
+    "path": "raw/api/whitemail-insights-and-vulnerability-scanner.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/whitemail-insights-and-vulnerability-scanner",
+    "retrieved_at_utc": "2026-10-26T09:10:59.951538+00:00",
+    "sha256": "8a48506a5044fd755bf9c4fd492502607aa7ea8ff343b100e2e509f2e47f5211",
+    "bytes": 38380
+  },
+  {
+    "path": "raw/api/fcdo-correspondence-triage.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/fcdo-correspondence-triage",
+    "retrieved_at_utc": "2026-10-26T09:11:00.185588+00:00",
+    "sha256": "6a2e462ddf095656ba54659b2ada9c2794372cf63e0776c1de8a78c9af3128a4",
+    "bytes": 43892
+  },
+  {
+    "path": "raw/api/food-standards-agency-food-hygiene-rating-scheme-ai.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/food-standards-agency-food-hygiene-rating-scheme-ai",
+    "retrieved_at_utc": "2026-10-26T09:11:00.081518+00:00",
+    "sha256": "83a6b644bfea27e9bfd37da140ec79c76235c0068807bfab5f921336f3fafb52",
+    "bytes": 43300
+  },
+  {
+    "path": "raw/api/greater-london-authority-london-building-stock-model-2.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/greater-london-authority-london-building-stock-model-2",
+    "retrieved_at_utc": "2026-10-26T09:11:00.150120+00:00",
+    "sha256": "1a2d50725a9fa65fe204bb44d9026df9eec34a78fe512e065372cadc359e4c3d",
+    "bytes": 38289
+  },
+  {
+    "path": "raw/api/gov-dot-uk-data-labs-cabinet-office-related-links.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/gov-dot-uk-data-labs-cabinet-office-related-links",
+    "retrieved_at_utc": "2026-10-26T09:11:00.189496+00:00",
+    "sha256": "fdddd343e5481c8b340275b3c90934cec72d9963f730b0027b12c55551a1f925",
+    "bytes": 30030
+  },
+  {
+    "path": "raw/api/greater-cambridge-partnership-smart-pedestrian-crossing-trial.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/greater-cambridge-partnership-smart-pedestrian-crossing-trial",
+    "retrieved_at_utc": "2026-10-26T09:11:00.197420+00:00",
+    "sha256": "ba26d7cfef3f185835d7828dc6c24a6dde156d4cca7e8b5c5c5a88877031040d",
+    "bytes": 31506
+  },
+  {
+    "path": "raw/api/hampshire-and-thames-valley-police-darat.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hampshire-and-thames-valley-police-darat",
+    "retrieved_at_utc": "2026-10-26T09:11:00.294005+00:00",
+    "sha256": "0c9f35aa02f82a077eef06035185c19db82cb080e99f0378088b188e29e53c0e",
+    "bytes": 75856
+  },
+  {
+    "path": "raw/api/hm-courts-and-tribunals-service-benchnotes.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hm-courts-and-tribunals-service-benchnotes",
+    "retrieved_at_utc": "2026-10-26T09:11:00.271608+00:00",
+    "sha256": "e6c805400ef1f8ca015864cdd62befd2bb3703b8c2704504e3180289d9b9ac3e",
+    "bytes": 39511
+  },
+  {
+    "path": "raw/api/hmpps-violence-in-prisons-estimator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmpps-violence-in-prisons-estimator",
+    "retrieved_at_utc": "2026-10-26T09:11:00.407508+00:00",
+    "sha256": "a3732ba2374932115de20e6cdb98c9ce4d6eda57727da7a60b036637789b0c40",
+    "bytes": 42569
+  },
+  {
+    "path": "raw/api/health-research-authority-proportionate-review-toolkit.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/health-research-authority-proportionate-review-toolkit",
+    "retrieved_at_utc": "2026-10-26T09:11:00.276240+00:00",
+    "sha256": "fac346a6e0712df462836ba6b90d1608c0fed877b61e44b81915ad93c59fde8f",
+    "bytes": 32985
+  },
+  {
+    "path": "raw/api/hmrc-ask-hmrc-online.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmrc-ask-hmrc-online",
+    "retrieved_at_utc": "2026-10-26T09:11:00.314146+00:00",
+    "sha256": "24489c2b3fc0f9d79c5a07d35db7ff56d3b287e78952b40c215a12d760a2459f",
+    "bytes": 34821
+  },
+  {
+    "path": "raw/api/hmpps-key-work-quality-assurance-automation.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmpps-key-work-quality-assurance-automation",
+    "retrieved_at_utc": "2026-10-26T09:11:00.424749+00:00",
+    "sha256": "174b007c4d557cf97e3ab632fd1750a41e0c97759e43ff28e957527a6367968b",
+    "bytes": 44841
+  },
+  {
+    "path": "raw/api/hmrc-ask-security.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmrc-ask-security",
+    "retrieved_at_utc": "2026-10-26T09:11:00.391745+00:00",
+    "sha256": "76abbdeda83a26ee3a74d37443ee934ca7b1217c2ca86b3a6e4fcebb376ecbd2",
+    "bytes": 35928
+  },
+  {
+    "path": "raw/api/hmrc-logo-detection-and-classification-toolkit-ldk.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmrc-logo-detection-and-classification-toolkit-ldk",
+    "retrieved_at_utc": "2026-10-26T09:11:00.413904+00:00",
+    "sha256": "6632cff5e52d2ad36e9ecbab5571f5ecd9c5d681ce5e81689b0beb047950c38b",
+    "bytes": 32845
+  },
+  {
+    "path": "raw/api/hmt-correspondence-triage-automation-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmt-correspondence-triage-automation-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:00.526260+00:00",
+    "sha256": "74959a299d5fcb4997289b6977973f7e89d4cbd576dfb8293efa291e8b34bf75",
+    "bytes": 32246
+  },
+  {
+    "path": "raw/api/hmrc-business-propensity-to-pay.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmrc-business-propensity-to-pay",
+    "retrieved_at_utc": "2026-10-26T09:11:00.452540+00:00",
+    "sha256": "477a2c4b6adb55ebddb8beb80468916167fd422ebc5b7e949a2ac1cba338afd9",
+    "bytes": 33409
+  },
+  {
+    "path": "raw/api/organisational-listening-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/organisational-listening-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:00.433038+00:00",
+    "sha256": "0d292be5125a8295d7168b61e464bbbfff3ed1f02fd812ec48546ed7f1561264",
+    "bytes": 37547
+  },
+  {
+    "path": "raw/api/hmrc-vat-assist.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmrc-vat-assist",
+    "retrieved_at_utc": "2026-10-26T09:11:00.603133+00:00",
+    "sha256": "5b72a4c2a74ccea9a63e83ab09afeb6ab48876e350872d06e3361aa8891fdc5e",
+    "bytes": 29820
+  },
+  {
+    "path": "raw/api/hmrc-vat-return-analysis-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmrc-vat-return-analysis-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:00.522385+00:00",
+    "sha256": "9a4dcba0735e64c187a1ee0b4cb142500818a659fbd587d7d8037969f4273527",
+    "bytes": 30920
+  },
+  {
+    "path": "raw/api/ico-ice-360-case-creation-automation.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ico-ice-360-case-creation-automation",
+    "retrieved_at_utc": "2026-10-26T09:11:00.643291+00:00",
+    "sha256": "efe3bb689b247c0ad498c06dbec36639dea7e8cb7906698b6f6cde22097e3847",
+    "bytes": 36580
+  },
+  {
+    "path": "raw/api/hmt-modelling-policy-engine.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmt-modelling-policy-engine",
+    "retrieved_at_utc": "2026-10-26T09:11:00.546993+00:00",
+    "sha256": "c43617ec2ac781e1208845f1bf5a41d1dc6571751ae3c3bfe300f96d4c58042a",
+    "bytes": 34811
+  },
+  {
+    "path": "raw/api/information-commissioners-office-registration-inbox-ai.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/information-commissioners-office-registration-inbox-ai",
+    "retrieved_at_utc": "2026-10-26T09:11:00.652735+00:00",
+    "sha256": "1557965323e5751326f8b2dd4ae62211070c2a8ad5738d905f0258ca5614da4b",
+    "bytes": 28911
+  },
+  {
+    "path": "raw/api/hmt-hermes-hmts-excerpt-retrieval-messaging-system.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/hmt-hermes-hmts-excerpt-retrieval-messaging-system",
+    "retrieved_at_utc": "2026-10-26T09:11:00.540269+00:00",
+    "sha256": "b82b862afad46fef3b310a0ce428d9f61a6174702c480b95ca33c99569deee03",
+    "bytes": 33869
+  },
+  {
+    "path": "raw/api/ico-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ico-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:11:00.696711+00:00",
+    "sha256": "3c7a2bad10d3c15daae5f1cc437fc174d785c1cda16f836effa5a3b05a9aad33",
+    "bytes": 25318
+  },
+  {
+    "path": "raw/api/home-office-complexity-application-routing-solution-visits.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/home-office-complexity-application-routing-solution-visits",
+    "retrieved_at_utc": "2026-10-26T09:11:00.565832+00:00",
+    "sha256": "4e937b277ef858a55cf0e11b189019d7d9cf57a9ffa82e8b11df77638ae0f115",
+    "bytes": 38326
+  },
+  {
+    "path": "raw/api/lgsco-lgsco-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/lgsco-lgsco-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:11:00.780751+00:00",
+    "sha256": "933c44de5673a809f1b4c071817708beff9637274465b8cc795c53ba5c0e98a3",
+    "bytes": 33669
+  },
+  {
+    "path": "raw/api/ipo-check-if-you-could-register-your-trade-mark-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ipo-check-if-you-could-register-your-trade-mark-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:00.720610+00:00",
+    "sha256": "05fbfef604f3e543f70ae835c1cde1b9431dfc4118ed93e5048ea20672be0383",
+    "bytes": 39158
+  },
+  {
+    "path": "raw/api/insolvency-service-director-conduct-reporting-service-rules-engine.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/insolvency-service-director-conduct-reporting-service-rules-engine",
+    "retrieved_at_utc": "2026-10-26T09:11:00.662199+00:00",
+    "sha256": "c18d9efe167af224a977c90c95eb98f1bd4d46b2a0a21645235f3c469588f14c",
+    "bytes": 35701
+  },
+  {
+    "path": "raw/api/insolvency-service-redundancy-payment-calculation-engine.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/insolvency-service-redundancy-payment-calculation-engine",
+    "retrieved_at_utc": "2026-10-26T09:11:00.681917+00:00",
+    "sha256": "3e1f15cf605d1014394572d4055b1f96bc336beb64295e3611f72353e047009a",
+    "bytes": 34497
+  },
+  {
+    "path": "raw/api/leeds-city-council-money-information-centre-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/leeds-city-council-money-information-centre-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:11:00.761411+00:00",
+    "sha256": "456620d07d7dbbb866cc3558f2cae34d1844e115cff0ed2af3443d5d4c7cd062",
+    "bytes": 36939
+  },
+  {
+    "path": "raw/api/leeds-city-council-xylo-core.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/leeds-city-council-xylo-core",
+    "retrieved_at_utc": "2026-10-26T09:11:00.889112+00:00",
+    "sha256": "1549114fdc4a0e95473e2dc57d48c69dff1728e72b222135674985cbbf155df8",
+    "bytes": 44618
+  },
+  {
+    "path": "raw/api/maritime-and-coastguard-agency-proview-proctoring-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/maritime-and-coastguard-agency-proview-proctoring-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:00.830837+00:00",
+    "sha256": "9e9e32e63b9ad7c26bbeaff4c28157604f66ffd3f4a11534e5bc85c232eecada",
+    "bytes": 77361
+  },
+  {
+    "path": "raw/api/london-borough-of-sutton-access-assure-technology-enabled-care.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/london-borough-of-sutton-access-assure-technology-enabled-care",
+    "retrieved_at_utc": "2026-10-26T09:11:00.893419+00:00",
+    "sha256": "4a618b76e735642015b23841e68698226c598c2c15cca63f5d628f47a212073b",
+    "bytes": 46961
+  },
+  {
+    "path": "raw/api/met-office-weather-and-climate-forecasting.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/met-office-weather-and-climate-forecasting",
+    "retrieved_at_utc": "2026-10-26T09:11:00.910266+00:00",
+    "sha256": "a424c0e5d1bf28d827635ba134d1358bb1f893b122ed2ff5b0fbc005f3c860e0",
+    "bytes": 49491
+  },
+  {
+    "path": "raw/api/maritime-and-coastguard-agency-themis.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/maritime-and-coastguard-agency-themis",
+    "retrieved_at_utc": "2026-10-26T09:11:00.837574+00:00",
+    "sha256": "c729b04d15bc95dd2073f432aa3af5c46bb70b9ba5bd95d08c879d7da65fb668",
+    "bytes": 39484
+  },
+  {
+    "path": "raw/api/mhclg-safer-greener-buildings-building-image-recognition-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/mhclg-safer-greener-buildings-building-image-recognition-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:00.895881+00:00",
+    "sha256": "d7d728c750a532b7b7f668d3600a4a119a3d93ae962fb7824b98e6be6b91cf9c",
+    "bytes": 39079
+  },
+  {
+    "path": "raw/api/mining-remediation-authority-experian-commercial-delphi-score.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/mining-remediation-authority-experian-commercial-delphi-score",
+    "retrieved_at_utc": "2026-10-26T09:11:00.947434+00:00",
+    "sha256": "d2d46450829c37976ce68a9e4efb057995aee919a16dd33431304f06db797af5",
+    "bytes": 31496
+  },
+  {
+    "path": "raw/api/moj-splink-master-record.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/moj-splink-master-record",
+    "retrieved_at_utc": "2026-10-26T09:11:01.173075+00:00",
+    "sha256": "ed159ceb3aa7a74e3d588b197fbaaffc496db3ff109dcc00656ee0978e4dce5b",
+    "bytes": 38040
+  },
+  {
+    "path": "raw/api/moj-check-in-with-your-probation-officer-e-supervision.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/moj-check-in-with-your-probation-officer-e-supervision",
+    "retrieved_at_utc": "2026-10-26T09:11:01.013528+00:00",
+    "sha256": "299d59850ad02cf807d7cf41964c5eb7895d21af134b9eb5e548ef524a91e9ee",
+    "bytes": 36706
+  },
+  {
+    "path": "raw/api/moj-aice-chatbot-nova.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/moj-aice-chatbot-nova",
+    "retrieved_at_utc": "2026-10-26T09:11:01.094563+00:00",
+    "sha256": "dd633471edd4119686e8c29133d18a42477ecfbae75bd7aa1cff27364e888e56",
+    "bytes": 32266
+  },
+  {
+    "path": "raw/api/moj-ndelius-contact-log-semantic-search.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/moj-ndelius-contact-log-semantic-search",
+    "retrieved_at_utc": "2026-10-26T09:11:01.062056+00:00",
+    "sha256": "27e73593fc37ff03afaa9dc3ba5008453492175090c98b8fe514568e01b2b6d4",
+    "bytes": 33581
+  },
+  {
+    "path": "raw/api/mod-textio.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/mod-textio",
+    "retrieved_at_utc": "2026-10-26T09:11:01.047057+00:00",
+    "sha256": "2d096d5304358a989c17811d7721a89be6915c52d5ddccb40ec5bcacdf707df8",
+    "bytes": 39769
+  },
+  {
+    "path": "raw/api/moj-data-first-splink.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/moj-data-first-splink",
+    "retrieved_at_utc": "2026-10-26T09:11:01.114325+00:00",
+    "sha256": "d8c5b7888f014a4d1df43cec84cea5b85d324911bc8c9bec46ee18f602f282e3",
+    "bytes": 38230
+  },
+  {
+    "path": "raw/api/money-and-pensions-service-mortgage-repayment-calculator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/money-and-pensions-service-mortgage-repayment-calculator",
+    "retrieved_at_utc": "2026-10-26T09:11:01.226818+00:00",
+    "sha256": "471f8cda08954946c9a5bae4f9ce6348473d8081774eafb2a9ba128b303bf83d",
+    "bytes": 57275
+  },
+  {
+    "path": "raw/api/money-and-pensions-service-mortgage-affordability-calculator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/money-and-pensions-service-mortgage-affordability-calculator",
+    "retrieved_at_utc": "2026-10-26T09:11:01.200096+00:00",
+    "sha256": "0ea6d46515154b43d3b59cfe85a049c68fbdd1c2d09d8c5d164da1783b3e08c6",
+    "bytes": 60778
+  },
+  {
+    "path": "raw/api/money-and-pensions-service-budget-planner.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/money-and-pensions-service-budget-planner",
+    "retrieved_at_utc": "2026-10-26T09:11:01.224467+00:00",
+    "sha256": "8c3eba37992e53833a4ed9ded9ae01d426422bf4d6904622585ff4cdd550c5a8",
+    "bytes": 62314
+  },
+  {
+    "path": "raw/api/money-and-pensions-service-pension-calculator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/money-and-pensions-service-pension-calculator",
+    "retrieved_at_utc": "2026-10-26T09:11:01.248915+00:00",
+    "sha256": "36bc889c71557c7e97e3b8b6b43e8aa7fdb210a221a3fef68a87145ea6a7848d",
+    "bytes": 68726
+  },
+  {
+    "path": "raw/api/money-and-pensions-service-redundancy-pay-calculator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/money-and-pensions-service-redundancy-pay-calculator",
+    "retrieved_at_utc": "2026-10-26T09:11:01.387393+00:00",
+    "sha256": "8f245dde7e9592c2496277d6c6212eb1c29b07d04098c4e0f2e6d8c2b6d4e512",
+    "bytes": 70289
+  },
+  {
+    "path": "raw/api/moj-polyai-slash-luna.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/moj-polyai-slash-luna",
+    "retrieved_at_utc": "2026-10-26T09:11:01.144410+00:00",
+    "sha256": "66eacf1b3ffedbff83d2929516dbc29233ee822e521f0dfa4d8d3446c8d0bdb2",
+    "bytes": 43885
+  },
+  {
+    "path": "raw/api/natural-england-ai4peat.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/natural-england-ai4peat",
+    "retrieved_at_utc": "2026-10-26T09:11:01.406846+00:00",
+    "sha256": "b5c186aaa0b15ff0f0db40e9d2c6ed67303e267e973df22353cdaa9af8b5ec20",
+    "bytes": 38408
+  },
+  {
+    "path": "raw/api/network-rail-digital-assistant.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/network-rail-digital-assistant",
+    "retrieved_at_utc": "2026-10-26T09:11:01.357112+00:00",
+    "sha256": "9f73691a223e5140b50195cb8b056bd36265d3931fb9f8da5e48c2f10abe7c63",
+    "bytes": 43549
+  },
+  {
+    "path": "raw/api/natural-england-living-england.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/natural-england-living-england",
+    "retrieved_at_utc": "2026-10-26T09:11:01.354656+00:00",
+    "sha256": "6e93f38bfe4bf8178ee943a4ee7dd76236f8132c83c8353967d5d4dcc24890dc",
+    "bytes": 46975
+  },
+  {
+    "path": "raw/api/national-highways-highways-webchat.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/national-highways-highways-webchat",
+    "retrieved_at_utc": "2026-10-26T09:11:01.291087+00:00",
+    "sha256": "43e48a15529e3a2ea3f964dddaaebcd173bec265779fbf9104f0e8b129243481",
+    "bytes": 38529
+  },
+  {
+    "path": "raw/api/newcastle-city-council-aws-contact-centre-services-amazon-q-and-contact-lens.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/newcastle-city-council-aws-contact-centre-services-amazon-q-and-contact-lens",
+    "retrieved_at_utc": "2026-10-26T09:11:01.456797+00:00",
+    "sha256": "5e60239b01c64f15dd733edfcee636b83c911d5f17e8ae5218de55346cbc989f",
+    "bytes": 35757
+  },
+  {
+    "path": "raw/api/newcastle-city-council-magic-notes.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/newcastle-city-council-magic-notes",
+    "retrieved_at_utc": "2026-10-26T09:11:01.437001+00:00",
+    "sha256": "2c93d09516053e2ba120f138dd75dcd0cd1ac975172784c7ec7d6561859bbe12",
+    "bytes": 33320
+  },
+  {
+    "path": "raw/api/electronic-prescription-service-assist-me.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/electronic-prescription-service-assist-me",
+    "retrieved_at_utc": "2026-10-26T09:11:01.526096+00:00",
+    "sha256": "55ef867dd5d7201e34551eee99340dfe93219fadfc4493039c0da5d030a62e9c",
+    "bytes": 33977
+  },
+  {
+    "path": "raw/api/nhsbsa-prescriptions-and-dental-exemption-check.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nhsbsa-prescriptions-and-dental-exemption-check",
+    "retrieved_at_utc": "2026-10-26T09:11:01.476358+00:00",
+    "sha256": "ac2671c9c8f43a5862f2a1af40b23568b9edf94fe957f5ca824a826bb38f6cbe",
+    "bytes": 32806
+  },
+  {
+    "path": "raw/api/nhs-bsa-residency-checker-for-ehic-slash-ghic-slash-prc.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nhs-bsa-residency-checker-for-ehic-slash-ghic-slash-prc",
+    "retrieved_at_utc": "2026-10-26T09:11:01.582935+00:00",
+    "sha256": "aca6800497094da4e79f68e7f1b15f58542a562f4e735a524ec24a81e2200c2b",
+    "bytes": 41469
+  },
+  {
+    "path": "raw/api/nhs-blood-and-transplant-organ-offering-scheme-algorithms.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nhs-blood-and-transplant-organ-offering-scheme-algorithms",
+    "retrieved_at_utc": "2026-10-26T09:11:01.603820+00:00",
+    "sha256": "2751e53cd4ee2a1722bee2b89a267f66929df97156e86fad9bae72cb039b13bd",
+    "bytes": 49858
+  },
+  {
+    "path": "raw/api/nhs-england-nhs-dot-uk-reviews-automoderation-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nhs-england-nhs-dot-uk-reviews-automoderation-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:01.693688+00:00",
+    "sha256": "e624bc617752c19d3b31cf800e323f9252189f4ccc8e59d19192260bd10a9197",
+    "bytes": 57728
+  },
+  {
+    "path": "raw/api/nice-cochrane-randomised-controlled-trials-rct-classifier.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nice-cochrane-randomised-controlled-trials-rct-classifier",
+    "retrieved_at_utc": "2026-10-26T09:11:01.580825+00:00",
+    "sha256": "f64fcd23ad97b1af0f95b105b3ac2f1bdb656728ea05b6fe9402e6242a9baea9",
+    "bytes": 36174
+  },
+  {
+    "path": "raw/api/ns-and-i-customer-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ns-and-i-customer-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:11:01.791217+00:00",
+    "sha256": "1360045e179a8e3d342ec4182c8729421bad33ae2c00a838370472ee8982ed75",
+    "bytes": 34865
+  },
+  {
+    "path": "raw/api/nice-norma-nice-ons-recommendation-matching-algorithm.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nice-norma-nice-ons-recommendation-matching-algorithm",
+    "retrieved_at_utc": "2026-10-26T09:11:01.673093+00:00",
+    "sha256": "92284e204c84b1b884813f7a3253175505b4113c4ac63f92ae0e42ce16ed3063",
+    "bytes": 37200
+  },
+  {
+    "path": "raw/api/oak-national-academy-aila-oaks-ai-lesson-assistant.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/oak-national-academy-aila-oaks-ai-lesson-assistant",
+    "retrieved_at_utc": "2026-10-26T09:11:01.734468+00:00",
+    "sha256": "0271d1dcc19cb0dfd4e0539afe994205d1c2714094a0a61b52f607bb29d16e11",
+    "bytes": 42470
+  },
+  {
+    "path": "raw/api/nice-priority-screening-algorithm.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/nice-priority-screening-algorithm",
+    "retrieved_at_utc": "2026-10-26T09:11:01.731829+00:00",
+    "sha256": "9898fcccd91b046f008ab80b194f92903e2479c25dcf128ba15f0fc4153012b6",
+    "bytes": 33132
+  },
+  {
+    "path": "raw/api/ns-and-i-polyai.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ns-and-i-polyai",
+    "retrieved_at_utc": "2026-10-26T09:11:01.699238+00:00",
+    "sha256": "7765ee35bf918abfcc3839d43aaeb03d7d316e96fa7ead0d79c79cd67bd5e5cd",
+    "bytes": 35652
+  },
+  {
+    "path": "raw/api/office-for-national-statistics-survey-assist.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/office-for-national-statistics-survey-assist",
+    "retrieved_at_utc": "2026-10-26T09:11:01.801528+00:00",
+    "sha256": "dc1b2716414cf171e74232fbaf58d55fceda478979ef78cae4ed5f9eef8b7e4e",
+    "bytes": 55543
+  },
+  {
+    "path": "raw/api/office-for-students-teaching-funding-allocations.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/office-for-students-teaching-funding-allocations",
+    "retrieved_at_utc": "2026-10-26T09:11:01.811579+00:00",
+    "sha256": "a131bd7f991ada93607007c25c54f8c1763aa752cc469b7224363e6d2e1246f4",
+    "bytes": 41110
+  },
+  {
+    "path": "raw/api/office-of-public-guardian-investigations-assistant.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/office-of-public-guardian-investigations-assistant",
+    "retrieved_at_utc": "2026-10-26T09:11:01.933001+00:00",
+    "sha256": "c67531a7ac547cc0c5adfc97bf4564b40e502390ba3bff8fd7307e78f8a3277d",
+    "bytes": 52259
+  },
+  {
+    "path": "raw/api/ai-writing-assistant-social-care.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ai-writing-assistant-social-care",
+    "retrieved_at_utc": "2026-10-26T09:11:01.951016+00:00",
+    "sha256": "1022f6401578bcada84078d7ce1e06edb620c037b8439eb2558fa09e5cbe121c",
+    "bytes": 41484
+  },
+  {
+    "path": "raw/api/survey-summarisation-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/survey-summarisation-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:01.975916+00:00",
+    "sha256": "7caaae4c1d27a58118e941cde2d6138c68aa762353f78d6a8c85c0633b651f37",
+    "bytes": 45456
+  },
+  {
+    "path": "raw/api/osbc-interest-calculator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/osbc-interest-calculator",
+    "retrieved_at_utc": "2026-10-26T09:11:01.972200+00:00",
+    "sha256": "299e08c1907eae574a4a757c1c931d6a9cb3664f05e249a9e60fda74bc278db7",
+    "bytes": 30715
+  },
+  {
+    "path": "raw/api/public-sector-fraud-authority-fraud-risk-assessment-accelerator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/public-sector-fraud-authority-fraud-risk-assessment-accelerator",
+    "retrieved_at_utc": "2026-10-26T09:11:01.924698+00:00",
+    "sha256": "149843dc6dcf1ce2e2bd2ac82338b4e78f17fc57cb8196d5b007f74ccdd63579",
+    "bytes": 47943
+  },
+  {
+    "path": "raw/api/social-care-wales-qualification-chatbot.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/social-care-wales-qualification-chatbot",
+    "retrieved_at_utc": "2026-10-26T09:11:02.126750+00:00",
+    "sha256": "4789794ea6e20acd125ae56fd9f71d906273f8008349349472e4d190be26563a",
+    "bytes": 36826
+  },
+  {
+    "path": "raw/api/salix-finance-fraud-risk-assessment-reviewer.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/salix-finance-fraud-risk-assessment-reviewer",
+    "retrieved_at_utc": "2026-10-26T09:11:01.929614+00:00",
+    "sha256": "705e72efe6d9709cbe51284a110854206c541042b00314e9d4ac4e973648f326",
+    "bytes": 33541
+  },
+  {
+    "path": "raw/api/standards-and-testing-agency-llm-ks2-writing-sample-generator.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/standards-and-testing-agency-llm-ks2-writing-sample-generator",
+    "retrieved_at_utc": "2026-10-26T09:11:02.067728+00:00",
+    "sha256": "7c6ce58ed67e3a54cf7ccd56bc6d7f475b4a8b61d2a5c0f4abead7ca36d775ca",
+    "bytes": 29492
+  },
+  {
+    "path": "raw/api/standards-and-testing-agency-colossyan-ai-for-voiceovers-and-videos.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/standards-and-testing-agency-colossyan-ai-for-voiceovers-and-videos",
+    "retrieved_at_utc": "2026-10-26T09:11:02.071353+00:00",
+    "sha256": "a04539069714ab42c804df284961625a29ccb3a6fbba52370c98dfd993462881",
+    "bytes": 38013
+  },
+  {
+    "path": "raw/api/standards-and-testing-agency-key-stage-2-test-administration-form-rules.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/standards-and-testing-agency-key-stage-2-test-administration-form-rules",
+    "retrieved_at_utc": "2026-10-26T09:11:02.074632+00:00",
+    "sha256": "342da1bea728f1f663dc6bfcb98420dbcbd6ee4400dbf983f388c0882adb7fc4",
+    "bytes": 43948
+  },
+  {
+    "path": "raw/api/standards-and-testing-agency-reception-baseline-assessment-routing.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/standards-and-testing-agency-reception-baseline-assessment-routing",
+    "retrieved_at_utc": "2026-10-26T09:11:02.088088+00:00",
+    "sha256": "b5fc440b7fc22ba15ea1d109fa4a3bf7731633ddec44f4c3c9478ab9be0f8394",
+    "bytes": 37836
+  },
+  {
+    "path": "raw/api/slc-advanced-learning-loans-assessment-rules.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/slc-advanced-learning-loans-assessment-rules",
+    "retrieved_at_utc": "2026-10-26T09:11:02.093847+00:00",
+    "sha256": "27b81701bc636853cd22367c63d6062669c1436bc2fdc2ac677afcca92bae396",
+    "bytes": 41532
+  },
+  {
+    "path": "raw/api/the-crown-prosecution-service-correspondence-drafting-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/the-crown-prosecution-service-correspondence-drafting-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:02.279023+00:00",
+    "sha256": "237b0f451dda55deb5843fdc65d8bf5397276ee3e88db2a47b37cdde8bcbea61",
+    "bytes": 33851
+  },
+  {
+    "path": "raw/api/the-gambling-commission-illegal-gambling-website-identification-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/the-gambling-commission-illegal-gambling-website-identification-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:02.211051+00:00",
+    "sha256": "1b331faf21e2d7d0503d0f1f930f602a15eaecc4a9e8df4e010010877bf7f2ca",
+    "bytes": 26948
+  },
+  {
+    "path": "raw/api/the-crown-prosecution-service-beam-notes.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/the-crown-prosecution-service-beam-notes",
+    "retrieved_at_utc": "2026-10-26T09:11:02.203598+00:00",
+    "sha256": "3745ca773876190198e4c458165b26de1f9e481b67eb0c5eb6487530f7aee840",
+    "bytes": 54715
+  },
+  {
+    "path": "raw/api/student-loans-company-postgraduate-assessment-rules.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/student-loans-company-postgraduate-assessment-rules",
+    "retrieved_at_utc": "2026-10-26T09:11:02.197342+00:00",
+    "sha256": "a0abe7b670ad364779287cd875dd0a7a58ff61e34a07613a1c98d117272a33cf",
+    "bytes": 43357
+  },
+  {
+    "path": "raw/api/trustid.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/trustid",
+    "retrieved_at_utc": "2026-10-26T09:11:02.255450+00:00",
+    "sha256": "41166342b1e2efbca2fcb71ec48b0c7c6a4cda9557fe1f7cff5bea2231288dae",
+    "bytes": 39331
+  },
+  {
+    "path": "raw/api/the-probation-service-effective-proposal-framework.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/the-probation-service-effective-proposal-framework",
+    "retrieved_at_utc": "2026-10-26T09:11:02.267597+00:00",
+    "sha256": "5954331bf8203d772015ed8bdee1fd60340e65599f1a69968f07590cfc390766",
+    "bytes": 49775
+  },
+  {
+    "path": "raw/api/ukho-tidal-harmonic-analysis-and-prediction.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/ukho-tidal-harmonic-analysis-and-prediction",
+    "retrieved_at_utc": "2026-10-26T09:11:02.327981+00:00",
+    "sha256": "436ca7e99f95c9f1cabcf6d0edd07e3aa1b2ea7ba4c190dab0f0fd0472aa52a5",
+    "bytes": 39193
+  },
+  {
+    "path": "raw/api/uk-heath-security-agency-tb-country-of-birth-support-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/uk-heath-security-agency-tb-country-of-birth-support-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:02.337981+00:00",
+    "sha256": "378d0980e3324b061c47a44510422c7c6ad37d2b736c27d67eee17128f962dfd",
+    "bytes": 39838
+  },
+  {
+    "path": "raw/api/uk-export-finance-prism-portfolio-risk-simulation-model.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/uk-export-finance-prism-portfolio-risk-simulation-model",
+    "retrieved_at_utc": "2026-10-26T09:11:02.346441+00:00",
+    "sha256": "aac7bdea9286b074022b0decf3d4cf12bce119f281e838e78a4bcacfbae372db",
+    "bytes": 63391
+  },
+  {
+    "path": "raw/api/valuation-office-agency-automated-valuation-model.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/valuation-office-agency-automated-valuation-model",
+    "retrieved_at_utc": "2026-10-26T09:11:02.379397+00:00",
+    "sha256": "44695fa4faa3a38a89ab4e58a0d5ba4af73cf91505505ea9b6180b65e31a6d78",
+    "bytes": 35112
+  },
+  {
+    "path": "raw/api/warwickshire-county-council-domestic-epc-estimates.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/warwickshire-county-council-domestic-epc-estimates",
+    "retrieved_at_utc": "2026-10-26T09:11:02.388281+00:00",
+    "sha256": "0ef50667cc4993519281493b54f80d4e2f409043b9430cd02c81353211514089",
+    "bytes": 37836
+  },
+  {
+    "path": "raw/api/welsh-government-dylun-a-content-design-assistant.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/welsh-government-dylun-a-content-design-assistant",
+    "retrieved_at_utc": "2026-10-26T09:11:02.437963+00:00",
+    "sha256": "528f58898642b48c745ff375c4a7b75e62f17095679254402c1db82bc31b4154",
+    "bytes": 34352
+  },
+  {
+    "path": "raw/api/west-midlands-police-exploratory-analysis-of-sexual-convictions.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/west-midlands-police-exploratory-analysis-of-sexual-convictions",
+    "retrieved_at_utc": "2026-10-26T09:11:02.460555+00:00",
+    "sha256": "eeccda9aa000fe2ef9a4a73071ab9eaa063b14263389120dedfd6944c0b8d029",
+    "bytes": 33183
+  },
+  {
+    "path": "raw/api/welsh-government-mapping-ancient-woodland-image-segmentation-model.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/welsh-government-mapping-ancient-woodland-image-segmentation-model",
+    "retrieved_at_utc": "2026-10-26T09:11:02.460517+00:00",
+    "sha256": "a6bcb12632a0cd72a578a9194a7cbb829982920f88a0105d9f54a62bde5cf57a",
+    "bytes": 44250
+  },
+  {
+    "path": "raw/api/west-berkshire-council-apply-for-a-larger-rubbish-bin.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/west-berkshire-council-apply-for-a-larger-rubbish-bin",
+    "retrieved_at_utc": "2026-10-26T09:11:02.542404+00:00",
+    "sha256": "6d5b78468db3c35c681e8540645f2f6c4dfde469ce074e65f276f672065eb323",
+    "bytes": 30452
+  },
+  {
+    "path": "raw/api/wilton-park-data-cleaning-tool.json",
+    "url": "https://www.gov.uk/api/content/algorithmic-transparency-records/wilton-park-data-cleaning-tool",
+    "retrieved_at_utc": "2026-10-26T09:11:02.669868+00:00",
+    "sha256": "dc8781eba186f8816f427ba4504a92c4c0c6f850e245656000625d6c1aa3f003",
+    "bytes": 37872
+  },
+  {
+    "path": "metadata/official_guidance.html",
+    "url": "https://www.gov.uk/government/publications/guidance-for-organisations-using-the-algorithmic-transparency-recording-standard/algorithmic-transparency-recording-standard-guidance-for-public-sector-bodies",
+    "retrieved_at_utc": "2026-10-26T09:11:44.562992+00:00",
+    "bytes": 173496,
+    "sha256": "17bdd6fc24a74fc508ab28c4a236f9753199a24b6c7a34d07955e26c6efe6749"
+  },
+  {
+    "path": "metadata/open_government_licence_v3.html",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "retrieved_at_utc": "2026-10-26T09:11:59.017795+00:00",
+    "bytes": 10450,
+    "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+  }
+]

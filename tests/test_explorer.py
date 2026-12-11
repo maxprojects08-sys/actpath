@@ -13,6 +13,7 @@ from actpath.explorer import (
     prepare_read_only_query,
     run_read_only_query,
 )
+from actpath.ui.explorer import QUERY_EXAMPLES
 def test_explorer_returns_table_and_native_paths(legal_database):
     result = run_read_only_query(
         "MATCH p=(point:AnnexIIIPoint {id: 'annex_iii_4a'})-[:PART_OF]->(area:AnnexIIIArea) "
@@ -24,6 +25,16 @@ def test_explorer_returns_table_and_native_paths(legal_database):
     assert [node["id"] for node in result["paths"][0]["nodes"]] == ["annex_iii_4a", "annex_iii_area_employment"]
     assert result["paths"][0]["relationships"][0]["type"] == "PART_OF"
     assert {"p", "graph_nodes", "graph_relationships"} <= set(result["columns"])
+
+
+def test_explorer_gdpr_example_traverses_deployer_duty_to_cited_gdpr_article(legal_database):
+    query = QUERY_EXAMPLES["Deployer duty through the AI Act to GDPR Article 35"]
+    result = run_read_only_query(query, legal_database)
+    assert result["rows"] and result["paths"]
+    node_ids = [node["id"] for node in result["paths"][0]["nodes"]]
+    assert node_ids[0] == "deployer_fundamental_rights_assessment"
+    assert node_ids[-1] == "gdpr_text_art_35"
+    assert any(rel["type"] == "CITES" for rel in result["paths"][0]["relationships"])
 
 
 @pytest.mark.parametrize("query", [

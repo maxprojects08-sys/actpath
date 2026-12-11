@@ -1,0 +1,252 @@
+[
+ {
+  "id": "uk-2c3c954f-62d6-4e0a-a129-51a716f932fe",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI support for planning application validation and drafting is not an Annex III use case, and officers review and approve every output."
+ },
+ {
+  "id": "uk-1d271a04-f762-4695-a442-15131352d27a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This public-facing informational chatbot interacts with people, so only the Article 50(1) transparency duty applies. No Annex III use case applies."
+ },
+ {
+  "id": "uk-d1bd3907-1865-4546-8bb3-93e59c84b2bb",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Sensors flag routine anomalies to alert carers. The system does not evaluate eligibility for benefits or services, and inference capability is unclear."
+ },
+ {
+  "id": "uk-5ff265e6-9b2c-409e-86af-75607f03a031",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "3(d)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "An AI proctoring tool that detects exam malpractice falls under Annex III 3(d). It is unclear whether MCA seafarer exams count as vocational training institutions."
+ },
+ {
+  "id": "uk-5c9e47cb-264a-40c0-965b-066ffe81d4a5",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Monte Carlo and deterministic drift modelling for search areas is a fixed simulation, not inference. It also does not classify emergency calls or prioritise dispatch."
+ },
+ {
+  "id": "uk-f1d03163-62de-48b8-b146-6af5eb0df9db",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Numerical weather prediction from physical equations, with statistical post-processing, concerns no natural persons and no Annex III area."
+ },
+ {
+  "id": "uk-6cec6384-05d7-4708-b9d4-6386d1906ed0",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This trained image-recognition system estimates building heights and cladding materials. It is AI, but its use concerns buildings, not any Annex III area."
+ },
+ {
+  "id": "uk-aa3132ef-3992-4d75-9f2d-7ff9c50bf9ef",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "The credit scoring covers companies, not natural persons, so Annex III 5(b) does not apply."
+ },
+ {
+  "id": "uk-567e046c-806a-4be1-90fe-0193a3be2615",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "The tool improves the wording of job adverts. It does not target adverts or evaluate candidates, so it is outside 4(a) or covered by Article 6(3)(b)."
+ },
+ {
+  "id": "uk-e134e630-2fdc-42a8-929d-f47614e2d606",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This FAQ chatbot uses natural language understanding to match curated recruitment answers. It does not filter or evaluate candidates, so only Article 50 transparency applies."
+ },
+ {
+  "id": "uk-1fce4d87-68d7-48d3-a445-3132d6ef0cb4",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one facial verification confirms the person is who they claim to be. Annex III 1(a) expressly excludes biometric verification."
+ },
+ {
+  "id": "uk-9cf6020d-5189-4540-b182-e3542c106bed",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Probabilistic record linkage produces research datasets. No decisions about individuals and no Annex III use case are involved."
+ },
+ {
+  "id": "uk-bcd0f942-bc4d-4eaf-bbed-d072330f19d1",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "Semantic search retrieves contact-log text for practitioners and does not itself assess risk. This is a preparatory task under Article 6(3)(d), though its role in risk assessment is unspecified."
+ },
+ {
+  "id": "uk-477f16ad-0607-4b0a-b714-6512c89b9e51",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This voice assistant answers process questions from families. It interacts directly with people, so only Article 50(1) applies."
+ },
+ {
+  "id": "uk-68684868-c74a-4cbc-b68f-e78c6bfeb57d",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Non-biometric record linkage across justice datasets is a narrow procedural task. Whether its matches influence court or law enforcement decisions about individuals is not stated."
+ },
+ {
+  "id": "uk-b567edf8-fd53-46c8-b386-d5ff2a9d078c",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A deterministic budgeting calculator with tips is not an AI system and decides no access to services."
+ },
+ {
+  "id": "uk-418b5505-affd-4b7a-86c7-48eeb31809ca",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "This is a rule-based self-service affordability calculator. It does not evaluate creditworthiness for any lender."
+ },
+ {
+  "id": "uk-873d325a-d455-420c-aa07-2ed395d1e287",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A fixed-formula mortgage repayment calculator is not an AI system."
+ },
+ {
+  "id": "uk-e94497be-0f27-4652-9619-4e77c7b81865",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "This deterministic pension projection calculator is for self-planning and decides no benefit entitlement."
+ },
+ {
+  "id": "uk-a7103f66-b21a-41a8-aed7-d6ad427450cd",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "This rule-based statutory calculator gives self-service guidance. It does not decide eligibility for any benefit."
+ },
+ {
+  "id": "uk-a2a70309-6052-4258-b536-6badd03af5ea",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This customer chatbot answers public transactional questions. It is not a safety component of road traffic management, so only Article 50 applies."
+ },
+ {
+  "id": "uk-fd7c248e-a6e7-48f7-9fad-f0cbd6e8820c",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Computer vision maps peatland drainage features. This environmental use concerns no natural persons and no Annex III area."
+ },
+ {
+  "id": "uk-81dc5ba7-bf92-4663-ad43-87429d6d5551",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Machine-learning classification of habitats from satellite imagery falls outside every Annex III area."
+ },
+ {
+  "id": "uk-e480ad2b-5b9a-41aa-8dc2-96d1a2e484da",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This customer-query chatbot hands unresolved queries to staff. It interacts directly with people, so only Article 50(1) applies."
+ },
+ {
+  "id": "uk-e712ff99-39e5-4837-8dc5-d77d9a49b59d",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "Agent prompts and call analytics support service quality and training. If the analytics evaluate individual staff performance or emotions, 4(b) or Article 5(1)(f) could apply, but this is not stated."
+ }
+]

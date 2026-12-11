@@ -83,7 +83,8 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     practices = [node for node in data["nodes"] if node["label"] == "ProhibitedPractice"]
     assert len(data["nodes"]) >= 1500
     assert len(data["edges"]) >= 3000
-    assert len([node for node in data["nodes"] if node["label"] == "TextRecital"]) == 180
+    assert len([node for node in data["nodes"] if node["label"] == "TextRecital"
+                and node.get("instrument") == "AI_ACT"]) == 180
     assert len([node for node in data["nodes"] if node["label"] == "TextArticle"]) >= 113
     assert len(areas) == 8
     assert len(points) == 25

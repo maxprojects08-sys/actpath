@@ -9,7 +9,7 @@ import { cx } from "./ui";
 /** Graph size for the masthead, summed from /api/graph/stats. Read once per page load. */
 let cachedStats: { nodes: number; rels: number } | null = null;
 
-/** Masthead: the mark, a segmented pill nav in the centre, graph stats and the Expert mode switch on the right. */
+/** Masthead: the ActPath wordmark, a segmented pill nav centred on the viewport (equal 1fr side columns), graph stats and the Expert mode switch on the right. */
 export default function Header({ judge, onToggleJudge, view, onNavigate }: {
   judge: boolean; onToggleJudge: () => void; view: View; onNavigate: (view: View) => void;
 }) {
@@ -34,16 +34,15 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
 
   return (
     <header className="sticky top-0 z-40 bg-paper/70 backdrop-blur-md">
-      <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-8 lg:h-[68px]">
-        <button onClick={() => onNavigate("home")} className="flex min-h-11 min-w-11 items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
-          <Logo size={24} />
-          <span className="display hidden text-[21px] leading-none tracking-[-0.03em] text-ink min-[420px]:inline">ActPath</span>
+      <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 min-[480px]:gap-3 min-[480px]:px-4 sm:px-8 lg:h-[68px]">
+        <button onClick={() => onNavigate("home")} className="flex min-h-11 min-w-11 items-center justify-self-start rounded-full py-1 text-[24px] min-[480px]:px-1" aria-label="ActPath, start a new check">
+          <Logo compact intro />
         </button>
         <nav aria-label="Main" className="justify-self-center">
           <div className="seg">
             {items.map(({ target, label, on }) => (
               <button key={target} onClick={() => onNavigate(target)} aria-current={on ? "page" : undefined}
-                className={cx("min-h-9 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold transition-[color,background-color,transform] duration-300 active:scale-[0.96] sm:px-4 sm:text-[14.5px]",
+                className={cx("min-h-9 whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold min-[480px]:px-3 min-[480px]:text-[14px] transition-[color,background-color,transform] duration-300 active:scale-[0.96] sm:px-4 sm:text-[14.5px]",
                   on ? "bg-gold text-[#120d00]" : "text-ink-2 hover:text-ink")}>
                 {label}
               </button>

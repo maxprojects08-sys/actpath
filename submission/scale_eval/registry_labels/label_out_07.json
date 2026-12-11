@@ -1,0 +1,252 @@
+[
+ {
+  "id": "uk-8a9c8637-e1ff-43bb-a32e-27ebbc4bb224",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM chatbot that answers questions about internal HR guidance and makes no employment decisions, so only the Article 50 transparency duties apply."
+ },
+ {
+  "id": "uk-f05590b4-dd51-41e0-9bcc-895fd260705c",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI that finds topics in consultation responses for policy dashboards; it assesses no individual's access to anything, so no Annex III use applies."
+ },
+ {
+  "id": "uk-3d392cdc-7335-4650-a510-8cdfb31eeaaf",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A public AI chatbot that answers questions from GOV.UK guidance; it decides no one's eligibility, so only Article 50 applies."
+ },
+ {
+  "id": "uk-2862eff9-c94b-4ea5-9c17-9e9fba61a08c",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one face matching against an ID document plus liveness checks is biometric verification, which Annex III 1(a) expressly excludes."
+ },
+ {
+  "id": "uk-5d44428d-2f1c-4fb6-91ba-76e43ab996fd",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An AI site search that ranks GOV.UK content; this is information retrieval, not an Annex III use."
+ },
+ {
+  "id": "uk-dcee876f-9ffd-4a83-a636-29c96bcf0214",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI semantic search and analysis of parliamentary records for civil servants; it does not assist judicial authorities or influence elections."
+ },
+ {
+  "id": "uk-dc1deba3-8a4d-4659-85b4-fc5de1268613",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A general LLM assistant for summarising, redrafting and translating; no Annex III use is described, so only Article 50 applies."
+ },
+ {
+  "id": "uk-9fdc7383-c3d8-4e04-aba4-4d782bcaab02",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "4(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "LLM that filters and matches career profiles to shortlist candidates for senior vacancies, which is recruitment profiling; human review afterwards does not trigger the Article 6(3) derogation."
+ },
+ {
+  "id": "uk-25911e60-06fe-4bab-9728-04ceeb43d693",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An NLP chatbot that answers FAQs and routes customers to advisors; this customer service use is outside Annex III, so only Article 50 applies."
+ },
+ {
+  "id": "uk-f1aa9d72-a5a4-4a12-b571-cd29cbfc64ae",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A natural-language phone menu (IVR) that works out why a caller is calling and routes the call; it talks directly with callers, so Article 50 applies, but it is not an Annex III use."
+ },
+ {
+  "id": "uk-00de9758-2f8c-4adb-9c9a-ff57cb2d50a0",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Recommendations come from predefined decision trees, so there is no inference under Article 3(1); fitness-to-drive licensing is also not a listed Annex III use."
+ },
+ {
+  "id": "uk-e511ab00-a593-4920-b5a3-5a9c40638674",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Red/amber/green ratings that prioritise regulatory visits to MOT testers; the method is not stated, and inspection prioritisation is not a listed Annex III use."
+ },
+ {
+  "id": "uk-308ce38a-847f-43ce-ad37-ff65821d9f94",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "ML predicts paying parents' risk of non-compliance so caseworkers can act early; child maintenance passes between parents and is arguably not a public assistance benefit under 5(a)."
+ },
+ {
+  "id": "uk-92ea9e71-03b2-4fbd-866c-2f7b5d661eab",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Computer vision reads addresses and reference numbers from returned letters, an administrative task outside Annex III."
+ },
+ {
+  "id": "uk-b9fea827-2b82-467c-b88c-8d57dfdf8f17",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A conversational phone system for call reasons, routing, identity checks and self-service answers; it does not assess benefit eligibility, and identity verification is excluded from 1(a)."
+ },
+ {
+  "id": "uk-2b43fd62-bb53-419e-ad7e-a1b80bc750fd",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Maps free-text conditions in benefit claims to the department's list of recognised conditions, which an agent then validates; this is a narrow preparatory task under Article 6(3)(a) and (d) with no profiling."
+ },
+ {
+  "id": "uk-c4de469a-62b9-462e-bc3a-08ec122fae7b",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A supervised ML classifier risk-assesses claimants' Universal Credit advance requests, which profiles people for access to a public benefit."
+ },
+ {
+  "id": "uk-a1e505eb-2cc5-4331-a923-2873b0f0f964",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Flags journal messages that may indicate risk of harm so staff can respond sooner; it does not decide benefit eligibility and these are not emergency calls."
+ },
+ {
+  "id": "uk-07300799-85f5-4359-820a-fab3d81fbb9e",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Forecasts aggregate social care spending for budgeting and evaluates no individual, so no Annex III use applies."
+ },
+ {
+  "id": "uk-bef4b467-7579-461e-9dc9-dbe235c2169e",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An AI chatbot that answers suppliers' questions from documentation; only Article 50 transparency applies."
+ },
+ {
+  "id": "uk-13a4f1b9-a3f8-40f5-9512-146335834268",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A conversational AI that engages citizens about flood resilience; this is public consultation, not influencing elections, so only Article 50 applies."
+ },
+ {
+  "id": "uk-105e59c2-944c-4744-833b-31099f3d4ec8",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An assistive search tool for regulatory guidance used by officers; it explicitly makes no decisions, and no Annex III use applies."
+ },
+ {
+  "id": "uk-c98af674-d58f-463f-815e-317c8e3d0f9b",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Detects duplicate or web-sourced photos submitted for chargepoint grants; these grants are probably not essential public assistance benefits, and the tool checks evidence rather than assessing eligibility."
+ },
+ {
+  "id": "uk-38a7365e-7b2a-4eb8-a53c-c0faffc99820",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM matches public enquiries to pre-approved guidance templates for signposting; it does not examine visa or asylum applications."
+ },
+ {
+  "id": "uk-39447ea9-adac-415e-bdfe-bfd12be26509",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Triages correspondence and predicts case fields; it only refers visa enquiries elsewhere and does not examine applications, so this administrative task is outside Annex III."
+ }
+]

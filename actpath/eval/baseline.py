@@ -11,7 +11,9 @@ from typing import Any
 def load_legal_nodes(path: Path) -> list[dict[str, Any]]:
     """Load legal text nodes from the canonical JSON graph source."""
     payload = json.loads(path.read_text(encoding="utf-8"))
-    return payload["nodes"]
+    # Keep the authored AI Act baseline comparable after adding other instruments
+    # to the same graph source. GDPR text is not part of this EU AI Act keyword baseline.
+    return [node for node in payload["nodes"] if node.get("instrument") != "GDPR"]
 
 
 def keyword_search(description: str, nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:

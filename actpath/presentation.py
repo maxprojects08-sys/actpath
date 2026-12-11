@@ -55,8 +55,12 @@ def key_application_date(result: AuditResult, today: date | None = None) -> str 
     categories = " ".join(result.risk_categories).casefold()
     candidates: list[date] = []
     if "prohibited" in categories:
+        # Only the practices the screen selected, not practices a text search happened to return.
+        prefix = "Potentially prohibited practice selected: "
+        chosen = {finding[len(prefix):].rstrip(".") for finding in result.findings if finding.startswith(prefix)}
         candidates = _date_values(
-            [item for item in result.related_sources if item.get("label") == "ProhibitedPractice"],
+            [item for item in result.related_sources
+             if item.get("label") == "ProhibitedPractice" and (not chosen or item.get("title") in chosen)],
             "effective_date",
         )
     elif "high-risk product ai" in categories:

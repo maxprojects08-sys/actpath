@@ -1,0 +1,82 @@
+[
+ {
+  "id": "nl-23724336",
+  "text_en": "Anonymisation software. The algorithm recognises and anonymises, among other things, (personal) data and confidential (financial) data in documents before they are published, for example on the basis of the Wet Open Overhei The anonymisation software is used to give effect to transparency on the one hand and, on the other, to the necessary protection of the persons and companies to whom the documents relate."
+ },
+ {
+  "id": "nl-43833636",
+  "text_en": "Chatbot municipal website. The municipality has a chatbot; it is called Robin. Someone asks the chatbot a question. The bot sends the question to OpenAI for analysis. OpenAI creates an answer and sends it back to the bot. The answer is created using sources specified by the municipality. In this case, the URLs of the website www.druten.nl. The chatbot is part of our municipal website. The bot offers our residents an additional digital channel. The chatbot helps people find information on the website. The bot also answers questions easily and quickly based on information that can be found on the website."
+ },
+ {
+  "id": "nl-51937980",
+  "text_en": "ReadSpeaker. ReadSpeaker is a feature on the municipal website. This feature reads texts aloud in spoken language. Visitors can press a button to have web pages read aloud. This makes the website easier to use for people with a visual impairment, dyslexia or language difficulties. It helps visitors understand information better. ReadSpeaker uses technology to convert written text on the municipal website into spoken language. This helps people who find reading difficult, such as people with a visual impairment or dyslexia. Visitors can press a button to have the text read aloud. While the text is being read aloud, the words are also highlighted on the screen. This makes it easier for residents to find information about municipal services and news."
+ },
+ {
+  "id": "nl-34858514",
+  "text_en": "Sound sensors at event locations. The municipality of Almere uses sound sensors at event locations. These sensors are switched on incidentally, during events, for a few seconds. The measured sound is converted into decibel values and automatically labelled, for example as music. If the sound level exceeds the established standard, the municipality can take enforcement action. Purpose: The purpose of the Sound Monitoring System is to detect and address noise nuisance in the busy city-centre areas (event locations) of Almere more effectively. By gaining real-time insight into sound levels, the municipality can enforce in a more targeted way. Impact: The Sound Monitoring System works mainly with decibel data, which are not personal data. Incidentally, audio streaming is used for enforcement, in which personal data may be processed if they can be traced via time, location or camera images. That is why a DPIA has been carried out. Measures have been taken to limit the privacy risks, such as not storing audio and preventing downloads of traceable sound recordings. When voice sounds are recognised, a notification is given: \"unusable sound fragment\"."
+ },
+ {
+  "id": "nl-11953829",
+  "text_en": "Anonymising. The municipality uses an algorithm to anonymise personal data in documents, such as names and addresses. Before publication, these data are automatically removed or replaced. This way the content remains usable, privacy is protected and misuse is prevented. The purpose of the anonymisation tool is to automatically make personal data unrecognisable. The algorithm used is a smart step-by-step plan that helps the tool determine which information in a dataset is considered “personal”, such as names, addresses, dates of birth or identification numbers. As soon as the algorithm has recognised these data, it performs operations to remove, obscure or replace them with general terms.Impact: If, for example, you submit a Woo request or are involved in municipal decision-making, you come into indirect contact with this algorithm. You do not see it, but it does ensure that your data are not simply exposed to the public."
+ },
+ {
+  "id": "nl-36645233",
+  "text_en": "Face comparison – tool for establishing identity at the municipal counter. A tool that supports counter staff in establishing identity by comparing the face of the person reporting with the photo on an identity document. Helps prevent look-alike fraud. The algorithm supports the employee at the counter in comparing a live captured facial image with the image on an identity document. The employee is shown an indication and possibly a comparison score, on the basis of which he or she can make the assessment that the person and the document belong together. The aim is to prevent identity fraud (such as look-alike fraud) and to strengthen the reliability of data in the BRP."
+ },
+ {
+  "id": "nl-76888494",
+  "text_en": "Anonymising. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all highlighted information and it is blacked out. After that, the documents can be published, for example on the basis of the Wet Open Overheid (WOO). The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-82166739",
+  "text_en": "Customer signals. In order to categorise customer signals properly and derive improvement actions from them, a text mining algorithm is used so that open text fields are converted into categories. PURPOSE: Targeted improvement of organisation-wide service delivery, products, processes and servicesIMPACT: The algorithm is used to improve service delivery in a general sense. The results have no impact on the (un)equal treatment of individual citizens."
+ },
+ {
+  "id": "nl-62934480",
+  "text_en": "Market power and concentration indicators. These are indicators customary in economics that provide insight into, for example, market shares in a defined product and geographic market or the degree of concentration in a market. Examples are HHI and the delta in HHI, CR4, LOCI and WTP. The outcomes are tested against the picture from the market research and support decision-making and substantiation in competition oversight. These are indicators that are well known and widely used in economics. In themselves they are never decisive for a decision. They are tested against other information and form at most one building block in the broader decision-making and substantiation."
+ },
+ {
+  "id": "nl-98345410",
+  "text_en": "Document information extraction for First Registration. Reading data from a passport or identity card for the purpose of registration in the basic register of personal data (BRP) in the context of First Registration. PURPOSE: The goals underlying the wish to include this new process in the e-Suite are: Reducing no-shows at the counter for appointments relating to First Registration Digitising the file – reducing paperwork at the counter Lowering waiting times to be able to make an appointment Shortening lead times A better estimate of the duration of the appointment – efficient planning at the counter Working more efficiently and reducing error margins Being prepared for the deployment of the Virtual Assistant IMPACT: Information is read from submitted documents and prepared in administrative systems. In addition, administrative checks are carried out, for example: has the person been registered before; these are laid down in the process design document. In the systems, data are checked by 2 employees before being processed in the national register."
+ },
+ {
+  "id": "nl-46459855",
+  "text_en": "Anonymisation software. The algorithm recognises and anonymises, among other things, (personal) data and confidential (financial) data in documents before they are published, for example on the basis of the Wet Open Overheid. The anonymisation software is used to give effect to transparency on the one hand and, on the other, to the necessary protection of the persons and companies to whom the documents relate."
+ },
+ {
+  "id": "nl-55417219",
+  "text_en": "Anonymisation software. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all highlighted information and it is blacked out. After that, the documents can be published, for example on the basis of the Wet Open Overheid. The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-93389352",
+  "text_en": "Interact City - Signify. The provincial roads have lighting and this lighting contains luminaires. In the Interact City system, the energy consumption of the luminaires is monitored. The system keeps track of the energy consumption of the luminaires and gives an error message in case of a deviation. The purpose of the algorithm is to manage luminaires remotely. If the system indicates that a luminaire is not lit, a contractor is called in. The impact of this is that the management of luminaires is made easier."
+ },
+ {
+  "id": "nl-49458464",
+  "text_en": "Monitoring traffic safety in Tunnels. Road traffic controllers of Rijkswaterstaat monitor traffic safety in tunnels. This is laid down in the Dutch Tunnel Act. This usually involves the use of loops in the road that measure speed, and cameras for visual inspection. Instead of loops, optical IP cameras can also be used that can automatically detect standstill in the tunnel. The aim of this approach is to improve safety in tunnels through efficient monitoring systems with minimal errors. Currently, supervision in tunnels is based on loops in the road. This results in many (and mostly unnecessary) messages for the traffic controllers. This makes it more difficult for the traffic controllers to assess notifications at their true value. As a result, they may, for example, overlook an important, justified notification. Smart cameras detect stationary traffic better and produce fewer incorrect notifications. As a result, road traffic controllers can carry out their work better."
+ },
+ {
+  "id": "nl-57325978",
+  "text_en": "Smart glasses - Converts information into speech. Smart glasses that use artificial intelligence (AI) to convert images into spoken text to help visually impaired employees. The purpose of this algorithm is to help visually impaired employees in the Sheltered Employment and New Sheltered Work target group with their work. These glasses with artificial intelligence (AI) convert images into spoken language. This enables users of the glasses to work more independently. It is used, for example, for reading labels, recognising things or finding the way at work."
+ },
+ {
+  "id": "nl-85932861",
+  "text_en": "Anonymising. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all highlighted information and it is blacked out. After that, the documents can be published, for example on the basis of the Wet Open Overheid (WOO). The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-33794990",
+  "text_en": "ReadSpeaker. Read-aloud software on the municipal website that a visitor can use to convert text on the website into speech. The purpose of this algorithm is to support users with a visual disability. There are many people in the Netherlands who have difficulty reading and therefore have problems understanding the texts on websites. Think of people with low literacy, speakers of other languages, people with a disability, poor eyesight, concentration problems, etc. On the website of the municipality of Alphen-Chaam, a visitor can make use of ReadSpeaker. This is software that can read text aloud. Everyone can use ReadSpeaker.The version of this read-aloud aid is accessible, AVG-proof and extended with extra functionalities, such as reading aloud with mouse selection, a magnification function, screen masking and much more."
+ },
+ {
+  "id": "nl-62197713",
+  "text_en": "Anonymisation software. The algorithm recognises and anonymises, among other things, (personal) data and confidential (financial) data in documents before they are published, for example on the basis of the Wet Open Overheid. The anonymisation software is used to give effect to transparency on the one hand and, on the other, to the necessary protection of the persons and companies to whom the documents relate."
+ },
+ {
+  "id": "nl-95625733",
+  "text_en": "Darkness monitor. Darkness is measured via a satellite and this measurement data is made available via the University of Groningen in the Darkness Monitor. The purpose of this monitor is to reduce light nuisance and light pollution. Gaining insight into the development of light emissions within the province of Groningen. Through the data that the maps provide, policy can be adjusted. The aim here is to reduce public lighting in order to limit light nuisance (and energy use). In doing so, social safety and traffic safety must be taken into account."
+ },
+ {
+  "id": "nl-29755367",
+  "text_en": "Anonymising. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all highlighted information and it is blacked out. After that, the documents can be published, for example on the basis of the Wet Open Overheid (WOO). The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ }
+]

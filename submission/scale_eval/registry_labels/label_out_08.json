@@ -1,0 +1,252 @@
+[
+ {
+  "id": "uk-55e8b4af-a91a-42f5-803f-df4b2217bc1f",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "LightGBM model predicts hygiene ratings of food businesses to prioritise inspections; it assesses establishments, not natural persons, and no Annex III use case applies."
+ },
+ {
+  "id": "uk-20993af9-02ef-45ed-8897-9556984b4709",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "node2vec recommendation engine suggesting related GOV.UK links is an AI system, but website navigation is not an Annex III use."
+ },
+ {
+  "id": "uk-d3be41fd-6a37-4863-86a3-bd2e82851aa8",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "Predictive pedestrian-crossing tool is described as cutting waiting times and optimising traffic flows (Art 6(1a) efficiency); the text does not say it acts as a road-traffic safety component under Annex III point 2."
+ },
+ {
+  "id": "uk-d5231188-6488-4c92-9114-7b787e631cd3",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "ML model fills in missing property attributes for a housing-stock dataset; it concerns buildings, not decisions about natural persons, so it falls outside Annex III."
+ },
+ {
+  "id": "uk-cb706214-fc40-4926-b74f-e02d56c18350",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "6(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Trained police model grades victims' risk of future domestic abuse harm (6(a)) and flags perpetrator cohorts (6(d)); profiling makes it high-risk, and it supports a fact-based human assessment, so it is not prohibited."
+ },
+ {
+  "id": "uk-87f15285-9d2f-450c-b88d-51c9983ab3d1",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Self-help toolkit helping applicants answer a booking-eligibility question for ethics review; it appears to be rule-based guidance outside every Annex III area."
+ },
+ {
+  "id": "uk-760a3d15-9c3c-4dd7-8d26-cef674f69fe4",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI speech recognition transcribes judges' dictation; transcription is a narrow procedural task (Art 6(3)(a)), not researching, interpreting or applying law under 8(a)."
+ },
+ {
+  "id": "uk-0d5525cb-a5cc-4c15-afc6-0ba720f8ed99",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "ML text classifier scores case-note quality, reported as prison-level RAG ratings for service improvement; the text does not say scores are used to evaluate individual staff under 4(b)."
+ },
+ {
+  "id": "uk-7e3ea6dc-7531-4eb5-a218-e5a2be9e6b20",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "6(d)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Estimates a prisoner's risk of violent incidents from age and past custody behaviour, a 6(d) offending-risk profiling use; whether it is a statistical AI model rather than fixed scoring is not stated."
+ },
+ {
+  "id": "uk-db0a341c-b6a0-4a5d-9553-cb2a307d3738",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Public-facing digital assistant giving tax information and signposting; it interacts with citizens, so only the Article 50(1) transparency duties apply."
+ },
+ {
+  "id": "uk-136e7b63-5885-4a9f-9996-19aa3c03df3a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Internal generative AI chatbot answering staff questions about security policies; this is an Article 50 interaction system outside Annex III."
+ },
+ {
+  "id": "uk-eaf25fb6-e49e-4a62-857b-e974bb6bed9f",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "ML model segments business debtors to tailor debt-collection letters; it targets businesses rather than natural persons and does not assess creditworthiness or benefits."
+ },
+ {
+  "id": "uk-2a613350-1b75-4173-b745-1ff7bcf3957b",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Gives filing-time feedback to help taxpayers submit accurate VAT returns; tax-return assistance is not an Annex III use and no AI technique is described."
+ },
+ {
+  "id": "uk-44ca1d00-6e9c-4127-92cb-b3f76e95e235",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Displays a trader's VAT history to officers; data presentation involves no inference, so it is not an AI system and falls outside Annex III."
+ },
+ {
+  "id": "uk-421dcf13-8f28-45ee-9338-10be78ea50ed",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Predicts triage fields for ministerial correspondence, with staff writing and signing off the replies; this is internal workflow automation outside Annex III."
+ },
+ {
+  "id": "uk-c992b0ee-39fd-47d0-878a-3be690849f55",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Internal retrieval-augmented generative chatbot for searching Treasury documents; Article 50 transparency applies, but no Annex III use does."
+ },
+ {
+  "id": "uk-bab66a52-5dca-4336-b15b-7404d636f481",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "ML-adjusted survey microsimulation that advises policymakers on aggregate tax and welfare effects; it makes no eligibility decisions about individuals."
+ },
+ {
+  "id": "uk-b879a934-7f30-448a-960e-f40fbb18ccc1",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Routes visa applications by complexity using applicant attributes, which would be 7(c) with profiling if AI; 'algorithms in their most basic form' suggests fixed rules, though that is not certain."
+ },
+ {
+  "id": "uk-83b6a6b6-af28-4287-8756-3e3b70ace158",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Website chatbot answering organisations' questions about data-protection fee registration; at most Article 50 interaction duties apply, with no Annex III use."
+ },
+ {
+  "id": "uk-e10251bf-9922-4366-9e1e-817ccf1461aa",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "LLM extracts data from unstructured complaints to create case records; this narrow procedural task falls outside Annex III."
+ },
+ {
+  "id": "uk-d9f83d15-9f55-4a95-b086-ee491e716bb1",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "ML email classifier sends templated auto-replies for change-of-address requests; it is administrative automation outside Annex III."
+ },
+ {
+  "id": "uk-cb0543c2-7c42-42fe-a777-06b8c7ae593e",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Rules engine scores answers with predetermined logic; fixed rules do no inference, so this is not an Article 3(1) AI system."
+ },
+ {
+  "id": "uk-ff95748a-36f0-46ed-b071-299e815d4919",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Deterministic calculator applying legislation and case law to redundancy payments; it is not an AI system, so Annex III 5(a) does not apply."
+ },
+ {
+  "id": "uk-1a4cc8e6-468f-4b5f-a602-3d350e9f42c6",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI-powered pre-application search for similar existing trade marks; this intellectual-property search use is not listed in Annex III."
+ },
+ {
+  "id": "uk-f9db3c69-3acf-42a8-a49c-14d4289e9627",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Public AI chatbot on AWS Bedrock answering questions from website content; it is subject only to Article 50 transparency duties."
+ }
+]

@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- The "A" of the ActPath wordmark: Bricolage Grotesque Bold, converted to a path (an SVG favicon cannot load a web font). -->
+  <defs>
+    <linearGradient id="a" x1="0" y1="4.80" x2="0" y2="27.20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd65c"/>
+      <stop offset="1" stop-color="#f0a800"/>
+    </linearGradient>
+  </defs>
   <rect width="32" height="32" rx="8" fill="#05070d"/>
-  <g transform="translate(2.4 2.8) scale(0.85)">
-    <path d="M5.5 24.5 L14.5 9 L26.5 17.5" fill="none" stroke="#f5b915" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="5.5" cy="24.5" r="3.6" fill="#ffffff"/>
-    <circle cx="14.5" cy="9" r="3.6" fill="#ffffff"/>
-    <circle cx="26.5" cy="17.5" r="4" fill="#f5b915"/>
-  </g>
+  <path fill="url(#a)" d="M4.77 27.2 12.44 4.8H19.56L27.23 27.2H21.94L20.58 22.79H11.42L10.06 27.2ZM19.56 19.46 16.27 8.67H15.76L12.44 19.46Z"/>
 </svg>

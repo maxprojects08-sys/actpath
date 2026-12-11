@@ -25,7 +25,7 @@ Utilities in `@layer components` (so Tailwind utilities override them): `.glass`
 `.seg` segmented container, `.spectrum` animated conic border (`--spectrum-w`) and `.spectrum-glow`,
 `.orb` glossy orb with `.orb-gold` / `.orb-red` / `.orb-teal`, `.label`, `.display`, `.cite` (mono).
 
-Header: three-node mark, Screen / What-if / Explore pill nav (What-if opens the result's What-if tab
+Header: the ActPath wordmark (Bricolage Grotesque Bold, gold-gradient "A", white "ctPath"; the "A" alone below 420px; `app/icon.svg` is the same "A" as a path), Screen / What-if / Explore pill nav (What-if opens the result's What-if tab
 via `?tab=whatif` and the `actpath:tab` event), graph stats from /api/graph/stats, the "Under the
 hood" switch. Home: mono label, "Is my AI legal?" with "legal?" in gold, the spectrum ask pill with
 a round gold send button, "I built it" / "I use it" (passed to the wizard, which then does not ask

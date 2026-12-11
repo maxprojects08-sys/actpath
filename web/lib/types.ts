@@ -44,3 +44,13 @@ export interface StoreStats {
 
 export interface FactReason { fact: string; node_id: string; text: string; article: string }
 export interface FactReasonsResponse { reasons: Record<string, FactReason>; cypher: string; cypher_queries: number }
+
+/** GET /api/graph/decision-layer: the decision layer read live from the store. */
+export interface DecisionLayerResponse {
+  graph_version: string | null;
+  nodes: { id: string; label: string; title: string }[];
+  /** [from id, to id, relationship type] */
+  links: [string, string, string][];
+  steps: { cypher: string; params: Record<string, unknown>; rows: number; ms: number }[];
+  cypher_queries: number;
+}

@@ -79,7 +79,7 @@ def test_heldout_report_is_parsed_from_the_file():
     body = client.get("/api/heldout").json()
     labels = {metric["label"]: (metric["count"], metric["total"]) for metric in body["metrics"]}
     assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (7, 30)
-    assert labels["Exact Annex III point-set match, non-low-confidence"] == (25, 29)
+    assert labels["Exact Annex III point-set match, non-low-confidence"] == (26, 29)
 
 
 def test_law_change_picks_the_schedule_from_the_current_date():
@@ -146,3 +146,20 @@ def test_intake_lists_every_area_even_when_sure():
     body = client.post("/api/intake", json={"description": "Our AI ranks job applicants and filters CVs."}).json()
     codes = [point["point_code"] for point in body["annex_iii_points"]]
     assert len(set(codes)) == 25 and codes[0] in body["suggested_facts"]["annex_iii_points"]
+
+
+def test_decision_layer_is_read_live_and_matches_the_published_manifest():
+    """The Explore graph reads the decision layer from the store; it must be the same layer the WASM export ships."""
+    import json
+    from pathlib import Path
+
+    manifest = json.loads((Path(__file__).resolve().parents[1] / "web" / "public" / "decision.cypher.json").read_text())
+    response = client.get("/api/graph/decision-layer")
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["nodes"]) == manifest["nodes"]
+    assert len(body["links"]) == manifest["relationships"]
+    assert body["graph_version"] == manifest["graph_version"]
+    ids = {node["id"] for node in body["nodes"]}
+    assert all(source in ids and target in ids for source, target, _type in body["links"])
+    assert not any(node["label"].startswith("Text") for node in body["nodes"])

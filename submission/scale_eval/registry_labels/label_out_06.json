@@ -1,0 +1,252 @@
+[
+ {
+  "id": "uk-be0fa272-45ff-45aa-b81d-8f22fbde7669",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "An AI system ranks tenants' rent-arrears cases for contact. It is not stated that the output affects eviction, access to housing or benefits, or creditworthiness, so no Annex III point clearly applies."
+ },
+ {
+  "id": "uk-a4158966-a031-4262-a800-e3b296623c5a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "This automates a fixed fee calculation for registered care providers, which are organisations. It is not an AI system and it is outside Annex III."
+ },
+ {
+  "id": "uk-66896813-f95a-489e-8c8f-60c4cf808245",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A machine-learning tool ranks documents by relevance for CQC inquiry review. It is used for document discovery, not by a judicial authority or for decisions about natural persons."
+ },
+ {
+  "id": "uk-8fd81b5c-4615-44d2-88c4-60e1b54a3fe0",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "It assesses the risk of poor care quality at regulated organisations, not natural persons. That regulatory oversight use is outside Annex III."
+ },
+ {
+  "id": "uk-24b134a9-ccd1-47b7-ad6f-68d269ea46ee",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An AI chatbot triages queries and points users to resources, bookings or human support. It does not decide admission or evaluate learners, so only Article 50 transparency applies."
+ },
+ {
+  "id": "uk-2b5507b7-a3e3-46ed-ab68-205fed8c3234",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An AI chatbot gives businesses guidance on exporting and business support. This is an Article 50 interaction system with no Annex III use."
+ },
+ {
+  "id": "uk-882752cf-50ff-45c1-850b-5e190c464475",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An AI summariser gives business decision makers information on funding. It informs them and does not decide eligibility for essential public assistance benefits."
+ },
+ {
+  "id": "uk-5297e2af-a3d2-4b0b-834b-39b5d20e44eb",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "It suggests subject tags for business feedback, and staff then read every item. This is a narrow internal task outside Annex III."
+ },
+ {
+  "id": "uk-fbe1ab45-df65-4005-af2f-9457a308cb36",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "It applies the encoded expenses-policy rules in code, so it is a fixed rules system and not an AI system, even though it flags employees for investigation."
+ },
+ {
+  "id": "uk-4bb5c16e-4f8c-4833-8dce-d929d11803fc",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A predictive model scores companies' likelihood of exporting so staff can choose which to engage. It concerns companies, not natural persons, and is outside Annex III."
+ },
+ {
+  "id": "uk-96a5dab6-67d2-445d-9e1c-7048d7d99742",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM tool lets staff summarise, search and analyse documents. It is general-purpose productivity use with generated text, so only Article 50 applies."
+ },
+ {
+  "id": "uk-80d6b1b8-1300-4c15-a857-1a5cdd5824b3",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "It groups local authorities to estimate waste collection costs. No natural persons are involved and the use is outside Annex III."
+ },
+ {
+  "id": "uk-18a78590-1ca3-45cc-8def-2b6c38ab3b82",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "A data-derived risk model profiled patients to add them to the Shielded Patient List, which led to support and vaccination priority. That is access to healthcare services, though whether the model counts as AI is debatable."
+ },
+ {
+  "id": "uk-130524a1-4b53-420e-8867-fa484245fe9a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "It recommends energy-saving home improvements from property details the user enters. This is advisory only, likely rules-based, and outside Annex III."
+ },
+ {
+  "id": "uk-c1a7c26b-dc6f-4319-9883-ddc31369d9dd",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A standardised calculator sets loan reductions as redress for consumers. It is a fixed calculation rather than inference, so it is not an AI system."
+ },
+ {
+  "id": "uk-2495c9bc-33d7-4387-8585-3fe48e320a0f",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A simple comparison tool uses a few user inputs to estimate the cost and carbon effect of a heat pump. It is not an AI system and not an Annex III use."
+ },
+ {
+  "id": "uk-72e0de9e-b49b-4aa8-865a-fd2f40bf7838",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Modelled household energy costs decide eligibility for the Warm Home Discount and trigger automatic rebates. That is a public assistance benefit; the label depends on the model counting as AI."
+ },
+ {
+  "id": "uk-2093f73d-0803-4cb6-a880-af1d72ee9d58",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "An online checker tests fixed eligibility criteria and refers eligible applicants to their local authority. It is rules-based, not an AI system, and the authority makes the decision."
+ },
+ {
+  "id": "uk-be02908a-4b07-4c40-99da-6fc14d1d6038",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "An AI model predicts which apprentices may withdraw, and the only result is a supportive email. It does not decide access, evaluate learning outcomes or set terms of work, so Annex III is not clearly triggered."
+ },
+ {
+  "id": "uk-95c57d51-4603-4155-a790-10f07bb6c112",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "It compares attendance between similar schools. That is institution-level benchmarking with no individual evaluation or admission decision, so it is outside Annex III."
+ },
+ {
+  "id": "uk-030b3ec1-5111-4abb-b51c-6dad093b2d99",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM with retrieval (RAG) drafts first replies for staff to review. It generates text with no Annex III use, so only Article 50 obligations apply."
+ },
+ {
+  "id": "uk-498d839e-53b4-4632-aa16-ffd5c623f9aa",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "It forecasts student loan spending and repayments in aggregate for financial planning. It makes no individual assessment of creditworthiness or access to education."
+ },
+ {
+  "id": "uk-3f50e861-57dd-4ce5-b81b-9c5c8c3ad234",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "The virtual assistant uses menu choices and preprogrammed answers. It does no inference, so it is not an AI system under Article 3(1)."
+ },
+ {
+  "id": "uk-e7c050f1-d11a-4acd-bc7f-44f89c068f0f",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "AI summaries with citations help caseworkers navigate referral evidence, and caseworkers keep full responsibility for barring decisions. This is a preparatory task under Article 6(3)(d), and no Annex III point is clearly stated."
+ },
+ {
+  "id": "uk-ece2efdf-68b4-4af3-9f28-62f39dc43189",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "It estimates personal budgets for adults with eligible care needs, which is an Annex III 5(a) benefit use. It appears to be a fixed calculation from questionnaire answers, so likely not AI."
+ }
+]

@@ -1,0 +1,252 @@
+[
+ {
+  "id": "nl-65464579",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "AI object and motion detection for searching investigation footage. No facial or biometric identification is described, and generic video search is not an Annex III 6 use."
+ },
+ {
+  "id": "nl-67781212",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Machine translation of documents is an AI system, but translation falls under no Annex III area and is not an Article 5 practice."
+ },
+ {
+  "id": "nl-71627856",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Profiles welfare recipients by their characteristics to decide which work or participation services they get, which is profiling for public assistance services. The AI nature and the one-off analysis are unclear."
+ },
+ {
+  "id": "nl-75393739",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Predictive model that supports multi-year road maintenance planning. It is not a safety component in managing road traffic and concerns no natural persons."
+ },
+ {
+  "id": "nl-77188247",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Selects licensed premises for alcohol-licensing inspections, which is not an Annex III area. Details of the system and whether it is AI are not given."
+ },
+ {
+  "id": "nl-77887681",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Traffic-light control using detection loops and priority rules looks like fixed control logic. If it were AI, it could be a road-traffic safety component under 2."
+ },
+ {
+  "id": "nl-84289214",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Fingerprint and palm-print database matching based on contact or latent prints is not remote biometric identification. It fits no Annex III 6 point, and its AI nature is unclear."
+ },
+ {
+  "id": "nl-86638281",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "General-purpose internal chatbot for drafting and summarising, with no Annex III use. Article 50 transparency rules apply to interaction and generated content."
+ },
+ {
+  "id": "nl-87358386",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Marks personal data in documents for redaction before publication, with human review. This is outside Annex III."
+ },
+ {
+  "id": "nl-91612191",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Questionnaire-based service suggestions for debt counselling look rule-based, and the consultant decides. If it were AI, 5(a) could apply."
+ },
+ {
+  "id": "nl-92445260",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": true,
+  "justification": "Determining who may vote is likely deterministic application of legal criteria. It does not influence electoral outcomes or voting behaviour under 8(b)."
+ },
+ {
+  "id": "nl-95988753",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Traffic-light control using detection and priority rules is probably fixed logic, not AI. If it were AI, it could qualify as a road-traffic safety component under 2."
+ },
+ {
+  "id": "nl-96178270",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one face comparison against an identity document is biometric verification, which point 1(a) expressly excludes from remote biometric identification."
+ },
+ {
+  "id": "nl-96895333",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "LSTM traffic forecasts advise bridge operators on opening times to optimise traffic flow and emissions. Under Article 6(1a) this optimisation is not a safety component."
+ },
+ {
+  "id": "nl-97343514",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "6(c)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Algorithms that assess and compare DNA profiles in criminal cases help evaluate the reliability of evidence for law enforcement. Whether it is AI is not stated."
+ },
+ {
+  "id": "nl-97891840",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "7(d)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Fingerprint identification of foreign nationals in asylum and residence procedures is identification in migration management, beyond travel-document verification. Whether the matcher is AI is not stated."
+ },
+ {
+  "id": "nl-72294781",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Processes and anonymises reports about public space. Staff do the categorisation, and no Annex III use is involved."
+ },
+ {
+  "id": "nl-29495362",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Flags parts of inheritance tax returns for staff attention, and assessments are made manually. Tax administration is not an Annex III area."
+ },
+ {
+  "id": "nl-25738155",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Rule-based comparison of foreign account data with income tax returns to select returns for review. It is not AI and not in an Annex III area."
+ },
+ {
+  "id": "nl-47368734",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Property valuation models for WOZ tax value assess real estate rather than persons. Tax valuation is not an Annex III area."
+ },
+ {
+  "id": "nl-47482483",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Fixed data checks on online civil-affairs applications decide whether manual handling is needed. These are not AI inference and not an Annex III use."
+ },
+ {
+  "id": "nl-61323285",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Payment-arrears reports are automatically enriched with municipal data and routed to caseworkers. This is deterministic data processing, not AI, and caseworkers decide on help."
+ },
+ {
+  "id": "nl-91713399",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Property valuation models for WOZ tax purposes assess real estate rather than persons. This is outside Annex III."
+ },
+ {
+  "id": "nl-62444981",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Behavioural-intervention research with random group assignment and an online intervention. No AI inference or Annex III use is described."
+ },
+ {
+  "id": "nl-27885244",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "ANPR licence-plate recognition for parking enforcement does not process biometric data, and parking tax enforcement is not an Annex III use."
+ }
+]

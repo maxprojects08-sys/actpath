@@ -11,9 +11,8 @@ export default function Fallback({ label, heading, gold, body, children }: {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="mx-auto flex h-16 w-full max-w-[1440px] items-center px-4 sm:px-8 lg:h-[68px]">
-        <Link href="/" className="flex items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
-          <Logo size={24} />
-          <span className="display text-[21px] leading-none tracking-[-0.03em] text-ink">ActPath</span>
+        <Link href="/" className="flex min-h-11 items-center rounded-full px-1 py-1 text-[24px]" aria-label="ActPath, start a new check">
+          <Logo />
         </Link>
       </header>
       <main id="main" className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col items-center px-4 pt-10 text-center sm:px-8 lg:pt-20">

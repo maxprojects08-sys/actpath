@@ -25,8 +25,8 @@ DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
 DUTY_LABELS = ("Obligation", "ProhibitedPractice")
 
 # README.md claims these counts; keep in sync with Codex-owned edits to the README.
-README_NODE_CLAIM = 1838
-README_EDGE_CLAIM = 4199
+README_NODE_CLAIM = 2938
+README_EDGE_CLAIM = 5350
 
 
 def load_source(path: Path = DEFAULT_SOURCE) -> dict[str, Any]:

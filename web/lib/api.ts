@@ -1,6 +1,6 @@
 // The single data layer: every legal fact on screen comes from these calls to the ActPath API.
 import type {
-  ActNodeResponse, ActSearchResponse, AuditProfilePayload, BenchmarkResponse, DemosResponse,
+  ActNodeResponse, ActSearchResponse, AuditProfilePayload, BenchmarkResponse, DecisionLayerResponse, DemosResponse,
   DutyGroundingResponse, ExploreQueriesResponse, ExploreRunResponse, HealthResponse, IntakeResponse,
   FactReasonsResponse, LawChangeResponse, ScreenResponse, StoreStats, TimelineResponse, VerifyResponse, WhatIfResponse,
 } from "./types";
@@ -42,6 +42,7 @@ export const api = {
   demos: () => call<DemosResponse>("/api/demos"),
   benchmark: () => call<BenchmarkResponse>("/api/benchmark"),
   stats: () => call<StoreStats>("/api/graph/stats"),
+  decisionLayer: () => call<DecisionLayerResponse>("/api/graph/decision-layer"),
   intake: (description: string) => post<IntakeResponse>("/api/intake", { description }),
   screen: (input: ScreenInput, asOf?: string) => post<ScreenResponse>("/api/screen", { ...input, ...(asOf ? { as_of: asOf } : {}) }),
   timeline: (input: ScreenInput) => post<TimelineResponse>("/api/timeline", input),

@@ -22,7 +22,7 @@ Under Article 2(1)(c) the AI Act also reaches providers and deployers outside th
 | Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 (95% CI 55.6–85.8%) after 26 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
 | ActPath asks instead of guessing: held-out descriptions, verdicts given without a pending question (`submission/heldout_eval.md`) | answered 8 without asking, 7/8 correct, precision 87.5% (95% CI 52.9–97.8%); asked 22 times; wrong 1 | `python -m scripts.run_heldout_nl_eval` |
 | Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 (95% CI 74.5–94.7%) on the structured screen (17/17 expected prohibitions caught, 95% CI 81.6–100%); 25/41 (95% CI 45.7–74.3%) from the raw text | `python -m scripts.run_commission_extra` |
-| Same Cypher, native Relate vs Relate WASM in the browser | 863/863 (95% CI 99.6–100%) identical | `python -m scripts.parity_wasm` |
+| Same Cypher, native Relate vs Relate WASM (the browser build, run under Node.js) | 863/863 (95% CI 99.6–100%) identical | `python -m scripts.parity_wasm` |
 
 Sources: `submission/eval_results.md`, `submission/commission_examples.md`, `submission/commission_extra.md`, `submission/parity_wasm.md`. Exhaustive parity: `submission/exhaustive_parity.md`. Per-case held-out results: `submission/heldout_eval.md`. `tests/test_readme_numbers.py` checks the numbers in this README and in `submission/DEVPOST_FINAL.md` against these generated files.
 
@@ -59,9 +59,9 @@ Windows: `powershell -ExecutionPolicy Bypass -File .\setup.ps1` (same steps; `$e
 Next.js app (web/, Vercel)  --/api/*-->  FastAPI (api/index.py, Vercel Python)  --read-only Cypher-->  data/ai_act.rl (Relate, single file)
 ```
 
-The web app never contains legal text, articles or dates: everything on screen comes from the API, and every API answer comes from Cypher on the Relate file.
+The web app holds no legal rules of its own: the verdict, duties, articles and dates on screen come from the API, which computes them with Cypher on the Relate file. The exceptions are recorded evaluation results (static JSON in `web/public/`; `/api/benchmark` and `/api/heldout` parse the reports in `submission/`), the example list, and the decision-layer export `web/public/decision.cypher`.
 
-Before asking anything, the web wizard reads the description back under **What we understood**, highlighting the user's own phrases that led to each fact (`suggested_facts.fact_reasons`). The offline intake also names 79 everyday uses (`suggested_facts.topics`, from spam filtering to credit scoring), so a harmless description gets a plain answer such as "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act", and it reads a wider range of everyday phrasings for Article 5, Article 50, general-purpose AI, Annex I and role words. It then asks at most three questions, one per screen (four if the user rejects the use it suggests). The web app now uses a new dark visual design, still being finished; the screenshots below still show the previous design. The older Streamlit interface is kept as a legacy local UI (see "Legacy local UI (Streamlit) and full local setup" below).
+Before asking anything, the web wizard reads the description back under **What we understood**, highlighting the user's own phrases that led to each fact (`suggested_facts.fact_reasons`). The offline intake also names 92 everyday uses (`suggested_facts.topics`, from spam filtering to credit scoring), so a harmless description gets a plain answer such as "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act", and it reads a wider range of everyday phrasings for Article 5, Article 50, general-purpose AI, Annex I and role words. It then asks at most three questions, one per screen (four if the user rejects the use it suggests). The web app uses a dark visual design. Some screenshots in this README were taken before the last changes: they can still show the earlier logo, the earlier graph size in the header (1,838 nodes and 4,199 relationships; the app now shows 2,938 and 5,350), the "Under the hood" switch (now "Expert mode") and the earlier result page. The older Streamlit interface is kept as a legacy local UI (see "Legacy local UI (Streamlit) and full local setup" below).
 
 ## Inspect the graph in 10 seconds
 
@@ -75,7 +75,7 @@ Every `/api/screen` and `/api/what-if` answer carries the same seal in its `prov
 
 For the full integrity report, run `python -m actpath.verify`. It checks the shipped store against the JSON source and prints its SHA-256, Relate version, decision/text layer counts, relationship types, indexes, and five timed read-only queries. It exits non-zero if the store is stale, incomplete, missing required indexes, or any headline query fails. The equivalent script command is `python scripts/verify_store.py`; the same report is available at `GET /api/graph/stats`.
 
-In the browser, `web/components/RelateConsole.tsx` runs Relate itself, compiled to WebAssembly (`@relate/relate-wasm` 1.5.0, vendored unchanged in `web/public/relate-wasm/`), over the decision layer: it checks the SHA-256 of `web/public/decision.cypher` (168 nodes, 498 relationships, 171 KB, generated by `python scripts/export_decision_layer.py`) against `decision.cypher.json`, loads it into an in-memory store and runs Cypher locally. The WebAssembly build opens in-memory or OPFS stores only and cannot open an `.rl` file, so the decision layer ships as a Cypher script rather than a `.rl` file.
+In the browser, `web/components/RelateConsole.tsx` (Explore → "Relate in your browser") runs Relate itself, inside a Web Worker with a 5-second limit per query and only prepared, bounded read-only queries (no free-form Cypher, so a heavy query cannot freeze the tab), compiled to WebAssembly (`@relate/relate-wasm` 1.5.0, vendored unchanged in `web/public/relate-wasm/`), over the decision layer: it checks the SHA-256 of `web/public/decision.cypher` (168 nodes, 498 relationships, 171 KB, generated by `python scripts/export_decision_layer.py`) against `decision.cypher.json`, loads it into an in-memory store and runs Cypher locally. The WebAssembly build opens in-memory or OPFS stores only and cannot open an `.rl` file, so the decision layer ships as a Cypher script rather than a `.rl` file.
 
 Native vs WASM parity: 863/863 (95% CI 99.6–100%) read-only queries return identical results on native `relate-db` 1.5.0 and the vendored WebAssembly build, both loaded from the same `decision.cypher` (726/726 (95% CI 99.5–100%) of them also match native `data/ai_act.rl`); reproduce with `python -m scripts.parity_wasm`, report in [`submission/parity_wasm.md`](submission/parity_wasm.md).
 
@@ -85,9 +85,9 @@ Native vs WASM parity: 863/863 (95% CI 99.6–100%) read-only queries return ide
 |---|---|
 | Relate mode | **Single file**, embedded through `relate-db==1.5.0` (no server) |
 | Where the data lives | `data/ai_act.rl` — the canonical legal graph, committed to this repository; source of truth: `data/ai_act.json` |
-| What the graph models | A full-text layer from the 27 July 2026 consolidation (articles, paragraphs, points, chapters, sections and annexes), all 180 recitals from the original Official Journal text, explicit cross-references, Article 3 definitions, cited Article 99/101 penalty tiers, Digital Omnibus amendment articles, and the curated decision layer (1,838 nodes, 4,199 relationships) |
+| What the graph models | A full-text layer from the 27 July 2026 consolidation (articles, paragraphs, points, chapters, sections and annexes), all 180 recitals from the original Official Journal text, explicit cross-references, Article 3 definitions, cited Article 99/101 penalty tiers, Digital Omnibus amendment articles, and the curated decision layer (2,938 nodes, 5,350 relationships) |
 | Other Relate files | `data/audits/*.rl` (one per saved screening), `data/audits/portfolio.rl`, `data/proposals.rl`, and Ask ActPath session graphs — all created locally on demand |
-| Inspect it without the app | `relate serve --mcp stdio --database ./data/ai_act.rl --read-only`, or the **Explore the graph** tab |
+| Inspect it without the app | `relate serve --mcp stdio --database ./data/ai_act.rl --read-only`, or the web app's **Explore** view (Streamlit: the **Explore the graph** tab) |
 | Freshness check | On startup the app compares the stored `graph_version` and the SHA-256 of `ai_act.json` with the file and rebuilds only if they differ |
 
 ## How ActPath uses Relate
@@ -100,11 +100,11 @@ The graph includes typed `AnnexIIIPoint`, `AnnexIIIArea`, `RiskCategory`, `Oblig
 
 Articles 53 and 55 remain on the existing GPAI provider audit path. Article 54(1)'s authorised-representative obligation is separately cited and scoped to GPAI model providers established outside the Union; it is not shown as a universal duty in the current screening verdict.
 
-The official text layer is generated by `python scripts/import_act_text.py --write` from the checked-in EUR-Lex XHTML under `data/sources/`; run `python scripts/build_graph.py` afterwards to rebuild the Relate store. It includes 119 consolidated article units (including inserted lettered articles), 552 numbered paragraphs, 638 enumerated points and subpoints, 25 section headings, all 180 original recitals, 50 cited external-instrument reference nodes, 69 Article 3 definition nodes, six cited Article 99/101 penalty nodes, and the four articles of Regulation (EU) 2026/1744. `REFERS_TO`, `RECITAL_EXPLAINS`, `AMENDS`, `GROUNDED_IN`, `DEFINED_IN`, `USES_TERM` and `PENALISED_BY` edges retain the exact source phrase where applicable. These official-text nodes are searchable through the same full-text and deterministic vector indexes. The graph currently has 1,838 nodes and 4,199 relationships; it is smaller than the exploratory 3,000–5,000-node target because this import models legal provisions and explicit references, not sentence-level filler nodes.
+The official text layer is generated by `python scripts/import_act_text.py --write` from the checked-in EUR-Lex XHTML under `data/sources/`; run `python scripts/build_graph.py` afterwards to rebuild the Relate store. It includes 119 consolidated article units (including inserted lettered articles), 552 numbered paragraphs, 700 enumerated points and subpoints, 25 section headings, all 180 original recitals, 50 cited external-instrument reference nodes, 69 Article 3 definition nodes, six cited Article 99/101 penalty nodes, the four articles of Regulation (EU) 2026/1744, and the official text of the GDPR (Regulation (EU) 2016/679: 99 articles, 173 recitals, 372 paragraphs and 381 points). `REFERS_TO`, `RECITAL_EXPLAINS`, `AMENDS`, `GROUNDED_IN`, `DEFINED_IN`, `USES_TERM` and `PENALISED_BY` edges retain the exact source phrase where applicable. These official-text nodes are searchable through the same full-text and deterministic vector indexes. The graph currently has 2,938 nodes and 5,350 relationships; it is smaller than the exploratory 3,000–5,000-node target because this import models legal provisions and explicit references, not sentence-level filler nodes.
 
-Official text coverage, checked against the local EUR-Lex XHTML by `python -m scripts.coverage_report` (report in [`submission/coverage.md`](submission/coverage.md)). Two separate measures. **Full text, identical to the official text:** 119 of 119 articles, 552 of 552 numbered paragraphs, 14 of 14 annexes and 180 of 180 recitals, each node's text equal to the official text character for character after whitespace normalisation (the check the script runs). **Annex points as their own nodes:** 125 of 187 annex points. That second number measures how far the annexes are split into point nodes, not missing text: the wording of 187 of 187 official annex points is inside the full text of its annex node; the 62 not split out (all of Annex I and VI, most of Annex VII and the repeated point numbers of sectioned annexes) exist only there. Obligations with a `GROUNDED_IN` link to official text: 39/39 (19 to a paragraph, 20 to the whole article they cite).
+Official text coverage, checked against the local EUR-Lex XHTML by `python -m scripts.coverage_report` (report in [`submission/coverage.md`](submission/coverage.md)). Two separate measures. **Full text, identical to the official text:** 119 of 119 articles, 552 of 552 numbered paragraphs, 14 of 14 annexes and 180 of 180 recitals, each node's text equal to the official text character for character after whitespace normalisation (the check the script runs). **Annex points as their own nodes:** 187 of 187 annex points, each with wording identical to the official point; the wording of 187 of 187 official annex points is also inside the full text of its annex node. Obligations with a `GROUNDED_IN` link to official text: 39/39 (19 to a paragraph, 20 to the whole article they cite).
 
-Relate also maintains local vector and full-text indexes. A deterministic 512-dimensional feature-hash vector suggests the three closest Annex III **points** for user confirmation. Retrieval helps find legal text; it does not determine risk. The bounded **Explore the graph** console runs read-only Cypher and displays graph/table results and schema counts. Saved audits use separate `.rl` files in `data/audits/`; **Re-verify against current law** reruns their saved facts and cited paths, then reports **still holds**, **changed**, or **no longer supported** with the current evidence graph.
+Relate also maintains local vector and full-text indexes. A deterministic 512-dimensional feature-hash vector suggests the three closest Annex III **points** for user confirmation. Retrieval helps find legal text; it does not determine risk. In the legacy Streamlit app, the bounded **Explore the graph** console runs read-only Cypher and displays graph/table results and schema counts; the web app's **Explore** view has no free-form query box, only prepared questions ("Ask the graph a question"), each shown with its rows, its Cypher and the time. Saved audits use separate `.rl` files in `data/audits/`; **Re-verify against current law** reruns their saved facts and cited paths, then reports **still holds**, **changed**, or **no longer supported** with the current evidence graph.
 
 The legal store also contains a small, separately typed set of Commission classification examples and interpretations. They link to the statutory nodes they discuss but are labeled `CommissionGuidance` and `non_binding_guidance`; they never replace the Regulation text or independently decide a verdict. The Annex I and Annex III files are Commission consultation drafts published 19 May 2026. Their examples are indicative, non-exhaustive and may change. The Article 5 guidance is also non-binding. Source PDFs, official landing-page citations, page/paragraph references, hashes, and scope notes are recorded in [`data/commission_benchmarks/README.md`](data/commission_benchmarks/README.md).
 
@@ -129,9 +129,9 @@ flowchart LR
 
 ActPath uses Relate as an embedded, single-file graph engine rather than a separate server or in-memory Python dictionary, keeping the legal graph inspectable, transactional, and queryable from both Streamlit and MCP clients.
 
-Measured on Python 3.11.9 with the shipped graph (1,838 nodes and 4,199 relationships, per-label uniqueness constraints, and vector/full-text indexes): median clean graph build was **8,353.8 ms** across five builds; median Recruitment audit was **1,914.0 ms** across ten runs, using **10 read-only Relate Cypher queries** (**143.6 ms** combined query time). These timings were measured locally and are not a hosted-demo service-level guarantee.
+Historical pre-GDPR benchmark, measured on Python 3.11.9 with the then-shipped graph (1,838 nodes and 4,199 relationships, per-label uniqueness constraints, and vector/full-text indexes): median clean graph build was **8,353.8 ms** across five builds; median Recruitment audit was **1,914.0 ms** across ten runs, using **10 read-only Relate Cypher queries** (**143.6 ms** combined query time). These timings were measured locally and are not a hosted-demo service-level guarantee.
 
-The FastAPI Recruitment screen was measured locally through `TestClient` with a fresh process and the 31.3 MB Relate store: first request **0.52 s**, repeated identical requests **0.008 s median** (0.012 s max across ten) with the bounded deterministic demo-response cache; the warm-path regression test enforces **<1 s**. The first request remains below the 2 s cold-start target. A compressed archive of tracked files matched by Vercel's `data/` and `submission/` include set was **7.4 MB** (42.7 MB uncompressed, including the 31.3 MB `.rl` file); this excludes the Python runtime and installed function dependencies, which Vercel packages separately. The API caches its read-only Relate connection per worker thread because the driver enforces thread affinity.
+Historical measurement, taken on the earlier 31.3 MB store (the store is 49.7 MB since the GDPR text was added): the FastAPI Recruitment screen was measured locally through `TestClient` with a fresh process and that store: first request **0.52 s**, repeated identical requests **0.008 s median** (0.012 s max across ten) with the bounded deterministic demo-response cache; the warm-path regression test enforces **<1 s**. The first request remains below the 2 s cold-start target. A compressed archive of tracked files matched by Vercel's `data/` and `submission/` include set was **7.4 MB** (42.7 MB uncompressed, including the 31.3 MB `.rl` file); this excludes the Python runtime and installed function dependencies, which Vercel packages separately. The API caches its read-only Relate connection per worker thread because the driver enforces thread affinity.
 
 | Relate feature | Where it is in the code | Why it matters |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | ActPath 30-case evaluation | 30/30 (95% CI 88.6–100%) | 100% | `python -m scripts.run_eval` |
 | ActPath graph-backed claims | 808/808 (95% CI 99.5–100%) | 100% | `python -m scripts.run_eval` |
 | Qwen held-out verdicts (no answers; unresolved counts as a miss) | 7/30 (95% CI 11.8–40.9%) | 23.3% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Annex III point sets (non-low-confidence) | 25/29 (95% CI 69.4–94.5%) | 86.2% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Annex III point sets (non-low-confidence) | 26/29 (95% CI 73.6–96.4%) | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 (95% CI 73.6–96.4%) | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 | Keyword JSON baseline verdicts | 17/30 (95% CI 39.2–72.6%) | 56.7% | `python -m scripts.run_eval` |
 | Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 (95% CI 92.1–100%) | 100% | `python -m scripts.run_eval` |
@@ -195,7 +195,7 @@ The separate held-out extraction set is not used to author or tune the 44-case i
 
 ## Demos
 
-- **Ambiguous hiring role** — stops with “Needs one more fact” and asks whether you provide the AI or use someone else's.
+- **Ambiguous hiring role** — stops with “One more fact decides the result” (“Needs one more fact” in the Streamlit app) and asks whether you provide the AI or use someone else's; in the web app this example is not in the examples list, open it with `/?demo=ambiguous-hiring-role`.
 - **Recruitment screening** — Annex III 4(a), deployer duties, and the workplace notice.
 - **Customer support chatbot** — Articles 50(1)/(2) and third-party GPAI information under Article 53(1)(b).
 - **School exam emotion monitoring** — prohibited-practice screen under Article 5(1)(f).
@@ -306,7 +306,7 @@ The optional FastAPI backend calls the same Python screening engine and reads `d
 
 Start the API from the repository root with `./run.sh --api` on macOS/Linux or `./run.ps1 --api` on Windows. The scripts install the separate `requirements-api.txt` into the project virtual environment on first use and serve `http://127.0.0.1:8000`; open `/docs` for the interactive OpenAPI page. To start Streamlit, run the script without `--api`. For a manual API environment, install `requirements-api.txt` and run `uvicorn api.index:app --reload --port 8000`.
 
-The HTTP contract, example requests and responses, CORS policy, and read-only Cypher examples are documented in [`docs/API.md`](docs/API.md). The API reads the canonical Relate graph and caches a fingerprinted copy in a writable temp directory (or `ACTPATH_DATA_DIR`) for serverless deployments. Set comma-separated browser origins in `ACTPATH_CORS_ORIGINS`; the demo default is `*`. No Vercel deployment has been made as part of this backend work.
+The HTTP contract, example requests and responses, CORS policy, and read-only Cypher examples are documented in [`docs/API.md`](docs/API.md). The API reads the canonical Relate graph and caches a fingerprinted copy in a writable temp directory (or `ACTPATH_DATA_DIR`) for serverless deployments. Set comma-separated browser origins in `ACTPATH_CORS_ORIGINS`; the demo default is `*`. The hosted demo runs this API as a Vercel Python function (`vercel.json`); the web app proxies `/api/*` to it (`web/next.config.mjs`).
 
 **What-if in a rolled-back transaction.** `POST /api/what-if` never runs against the canonical store. It copies the served store to a disposable file in `/tmp` (or `ACTPATH_DATA_DIR`), opens one writable Relate connection on the copy with `autocommit = False` (the Relate 1.5.0 Python API: the first statement begins the transaction, `rollback()` ends it), and routes every query of both screenings and their evidence replays through that connection. After the comparison it writes a probe node inside the same transaction, rolls back, and checks the probe is gone; if it survived, the request fails and the copy is discarded. The response reports this in `execution` (`{"transaction": "rolled_back", "store": "disposable copy", "write_probe": "discarded"}`). The copy and its connection are reused across requests on one worker thread, because opening a writable store costs far more than copying it; `python -m scripts.measure_what_if_latency` prints both on your machine. `tests/test_what_if_transaction.py` checks that the SHA-256 of `data/ai_act.rl` is unchanged after a what-if, that writes inside the transaction are discarded, that a failed rollback fails closed, and (with `pytest -m slow`) that every demo what-if returns the same response as the old direct read. The judge-mode record is [`submission/what_if_transaction.json`](submission/what_if_transaction.json), written by `python -m scripts.export_what_if_transaction`. The Streamlit What-if panel uses the same envelope.
 
@@ -374,7 +374,7 @@ Bolt enabled on 127.0.0.1:8187.
 ```text
 $ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "MATCH (n) RETURN count(n) AS nodes;"
 nodes
-1838
+2938
 
 $ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "MATCH p=(:RiskCategory {id: 'prohibited_practices'})-[:INCLUDES]->(practice:ProhibitedPractice {id: 'prohibited_article5_f'})-[:APPLIES_FROM]->(date:ApplicationDate) RETURN [n IN nodes(p) | n.id] AS path, practice.article AS article, date.effective_date AS applies_from;"
 path, article, applies_from
@@ -394,7 +394,7 @@ from neo4j import GraphDatabase
 with GraphDatabase.driver("bolt://127.0.0.1:8187", auth=("relate", "actpath")) as driver:
     print(driver.get_server_info().agent)                                    # Neo4j/5.26.0
     with driver.session() as session:
-        print(session.run("MATCH (n) RETURN count(n) AS nodes").single()["nodes"])  # 1838
+        print(session.run("MATCH (n) RETURN count(n) AS nodes").single()["nodes"])  # 2938
         try:
             session.run("CREATE (:Probe {id: 'write-test'})").consume()
         except neo4j.exceptions.Neo4jError as error:
@@ -406,7 +406,7 @@ with GraphDatabase.driver("bolt://127.0.0.1:8187", auth=("relate", "actpath")) a
 ```text
 $ curl -s -u relate:actpath -H 'Content-Type: application/json' \
     -d '{"statement":"MATCH (n) RETURN count(n) AS nodes"}' http://127.0.0.1:8174/db/neo4j/query/v2
-{"data":{"fields":["nodes"],"values":[[1838]]},"bookmarks":[],"timings":{...},"planCache":"miss"}
+{"data":{"fields":["nodes"],"values":[[2938]]},"bookmarks":[],"timings":{...},"planCache":"miss"}
 ```
 
 A `CREATE` over HTTP returns HTTP 400 with code `42N18` and the same read-only message.
@@ -429,10 +429,10 @@ Push prints a per-label and per-type table, then a `pushed ... rows` summary, an
 ```text
 $ cypher-shell -a bolt://127.0.0.1:8177 -u neo4j -p actpath-push "MATCH (n) RETURN count(n) AS nodes;"
 nodes
-1838
+2938
 $ cypher-shell -a bolt://127.0.0.1:8177 -u neo4j -p actpath-push "MATCH ()-[r]->() RETURN count(r) AS relationships;"
 relationships
-4199
+5350
 ```
 
 `--rel-mode create` is for an empty target database: it copies every relationship but is not idempotent. The default keyed mode is safe to re-run but merges parallel relationships of one type between the same two nodes, which the official-text layer has (for example two `REFERS_TO` edges with different source phrases), so it ends with fewer relationships than the store. Push only reads the store; the `.env.neo4j` file is ignored by git.
@@ -499,7 +499,7 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 - **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.
 - **Evaluation scope:** The 15 golden scenarios and 44 natural-language cases verify prototype regression behavior, not legal completeness.
 - **Dual-schedule dates:** When one duty is reached through both Annex I and Annex III, the current result presents one effective date; it does not yet expose both applicable schedules side by side.
-- **Browser (WASM) scope:** the in-browser console (Explore → "Relate in your browser") runs Relate compiled to WebAssembly (`@relate/relate-wasm` 1.5.0) over the **decision layer** (168 nodes, 498 relationships), loaded from a hash-checked `decision.cypher`; 863/863 (95% CI 99.6–100%) read-only queries match native `relate-db` ([`submission/parity_wasm.md`](submission/parity_wasm.md)). The WASM build opens only in-memory or OPFS stores, so it cannot yet open the full `data/ai_act.rl` file: the official-text layer, embeddings and the screening engine stay on the API.
+- **Browser (WASM) scope:** the in-browser panel (Explore → "Relate in your browser", prepared bounded queries in a Web Worker) runs Relate compiled to WebAssembly (`@relate/relate-wasm` 1.5.0) over the **decision layer** (168 nodes, 498 relationships), loaded from a hash-checked `decision.cypher`; 863/863 (95% CI 99.6–100%) read-only queries match native `relate-db` ([`submission/parity_wasm.md`](submission/parity_wasm.md)). The WASM build opens only in-memory or OPFS stores, so it cannot yet open the full `data/ai_act.rl` file: the official-text layer, embeddings and the screening engine stay on the API.
 
 ## Legal source and dates
 

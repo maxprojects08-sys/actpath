@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -8,6 +9,8 @@ const bricolage = localFont({
   src: "../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
   variable: "--font-bricolage", weight: "200 800", display: "swap",
 });
+// The ActPath wordmark: Bricolage Grotesque Bold, loaded and self-hosted by next/font/google at build time.
+const logoFont = Bricolage_Grotesque({ subsets: ["latin"], weight: "700", variable: "--font-logo", display: "swap" });
 const plexSans = localFont({
   src: [
     { path: "../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
@@ -39,7 +42,7 @@ export const viewport: Viewport = { themeColor: "#05070d" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${logoFont.variable} ${plexSans.variable} ${plexMono.variable}`}>
       <body className="min-h-screen">{children}</body>
     </html>
   );

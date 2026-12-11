@@ -508,7 +508,7 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     points = [point for point, terms in POINT_KEYWORDS.items() if contains(terms)]
     point_set = set(points)
     # Whole words: "hr" must not match "through" or "three".
-    employment = stems(WORKPLACE_STEMS) or contains(("hr",))
+    employment = stems(WORKPLACE_STEMS) or _words(text, ("hr",))
     recruiting = contains(("cv", "cvs", "resume", "resumes", "résumé", "résumés", "applicant", "applicants", "candidate", "candidates", "job seeker", "job seekers"))
     job_context = contains(("job", "cv", "cvs", "resume", "résumé", "hire", "hiring", "recruit", "vacanc", "interview", "employer"))
     other_applicant_context = contains(("credit", "loan", "lender", "mortgage", "insurance", "insurer", "admission", "admit", "universit", "visa", "asylum", "benefit"))

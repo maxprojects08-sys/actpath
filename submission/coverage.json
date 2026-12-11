@@ -14,12 +14,24 @@
       "file": "data/sources/ai_act_32024R1689.xhtml",
       "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
     },
+    "gdpr_consolidated": {
+      "celex": "02016R0679-20160504",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/ojv",
+      "file": "data/sources/gdpr_02016R0679-20160504.xhtml",
+      "sha256": "a681ff22f32f125749af6e96947224369efc132edb8a95b12637e357df1056de"
+    },
+    "gdpr_original": {
+      "celex": "32016R0679",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+      "file": "data/sources/gdpr_32016R0679.xhtml",
+      "sha256": "962539af03738bf552319ff4ce42d69e5f95a576307c4dfed7bf87e81b646b9d"
+    },
     "fetched": false,
     "note": "Local copies checked into data/sources; EUR-Lex was not fetched by this report."
   },
   "graph": {
     "store": "data/ai_act.rl",
-    "store_sha256": "f83ac7b5083f7263cf9ffd7f8feb4a6f3cb7fe78f85d1b72a9393abeee73c4cf",
+    "store_sha256": "340e8b810bb9ffc495ce03fa4710493a6f94c88d4380e06cf99ec50d9b9f0429",
     "graph_version": "2026-12-10-official-act-text-v24",
     "relate_version": "1.5.0"
   },
@@ -61,111 +73,17 @@
     "annex_points": {
       "kind": "annex points",
       "official": 187,
-      "present": 125,
-      "missing": [
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 2",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 3",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 4",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 5",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 6",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 7",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 8",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 9",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 10",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 11",
-        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 12",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 13",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 14",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 15",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 16",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 17",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 18",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 19",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 20",
-        "Annex I, Section B. List of other Union harmonisation legislation, point 21",
-        "Annex VI, point 1",
-        "Annex VI, point 2",
-        "Annex VI, point 3",
-        "Annex VI, point 4",
-        "Annex VII, 3. Quality management system, point 3.1",
-        "Annex VII, 3. Quality management system, point 3.2",
-        "Annex VII, 3. Quality management system, point 3.3",
-        "Annex VII, 3. Quality management system, point 3.4",
-        "Annex VII, 4. Control of the technical documentation., point 4.1",
-        "Annex VII, 4. Control of the technical documentation., point 4.2",
-        "Annex VII, 4. Control of the technical documentation., point 4.2(a)",
-        "Annex VII, 4. Control of the technical documentation., point 4.2(b)",
-        "Annex VII, 4. Control of the technical documentation., point 4.2(c)",
-        "Annex VII, 4. Control of the technical documentation., point 4.3",
-        "Annex VII, 4. Control of the technical documentation., point 4.4",
-        "Annex VII, 4. Control of the technical documentation., point 4.5",
-        "Annex VII, 4. Control of the technical documentation., point 4.6",
-        "Annex VII, 4. Control of the technical documentation., point 4.7",
-        "Annex VII, 5. Surveillance of the approved quality management system., point 5.1",
-        "Annex VII, 5. Surveillance of the approved quality management system., point 5.2",
-        "Annex VII, 5. Surveillance of the approved quality management system., point 5.3",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 1",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 2",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 3",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 4",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 5",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 6",
-        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 8",
-        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 1",
-        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 2",
-        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 3",
-        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 4",
-        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 5",
-        "Annex X, 2. Visa Information System, point a",
-        "Annex X, 2. Visa Information System, point b",
-        "Annex X, 5. European Travel Information and Authorisation System, point a",
-        "Annex X, 5. European Travel Information and Authorisation System, point b",
-        "Annex X, 7. Interoperability, point a",
-        "Annex X, 7. Interoperability, point b",
-        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 1",
-        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 2",
-        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 3"
-      ],
-      "wording_exact": 125,
+      "present": 187,
+      "missing": [],
+      "wording_exact": 187,
       "wording_mismatches": [],
       "graph_only": [],
       "present_in_annex_text": 187,
-      "relabelled": [
-        {
-          "official": "Annex VII, 3. Quality management system, point 3.1(a)",
-          "graph": "Annex VII, point a",
-          "graph_id": "text_anx_vii_point_a"
-        },
-        {
-          "official": "Annex VII, 3. Quality management system, point 3.1(b)",
-          "graph": "Annex VII, point b",
-          "graph_id": "text_anx_vii_point_b"
-        },
-        {
-          "official": "Annex VII, 3. Quality management system, point 3.1(c)",
-          "graph": "Annex VII, point c",
-          "graph_id": "text_anx_vii_point_c"
-        },
-        {
-          "official": "Annex VII, 3. Quality management system, point 3.1(d)",
-          "graph": "Annex VII, point d",
-          "graph_id": "text_anx_vii_point_d"
-        },
-        {
-          "official": "Annex VII, 3. Quality management system, point 3.1(e)",
-          "graph": "Annex VII, point e",
-          "graph_id": "text_anx_vii_point_e"
-        },
-        {
-          "official": "Annex VII, 3. Quality management system, point 3.1(f)",
-          "graph": "Annex VII, point f",
-          "graph_id": "text_anx_vii_point_f"
-        }
-      ],
+      "relabelled": [],
       "by_annex": {
         "I": {
           "official": 20,
-          "present": 0
+          "present": 20
         },
         "III": {
           "official": 32,
@@ -181,15 +99,15 @@
         },
         "VI": {
           "official": 4,
-          "present": 0
+          "present": 4
         },
         "VII": {
           "official": 23,
-          "present": 6
+          "present": 23
         },
         "VIII": {
           "official": 25,
-          "present": 13
+          "present": 25
         },
         "IX": {
           "official": 5,
@@ -197,11 +115,11 @@
         },
         "X": {
           "official": 9,
-          "present": 3
+          "present": 9
         },
         "XI": {
           "official": 16,
-          "present": 13
+          "present": 16
         },
         "XII": {
           "official": 13,
@@ -222,6 +140,45 @@
       "wording_mismatches": [],
       "graph_only": []
     }
+  },
+  "gdpr": {
+    "celex": "02016R0679-20160504",
+    "original_celex": "32016R0679",
+    "kinds": {
+      "articles": {
+        "kind": "articles",
+        "official": 99,
+        "present": 99,
+        "missing": [],
+        "wording_exact": 99,
+        "wording_mismatches": [],
+        "graph_only": []
+      },
+      "paragraphs": {
+        "kind": "paragraphs",
+        "official": 372,
+        "present": 372,
+        "missing": [],
+        "wording_exact": 372,
+        "wording_mismatches": [],
+        "graph_only": []
+      },
+      "recitals": {
+        "kind": "recitals",
+        "official": 173,
+        "present": 173,
+        "missing": [],
+        "wording_exact": 173,
+        "wording_mismatches": [],
+        "graph_only": []
+      }
+    },
+    "text_identical_to_official": true,
+    "exact_text_units": 644,
+    "official_text_units": 644,
+    "text_points_in_graph": 381,
+    "cites_from_ai_act": 18,
+    "excluded_quoted_paragraph_labels": []
   },
   "excluded": {
     "quoted_paragraph_labels": [

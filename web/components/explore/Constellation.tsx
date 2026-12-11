@@ -1,7 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { api } from "@/lib/api";
+import type { DecisionLayerResponse } from "@/lib/types";
 import { kindOf } from "../result/labels";
 
 interface Star { id: string; label: string; title: string; x: number; y: number; r: number }
@@ -13,19 +16,6 @@ const KIND_COLOUR: Record<string, string> = {
   RiskCategory: "#ff4f6d", ApplicationDate: "#19c3b0", Role: "#19c3b0", LegalVersion: "#19c3b0", Transition: "#19c3b0",
 };
 const colourOf = (label: string) => KIND_COLOUR[label] ?? "#9aa3b8";
-
-/** Reads the published decision-layer script (public/decision.cypher): node ids, first label, title, and every relationship. */
-function parse(script: string) {
-  const nodes: { id: string; label: string; title: string }[] = [];
-  const links: [string, string][] = [];
-  for (const line of script.split("\n")) {
-    const n = /^CREATE \(:([A-Za-z]+)[^{]*\{id: '((?:[^'\\]|\\.)*)'(?:.*?title: '((?:[^'\\]|\\.)*)')?/.exec(line);
-    if (n) { nodes.push({ label: n[1], id: n[2], title: (n[3] ?? n[2]).replace(/\\'/g, "'") }); continue; }
-    const r = /^MATCH \(a:[A-Za-z]+ \{id: '((?:[^'\\]|\\.)*)'\}\), \(b:[A-Za-z]+ \{id: '((?:[^'\\]|\\.)*)'\}\) CREATE/.exec(line);
-    if (r) links.push([r[1], r[2]]);
-  }
-  return { nodes, links };
-}
 
 /** A small force layout, run once: links pull, everything repels, a weak pull to the centre keeps it round. */
 function layout(nodes: { id: string; label: string; title: string }[], pairs: [string, string][], w: number, h: number) {
@@ -68,18 +58,22 @@ function layout(nodes: { id: string; label: string; title: string }[], pairs: [s
 }
 
 /**
- * The decision layer as a constellation of small coloured dots with faint links. It can be panned by
- * dragging and zoomed with the wheel or the buttons; nodes a question returned are lit, the rest dim.
+ * The decision layer, read live from the store (GET /api/graph/decision-layer), as a constellation of
+ * small coloured dots with faint links. It can be panned by dragging and zoomed with pinch, Ctrl/Cmd and
+ * the wheel, the buttons, or + / - / 0 on the focused picture; nodes the reader's passage grounds are lit.
  */
-export default function Constellation({ highlight, className, width = 1000, height = 900 }: {
+export default function Constellation({ highlight, className, width = 1000, height = 900, fullscreen, onToggleFullscreen }: {
   highlight?: Set<string>; className?: string;
   /** The drawing's own coordinate size: match the frame's shape so the graph fills it. */
   width?: number; height?: number;
+  /** When given, a full-screen toggle joins the zoom buttons. */
+  fullscreen?: boolean; onToggleFullscreen?: () => void;
 }) {
   const reduce = useReducedMotion();
   const W = width, H = height;
-  const [graph, setGraph] = useState<{ stars: Star[]; links: Link[] } | null>(null);
+  const [layer, setLayer] = useState<DecisionLayerResponse | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [hover, setHover] = useState<Star | null>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -87,11 +81,15 @@ export default function Constellation({ highlight, className, width = 1000, heig
 
   useEffect(() => {
     let live = true;
-    fetch("/decision.cypher").then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((text) => { if (!live) return; const { nodes, links } = parse(text); setGraph(layout(nodes, links, W, H)); setView({ x: 0, y: 0, k: 1 }); })
+    setFailed(false);
+    api.decisionLayer()
+      .then((data) => { if (live) setLayer(data); })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [W, H]);
+  }, [attempt]);
+  // Fetched once; laid out again only when the frame's shape changes (e.g. full screen), then fitted.
+  const graph = useMemo(() => (layer ? layout(layer.nodes, layer.links.map(([a, b]) => [a, b] as [string, string]), W, H) : null), [layer, W, H]);
+  useEffect(() => { setView({ x: 0, y: 0, k: 1 }); }, [graph]);
 
   // Pinch, or Ctrl/Cmd and the wheel, zooms around the pointer. A plain wheel keeps scrolling the page,
   // so a large graph never traps the reader.
@@ -123,12 +121,27 @@ export default function Constellation({ highlight, className, width = 1000, heig
     return [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [graph]);
 
-  if (failed) return <p className={cx2("text-[15px] text-white/60", className)}>The graph picture could not be loaded. The questions still run against the full store.</p>;
+  const fit = () => setView({ x: 0, y: 0, k: 1 });
+  const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); zoom(1.3); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoom(1 / 1.3); }
+    else if (e.key === "0") { e.preventDefault(); fit(); }
+  };
+
+  if (failed) return (
+    <div className={cx2("grid place-items-center", className)}>
+      <p className="max-w-sm text-center text-[15px] text-white/60">
+        The graph could not be loaded from the store. Search still works.
+        <button onClick={() => setAttempt((n) => n + 1)} className="mt-3 block w-full text-[14px] text-white/80 underline underline-offset-4 hover:text-white">Try again</button>
+      </p>
+    </div>
+  );
 
   return (
     <div className={cx2("relative flex flex-col", className)}>
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The decision layer of the Act as a graph: ${graph?.stars.length ?? 0} nodes and ${graph?.links.length ?? 0} relationships. Drag to pan; pinch or use the buttons to zoom.`}
-        className="min-h-0 w-full flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The decision layer of the Act as a graph: ${graph?.stars.length ?? 0} nodes and ${graph?.links.length ?? 0} relationships. Drag to pan; pinch, the buttons or the + and - keys zoom; 0 fits.`}
+        tabIndex={0} onKeyDown={onKey}
+        className="min-h-0 w-full flex-1 cursor-grab touch-none select-none rounded-[24px] focus-visible:outline-2 focus-visible:outline-[#f5b915] active:cursor-grabbing"
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; }}
         onPointerMove={(e) => {
           if (!drag.current || !svg.current) return;
@@ -166,10 +179,16 @@ export default function Constellation({ highlight, className, width = 1000, heig
       )}
       <div className="flex shrink-0 justify-end gap-3 pt-3 md:absolute md:bottom-4 md:right-4 md:gap-2 md:pt-0">
         {[["Zoom in", 1.3, "+"], ["Zoom out", 1 / 1.3, "−"]].map(([label, f, sign]) => (
-          <button key={label as string} onClick={() => zoom(f as number)} aria-label={label as string}
-            className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-[20px] text-white/80 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#f5b915]">{sign as string}</button>
+          <button key={label as string} onClick={() => zoom(f as number)} aria-label={label as string} title={label as string}
+            className={CONTROL + " size-11 text-[20px]"}>{sign as string}</button>
         ))}
-        <button onClick={() => setView({ x: 0, y: 0, k: 1 })} className="h-11 rounded-full border border-white/15 bg-white/[0.06] px-4 text-[14px] text-white/80 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#f5b915]">Reset</button>
+        <button onClick={fit} title="Fit the whole graph" className={CONTROL + " h-11 px-4 text-[14px]"}>Fit</button>
+        {onToggleFullscreen && (
+          <button onClick={onToggleFullscreen} aria-pressed={!!fullscreen} aria-label={fullscreen ? "Exit full screen" : "Full screen"} title={fullscreen ? "Exit full screen (Esc)" : "Full screen"}
+            className={CONTROL + " size-11"}>
+            {fullscreen ? <Minimize2 aria-hidden className="size-[18px]" /> : <Maximize2 aria-hidden className="size-[18px]" />}
+          </button>
+        )}
       </div>
       {kinds.length > 0 && (
         <ul className="absolute bottom-6 left-4 right-56 hidden flex-wrap gap-x-4 gap-y-1 text-[13px] text-white/60 md:flex" aria-label="Colours">
@@ -179,5 +198,7 @@ export default function Constellation({ highlight, className, width = 1000, heig
     </div>
   );
 }
+
+const CONTROL = "grid place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#f5b915]";
 
 function cx2(...c: (string | undefined | false)[]) { return c.filter(Boolean).join(" "); }

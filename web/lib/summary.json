@@ -93,16 +93,16 @@
       ]
     },
     {
-      "label": "Sealed free-text set (blind), understood on first read",
+      "label": "Free-text blind set (no longer sealed), understood after the r4 intake update",
       "value": [
-        95,
+        103,
         120
       ]
     },
     {
-      "label": "Sealed free-text set (holdout), understood on first read",
+      "label": "Free-text holdout set (no longer sealed), understood after the r4 intake update",
       "value": [
-        172,
+        178,
         200
       ]
     },
@@ -130,7 +130,7 @@
     {
       "label": "Annex points stored as their own nodes",
       "value": [
-        125,
+        187,
         187
       ]
     }

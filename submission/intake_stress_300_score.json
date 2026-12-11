@@ -1,19 +1,19 @@
 {
   "overall": {
-    "understood": 293,
+    "understood": 295,
     "total": 300,
-    "pct": 97.7
+    "pct": 98.3
   },
   "by_category": {
     "art5": {
-      "understood": 37,
+      "understood": 38,
       "total": 40,
-      "pct": 92.5
+      "pct": 95.0
     },
     "annex_iii": {
-      "understood": 120,
+      "understood": 121,
       "total": 122,
-      "pct": 98.4
+      "pct": 99.2
     },
     "annex_i": {
       "understood": 19,
@@ -38,9 +38,9 @@
   },
   "by_language": {
     "en": {
-      "understood": 293,
+      "understood": 295,
       "total": 300,
-      "pct": 97.7
+      "pct": 98.3
     }
   },
   "lookalikes": {
@@ -57,10 +57,8 @@
   "cases_file": "intake_stress_300.json",
   "failure_ids": [
     "s001",
-    "s074",
     "s131",
-    "s132",
-    "s134",
+    "s153",
     "s204",
     "s286"
   ]

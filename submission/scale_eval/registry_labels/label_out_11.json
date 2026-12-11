@@ -1,0 +1,182 @@
+[
+ {
+  "id": "uk-72ecfbc8-841c-4f69-8a7e-9c16ae13d4fe",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A rules engine applies fixed government policy criteria to decide funding eligibility. It does not infer outputs, so it is not an Article 3(1) AI system, even though public funding is affected."
+ },
+ {
+  "id": "uk-b5d75629-b0cb-4f0d-b50d-1f54410d049e",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM summarises inspection survey responses and flags themes for inspectors. It does not evaluate learning outcomes, admission or other Annex III decisions about natural persons."
+ },
+ {
+  "id": "uk-bd180560-1570-4b41-b914-2ad60785aafb",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI transcribes and summarises interviews for prosecutors. This is a narrow procedural or preparatory task; it does not assess evidence reliability, offending risk or profile persons under Annex III point 6."
+ },
+ {
+  "id": "uk-3e1c2386-19de-45c5-8ba8-968f259f744e",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM pre-populates correspondence that staff then review and approve. This is generated text covered at most by Article 50, not an Annex III use."
+ },
+ {
+  "id": "uk-595a0683-edec-42ee-932e-ec7bfd573c85",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Automated keyword searches and third-party traffic estimates identify websites, not natural persons. There is no inference-based AI and no Annex III use."
+ },
+ {
+  "id": "uk-a89025e8-63dd-4c88-95be-9e486e7f8b54",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "The text states it is a rule-based algorithm matching configured eligibility criteria. It is not an Article 3(1) AI system, and practitioners keep the final judgement."
+ },
+ {
+  "id": "uk-139bd63f-91ed-4659-8be5-ce1f03c21a34",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one facial verification against a passport photo is excluded from Annex III point 1(a). Checking the right to work is a narrow procedural identity check, not evaluating candidates."
+ },
+ {
+  "id": "uk-46345fd7-10aa-408b-ac78-76543c21e35d",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "A portfolio loss simulation prices export finance for exporters and obligors, which are businesses. It does not score the creditworthiness of natural persons under point 5(b)."
+ },
+ {
+  "id": "uk-25df5efc-335f-4467-b472-91fe6e25c25d",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM standardises free-text country-of-birth entries before checks. Even though this feeds TB testing offers, it is a narrow procedural data-processing task under Article 6(3)(a)."
+ },
+ {
+  "id": "uk-e749e10d-e828-495a-bcaa-0c42bc39e2c8",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Classical harmonic analysis calculates tidal predictions. It is a deterministic scientific calculation with no natural persons or Annex III use involved."
+ },
+ {
+  "id": "uk-9a5c896a-e94e-4595-9da6-4ec09a5dd54b",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Predictive models estimate property values for Council Tax bands. Property tax valuation is not an Annex III area, and the models assess properties rather than natural persons."
+ },
+ {
+  "id": "uk-8ab700c3-26c1-41bd-b46d-3f5cf6fbc307",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "The tool estimates building energy performance for planning and policy. It does not decide eligibility of natural persons for benefits or services."
+ },
+ {
+  "id": "uk-953e25ec-f39a-4b6a-b6b2-7db7b2f10c26",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Generative AI rewrites public web content, which humans review before publishing. Only Article 50 content transparency is relevant; there is no Annex III use."
+ },
+ {
+  "id": "uk-f07804e2-3110-4995-bdf6-7cd3ad568589",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Computer vision segments historic maps to find woodland for replanting. This is an environmental use with no natural persons or Annex III area involved."
+ },
+ {
+  "id": "uk-bbc5ffe7-4010-47f6-8ab4-ae41120da1da",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "An automated check against a fixed minimum threshold set in council policy is not inference-based AI. A larger bin is hardly an essential public assistance benefit."
+ },
+ {
+  "id": "uk-bcf9cc3e-f81a-4e64-880f-a27f5e45b725",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "One-off explanatory statistical analysis informs police resource allocation. It explicitly makes no predictions about individuals and does not profile or risk-assess natural persons."
+ },
+ {
+  "id": "uk-1ce3ca70-5f30-470e-ac2d-bb6492d14c88",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "An LLM flags vulnerable customers and routes post to the right benefit lines. The text does not say whether its outputs influence benefit eligibility under point 5(a), so it looks like support or triage."
+ },
+ {
+  "id": "uk-1733aa35-2c57-4778-bee9-f96caf966b82",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "The tool identifies outdated personal data records to support GDPR data minimisation. This is internal data housekeeping with no Annex III use."
+ }
+]

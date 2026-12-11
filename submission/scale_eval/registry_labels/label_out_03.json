@@ -1,0 +1,252 @@
+[
+ {
+  "id": "nl-89853782",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Fixed checks on civil-registry applications that can only auto-approve. Registry products are not essential public assistance benefits, and no inference is described."
+ },
+ {
+  "id": "nl-32596247",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Rule-based flagging of withholding agents that keep filing nil payroll returns, for staff review. This is tax administration, which falls outside Annex III, and it involves no inference."
+ },
+ {
+  "id": "nl-47688849",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Generative AI assistant for internal drafting and summarising. It makes no decisions about citizens and no Annex III use applies, so only Article 50 transparency is relevant."
+ },
+ {
+  "id": "nl-73127316",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Workflow automation that sends advice requests to partner agencies in set permit procedures. It is not an AI system and no Annex III use applies."
+ },
+ {
+  "id": "nl-69728293",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Website chatbot that answers citizen questions with standard answers or hands over to staff. It is an Article 50(1) interaction system, not an Annex III use."
+ },
+ {
+  "id": "nl-57371245",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": true,
+  "justification": "Supports reducing and reclaiming welfare benefits (an Annex III 5(a) area), but it appears to be a data-matching signal from the Inlichtingenbureau, not an inferring AI system. The text does not state its method."
+ },
+ {
+  "id": "nl-65267787",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Selects people by fixed criteria (payment arrears above a set amount after a reminder), plus random sampling, so it is not an AI system. Its output only triggers an offer of help."
+ },
+ {
+  "id": "nl-58821435",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Uses explicit decision rules (beslisregels) to grant waste-levy remission automatically. Fixed rules are not an AI system under Article 3(1), and citizens can still apply the normal way."
+ },
+ {
+  "id": "nl-71145437",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Number-plate recognition for checking parking payments and permits. Administrative parking enforcement is not biometric and not criminal law enforcement, so no Annex III point applies."
+ },
+ {
+  "id": "nl-38391718",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Gives informal carers personalised information and advice and gives the municipality policy insight. It is not described as deciding eligibility for benefits or care services."
+ },
+ {
+  "id": "nl-61744729",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Fixed checks on civil-registry applications that can only auto-approve, with refusals left to staff. These are not benefits under Annex III and no inference is described."
+ },
+ {
+  "id": "nl-53719993",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "One-off notification of new income found by data matching with the UWV payroll register. This is deterministic matching, not an AI system that infers outputs."
+ },
+ {
+  "id": "nl-92334739",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Processes banks' secondary-market transaction reports to give insight into the liquidity of government debt. It involves no natural persons, no Annex III use and no AI."
+ },
+ {
+  "id": "nl-22361976",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Knowledge system that proposes welfare benefit decisions (an Annex III 5(a) use), but it seems to encode human-defined legal criteria rather than infer. Whether it counts as AI is unstated."
+ },
+ {
+  "id": "nl-78136377",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Location-based prediction of petty crime hotspots. It assesses places rather than natural persons, so neither Article 5(1)(d) nor Annex III 6(d)/(e) applies."
+ },
+ {
+  "id": "nl-48477446",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Computes school-level results against a legal standard by fixed calculation. It evaluates schools, not individual learners' outcomes or access, and it does not infer."
+ },
+ {
+  "id": "nl-96965841",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI that extracts details from property-valuation (WOZ) objection emails and drafts replies for staff. This is administrative handling of objections, not a judicial use under 8(a), and generated text triggers Article 50."
+ },
+ {
+  "id": "nl-64598518",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Software that detects personal data for redaction before publication, with full human review. No Annex III use applies."
+ },
+ {
+  "id": "nl-38677335",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Recognises and masks privacy-sensitive information, with a final human check. It is a narrow task outside Annex III."
+ },
+ {
+  "id": "nl-91386595",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Anonymisation software that marks personal data for redaction under staff review before publication under the Open Government Act (Woo). No Annex III use applies."
+ },
+ {
+  "id": "nl-99627674",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Text-to-speech accessibility tool that reads website text aloud. It does not change meaning, so it is assistive and falls outside Annex III and the Article 50 marking duties."
+ },
+ {
+  "id": "nl-38679894",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Secure email encryption software. It is not an AI system and has no Annex III use."
+ },
+ {
+  "id": "nl-64726410",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Generative AI chat assistant for staff drafting and brainstorming. It makes no automated decisions, has no Annex III use, and is subject to Article 50 transparency."
+ },
+ {
+  "id": "nl-48887319",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Recognises confidential data and proposes redactions, which an employee confirms. It is a narrow task to prepare documents for publication, outside Annex III."
+ },
+ {
+  "id": "nl-42492199",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Redaction support for publishing documents, assisting employees. No Annex III use applies."
+ }
+]

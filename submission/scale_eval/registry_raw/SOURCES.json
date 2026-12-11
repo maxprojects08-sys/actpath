@@ -1,0 +1,48 @@
+{
+  "downloaded_on": "2026-12-11",
+  "note": "The official register hosts (algoritmes.overheid.nl, www.gov.uk, ai.hel.fi, algoritmeregister.amsterdam.nl) were refused by this container's network proxy (HTTP 403 at CONNECT) on 2026-12-11. The snapshots below are byte-for-byte copies of the official downloads, taken from public GitHub mirrors made by third parties. Files are stored gzip-compressed (gzip -9 -n); sha256 is of the uncompressed bytes.",
+  "blocked_hosts": ["algoritmes.overheid.nl", "www.gov.uk", "ai.hel.fi", "algoritmeregister.amsterdam.nl"],
+  "files": [
+    {
+      "file": "nl_algoritmeregister_NLD_current.csv.gz",
+      "register": "Dutch Algorithm Register (Algoritmeregister van de Nederlandse overheid)",
+      "official_url": "https://algoritmes.overheid.nl/api/downloads/NLD?filetype=csv",
+      "official_retrieved_at": "2026-10-02T02:19:39-0500",
+      "official_md5_per_mirror_manifest": "579485bec8543cd6eae23a952cf56b03",
+      "mirror": "https://github.com/calderonsamuel/course-cs-project-fall-2026-data",
+      "mirror_commit": "16b5807927be1ade3802db7c59c26f7ca338ebf2",
+      "mirror_path": "data/raw/algorithm_register/algoritmeregister_NLD_current.csv",
+      "sha256": "bee9b58328f21e96ff74c3ce37d2792db19df5e46d9d672dc7614f8e072b9bdf",
+      "rows": 1573,
+      "licence": "Public sector information published by the Dutch government for reuse (open data)"
+    },
+    {
+      "file": "nl_mirror_manifest.json",
+      "note": "The mirror's own manifest: official URL, retrieval time, md5 and columns of the CSV above."
+    },
+    {
+      "file": "uk_atrs_records.json.gz",
+      "register": "UK Algorithmic Transparency Recording Standard (ATRS) records on GOV.UK",
+      "official_url": "https://www.gov.uk/algorithmic-transparency-records",
+      "official_retrieved_at": "2026-10-26 (GOV.UK Content API; per-record timestamps and response hashes in uk_mirror_download_manifest.json)",
+      "mirror": "https://github.com/Dheerajlohit18/ATRS_Public_Sector_Contestability",
+      "mirror_commit": "58c333567269eff88858843a44e228a954f406ac",
+      "mirror_path": "ATRS/ATRS_Kaggle_Input.zip!data/atrs_records.json",
+      "sha256": "3c658cfbdd8bb6f45e2562c106e88fdec0e27d98af364aca267343b7a5102db8",
+      "rows": 153,
+      "licence": "Open Government Licence v3.0"
+    },
+    {
+      "file": "uk_atrs_sections.jsonl.gz",
+      "register": "UK ATRS, record text split by heading (verbatim section text extracted from the GOV.UK Content API body)",
+      "mirror": "https://github.com/Dheerajlohit18/ATRS_Public_Sector_Contestability",
+      "mirror_commit": "58c333567269eff88858843a44e228a954f406ac",
+      "mirror_path": "ATRS/ATRS_Kaggle_Input.zip!data/atrs_sections.jsonl",
+      "sha256": "82e9e37a45d24d96270bea42c921a9b25791824f0f35d5e7b9038aed9abbed03",
+      "rows": 8676,
+      "licence": "Open Government Licence v3.0"
+    },
+    {"file": "uk_mirror_download_manifest.json", "note": "The mirror's manifest: GOV.UK URL, retrieval time and sha256 of every raw API response."},
+    {"file": "uk_mirror_SOURCE_README.md", "note": "The mirror's description of the snapshot."}
+  ]
+}

@@ -6,7 +6,7 @@
 
 3. **Why single-file mode?** The law changes rarely and answers must be reproducible. Shipping the graph as one file lets anyone verify its SHA-256 (`python scripts/verify_store.py`) and get the same paths offline.
 
-4. **How big is the graph?** 1,838 nodes and 4,199 relationships: a hand-checked decision layer plus the official text layer (articles, paragraphs, points, recitals, definitions, penalties). Live counts are in "Under the hood" from `/api/graph/stats`.
+4. **How big is the graph?** 2,938 nodes and 5,350 relationships: a hand-checked decision layer plus the official text layer (articles, paragraphs, points, recitals, definitions, penalties). Live counts are in "Under the hood" from `/api/graph/stats`.
 
 5. **What does "hand-checked" mean?** Every decision-layer node carries an exact citation (`source`) to the Act or the amending regulation, checked by hand. Uncertain nodes are marked `needs_review`.
 

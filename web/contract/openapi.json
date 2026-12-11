@@ -580,6 +580,92 @@
         "title": "DeadlineGroup",
         "type": "object"
       },
+      "DecisionLayerResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "graph_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graph Version"
+          },
+          "links": {
+            "description": "[from id, to id, relationship type]",
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QueryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "graph_version",
+          "nodes",
+          "links",
+          "steps",
+          "cypher_queries"
+        ],
+        "title": "DecisionLayerResponse",
+        "type": "object"
+      },
+      "DecisionNode": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "title"
+        ],
+        "title": "DecisionNode",
+        "type": "object"
+      },
       "DemoItem": {
         "properties": {
           "description": {
@@ -2773,6 +2859,25 @@
           }
         },
         "summary": "Explore Run"
+      }
+    },
+    "/api/graph/decision-layer": {
+      "get": {
+        "description": "The decision layer read live from the store: every node outside the official-text layer and the links between them.",
+        "operationId": "decision_layer_api_graph_decision_layer_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionLayerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Decision Layer"
       }
     },
     "/api/graph/stats": {
