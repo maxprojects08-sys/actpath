@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ErrorNote, Skeleton } from "../ui";
 
 /* Shape of /coverage.json, written by `python -m scripts.coverage_report`. */
-interface Kind { key: string; kind: string; present: number; official: number; wording_exact: number; missing: string[] }
+interface Kind { key: string; kind: string; present: number; official: number; wording_exact: number; missing: string[]; present_in_annex_text?: number }
 interface Grounding {
   total: number; grounded_in_official_text: number; grounded_in_paragraph_or_point: number;
   not_grounded: string[]; article_level_only: string[];
@@ -27,7 +27,8 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).replace(/_/g, " ");
 
 /** Judge-mode section: how much of the official EUR-Lex text is in the graph. Mounted in judge mode. */
-export default function Coverage() {
+/** `bare` drops the section heading and introduction, for use inside a panel that already names it. */
+export default function Coverage({ bare = false }: { bare?: boolean }) {
   const [data, setData] = useState<CoverageData | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -41,17 +42,17 @@ export default function Coverage() {
   useEffect(load, [load]);
 
   return (
-    <section aria-labelledby="official-text-coverage">
+    <section {...(bare ? { "aria-label": "Official text coverage" } : { "aria-labelledby": "official-text-coverage" })}>
       <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        {!bare && <div className="lg:col-span-7">
           <p className="label">Checked against EUR-Lex</p>
           <h2 id="official-text-coverage" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Official text <span className="text-gold">coverage</span></h2>
           <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             Each kind of provision in the official EUR-Lex text, counted in the source and in the graph, with the wording compared character for character.
           </p>
-        </div>
+        </div>}
         {data && (
-          <ul className="glass space-y-2 rounded-[24px] px-6 py-5 text-[13.5px] text-ink-3 lg:col-span-5">
+          <ul className={`glass space-y-2 rounded-[24px] px-6 py-5 text-[13.5px] text-ink-3 ${bare ? "lg:col-span-12" : "lg:col-span-5"}`}>
             {Object.entries(data.sources).map(([name, source]) => (
               <li key={name} className="min-w-0">
                 <a className="inline-flex min-h-11 items-center font-medium text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold" href={source.url} target="_blank" rel="noreferrer">CELEX {source.celex}</a>
@@ -73,6 +74,7 @@ export default function Coverage() {
 
 function Body({ data }: { data: CoverageData }) {
   const hashes = data.paragraph_hashes;
+  const annexes = data.kinds.find((k) => k.key === "annexes");
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div className={panel}>
@@ -97,10 +99,15 @@ function Body({ data }: { data: CoverageData }) {
           </tbody>
         </table>
         </div>
+      {data.kinds.filter((k) => k.present_in_annex_text !== undefined).map((k) => (
+        <p key={k.key} className="mt-3 max-w-[62ch] text-[14.5px] text-ink-2">
+          Two separate measures. Annexes with their full text, identical to the official text: {annexes ? `${annexes.wording_exact} of ${annexes.official}` : "see the table"}. {label(k.kind)} as their own nodes: {k.present} of {k.official}; the wording of {k.present_in_annex_text} of {k.official} is inside the full annex text, so none is missing as text.
+        </p>
+      ))}
       {data.kinds.filter((k) => k.missing.length > 0).map((k) => (
         <details key={k.key} className="mt-3">
           <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-ink">
-            {label(k.kind)} missing as separate nodes: {k.missing.length}
+            {k.present_in_annex_text !== undefined ? `${label(k.kind)} not split out as their own nodes (text in the annex)` : `${label(k.kind)} missing as separate nodes`}: {k.missing.length}
           </summary>
           <ul className="mt-2 list-disc pl-5 text-[13.5px] text-ink-2">
             {k.missing.map((m) => <li key={m}>{m}</li>)}

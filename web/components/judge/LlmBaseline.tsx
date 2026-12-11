@@ -32,7 +32,8 @@ const th = "py-2 pr-4 text-left align-bottom text-[13px] font-medium text-ink-3"
 const td = "py-2.5 pr-4 align-top tabular-nums";
 
 /** Judge-mode section: plain AI models answering the 30 eval cases alone, against ActPath. Measured results only. */
-export default function LlmBaseline() {
+/** `bare` drops the section heading and introduction, for use inside a panel that already names it. */
+export default function LlmBaseline({ bare = false }: { bare?: boolean }) {
   const [data, setData] = useState<Baseline | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -46,17 +47,17 @@ export default function LlmBaseline() {
   useEffect(load, [load]);
 
   return (
-    <section aria-labelledby="llm-baseline">
+    <section {...(bare ? { "aria-label": "AI alone vs ActPath" } : { "aria-labelledby": "llm-baseline" })}>
       <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        {!bare && <div className="lg:col-span-7">
           <p className="label">Measured on our test set</p>
           <h2 id="llm-baseline" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">AI alone vs <span className="text-gold">ActPath</span></h2>
           <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             The same {data?.cases ?? 30} screening cases, answered by general-purpose models in a fresh chat with tools off, and scored against the same expected answers as ActPath.
           </p>
-        </div>
+        </div>}
         {data && (
-          <p className="glass rounded-[24px] border-l-4 !border-l-gold px-6 py-5 text-[15px] leading-relaxed text-ink-2 lg:col-span-5">
+          <p className={`glass rounded-[24px] border-l-4 !border-l-gold px-6 py-5 text-[15px] leading-relaxed text-ink-2 ${bare ? "lg:col-span-12" : "lg:col-span-5"}`}>
             We wrote this test set and it is small: {data.cases} cases, {data.traps} of them traps. One run per model, except {data.consistency.map((c) => c.model).join(", ") || "none"} (two runs). These are results on this set only.
           </p>
         )}

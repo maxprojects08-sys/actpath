@@ -50,7 +50,7 @@ from actpath.db import cached_reads, read_connection
 from actpath.demos import DEMOS
 from actpath.evidence import decorate_screen, verify_claim
 from actpath.explorer import run_read_only_query
-from actpath.intake import needs_one_more_fact, suggest_analysis_facts
+from actpath.intake import apply_intent_matcher, needs_one_more_fact, suggest_analysis_facts
 from actpath.retrieval import DEFAULT_DATABASE, annex_iii_match_provenance
 from actpath.serialize import _evidence_graph, serialize_audit
 from actpath.what_if import compare_what_if, run_rolled_back
@@ -433,8 +433,11 @@ def demos() -> DemosResponse:
 def intake(request: IntakeRequest) -> IntakeResponse:
     database, _ = legal_graph_snapshot()
     facts = suggest_analysis_facts(request.description, database)
+    if request.description.strip():
+        facts = apply_intent_matcher(facts, request.description)
     matching = annex_iii_match_provenance(request.description, database)
     points = []
+    confidence_by_code = (facts.get("fact_confidence") or {}).get("annex_iii_points") or {}
     # Uses the keyword rules already detected come first, so the wizard shows every pre-selected use.
     detected = [str(code) for code in facts.get("annex_iii_points") or []]
     if detected:
@@ -445,7 +448,6 @@ def intake(request: IntakeRequest) -> IntakeResponse:
                 {"codes": detected},
             ).fetchall()
         by_code = {str(dict(row)["code"]): dict(row) for row in rows}
-        confidence_by_code = (facts.get("fact_confidence") or {}).get("annex_iii_points") or {}
         for code in detected:
             if code in by_code:
                 row = by_code[code]
@@ -458,18 +460,17 @@ def intake(request: IntakeRequest) -> IntakeResponse:
         points.append(PointSuggestion(point_code=str(item["point_code"]), title=str(item["title"]),
                                       description=str(item.get("summary", "")),
                                       confidence=max(0.0, min(1.0, confidence))))
-    if not detected:
-        # Nothing matched a keyword: list every Annex III use, so the wizard can offer the areas by name.
-        with read_connection(database) as connection:
-            all_rows = connection.execute(
-                "MATCH (p:AnnexIIIPoint) RETURN p.point_code AS code, p.title AS title, p.summary AS summary ORDER BY code"
-            ).fetchall()
-        for row in all_rows:
-            item = dict(row)
-            if any(point.point_code == str(item["code"]) for point in points):
-                continue
-            points.append(PointSuggestion(point_code=str(item["code"]), title=str(item["title"]),
-                                          description=str(item["summary"] or ""), confidence=0.0))
+    # Every Annex III use is listed (the rest with confidence 0), so "it's something else" can offer every area.
+    with read_connection(database) as connection:
+        all_rows = connection.execute(
+            "MATCH (p:AnnexIIIPoint) RETURN p.point_code AS code, p.title AS title, p.summary AS summary ORDER BY code"
+        ).fetchall()
+    for row in all_rows:
+        item = dict(row)
+        if any(point.point_code == str(item["code"]) for point in points):
+            continue
+        points.append(PointSuggestion(point_code=str(item["code"]), title=str(item["title"]),
+                                      description=str(item["summary"] or ""), confidence=0.0))
     if points:
         # The Annex III area title, read from the graph, gives each listed use a short plain heading.
         with read_connection(database) as connection:

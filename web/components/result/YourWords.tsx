@@ -54,7 +54,7 @@ export default function YourWords({ text, sources, hot, onHot }: {
   return (
     <div className="mb-8 max-w-3xl">
       <p className="text-[13.5px] text-ink-3">Your description</p>
-      <p className="display mt-1.5 text-[18px] leading-[1.65] text-ink-2 sm:text-[20px]">{parts}</p>
+      <p className="mt-1.5 text-[16px] leading-[1.65] text-ink-2 sm:text-[17px]">{parts}</p>
       <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
         {linked > 0 && `${linked === 1 ? "The numbered words put a step" : "The numbered words put steps"} on the path below. `}
         {whole.map((s) => (

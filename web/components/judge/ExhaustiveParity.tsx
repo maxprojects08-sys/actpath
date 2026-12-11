@@ -30,7 +30,8 @@ const h3 = "display text-[22px] leading-tight text-ink";
 const label = (key: string) => key.replace(/_/g, " ");
 
 /** Judge-mode section: every valid input combination screened by the Cypher engine and the Python reference engine. */
-export default function ExhaustiveParity() {
+/** `bare` drops the section heading and introduction, for use inside a panel that already names it. */
+export default function ExhaustiveParity({ bare = false }: { bare?: boolean }) {
   const [data, setData] = useState<Summary | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -44,16 +45,16 @@ export default function ExhaustiveParity() {
   useEffect(load, [load]);
 
   return (
-    <section aria-labelledby="exhaustive-parity">
+    <section {...(bare ? { "aria-label": "Two engines, every combination" } : { "aria-labelledby": "exhaustive-parity" })}>
       <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        {!bare && <div className="lg:col-span-7">
           <p className="label">Cypher engine vs reference engine</p>
           <h2 id="exhaustive-parity" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Two engines, <span className="text-gold">every combination</span></h2>
           <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             Every valid combination of the input facts below is screened by the Cypher engine behind the app and by an independent Python engine that never touches Relate. Verdict, article set and key date are compared.
           </p>
-        </div>
-        <div className="glass rounded-[24px] px-6 py-6 lg:col-span-5 sm:px-8">
+        </div>}
+        <div className={`glass rounded-[24px] px-6 py-6 ${bare ? "lg:col-span-12" : "lg:col-span-5"} sm:px-8`}>
           {failed && <ErrorNote message="The exhaustive parity numbers could not be loaded." onRetry={load} />}
           {!data && !failed && <Skeleton className="h-32" />}
           {data && (
@@ -65,6 +66,7 @@ export default function ExhaustiveParity() {
                   <span className="tnum font-semibold text-ink">{data.before_fix.matching.toLocaleString("en")}/{data.before_fix.profiles.toLocaleString("en")}</span> before a fix to the reference engine
                 </p>
               )}
+              <TemporalLine />
             </>
           )}
         </div>
@@ -152,5 +154,25 @@ function Body({ data }: { data: Summary }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* /temporal_eval.json, written by `python -m scripts.temporal_eval`. Only the fields shown here. */
+interface Temporal { pairs: number; pairs_matching: number; cases: number; as_of_dates: string[] }
+
+/** One line: the duties active on each date, Relate engine vs reference engine. Hidden until loaded. */
+function TemporalLine() {
+  const [data, setData] = useState<Temporal | null>(null);
+  useEffect(() => {
+    fetch("/temporal_eval.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((json: Temporal | null) => setData(json))
+      .catch(() => setData(null));
+  }, []);
+  if (!data) return null;
+  return (
+    <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink-2">
+      <span className="tnum font-semibold text-ink">{data.pairs_matching}/{data.pairs}</span> case-date pairs with the same active duties ({data.cases} cases, {data.as_of_dates.length} dates, law as known before and after the Digital Omnibus)
+    </p>
   );
 }

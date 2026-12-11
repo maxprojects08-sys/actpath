@@ -1,0 +1,159 @@
+{
+ "generated_by": "python -m scripts.temporal_eval",
+ "cases": 45,
+ "case_files": [
+  "tests/eval_traps.json",
+  "tests/golden_cases.json"
+ ],
+ "as_of_dates": [
+  "2025-01-15",
+  "2025-03-01",
+  "2025-09-01",
+  "2026-09-01",
+  "2027-12-03",
+  "2028-08-03"
+ ],
+ "omnibus": {
+  "regulation": "Regulation (EU) 2026/1744",
+  "recorded_from": "2026-07-24",
+  "known_before": "2026-07-23",
+  "known_after": "2026-07-24"
+ },
+ "modes": [
+  "as_of",
+  "known_before_omnibus",
+  "known_after_omnibus"
+ ],
+ "pairs": 270,
+ "pairs_matching": 270,
+ "runs": 810,
+ "runs_matching": 810,
+ "per_date": [
+  {
+   "as_of": "2025-01-15",
+   "pairs": 45,
+   "pairs_matching": 45,
+   "runs_matching": {
+    "as_of": 45,
+    "known_before_omnibus": 45,
+    "known_after_omnibus": 45
+   },
+   "active_duties": {
+    "as_of": 0,
+    "known_before_omnibus": 0,
+    "known_after_omnibus": 0
+   },
+   "pending_duties": {
+    "as_of": 325,
+    "known_before_omnibus": 325,
+    "known_after_omnibus": 325
+   }
+  },
+  {
+   "as_of": "2025-03-01",
+   "pairs": 45,
+   "pairs_matching": 45,
+   "runs_matching": {
+    "as_of": 45,
+    "known_before_omnibus": 45,
+    "known_after_omnibus": 45
+   },
+   "active_duties": {
+    "as_of": 51,
+    "known_before_omnibus": 51,
+    "known_after_omnibus": 51
+   },
+   "pending_duties": {
+    "as_of": 274,
+    "known_before_omnibus": 274,
+    "known_after_omnibus": 274
+   }
+  },
+  {
+   "as_of": "2025-09-01",
+   "pairs": 45,
+   "pairs_matching": 45,
+   "runs_matching": {
+    "as_of": 45,
+    "known_before_omnibus": 45,
+    "known_after_omnibus": 45
+   },
+   "active_duties": {
+    "as_of": 53,
+    "known_before_omnibus": 53,
+    "known_after_omnibus": 53
+   },
+   "pending_duties": {
+    "as_of": 272,
+    "known_before_omnibus": 272,
+    "known_after_omnibus": 272
+   }
+  },
+  {
+   "as_of": "2026-09-01",
+   "pairs": 45,
+   "pairs_matching": 45,
+   "runs_matching": {
+    "as_of": 45,
+    "known_before_omnibus": 45,
+    "known_after_omnibus": 45
+   },
+   "active_duties": {
+    "as_of": 62,
+    "known_before_omnibus": 307,
+    "known_after_omnibus": 62
+   },
+   "pending_duties": {
+    "as_of": 263,
+    "known_before_omnibus": 18,
+    "known_after_omnibus": 263
+   }
+  },
+  {
+   "as_of": "2027-12-03",
+   "pairs": 45,
+   "pairs_matching": 45,
+   "runs_matching": {
+    "as_of": 45,
+    "known_before_omnibus": 45,
+    "known_after_omnibus": 45
+   },
+   "active_duties": {
+    "as_of": 307,
+    "known_before_omnibus": 325,
+    "known_after_omnibus": 307
+   },
+   "pending_duties": {
+    "as_of": 18,
+    "known_before_omnibus": 0,
+    "known_after_omnibus": 18
+   }
+  },
+  {
+   "as_of": "2028-08-03",
+   "pairs": 45,
+   "pairs_matching": 45,
+   "runs_matching": {
+    "as_of": 45,
+    "known_before_omnibus": 45,
+    "known_after_omnibus": 45
+   },
+   "active_duties": {
+    "as_of": 325,
+    "known_before_omnibus": 325,
+    "known_after_omnibus": 325
+   },
+   "pending_duties": {
+    "as_of": 0,
+    "known_before_omnibus": 0,
+    "known_after_omnibus": 0
+   }
+  }
+ ],
+ "actual": "actpath.audit.run_audit (Relate, Cypher): obligations, Article 50 duties and selected Article 5 practices with the status the app shows on the as-of date",
+ "expected": "actpath.eval.reference_rules.duties (pure Python over data/ai_act.json, no Relate)",
+ "match_rule": "active, not-yet-applicable and undated duty sets equal; a case-date pair matches when all three knowledge settings match",
+ "workers": 4,
+ "seconds": 15.4,
+ "mismatches": []
+}

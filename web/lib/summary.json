@@ -1,0 +1,152 @@
+{
+  "generated_by": "python -m scripts.export_web_summary",
+  "rows": [
+    {
+      "label": "Verdicts on our 30-case set",
+      "value": [
+        30,
+        30
+      ]
+    },
+    {
+      "label": "Exact article assertions",
+      "value": [
+        30,
+        30
+      ]
+    },
+    {
+      "label": "Exact application dates",
+      "value": [
+        30,
+        30
+      ]
+    },
+    {
+      "label": "Traps fallen into",
+      "value": [
+        0,
+        17
+      ]
+    },
+    {
+      "label": "Conclusion claims backed by a returned graph path",
+      "value": [
+        808,
+        808
+      ]
+    },
+    {
+      "label": "Keyword search baseline, verdicts",
+      "value": [
+        17,
+        30
+      ]
+    },
+    {
+      "label": "Cypher engine vs independent Python engine, test cases",
+      "value": [
+        45,
+        45
+      ]
+    },
+    {
+      "label": "Cypher engine vs independent Python engine, every valid profile",
+      "value": [
+        17776,
+        17776
+      ]
+    },
+    {
+      "label": "Duties active on each date vs independent Python engine, case-date pairs",
+      "value": [
+        270,
+        270
+      ]
+    },
+    {
+      "label": "Native Relate vs Relate in the browser (WASM), identical queries",
+      "value": [
+        863,
+        863
+      ]
+    },
+    {
+      "label": "Held-out descriptions, verdict after the intake questions",
+      "value": [
+        22,
+        30
+      ]
+    },
+    {
+      "label": "Commission Article 5 examples, blind, structured screen",
+      "value": [
+        36,
+        41
+      ]
+    },
+    {
+      "label": "Commission Article 5 examples, blind, from the raw text",
+      "value": [
+        25,
+        41
+      ]
+    },
+    {
+      "label": "Sealed free-text set (blind), understood on first read",
+      "value": [
+        95,
+        120
+      ]
+    },
+    {
+      "label": "Sealed free-text set (holdout), understood on first read",
+      "value": [
+        172,
+        200
+      ]
+    },
+    {
+      "label": "Articles with official wording",
+      "value": [
+        119,
+        119
+      ]
+    },
+    {
+      "label": "Paragraphs with official wording",
+      "value": [
+        552,
+        552
+      ]
+    },
+    {
+      "label": "Annexes with their full official text",
+      "value": [
+        14,
+        14
+      ]
+    },
+    {
+      "label": "Annex points stored as their own nodes",
+      "value": [
+        125,
+        187
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Source code",
+      "href": "https://github.com/maxprojects08-sys/actpath"
+    },
+    {
+      "label": "Evaluation results",
+      "href": "https://github.com/maxprojects08-sys/actpath/blob/main/submission/eval_results.md"
+    },
+    {
+      "label": "Expert mode (the evidence behind every number)",
+      "href": "/?mode=judge"
+    }
+  ]
+}

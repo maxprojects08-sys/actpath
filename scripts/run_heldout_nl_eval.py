@@ -14,6 +14,7 @@ from actpath.audit_types import AuditProfile
 from actpath.intake import needs_one_more_fact, suggest_analysis_facts
 from actpath.presentation import verdict_for_result
 from actpath.question_engine import apply_answer, next_question
+from actpath.stats import format_prudence
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -247,6 +248,32 @@ def render_report(rows: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def prudence_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """ActPath asks instead of guessing: answers given without a pending question, right or wrong, and questions."""
+    asked = sum(1 for row in rows if row["actual_verdict"] == "NEEDS MORE FACTS")
+    correct = sum(1 for row in rows if row["verdict_match"] and row["actual_verdict"] != "NEEDS MORE FACTS")
+    return {"correct": correct, "wrong": len(rows) - asked - correct, "asked": asked}
+
+
+def prudence_lines(summary: dict[str, Any]) -> list[str]:
+    """The prudence metric, computed from the summary JSON's prudence counts."""
+    before, after = summary["prudence_before_questions"], summary["prudence_after_answers"]
+    return [
+        "## ActPath asks instead of guessing",
+        "",
+        "Of the verdicts given without a pending question, how many are right (precision), how often the intake"
+        " asks a question instead, and how many are wrong. A question is not counted as a wrong answer: the"
+        " tool says which fact it still needs instead of guessing a verdict.",
+        "",
+        "- Before any question is answered: " + format_prudence(before["correct"], before["wrong"], before["asked"])
+        + ".",
+        "- After its questions are answered from each case's own text: "
+        + format_prudence(after["correct"], after["wrong"], after["asked"], answered_label=f"of {summary['cases']}",
+                          asked_label="still asks") + ".",
+        "",
+    ]
+
+
 def answered_summary(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[str, Any]:
     """Machine-readable summary of both measurements (served by GET /api/heldout)."""
     return {
@@ -256,6 +283,8 @@ def answered_summary(before: list[dict[str, Any]], after: list[dict[str, Any]]) 
         "questions_asked": sum(int(row["question_count"]) for row in after),
         "cases_with_questions": sum(1 for row in after if row["question_count"]),
         "unresolved_after_questions": sum(1 for row in after if row["actual_verdict"] == "NEEDS MORE FACTS"),
+        "prudence_before_questions": prudence_counts(before),
+        "prudence_after_answers": prudence_counts(after),
         "misses": [
             {"id": row["id"], "expected": row["expected_verdict"], "actual": row["actual_verdict"],
              "reason": row["reason"]}
@@ -328,7 +357,7 @@ def main() -> int:
     rows = evaluate_cases(cases, args.database)
     answered = evaluate_with_answers(cases, load_answers(args.answers), args.database)
     summary = answered_summary(rows, answered)
-    report = render_report(rows) + "\n" + render_answered_section(summary)
+    report = render_report(rows) + "\n" + render_answered_section(summary) + "\n" + "\n".join(prudence_lines(summary))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(report, encoding="utf-8")
     args.json_output.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

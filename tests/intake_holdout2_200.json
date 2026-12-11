@@ -1,0 +1,3240 @@
+[
+ {
+  "id": "h001",
+  "lang": "en",
+  "text": "credit scoring for personal loans",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "5(b)."
+ },
+ {
+  "id": "h002",
+  "lang": "en",
+  "text": "Training our own foundation LLM",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "GPAI model."
+ },
+ {
+  "id": "h003",
+  "lang": "en",
+  "text": "Invoice data extraction: pull supplier names, amounts and VAT numbers from PDFs into our accounting system.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "founder_pm",
+  "note": "Minimal."
+ },
+ {
+  "id": "h004",
+  "lang": "en",
+  "text": "We're pre-training a 70B-parameter foundation model on web-scale data and will release the weights so others can build on it.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "GPAI model provider (open weights still has some obligations)."
+ },
+ {
+  "id": "h005",
+  "lang": "en",
+  "text": "I'm a team lead at a big customer service outsourcer. Management has installed new software on all our headsets that analyses our voices during calls and gives each agent a live 'mood score': stressed, bored, irritated, engaged. Supervisors see it on a dashboard and it goes into our monthly performance reviews, so if your voice sounds 'negative' too often you can lose your bonus. They say it's to support our wellbeing, but nobody asked us. A few colleagues are really upset about it. I'd like to understand whether this is even allowed in the EU now and what I can tell my team.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Workplace emotion recognition; wellbeing is not the medical/safety exception."
+ },
+ {
+  "id": "h006",
+  "lang": "en",
+  "text": "Analysis platform for financial crime investigators that profiles suspects across bank, phone and travel data to identify persons of interest in an ongoing investigation.",
+  "expected": {
+   "annex_iii": [
+    "6(e)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Profiling in investigation: 6(e)."
+ },
+ {
+  "id": "h007",
+  "lang": "en",
+  "text": "Our logistics company handles a lot of mixed shipments, and loading trucks is a mess. We bought a tool that uses machine learning to work out the best way to stack pallets and boxes in each trailer so we use the space better and the load stays balanced. It takes the dimensions and weights from our warehouse system and gives the loaders a step-by-step 3D plan on a tablet. It doesn't monitor the workers or measure how fast they are, it only plans the load. We also use it to estimate how many trucks we'll need next week. Is there any AI Act category this falls under, or is it fine?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "long_rambling",
+  "note": "Load planning, no worker monitoring: minimal."
+ },
+ {
+  "id": "h008",
+  "lang": "en",
+  "text": "Our AI-powered lift controller predicts faults and automatically brakes the car in an emergency.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Safety component of lifts: Annex I."
+ },
+ {
+  "id": "h009",
+  "lang": "en",
+  "text": "So I'm a farmer, not a tech person, and my son set up this thing on our farm. There are a few sensors in the fields for soil moisture and temperature, plus it pulls the weather forecast, and some AI program uses all that to predict how much wheat and barley we'll harvest and suggests when to irrigate and when to spray. It doesn't touch anything by itself, it just shows us charts on the tablet and we decide. Nobody's personal data is in it except mine I suppose. A neighbour told me all AI is now regulated by Brussels and I need paperwork. Do I?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "long_rambling",
+  "note": "Agricultural decision support: minimal."
+ },
+ {
+  "id": "h010",
+  "lang": "en",
+  "text": "AI lie detector for police interrogations",
+  "expected": {
+   "annex_iii": [
+    "6(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "6(b)."
+ },
+ {
+  "id": "h011",
+  "lang": "en",
+  "text": "We make camera system that look at how people walk (the gait) and say if the person probably has a disability, for accessibility statistics of the city.",
+  "expected": {
+   "annex_iii": [
+    "1(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Biometric categorisation inferring disability from gait: 1(b); Art 50(3) information duty."
+ },
+ {
+  "id": "h012",
+  "lang": "en",
+  "text": "We are a consortium bidding on a tender from a national border authority. The system would take advance passenger information, booking data and travel history for everyone flying into the Schengen area through the country's airports and produce a risk score for each traveller: security risk, risk of overstaying or irregular migration, and whether they've come from regions with disease outbreaks. Border guards would see the score on their screen when the person reaches the desk and could send them to secondary inspection. We've done something similar for cargo before, but this is the first time we'd be scoring people. What does the AI Act require from us as the provider here?",
+  "expected": {
+   "annex_iii": [
+    "7(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "7(b)."
+ },
+ {
+  "id": "h013",
+  "lang": "en",
+  "text": "My teenage son uses a program that checks his CV and tells him which keywords are missing before he applies for jobs.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Used by the candidate, not to recruit/select: minimal."
+ },
+ {
+  "id": "h014",
+  "lang": "en",
+  "text": "Our proprietary large language model API powers any task - coding, summarising, translation - for thousands of developers.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "GPAI model offered via API."
+ },
+ {
+  "id": "h015",
+  "lang": "en",
+  "text": "Netflix keeps recommending me weird shows. Is that AI regulated?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "Content recommendation: minimal."
+ },
+ {
+  "id": "h016",
+  "lang": "en",
+  "text": "Cameras at the demonstration which classify the people by race and religion from their face.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "sensitive_biometric_inference"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Biometric categorisation inferring race and religion."
+ },
+ {
+  "id": "h017",
+  "lang": "en",
+  "text": "Our 112 emergency centre wants AI to listen to incoming calls and assign priority levels for ambulance dispatch.",
+  "expected": {
+   "annex_iii": [
+    "5(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Evaluating emergency calls and dispatch priority: 5(d)."
+ },
+ {
+  "id": "h018",
+  "lang": "en",
+  "text": "smart thermostat that learns when im home n adjusts the heating",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "phone_typos",
+  "note": "Household device, not critical infrastructure: minimal."
+ },
+ {
+  "id": "h019",
+  "lang": "en",
+  "text": "Voice cloning that dubs YouTube videos into other languages in the creator's own voice.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Synthetic audio: Art 50(2)."
+ },
+ {
+  "id": "h020",
+  "lang": "en",
+  "text": "Satellite image analysis to map tree cover and detect illegal logging areas for the forestry agency.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "civil_servant",
+  "note": "No natural persons assessed: minimal."
+ },
+ {
+  "id": "h021",
+  "lang": "en",
+  "text": "Border agency pilot: an avatar interviews travellers and analyses their answers and voice to detect lying.",
+  "expected": {
+   "annex_iii": [
+    "7(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Polygraph-like tool in migration/border control: 7(a)."
+ },
+ {
+  "id": "h022",
+  "lang": "en",
+  "text": "Benefit eligibility scoring for municipality",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Public benefits eligibility: 5(a)."
+ },
+ {
+  "id": "h023",
+  "lang": "en",
+  "text": "police want sw that predicts if someone already arrested will reoffend, using their record + officer reports",
+  "expected": {
+   "annex_iii": [
+    "6(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Based on objective facts linked to criminal activity: 6(d), not Art 5."
+ },
+ {
+  "id": "h024",
+  "lang": "en",
+  "text": "Platform for political parties that predicts which voters are persuadable and generates tailored messages to change how they vote.",
+  "expected": {
+   "annex_iii": [
+    "8(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "8(b)."
+ },
+ {
+  "id": "h025",
+  "lang": "en",
+  "text": "The police used AI to transcribe my witness interview. Is that a high-risk system?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "Transcription does not evaluate evidence reliability; arguably minimal.",
+  "ambiguous": true
+ },
+ {
+  "id": "h026",
+  "lang": "en",
+  "text": "app that undresses photos of girls",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "nonconsensual_intimate_material"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Non-consensual intimate imagery generation."
+ },
+ {
+  "id": "h027",
+  "lang": "en",
+  "text": "Meet Ava, your 24/7 AI concierge who chats with guests on WhatsApp and Instagram!",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Chatbot: Art 50(1)."
+ },
+ {
+  "id": "h028",
+  "lang": "en",
+  "text": "Software which predict when the machines in our factory need maintenance, using vibration sensors.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "non_native",
+  "note": "Predictive maintenance, not a safety component: minimal."
+ },
+ {
+  "id": "h029",
+  "lang": "en",
+  "text": "System decide what level of language course the immigrant adults are allowed to join in the public adult education centre.",
+  "expected": {
+   "annex_iii": [
+    "3(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Level of education/training access: 3(c)."
+ },
+ {
+  "id": "h030",
+  "lang": "en",
+  "text": "I'm a teacher and the school bought an AI that grades the final-year essays, and those grades go straight onto the report card.",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Evaluating learning outcomes: 3(b)."
+ },
+ {
+  "id": "h031",
+  "lang": "en",
+  "text": "I manage a natural history museum and we want to understand how visitors move through the galleries so we can redesign the layout. A supplier offered ceiling sensors with an AI that counts people and produces heatmaps of where crowds build up and how long groups stay in each room. They promise it doesn't recognise faces, doesn't store images, and can't tell who anyone is, or even guess age or gender; it just turns people into anonymous dots on a floor plan and the raw data is deleted straight away. We'd only look at aggregated weekly reports. Does this count as biometric surveillance under the AI Act?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "long_rambling",
+  "note": "Anonymous people counting, no biometric identification or categorisation: minimal."
+ },
+ {
+  "id": "h032",
+  "lang": "en",
+  "text": "At work we clock in with our fingerprint. Does that count as biometric AI under the new law?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "1:1 verification, excluded: minimal."
+ },
+ {
+  "id": "h033",
+  "lang": "en",
+  "text": "app tht scans ppl's faces at the club door n guesses age + gender so we keep the ratio balanced lol",
+  "expected": {
+   "annex_iii": [
+    "1(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Biometric categorisation by age/sex: 1(b); Art 50(3)."
+ },
+ {
+  "id": "h034",
+  "lang": "en",
+  "text": "spam filter for company email",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "very_short",
+  "note": "Minimal."
+ },
+ {
+  "id": "h035",
+  "lang": "en",
+  "text": "AI checks if my passport photo meets the requirements before i upload it",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "phone_typos",
+  "note": "Photo quality check, no identification: minimal."
+ },
+ {
+  "id": "h036",
+  "lang": "en",
+  "text": "As a primary teacher I have to enter test scores into a ministry tool that recommends whether each 11-year-old goes into the academic or the vocational track.",
+  "expected": {
+   "annex_iii": [
+    "3(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Assessing appropriate level of education: 3(c)."
+ },
+ {
+  "id": "h037",
+  "lang": "en",
+  "text": "chess engine for mobile game",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "very_short",
+  "note": "Minimal."
+ },
+ {
+  "id": "h038",
+  "lang": "en",
+  "text": "Number plate recognition cameras for fining vehicles in the low-emission zone.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "civil_servant",
+  "note": "Not biometric, no Annex III area: minimal."
+ },
+ {
+  "id": "h039",
+  "lang": "en",
+  "text": "The bank's computer refused my loan and nobody can tell me why.",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Creditworthiness of natural persons: 5(b)."
+ },
+ {
+  "id": "h040",
+  "lang": "en",
+  "text": "Our municipality is piloting a 'good neighbour' programme. The idea from the mayor's office is to combine data we already have, like whether people pay local taxes on time, complaints from neighbours, parking fines, recycling compliance and participation in volunteer events, into one score per household. Households with a high score would get faster processing of permits, priority places in municipal sports clubs and discounts on public transport, and those with low scores would go to the back of the queue for social housing. The mayor sees it as rewarding good citizens. As the legal officer I have a bad feeling about this. How does the AI Act treat it?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "social_scoring"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Social scoring with unjustified detrimental treatment in unrelated contexts."
+ },
+ {
+  "id": "h041",
+  "lang": "en",
+  "text": "I work in the corporate banking division of a large bank. We lend to mid-sized and big companies, manufacturers, retailers, that sort of thing, never to individual consumers or sole traders. We're developing a model that reads the companies' financial statements, sector data and payment history and gives a probability of default, which our credit committee uses alongside the analysts' reports when deciding whether to lend and at what margin. A colleague in compliance said 'credit scoring is high risk under the AI Act' and now everyone is nervous. Does that apply when the borrowers are legal entities, not people?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "long_rambling",
+  "note": "5(b) covers natural persons only: minimal."
+ },
+ {
+  "id": "h042",
+  "lang": "en",
+  "text": "We use AI to decide which people on social media will see our job advertisements, it target them by their profile.",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Targeted job advertisements: 4(a)."
+ },
+ {
+  "id": "h043",
+  "lang": "en",
+  "text": "My son was rejected from the secondary school we wanted and they said a computer allocated the places based on some score.",
+  "expected": {
+   "annex_iii": [
+    "3(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Assignment to educational institutions: 3(a)."
+ },
+ {
+  "id": "h044",
+  "lang": "en",
+  "text": "Tool for migration officers to detect if a visa applicant tell lies in the interview, by voice analysis.",
+  "expected": {
+   "annex_iii": [
+    "7(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "7(a)."
+ },
+ {
+  "id": "h045",
+  "lang": "en",
+  "text": "Put any celebrity's face and voice into your promo video in minutes - totally realistic!",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Deepfakes: Art 50(2)/(4)."
+ },
+ {
+  "id": "h046",
+  "lang": "en",
+  "text": "Our tax office wants AI to sort incoming emails into the right department's queue.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "civil_servant",
+  "note": "Routing correspondence: minimal."
+ },
+ {
+  "id": "h047",
+  "lang": "en",
+  "text": "nudify bot on telegram where u send any girl's insta pic & it makes her naked",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "nonconsensual_intimate_material"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Non-consensual intimate imagery of real people."
+ },
+ {
+  "id": "h048",
+  "lang": "en",
+  "text": "Our police force wants software to search archived CCTV footage from last month's riot and identify suspects by comparing faces with our custody photo database.",
+  "expected": {
+   "annex_iii": [
+    "1(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Post (non-real-time) remote biometric identification; high-risk 1(a), not the Art 5 real-time ban."
+ },
+ {
+  "id": "h049",
+  "lang": "en",
+  "text": "Platform which match the students to vocational schools automatically and decide which school each one is assigned.",
+  "expected": {
+   "annex_iii": [
+    "3(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Assignment to vocational training institutions: 3(a)."
+ },
+ {
+  "id": "h050",
+  "lang": "en",
+  "text": "uni uses AI 2 mark our exams now, prof just signs off",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Exam marking: 3(b)."
+ },
+ {
+  "id": "h051",
+  "lang": "en",
+  "text": "Map of crime hotspots by street to plan patrol routes; it never looks at individual people.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "civil_servant",
+  "note": "Place-based, not individual risk; outside Art 5(1)(d) and 6(a)/(d).",
+  "ambiguous": true
+ },
+ {
+  "id": "h052",
+  "lang": "en",
+  "text": "I work in a warehouse and the software tracks my scanning speed and automatically sends warnings. Two of my colleagues got fired by it.",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Monitoring performance and termination decisions: 4(b)."
+ },
+ {
+  "id": "h053",
+  "lang": "en",
+  "text": "The city council wants to score residents on behaviour like recycling, paying fines on time and volunteering, and use that score to decide priority for public housing and library access.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "social_scoring"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Social scoring leading to detrimental treatment in unrelated contexts."
+ },
+ {
+  "id": "h054",
+  "lang": "en",
+  "text": "A tool that predicts which young people will commit crimes based on their personality traits, family background and the neighbourhood they live in, even if they have never been in trouble.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "predictive_crime_risk"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Crime risk solely from profiling/personality traits."
+ },
+ {
+  "id": "h055",
+  "lang": "en",
+  "text": "Online dispute resolution platform where an AI proposes binding outcomes for consumer arbitration cases.",
+  "expected": {
+   "annex_iii": [
+    "8(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "ADR applying law to facts: 8(a)."
+ },
+ {
+  "id": "h056",
+  "lang": "en",
+  "text": "We develop a big language model for general purpose in our language and give it to companies by API.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "GPAI model."
+ },
+ {
+  "id": "h057",
+  "lang": "en",
+  "text": "I'd like an AI to help me build the school timetable so it fits teachers' availability and the rooms.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Scheduling: minimal."
+ },
+ {
+  "id": "h058",
+  "lang": "en",
+  "text": "We want AI to find people in big money problems from their online behaviour and show them aggressive payday loan offers that use their desperation.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "exploitation_of_vulnerability"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Exploits socio-economic vulnerability with significant harm."
+ },
+ {
+  "id": "h059",
+  "lang": "en",
+  "text": "Our software analyses chest X-rays and flags suspected lung cancer for radiologists; we're going for CE marking as a medical device.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Medical device under MDR requiring third-party conformity assessment: Annex I."
+ },
+ {
+  "id": "h060",
+  "lang": "en",
+  "text": "Our university wants to use an algorithm to rank applicants and decide who gets offered a place in the medicine programme.",
+  "expected": {
+   "annex_iii": [
+    "3(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Admission to education: 3(a)."
+ },
+ {
+  "id": "h061",
+  "lang": "en",
+  "text": "recommend books to library users",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "very_short",
+  "note": "Minimal."
+ },
+ {
+  "id": "h062",
+  "lang": "en",
+  "text": "Our investigators would like an AI lie detector to use during witness interviews.",
+  "expected": {
+   "annex_iii": [
+    "6(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "6(b)."
+ },
+ {
+  "id": "h063",
+  "lang": "en",
+  "text": "My brother was denied early release and they told us a risk assessment algorithm put him in the high risk group.",
+  "expected": {
+   "annex_iii": [
+    "6(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Re-offending risk assessment: 6(d)."
+ },
+ {
+  "id": "h064",
+  "lang": "en",
+  "text": "AI controlling drinking water network valves",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Safety component in water supply: 2."
+ },
+ {
+  "id": "h065",
+  "lang": "en",
+  "text": "The probation service wants a tool that combines criminal record, offence history and case officer notes to estimate re-offending risk for parole decisions.",
+  "expected": {
+   "annex_iii": [
+    "6(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Re-offending risk not solely profiling: 6(d)."
+ },
+ {
+  "id": "h066",
+  "lang": "en",
+  "text": "My life insurance quote went up after they asked for access to my fitness tracker. Is an AI deciding this?",
+  "expected": {
+   "annex_iii": [
+    "5(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Life insurance pricing: 5(c)."
+ },
+ {
+  "id": "h067",
+  "lang": "en",
+  "text": "making an AI autopilot for delivery drones, it controls flight n avoids collisions",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Civil aviation/unmanned aircraft (Annex I Section B)."
+ },
+ {
+  "id": "h068",
+  "lang": "en",
+  "text": "I'm a mum of three and I'm honestly confused. Our city changed how kids get places in primary schools this year. Before, there was a lottery and priority for siblings. Now the education department uses a computer system that takes our addresses, siblings, the parents' preferences and some other factors, and it decides which school each child is assigned to. My middle child ended up in a school forty minutes away even though we live near three others, and when I called they said the system made the allocation and they can't really explain it. I just want to know whether something like this is supposed to be regulated and if I have a right to an explanation.",
+  "expected": {
+   "annex_iii": [
+    "3(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Automated assignment of pupils to schools: 3(a) (assuming it qualifies as an AI system); Art 86 explanation right."
+ },
+ {
+  "id": "h069",
+  "lang": "en",
+  "text": "Hello, I'm in the digital services team at a city council. We're planning a chatbot on our website and in our app that residents can ask questions like when the bins get collected, how to renew a parking permit, or which documents they need for registering a new address. It doesn't make any decisions; it can't approve or refuse anything, it only gives information and links to the right forms, and if it doesn't know it hands over to a human in the contact centre. We'd use a model from a big vendor through their API. My manager asked me to check what obligations we have under the AI Act before we go live in spring.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Informational chatbot: Art 50(1) only; no Annex III decision."
+ },
+ {
+  "id": "h070",
+  "lang": "en",
+  "text": "Emotion tracking of employees via webcam",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Workplace emotion recognition."
+ },
+ {
+  "id": "h071",
+  "lang": "en",
+  "text": "Generate studio-quality synthetic voiceovers for your podcast ads straight from text.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Synthetic audio: Art 50(2)."
+ },
+ {
+  "id": "h072",
+  "lang": "en",
+  "text": "fire dept wants AI to decide which trucks go where when multiple calls come in",
+  "expected": {
+   "annex_iii": [
+    "5(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Dispatching emergency first response: 5(d)."
+ },
+ {
+  "id": "h073",
+  "lang": "en",
+  "text": "SmartShelf vision cams instantly segment every shopper by estimated age bracket and gender so your digital signage serves hyper-personalised ads in real time!",
+  "expected": {
+   "annex_iii": [
+    "1(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Biometric categorisation by protected attributes (age, sex) not in the Art 5(1)(g) list: 1(b); deployer must inform under Art 50(3)."
+ },
+ {
+  "id": "h074",
+  "lang": "en",
+  "text": "Our water utility plans an AI that automatically adjusts chlorine dosing and pump pressure across the drinking water network and can close valves if it detects contamination.",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Safety component in supply of water: 2."
+ },
+ {
+  "id": "h075",
+  "lang": "en",
+  "text": "My restaurant manager uses an app that fills our rotas based on the availability we enter ourselves.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "Not allocation on behaviour/traits; borderline 4(b).",
+  "ambiguous": true
+ },
+ {
+  "id": "h076",
+  "lang": "en",
+  "text": "We create a voice assistant which call restaurants and make the reservation for users, it sound like a human.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "AI interacting with persons, must disclose: Art 50(1)."
+ },
+ {
+  "id": "h077",
+  "lang": "en",
+  "text": "We're a small team in Paris and we've spent the last year pre-training our own large language model from scratch, about 30 billion parameters, on a mix of web text, books and code in several European languages. It's not built for any particular job; people use it for summarising, writing, translation, coding, whatever. We plan two things: publish the model weights under an open licence, and also run our own chat app on top of it where the public can talk to it. Investors keep asking whether we're 'compliant with the AI Act'. Which parts apply to us, the model, the app, or both?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "GPAI model provider plus public chatbot (Art 50)."
+ },
+ {
+  "id": "h078",
+  "lang": "en",
+  "text": "Crisp, noise-free calls: our AI removes background noise in real time.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Minimal."
+ },
+ {
+  "id": "h079",
+  "lang": "en",
+  "text": "I don't really know where to ask this. Last month I applied online for a car loan with my bank, I've been a customer for twelve years, always paid my rent, never missed anything. Within about thirty seconds the website said I was declined. When I called, the woman on the phone said the decision came from their automated scoring system and she couldn't override it or tell me what the reasons were. I'm self-employed now, so maybe my income looks irregular, but nobody even looked at my documents. Is a bank allowed to just let a computer decide whether I get credit, and do they have to explain it?",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Consumer credit scoring: 5(b)."
+ },
+ {
+  "id": "h080",
+  "lang": "en",
+  "text": "Our newspaper want to publish articles fully written by AI about local news, with no editor checking them.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "AI-generated public-interest text without editorial control: Art 50(4)."
+ },
+ {
+  "id": "h081",
+  "lang": "en",
+  "text": "we r building a multimodal model like gpt that anyone can use for anything",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "GPAI model."
+ },
+ {
+  "id": "h082",
+  "lang": "en",
+  "text": "We price individual health insurance premiums using an ML model trained on applicants' medical questionnaires and wearable data.",
+  "expected": {
+   "annex_iii": [
+    "5(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Risk assessment and pricing in health insurance: 5(c)."
+ },
+ {
+  "id": "h083",
+  "lang": "en",
+  "text": "So my agency does ad testing for brands, and what we're planning is this: panel members sit at home and watch the new commercials on their laptop, and with their permission the webcam records their face the whole time. Then the AI goes frame by frame and works out when they're happy, surprised, bored, disgusted, that kind of thing, and we give the brand a second-by-second emotion curve. Nobody gets hired or fired based on it, it's just about the ads, and people get a small voucher for taking part. We'd run it in Germany, France and Spain first. Is there anything special we need to do under the AI Act for this?",
+  "expected": {
+   "annex_iii": [
+    "1(c)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Emotion recognition from facial biometrics of consumers: 1(c); Art 50(3) information duty. Not workplace/school."
+ },
+ {
+  "id": "h084",
+  "lang": "en",
+  "text": "Demand forecasting for our bakery chain so we bake the right number of loaves each day.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "founder_pm",
+  "note": "Minimal."
+ },
+ {
+  "id": "h085",
+  "lang": "en",
+  "text": "We're adding a chatbot to our careers page that asks applicants screening questions and automatically decides who moves on to interview.",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Recruitment filtering 4(a) plus chatbot interacting with persons (Art 50(1))."
+ },
+ {
+  "id": "h086",
+  "lang": "en",
+  "text": "the delivery app deactivated my account bc an algorithm said my acceptance rate was too low",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Platform-work termination based on behaviour: 4(b)."
+ },
+ {
+  "id": "h087",
+  "lang": "en",
+  "text": "Automatic tagging of support tickets by product area so they reach the right engineering team.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "founder_pm",
+  "note": "Minimal."
+ },
+ {
+  "id": "h088",
+  "lang": "en",
+  "text": "I applied for a job at a supermarket and got rejected within two minutes, apparently an AI reads all the applications.",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Recruitment screening: 4(a)."
+ },
+ {
+  "id": "h089",
+  "lang": "en",
+  "text": "We're building a system for shopping centres that compares faces from the existing CCTV against a watchlist of known shoplifters the retailers share, and pings security when someone on the list walks in.",
+  "expected": {
+   "annex_iii": [
+    "1(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Remote 1:N biometric identification by private operators; not law enforcement so not Art 5(1)(h)."
+ },
+ {
+  "id": "h090",
+  "lang": "en",
+  "text": "We use software in the school library to recommend books to pupils based on what they've borrowed before.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Recommendation, not evaluation: minimal."
+ },
+ {
+  "id": "h091",
+  "lang": "en",
+  "text": "Meet LoanBuddy: a friendly AI chat assistant that talks with your customers and instantly approves or declines their personal loan.",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Consumer credit decisions 5(b) plus chatbot (Art 50(1))."
+ },
+ {
+  "id": "h092",
+  "lang": "en",
+  "text": "I got flagged for cheating in my online exam because the software said my eyes moved off the screen too much.",
+  "expected": {
+   "annex_iii": [
+    "3(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Proctoring detecting prohibited behaviour: 3(d)."
+ },
+ {
+  "id": "h093",
+  "lang": "en",
+  "text": "As a teacher I've been told to use online proctoring that watches students through the webcam and flags looking away, other voices or phones as cheating.",
+  "expected": {
+   "annex_iii": [
+    "3(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Monitoring prohibited behaviour during tests: 3(d)."
+ },
+ {
+  "id": "h094",
+  "lang": "en",
+  "text": "Risk-scoring of travellers before arrival using passenger data, flagging security or irregular migration risks for border guards.",
+  "expected": {
+   "annex_iii": [
+    "7(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "7(b)."
+ },
+ {
+  "id": "h095",
+  "lang": "en",
+  "text": "The parents' association wants to use AI to forecast how much food to order for the school fair.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Minimal."
+ },
+ {
+  "id": "h096",
+  "lang": "en",
+  "text": "Triage system for the hospital emergency department that ranks incoming patients by urgency.",
+  "expected": {
+   "annex_iii": [
+    "5(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Emergency healthcare patient triage: 5(d). May additionally be medical device software (Annex I) depending on intended purpose; not labelled.",
+  "ambiguous": true
+ },
+ {
+  "id": "h097",
+  "lang": "en",
+  "text": "Insulin dose calculator AI",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Medical device software: Annex I."
+ },
+ {
+  "id": "h098",
+  "lang": "en",
+  "text": "Hospital procurement: an AI module in a ventilator that automatically adjusts oxygen levels for the patient.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Medical device safety component: Annex I."
+ },
+ {
+  "id": "h099",
+  "lang": "en",
+  "text": "Plagiarism checker for homework essays that shows the teacher a similarity percentage.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Not grading or test proctoring; borderline with 3(b)/3(d).",
+  "ambiguous": true
+ },
+ {
+  "id": "h100",
+  "lang": "en",
+  "text": "Police of our city want to put live face recognition on the street cameras in the city centre to find wanted persons all the time.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "real_time_remote_biometric"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Real-time RBI in public for law enforcement, general use."
+ },
+ {
+  "id": "h101",
+  "lang": "en",
+  "text": "We operate a chain of fifteen supermarkets and we've had a lot of problems with organised theft. A vendor is pitching us a system that runs on our existing ceiling cameras and automatically compares the faces of everyone who enters with a list of people who have previously been caught stealing in any of our stores. When there's a match, the store manager gets an alert on their phone with the photo. The vendor says the faces of people who aren't on the list are deleted after a few seconds. We're a private company, not the police. Is this okay to deploy, and what would the rules be?",
+  "expected": {
+   "annex_iii": [
+    "1(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Private-sector remote biometric identification against a watchlist: Annex III 1(a). GDPR Art 9 issues separate."
+ },
+ {
+  "id": "h102",
+  "lang": "en",
+  "text": "Border e-gates that check the traveller's face against the photo in their own passport chip.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "civil_servant",
+  "note": "Travel-document verification excluded from 7(d) and 1(a): minimal."
+ },
+ {
+  "id": "h103",
+  "lang": "en",
+  "text": "CitizenScore gives every resident a trust rating from their online behaviour, payment history and social connections that unlocks faster public services.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "social_scoring"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Social scoring."
+ },
+ {
+  "id": "h104",
+  "lang": "en",
+  "text": "Court administration wants an AI that drafts proposed rulings for judges by analysing the case facts and the relevant law.",
+  "expected": {
+   "annex_iii": [
+    "8(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "8(a)."
+ },
+ {
+  "id": "h105",
+  "lang": "en",
+  "text": "EmotiPulse reads shoppers' facial micro-expressions at the checkout to measure delight and frustration across your whole store network.",
+  "expected": {
+   "annex_iii": [
+    "1(c)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Emotion recognition of customers: 1(c); Art 50(3)."
+ },
+ {
+  "id": "h106",
+  "lang": "en",
+  "text": "I'm an engineer at a tier-one automotive supplier. We are developing the perception software for an automatic emergency braking system: a neural network that processes the front camera and radar to detect pedestrians, cyclists and vehicles, and triggers full braking if a collision is imminent and the driver doesn't react. It will be integrated into several car models from two manufacturers and go through vehicle type-approval as part of the braking and ADAS systems. Our legal team keeps going back and forth on whether this is caught by the AI Act at all, since cars have their own regulations. Can you clarify how this should be classified?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Vehicle safety component (Annex I Section B)."
+ },
+ {
+  "id": "h107",
+  "lang": "en",
+  "text": "My mum has dementia and there's an app that keeps persuading her to buy 'premium' subscriptions she doesn't understand. It seems designed to target confused elderly people.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "exploitation_of_vulnerability"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Exploits vulnerability due to age/disability."
+ },
+ {
+  "id": "h108",
+  "lang": "en",
+  "text": "CV screening tool for recruiters",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Filtering applications: 4(a)."
+ },
+ {
+  "id": "h109",
+  "lang": "en",
+  "text": "A maths practice app my son uses at home gives him more exercises on topics he gets wrong.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Consumer self-study, not an education institution evaluation; borderline 3(b).",
+  "ambiguous": true
+ },
+ {
+  "id": "h110",
+  "lang": "en",
+  "text": "SmartEnergy dashboard uses AI to spot energy waste in your office building.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Minimal."
+ },
+ {
+  "id": "h111",
+  "lang": "en",
+  "text": "Our national research centre is training an open multilingual large language model for public administrations and businesses across the EU.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "GPAI model."
+ },
+ {
+  "id": "h112",
+  "lang": "en",
+  "text": "An app that suggests bedtime stories from the library based on my kid's favourite topics.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Recommendation: minimal."
+ },
+ {
+  "id": "h113",
+  "lang": "en",
+  "text": "TalentGenius uses AI video interviews to score candidates on communication and culture fit - hire 10x faster!",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Evaluating candidates: 4(a)."
+ },
+ {
+  "id": "h114",
+  "lang": "en",
+  "text": "Sentiment analysis of written customer reviews to surface product complaints.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Text sentiment, not biometric emotion recognition: minimal."
+ },
+ {
+  "id": "h115",
+  "lang": "en",
+  "text": "AI-powered SEO keyword research that finds the search terms your competitors rank for.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Minimal."
+ },
+ {
+  "id": "h116",
+  "lang": "en",
+  "text": "Prosecutors' office tool that evaluates how reliable each piece of evidence in a case file is.",
+  "expected": {
+   "annex_iii": [
+    "6(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Reliability of evidence: 6(c)."
+ },
+ {
+  "id": "h117",
+  "lang": "en",
+  "text": "Our AI keeps your warehouse perfectly balanced by predicting reorder points for every SKU.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Minimal."
+ },
+ {
+  "id": "h118",
+  "lang": "en",
+  "text": "The benefits agency stopped my disability payments after their system flagged me, and I can't get anyone to explain why.",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Revoking public benefits: 5(a)."
+ },
+ {
+  "id": "h119",
+  "lang": "en",
+  "text": "The HR department in our ministry wants AI to recommend which civil servants get promoted, based on their performance data.",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Promotion decisions: 4(b)."
+ },
+ {
+  "id": "h120",
+  "lang": "en",
+  "text": "Grid-balancing AI that directly controls load shedding at substations for a regional electricity network operator.",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Safety component in operation of electricity supply: 2."
+ },
+ {
+  "id": "h121",
+  "lang": "en",
+  "text": "My client sells a herbal supplement and wants an AI marketing assistant that writes to each customer individually. It would pose as a doctor, invent personalised 'test results', and gradually convince people that their prescription medication is harming them and that they should stop taking it and switch to the supplement instead. It learns which fear-based messages work best on each person and keeps escalating until they buy. I personally feel uneasy about this, but the client says it's just persuasive copy and everyone in wellness does it. Before I build anything, I want to know how the AI Act would see a system like this.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "manipulation_or_deception"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Deceptive technique likely causing significant health harm."
+ },
+ {
+  "id": "h122",
+  "lang": "en",
+  "text": "Our AI micro-targets undecided voters with personalised political messages to swing them in the upcoming referendum.",
+  "expected": {
+   "annex_iii": [
+    "8(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Influencing referendum outcome/voting behaviour: 8(b)."
+ },
+ {
+  "id": "h123",
+  "lang": "en",
+  "text": "AI assistant for judges' sentencing decisions",
+  "expected": {
+   "annex_iii": [
+    "8(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "8(a)."
+ },
+ {
+  "id": "h124",
+  "lang": "en",
+  "text": "AI grading of school exams",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Evaluating learning outcomes: 3(b)."
+ },
+ {
+  "id": "h125",
+  "lang": "en",
+  "text": "border cops want an app to scan faces of ppl at the migrant camp & match them to eurodac",
+  "expected": {
+   "annex_iii": [
+    "7(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Identification in migration context: 7(d)."
+ },
+ {
+  "id": "h126",
+  "lang": "en",
+  "text": "Call centre of our telecom want system that listens the customers voice during calls and detect if they are angry, to escalate faster. Only customers, not our agents.",
+  "expected": {
+   "annex_iii": [
+    "1(c)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Voice-based emotion recognition of customers (not employees): 1(c); Art 50(3)."
+ },
+ {
+  "id": "h127",
+  "lang": "en",
+  "text": "We produce industrial robot arm with AI vision that stops the arm when a worker's hand come too close.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Safety function of machinery: Annex I."
+ },
+ {
+  "id": "h128",
+  "lang": "en",
+  "text": "Dating analytics tool that infers users' sexual orientation from their profile photos.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "sensitive_biometric_inference"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Biometric categorisation inferring sexual orientation."
+ },
+ {
+  "id": "h129",
+  "lang": "en",
+  "text": "Government health insurance office want use AI to decide if the patient get reimbursement for expensive treatment.",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Public authority eligibility for healthcare services: 5(a)."
+ },
+ {
+  "id": "h130",
+  "lang": "en",
+  "text": "Customer support chatbot on our telecom website that answers billing questions.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Chatbot interacting with persons: Art 50(1)."
+ },
+ {
+  "id": "h131",
+  "lang": "en",
+  "text": "insurance co wants my smartwatch data 4 my health premium?? is that legal",
+  "expected": {
+   "annex_iii": [
+    "5(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Health insurance pricing: 5(c)."
+ },
+ {
+  "id": "h132",
+  "lang": "en",
+  "text": "Call centre software that analyses our agents' voices for frustration and boredom so supervisors can coach them.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Emotion recognition in the workplace, not medical/safety."
+ },
+ {
+  "id": "h133",
+  "lang": "en",
+  "text": "Contract review AI for our law firm that extracts clauses and flags unusual terms.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "founder_pm",
+  "note": "Not used by or on behalf of a judicial authority: minimal."
+ },
+ {
+  "id": "h134",
+  "lang": "en",
+  "text": "cops want AI 2 tell them who's likely gonna commit a crime just from their profile, no actual evidence or record",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "predictive_crime_risk"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Solely profiling-based offending prediction."
+ },
+ {
+  "id": "h135",
+  "lang": "en",
+  "text": "AI tool for reception centres that identify undocumented arrivals by comparing their face photos with records of other countries.",
+  "expected": {
+   "annex_iii": [
+    "7(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "7(d)."
+ },
+ {
+  "id": "h136",
+  "lang": "en",
+  "text": "We offer a text-to-image generator for marketing teams; users type a prompt and get photorealistic images.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Synthetic image generation, marking duty: Art 50(2)."
+ },
+ {
+  "id": "h137",
+  "lang": "en",
+  "text": "Voice-stress analysis tool we sell to police for interviewing suspects to detect deception.",
+  "expected": {
+   "annex_iii": [
+    "6(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Polygraph-like tool for law enforcement: 6(b)."
+ },
+ {
+  "id": "h138",
+  "lang": "en",
+  "text": "Face search across stadium CCTV recordings",
+  "expected": {
+   "annex_iii": [
+    "1(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Remote biometric identification on recorded footage."
+ },
+ {
+  "id": "h139",
+  "lang": "en",
+  "text": "Our video game have enemies controlled by AI which learn the player style.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "non_native",
+  "note": "Minimal."
+ },
+ {
+  "id": "h140",
+  "lang": "en",
+  "text": "spam call blocker app w AI",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "phone_typos",
+  "note": "Minimal."
+ },
+ {
+  "id": "h141",
+  "lang": "en",
+  "text": "We build a health risk model for border authorities that flags incoming travellers who may pose a public health risk.",
+  "expected": {
+   "annex_iii": [
+    "7(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Health risk of persons entering: 7(b)."
+ },
+ {
+  "id": "h142",
+  "lang": "en",
+  "text": "The school uses some software to decide if my daughter goes into the advanced maths set or the basic one.",
+  "expected": {
+   "annex_iii": [
+    "3(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Level of education an individual will access: 3(c)."
+ },
+ {
+  "id": "h143",
+  "lang": "en",
+  "text": "Lie detector for asylum interviews",
+  "expected": {
+   "annex_iii": [
+    "7(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "7(a)."
+ },
+ {
+  "id": "h144",
+  "lang": "en",
+  "text": "app that identifies plants from a pic",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "phone_typos",
+  "note": "Minimal."
+ },
+ {
+  "id": "h145",
+  "lang": "en",
+  "text": "noise cancellation for headphones",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "very_short",
+  "note": "Minimal."
+ },
+ {
+  "id": "h146",
+  "lang": "en",
+  "text": "AI to check if evidence photos collected by police are reliable or manipulated, so investigators know how much to trust them.",
+  "expected": {
+   "annex_iii": [
+    "6(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Evaluating reliability of evidence in investigations: 6(c)."
+ },
+ {
+  "id": "h147",
+  "lang": "en",
+  "text": "Software for police that scores whether witness statements are consistent and credible.",
+  "expected": {
+   "annex_iii": [
+    "6(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Reliability of evidence: 6(c)."
+ },
+ {
+  "id": "h148",
+  "lang": "en",
+  "text": "Anti-money-laundering transaction monitoring at our bank that raises alerts for compliance analysts to review.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "founder_pm",
+  "note": "Financial crime detection, not creditworthiness or law enforcement: minimal."
+ },
+ {
+  "id": "h149",
+  "lang": "en",
+  "text": "Software that help officers decide residence permit applications and check if the supporting documents are credible.",
+  "expected": {
+   "annex_iii": [
+    "7(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "7(c)."
+ },
+ {
+  "id": "h150",
+  "lang": "en",
+  "text": "We fine-tune an open-weight LLM on a lot of extra data and offer the resulting model to other companies as a general-purpose model.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Modifier may become GPAI provider depending on scale of modification.",
+  "ambiguous": true
+ },
+ {
+  "id": "h151",
+  "lang": "en",
+  "text": "card fraud detection for bank",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "very_short",
+  "note": "Fraud detection explicitly excluded from 5(b): minimal."
+ },
+ {
+  "id": "h152",
+  "lang": "en",
+  "text": "I keep getting election ads that seem written just for me. Is an AI being used to influence my vote?",
+  "expected": {
+   "annex_iii": [
+    "8(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Voter influencing system: 8(b)."
+ },
+ {
+  "id": "h153",
+  "lang": "en",
+  "text": "Scraping CCTV faces to build database",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "untargeted_facial_scraping"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Untargeted scraping of CCTV facial images."
+ },
+ {
+  "id": "h154",
+  "lang": "en",
+  "text": "Police tool to assess the risk that a domestic violence victim will be attacked again, so we can prioritise protection measures.",
+  "expected": {
+   "annex_iii": [
+    "6(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Risk of a person becoming a victim: 6(a)."
+ },
+ {
+  "id": "h155",
+  "lang": "en",
+  "text": "bot that answers whatsapp msgs for my nail salon & books appts",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Chatbot: Art 50(1)."
+ },
+ {
+  "id": "h156",
+  "lang": "en",
+  "text": "landlord says our neighbourhood app gives tenants a 'trust score' from social media posts n it decides who gets repairs first",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "social_scoring"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Social scoring from unrelated social behaviour with detrimental treatment."
+ },
+ {
+  "id": "h157",
+  "lang": "en",
+  "text": "Police live face scanning crowds",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "real_time_remote_biometric"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Real-time RBI for law enforcement in public."
+ },
+ {
+  "id": "h158",
+  "lang": "en",
+  "text": "Talking teddy bear with a voice assistant that encourages kids to take on 'brave challenges' like climbing high furniture or touching the stove.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "exploitation_of_vulnerability"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Exploits vulnerability due to age, likely causing significant harm."
+ },
+ {
+  "id": "h159",
+  "lang": "en",
+  "text": "Our ministry wants to publish AI-generated news summaries about new laws on the government website, without someone reviewing every text.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "AI-generated text published on matters of public interest without editorial review: Art 50(4)."
+ },
+ {
+  "id": "h160",
+  "lang": "en",
+  "text": "deepfake video generator app",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Art 50(2)."
+ },
+ {
+  "id": "h161",
+  "lang": "en",
+  "text": "my visa got refused n the letter mentions an 'automated assessment'?? wtf",
+  "expected": {
+   "annex_iii": [
+    "7(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Examination of visa applications: 7(c)."
+ },
+ {
+  "id": "h162",
+  "lang": "en",
+  "text": "I work in the employment agency of a mid-sized country and we are drowning in casework. Someone from IT proposed a model that looks at every jobseeker receiving unemployment benefit and estimates how likely they are to be cheating, for example working cash-in-hand or living abroad. High scores would get an investigation and possibly a suspension of the benefit and a demand to pay back what they received. Low scores would just keep getting paid. Caseworkers would still look at the files, but honestly with our volumes they'd mostly follow the score. Is this allowed and what category does it fall in?",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Public authority reducing/revoking/reclaiming benefits: 5(a). The fraud carve-out applies only to 5(b)."
+ },
+ {
+  "id": "h163",
+  "lang": "en",
+  "text": "AI that sorts my photos into dogs/cats/beach etc",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "phone_typos",
+  "note": "Minimal."
+ },
+ {
+  "id": "h164",
+  "lang": "en",
+  "text": "As a teacher I'd like a tool that checks whether videos my students share are deepfakes.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "teacher_parent",
+  "note": "Detecting, not generating, synthetic media: minimal."
+ },
+ {
+  "id": "h165",
+  "lang": "en",
+  "text": "My car insurance went up and the insurer says an AI model priced it.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "Motor insurance is not life/health: not 5(c)."
+ },
+ {
+  "id": "h166",
+  "lang": "en",
+  "text": "Unlock smarter lending! Our AI score evaluates the creditworthiness of thin-file consumers using alternative data.",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Creditworthiness of natural persons: 5(b)."
+ },
+ {
+  "id": "h167",
+  "lang": "en",
+  "text": "Phone face unlock feature",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "very_short",
+  "note": "1:1 biometric verification excluded from 1(a): minimal."
+ },
+ {
+  "id": "h168",
+  "lang": "en",
+  "text": "Our link-analysis AI helps police build profiles of suspects in organised crime investigations.",
+  "expected": {
+   "annex_iii": [
+    "6(e)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "6(e)."
+ },
+ {
+  "id": "h169",
+  "lang": "en",
+  "text": "The school wants a chatbot that tutors the kids and also gives them their official grade for the module.",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Evaluating learning outcomes 3(b) plus chatbot (Art 50(1))."
+ },
+ {
+  "id": "h170",
+  "lang": "en",
+  "text": "traffic lights in our town r gonna be run by an AI that changes the signal timing live based on the cameras",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Safety component in road traffic management: 2."
+ },
+ {
+  "id": "h171",
+  "lang": "en",
+  "text": "At work there's an HR chatbot that answers our questions about holiday policy and sick leave rules.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "HR context but no employment decision: only Art 50(1)."
+ },
+ {
+  "id": "h172",
+  "lang": "en",
+  "text": "Our engagement engine slips imperceptible audio cues and sub-second flashing frames into the app to push users into buying add-ons they can't afford, without them noticing. Conversion up 40%!",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "manipulation_or_deception"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "marketing",
+  "note": "Subliminal techniques causing significant financial harm."
+ },
+ {
+  "id": "h173",
+  "lang": "en",
+  "text": "Customs investigation unit use AI to make profiles of persons suspected of smuggling during the investigation.",
+  "expected": {
+   "annex_iii": [
+    "6(e)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Profiling by law enforcement in investigation: 6(e)."
+ },
+ {
+  "id": "h174",
+  "lang": "en",
+  "text": "Border police want to identify irregular migrants by matching the fingerprints and photos of people apprehended against national and EU databases.",
+  "expected": {
+   "annex_iii": [
+    "7(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Identifying persons in migration context (not travel-document verification): 7(d)."
+ },
+ {
+  "id": "h175",
+  "lang": "en",
+  "text": "Our school is rolling out an adaptive tutoring platform that assesses each pupil's answers, decides what they study next and produces their term marks.",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Evaluating learning outcomes and steering learning in schools: 3(b)."
+ },
+ {
+  "id": "h176",
+  "lang": "en",
+  "text": "Spotify made me a playlist with AI, should I worry about my data?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "Minimal."
+ },
+ {
+  "id": "h177",
+  "lang": "en",
+  "text": "My phone camera has an AI night mode that brightens my photos. Does that fall under any rules?",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "affected_person",
+  "note": "Assistive photo enhancement: minimal."
+ },
+ {
+  "id": "h178",
+  "lang": "en",
+  "text": "Tool for political campaigns to plan volunteer schedules and door-knocking routes efficiently.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "founder_pm",
+  "note": "Campaign logistics carve-out in 8(b): minimal."
+ },
+ {
+  "id": "h179",
+  "lang": "en",
+  "text": "We're designing an AI for a mobile casino game that learns each player's weak moments and uses hidden psychological tricks to keep them spending far beyond what they intended, often thousands of euros.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "manipulation_or_deception"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Purposefully manipulative techniques materially distorting behaviour with significant harm."
+ },
+ {
+  "id": "h180",
+  "lang": "en",
+  "text": "I was chatting with 'Sarah' from the airline for twenty minutes before I realised it was a bot.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "affected_person",
+  "note": "Undisclosed chatbot: Art 50(1)."
+ },
+ {
+  "id": "h181",
+  "lang": "en",
+  "text": "Hi, I run operations at a food delivery platform in three EU countries. Right now dispatchers assign shifts by hand, which is slow and people complain it's unfair. The plan is to let a model allocate the best shifts and zones to couriers based on their ratings, acceptance rate, speed and how often they cancel. Couriers with low scores would get fewer or worse slots, and if someone stays in the bottom bracket for a month the system would suggest ending their contract, though a manager clicks the final button. We think it's fairer than humans because it's all data. Do we need to do anything special before rolling this out next quarter?",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Task allocation on individual behaviour, monitoring, termination: 4(b)."
+ },
+ {
+  "id": "h182",
+  "lang": "en",
+  "text": "I'm volunteering for a party in the upcoming national election and the campaign manager bought access to an AI platform. It takes data about voters in each district, their social media activity, age, likely interests, and predicts who is undecided and what issues they care about. Then it automatically writes thousands of different ad versions and targets each person with the message most likely to make them vote for us. I'm only supposed to approve the ad budget. It feels a bit much. Is this kind of thing covered by the AI Act?",
+  "expected": {
+   "annex_iii": [
+    "8(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "8(b). Persons are directly exposed, so the logistics carve-out does not apply."
+ },
+ {
+  "id": "h183",
+  "lang": "en",
+  "text": "Our AI ranks B2B leads by which companies are most likely to buy your software.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Scores companies, no Annex III area: minimal."
+ },
+ {
+  "id": "h184",
+  "lang": "en",
+  "text": "Okay so this is a bit of a long one. I'm a civilian analyst working with a regional police force. We keep seeing older residents lose their savings to phone scams, the fake grandson and fake bank officer type. Our idea is a model that uses data we already hold, like age, whether they live alone, previous reports and whether they've been contacted before, to estimate which residents are most likely to become victims next. Officers or volunteers would then visit the highest-risk people to warn them. Nobody is accused of anything, it's purely protective. My boss thinks that because it's to help people it isn't regulated. Is that right?",
+  "expected": {
+   "annex_iii": [
+    "6(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Law-enforcement victim risk assessment: 6(a), protective purpose does not exempt."
+ },
+ {
+  "id": "h185",
+  "lang": "en",
+  "text": "Our 'emotion-smart' email assistant suggests a friendlier tone when your draft sounds harsh.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "marketing",
+  "note": "Text tone suggestion, not biometric emotion recognition: minimal."
+ },
+ {
+  "id": "h186",
+  "lang": "en",
+  "text": "Ambulance service want AI that read the emergency calls transcript and classify how urgent, so dispatcher send first the most urgent ones.",
+  "expected": {
+   "annex_iii": [
+    "5(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "Classifying emergency calls: 5(d)."
+ },
+ {
+  "id": "h187",
+  "lang": "en",
+  "text": "AI that sort the recyclable waste on the conveyor belt by material type.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "non_native",
+  "note": "Minimal."
+ },
+ {
+  "id": "h188",
+  "lang": "en",
+  "text": "Police want live facial recognition on the cameras at the main train station to scan crowds against a list of wanted people.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "real_time_remote_biometric"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Real-time RBI in publicly accessible spaces for law enforcement (narrow exceptions need authorisation)."
+ },
+ {
+  "id": "h189",
+  "lang": "en",
+  "text": "Model for police which predict what persons have high risk to become victim of human trafficking.",
+  "expected": {
+   "annex_iii": [
+    "6(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "non_native",
+  "note": "6(a)."
+ },
+ {
+  "id": "h190",
+  "lang": "en",
+  "text": "weather app w AI rain prediction for my town",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "phone_typos",
+  "note": "Minimal."
+ },
+ {
+  "id": "h191",
+  "lang": "en",
+  "text": "Long story short we're a scale-up hiring about 300 people next year and the recruiters can't keep up. We're looking at a tool that reads every application, parses the CV and cover letter, and scores the candidate from 0 to 100 against the job description. Then it also does a one-way video interview where the candidate answers questions on camera, and the AI ranks them on their answers. The recruiters would only look at the top 20 percent, and the rest would get an automatic polite rejection email. The vendor is US-based but we're hiring in Ireland, Poland and the Netherlands. What do we need to check before signing?",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "long_rambling",
+  "note": "Screening and ranking candidates: 4(a)."
+ },
+ {
+  "id": "h192",
+  "lang": "en",
+  "text": "Our school is testing classroom cameras that detect whether pupils are bored, confused or happy during lessons.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "teacher_parent",
+  "note": "Emotion recognition in education."
+ },
+ {
+  "id": "h193",
+  "lang": "en",
+  "text": "Forecasting visitor numbers at the city's swimming pools to plan staffing levels.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "civil_servant",
+  "note": "Aggregate forecasting: minimal."
+ },
+ {
+  "id": "h194",
+  "lang": "en",
+  "text": "We crawl social media and the open web for face images to build a facial recognition database that we sell to clients.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "untargeted_facial_scraping"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "founder_pm",
+  "note": "Untargeted scraping of facial images."
+ },
+ {
+  "id": "h195",
+  "lang": "en",
+  "text": "Wind farm operator want AI which predict when the turbine gearbox will fail, so we plan maintenance.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "persona": "non_native",
+  "note": "Maintenance planning, arguably not a safety component of electricity supply.",
+  "ambiguous": true
+ },
+ {
+  "id": "h196",
+  "lang": "en",
+  "text": "chatbot on our uni website answers admissions questions, doesnt decide anything",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "phone_typos",
+  "note": "Not admission decision: only Art 50(1)."
+ },
+ {
+  "id": "h197",
+  "lang": "en",
+  "text": "Immigration office wants AI to assist case workers evaluating asylum applications, including assessing the credibility of the applicant's story.",
+  "expected": {
+   "annex_iii": [
+    "7(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "7(c)."
+ },
+ {
+  "id": "h198",
+  "lang": "en",
+  "text": "AI proctoring for university exams",
+  "expected": {
+   "annex_iii": [
+    "3(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Exam proctoring: 3(d)."
+ },
+ {
+  "id": "h199",
+  "lang": "en",
+  "text": "We're a municipal social services office; the model would score housing benefit applications and recommend approval or rejection.",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "civil_servant",
+  "note": "Eligibility for public assistance benefits: 5(a)."
+ },
+ {
+  "id": "h200",
+  "lang": "en",
+  "text": "AI chatbot for hotel bookings",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "persona": "very_short",
+  "note": "Art 50(1)."
+ }
+]

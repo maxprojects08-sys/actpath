@@ -25,6 +25,7 @@ from actpath.api_models import AuditProfilePayload
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile, AuditResult
 from actpath.intake import suggest_analysis_facts
+from actpath.stats import format_prudence
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "tests" / "eval_commission_extra.json"
@@ -181,6 +182,25 @@ def _history(rows: list[dict[str, Any]], current: list[str], first_pass_text: st
     return lines
 
 
+def prudence_counts(rows: list[dict[str, Any]], track: str) -> dict[str, int]:
+    """Answers given without asking, right or wrong. Neither track can ask: both screen directly."""
+    correct = sum(bool(row[f"{track}_match"]) for row in rows)
+    return {"correct": correct, "wrong": len(rows) - correct, "asked": 0}
+
+
+def prudence_lines(rows: list[dict[str, Any]]) -> list[str]:
+    screen, intake = prudence_counts(rows, "screen"), prudence_counts(rows, "intake")
+    return [
+        "ActPath asks instead of guessing, measured on this set: neither track runs the intake's follow-up "
+        "questions (the screen track sends a complete profile; the intake track screens whatever the free-text "
+        "intake extracted), so no question can be asked here and precision equals the track score.",
+        "",
+        "- Screen track: " + format_prudence(screen["correct"], screen["wrong"], screen["asked"]) + ".",
+        "- Intake track: " + format_prudence(intake["correct"], intake["wrong"], intake["asked"]) + ".",
+        "",
+    ]
+
+
 def render(rows: list[dict[str, Any]], data: dict[str, Any], first_pass_text: str | None = None) -> str:
     total = len(rows)
     screen_ok = sum(row["screen_match"] for row in rows)
@@ -212,6 +232,7 @@ def render(rows: list[dict[str, Any]], data: dict[str, Any], first_pass_text: st
         f"Screen track, excluding cases marked ambiguous: {sum(r['screen_match'] for r in clean)}/{len(clean)}",
         f"Secondary (quote also states high-risk; screen returned high-risk): {sum(r['screen_high_risk'] for r in secondary)}/{len(secondary)}",
         "",
+        *prudence_lines(rows),
         "| id | paragraph | expected (Commission text) | ActPath screen | match | ActPath intake | intake match | note |",
         "|---|---|---|---|---|---|---|---|",
     ]

@@ -1,0 +1,85 @@
+{
+  "overall": {
+    "understood": 95,
+    "total": 120,
+    "pct": 79.2
+  },
+  "by_category": {
+    "art5": {
+      "understood": 15,
+      "total": 19,
+      "pct": 78.9
+    },
+    "annex_iii": {
+      "understood": 35,
+      "total": 47,
+      "pct": 74.5
+    },
+    "annex_i": {
+      "understood": 6,
+      "total": 8,
+      "pct": 75.0
+    },
+    "gpai": {
+      "understood": 4,
+      "total": 5,
+      "pct": 80.0
+    },
+    "art50": {
+      "understood": 9,
+      "total": 9,
+      "pct": 100.0
+    },
+    "minimal": {
+      "understood": 26,
+      "total": 32,
+      "pct": 81.2
+    }
+  },
+  "by_language": {
+    "en": {
+      "understood": 95,
+      "total": 120,
+      "pct": 79.2
+    }
+  },
+  "lookalikes": {
+    "understood": 0,
+    "total": 0,
+    "pct": 0.0
+  },
+  "lookalike_false_prohibited": 0,
+  "wrong_confident": {
+    "false_prohibited": 0,
+    "false_high_risk": 3,
+    "wrong_point": 2
+  },
+  "cases_file": "intake_blind_120.json",
+  "failure_ids": [
+    "b002",
+    "b010",
+    "b015",
+    "b020",
+    "b021",
+    "b023",
+    "b026",
+    "b038",
+    "b039",
+    "b041",
+    "b042",
+    "b044",
+    "b048",
+    "b049",
+    "b050",
+    "b053",
+    "b076",
+    "b079",
+    "b082",
+    "b089",
+    "b090",
+    "b109",
+    "b113",
+    "b119",
+    "b120"
+  ]
+}

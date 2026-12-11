@@ -25,6 +25,11 @@ Graph version `2026-12-10-official-act-text-v24`, relate-db 1.5.0.
 - 125 of 187 annex points present.
 - 180 of 180 recitals present.
 
+## Reading these numbers
+
+- **Full text, identical to the official text:** 14 of 14 annexes, 119 of 119 articles, 552 of 552 numbered paragraphs, 180 of 180 recitals. "Identical" is what this script checks: the graph node's text equals the official text character for character after the normalisation described under Wording (whitespace runs collapsed, trimmed).
+- **Annex points as their own nodes:** 125 of 187. This counts how far the annexes are split into separate point nodes, not how much text is there: the wording of 187 of 187 official annex points is contained in the full text of its annex node, so no annex text is missing.
+
 ## Missing items
 
 Articles: none missing.
@@ -33,7 +38,7 @@ Paragraphs: none missing.
 
 Annexes: none missing.
 
-Annex points missing (62):
+Annex points not split out as their own nodes (62); the wording of each is in the full text of its annex node:
 
 - Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 2
 - Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 3

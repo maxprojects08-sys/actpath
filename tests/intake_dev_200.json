@@ -1,0 +1,2875 @@
+{
+ "about": "Development set for intake understanding, 200 English descriptions written by hand before tuning (2026-12-11). Tuned on: scores on this set are not a generalisation measure. expected.annex_iii / art5 = what the wizard should suggest; art50, gpai, annex_i = fact that should be set; minimal = an everyday topic with no high-risk or banned reading. ambiguous = legally debatable. lookalike = resembles a regulated use but is not one.",
+ "cases": [
+  {
+   "id": "d001",
+   "lang": "en",
+   "text": "cameras at the door of our mall check every face against a list of people we banned",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d002",
+   "lang": "en",
+   "text": "Our security team wants software that tells us who someone is from CCTV footage after a theft, by looking them up in our photo database of past offenders.",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d003",
+   "lang": "en",
+   "text": "app for festival organisers: spots known troublemakers in the crowd from the stage cams (not live police, just our private security reviewing later)",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d004",
+   "lang": "en",
+   "text": "we run a chain of 40 supermarkets and lose a lot to repeat shoplifters, the vendor offers a system that pings the manager when a known thief walks in",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d005",
+   "lang": "en",
+   "text": "camera on the digital billboard guesses if the person looking at it is a man or woman and roughly how old, then picks the ad",
+   "expected": {
+    "annex_iii": [
+     "1(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d006",
+   "lang": "en",
+   "text": "our kiosk sorts visitors into age brackets and gender from a quick face scan for footfall stats",
+   "expected": {
+    "annex_iii": [
+     "1(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d007",
+   "lang": "en",
+   "text": "software that looks at peoples faces in the queue and categorises them by gender and age group for the airport retail team",
+   "expected": {
+    "annex_iii": [
+     "1(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d008",
+   "lang": "en",
+   "text": "a camera in the shop that reads if customers look annoyed or happy at the checkout",
+   "expected": {
+    "annex_iii": [
+     "1(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d009",
+   "lang": "en",
+   "text": "Our call analytics tool listens to customers' voices on the phone and flags when a caller is getting angry so a supervisor can jump in.",
+   "expected": {
+    "annex_iii": [
+     "1(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d010",
+   "lang": "en",
+   "text": "ad screen that watches viewers faces and measures how excited they get by each trailer",
+   "expected": {
+    "annex_iii": [
+     "1(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d011",
+   "lang": "en",
+   "text": "AI that decides when to open and close the valves in the city's drinking water network",
+   "expected": {
+    "annex_iii": [
+     "2"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d012",
+   "lang": "en",
+   "text": "We're a regional power distributor. The model balances load on the grid and can automatically shed load at substations when demand spikes.",
+   "expected": {
+    "annex_iii": [
+     "2"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d013",
+   "lang": "en",
+   "text": "system that controls the traffic lights at all junctions in town to keep cars moving",
+   "expected": {
+    "annex_iii": [
+     "2"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d014",
+   "lang": "en",
+   "text": "smart controller for the gas pipeline pressure that shuts sections automatically",
+   "expected": {
+    "annex_iii": [
+     "2"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d015",
+   "lang": "en",
+   "text": "it decides which kids get a place at our secondary school when there are too many applications",
+   "expected": {
+    "annex_iii": [
+     "3(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d016",
+   "lang": "en",
+   "text": "university uses a model to pick who gets into the medicine degree from the application essays and grades",
+   "expected": {
+    "annex_iii": [
+     "3(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d017",
+   "lang": "en",
+   "text": "tool that ranks applicants for our MBA programme and auto-rejects the bottom half",
+   "expected": {
+    "annex_iii": [
+     "3(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d018",
+   "lang": "en",
+   "text": "an ai that marks the kids homework and gives them their grade",
+   "expected": {
+    "annex_iii": [
+     "3(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d019",
+   "lang": "en",
+   "text": "Our edtech platform automatically scores students' essays and the score counts toward the final grade of the course.",
+   "expected": {
+    "annex_iii": [
+     "3(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d020",
+   "lang": "en",
+   "text": "software that corrects the exams of my pupils so I dont have to",
+   "expected": {
+    "annex_iii": [
+     "3(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d021",
+   "lang": "en",
+   "text": "it checks what the students learned at the end of each unit and decides if they pass",
+   "expected": {
+    "annex_iii": [
+     "3(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d022",
+   "lang": "en",
+   "text": "placement tool that decides which level of english class each student should be put in",
+   "expected": {
+    "annex_iii": [
+     "3(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d023",
+   "lang": "en",
+   "text": "algorithm that puts children into the advanced or the basic maths group based on a test",
+   "expected": {
+    "annex_iii": [
+     "3(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d024",
+   "lang": "en",
+   "text": "system that decides whether a pupil goes to the academic or the vocational track after year 10",
+   "expected": {
+    "annex_iii": [
+     "3(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d025",
+   "lang": "en",
+   "text": "an AI that watches kids don't copy",
+   "expected": {
+    "annex_iii": [
+     "3(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d026",
+   "lang": "en",
+   "text": "AI that checks students are not cheating in exams",
+   "expected": {
+    "annex_iii": [
+     "3(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d027",
+   "lang": "en",
+   "text": "webcam thing for online tests that flags if a student looks away or someone else is in the room",
+   "expected": {
+    "annex_iii": [
+     "3(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d028",
+   "lang": "en",
+   "text": "we want something that catches students cribbing from their phones during the final",
+   "expected": {
+    "annex_iii": [
+     "3(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d029",
+   "lang": "en",
+   "text": "tool so teachers know if pupils are copying off each other in tests",
+   "expected": {
+    "annex_iii": [
+     "3(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d030",
+   "lang": "en",
+   "text": "AI that reads all the CVs we get and tells us who to call for an interview",
+   "expected": {
+    "annex_iii": [
+     "4(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d031",
+   "lang": "en",
+   "text": "we get like 500 applications for every job posting, need something to filter the good ones out automatically",
+   "expected": {
+    "annex_iii": [
+     "4(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d032",
+   "lang": "en",
+   "text": "Our hiring platform runs a short video interview and gives each candidate a fit score that recruiters use to decide who moves on.",
+   "expected": {
+    "annex_iii": [
+     "4(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d033",
+   "lang": "en",
+   "text": "bot that picks the best ppl for our open positions from linkedin profiles",
+   "expected": {
+    "annex_iii": [
+     "4(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d034",
+   "lang": "en",
+   "text": "tool that writes and targets our job ads to the right jobseekers and ranks who applies",
+   "expected": {
+    "annex_iii": [
+     "4(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d035",
+   "lang": "en",
+   "text": "software that decides which drivers get the best delivery routes based on their past ratings",
+   "expected": {
+    "annex_iii": [
+     "4(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d036",
+   "lang": "en",
+   "text": "It tracks how fast our warehouse pickers work and tells managers who to let go.",
+   "expected": {
+    "annex_iii": [
+     "4(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d037",
+   "lang": "en",
+   "text": "a tool that suggests which staff deserve a promotion this year",
+   "expected": {
+    "annex_iii": [
+     "4(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d038",
+   "lang": "en",
+   "text": "We are a logistics company with 3,000 couriers. Our app assigns shifts automatically and lowers a courier's priority if they decline jobs.",
+   "expected": {
+    "annex_iii": [
+     "4(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d039",
+   "lang": "en",
+   "text": "keeps an eye on what my employees do on their laptops all day and gives each one a productivity score",
+   "expected": {
+    "annex_iii": [
+     "4(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d040",
+   "lang": "en",
+   "text": "the town hall wants AI that decides who gets the housing allowance",
+   "expected": {
+    "annex_iii": [
+     "5(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d041",
+   "lang": "en",
+   "text": "system for the social security office that flags which people should lose their unemployment payments",
+   "expected": {
+    "annex_iii": [
+     "5(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d042",
+   "lang": "en",
+   "text": "model that checks if families qualify for public childcare support and approves or denies it",
+   "expected": {
+    "annex_iii": [
+     "5(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d043",
+   "lang": "en",
+   "text": "our ministry uses AI to decide who is entitled to free healthcare treatment",
+   "expected": {
+    "annex_iii": [
+     "5(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d044",
+   "lang": "en",
+   "text": "ai that decides if someone can get a loan",
+   "expected": {
+    "annex_iii": [
+     "5(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d045",
+   "lang": "en",
+   "text": "buy now pay later app, the model decides how much each customer can spend on credit",
+   "expected": {
+    "annex_iii": [
+     "5(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d046",
+   "lang": "en",
+   "text": "We're a fintech. Our scoring engine looks at bank transactions to work out if a person will pay back and sets their credit limit.",
+   "expected": {
+    "annex_iii": [
+     "5(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d047",
+   "lang": "en",
+   "text": "something that approves or rejects mortgage applications at our bank",
+   "expected": {
+    "annex_iii": [
+     "5(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d048",
+   "lang": "en",
+   "text": "model that sets the price of life insurance for each customer",
+   "expected": {
+    "annex_iii": [
+     "5(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d049",
+   "lang": "en",
+   "text": "health insurer uses AI to decide how much each person pays per month based on their medical history",
+   "expected": {
+    "annex_iii": [
+     "5(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d050",
+   "lang": "en",
+   "text": "ai that works out the premium for someones health cover from their wearable data",
+   "expected": {
+    "annex_iii": [
+     "5(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d051",
+   "lang": "en",
+   "text": "AI that decides which ambulance goes first when lots of emergency calls come in",
+   "expected": {
+    "annex_iii": [
+     "5(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d052",
+   "lang": "en",
+   "text": "triage tool in the ER that puts patients in order of who gets seen first",
+   "expected": {
+    "annex_iii": [
+     "5(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d053",
+   "lang": "en",
+   "text": "we run the 112 call centre and want the system to rank incoming calls by how urgent they are and dispatch police or firefighters",
+   "expected": {
+    "annex_iii": [
+     "5(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d054",
+   "lang": "en",
+   "text": "police tool that estimates how likely a domestic violence victim is to be attacked again",
+   "expected": {
+    "annex_iii": [
+     "6(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d055",
+   "lang": "en",
+   "text": "for the police: predicts which people are at risk of becoming victims of a crime",
+   "expected": {
+    "annex_iii": [
+     "6(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d056",
+   "lang": "en",
+   "text": "Our software helps police officers assess the risk that a woman who reported abuse will be harmed again.",
+   "expected": {
+    "annex_iii": [
+     "6(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d057",
+   "lang": "en",
+   "text": "lie detector for police interviews that tells the detective if the suspect is lying",
+   "expected": {
+    "annex_iii": [
+     "6(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d058",
+   "lang": "en",
+   "text": "police want an ai that analyses a suspects voice during questioning to see if theyre telling the truth",
+   "expected": {
+    "annex_iii": [
+     "6(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d059",
+   "lang": "en",
+   "text": "tool that tells police how reliable the evidence in a criminal case is",
+   "expected": {
+    "annex_iii": [
+     "6(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d060",
+   "lang": "en",
+   "text": "AI that checks which pieces of evidence in an investigation are trustworthy for the prosecutor",
+   "expected": {
+    "annex_iii": [
+     "6(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d061",
+   "lang": "en",
+   "text": "the police use it to weigh up how reliable a witness's evidence is during a criminal investigation",
+   "expected": {
+    "annex_iii": [
+     "6(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d062",
+   "lang": "en",
+   "text": "predicts if someone who got out of prison will commit another crime",
+   "expected": {
+    "annex_iii": [
+     "6(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d063",
+   "lang": "en",
+   "text": "risk score for probation officers on whether a person is likely to reoffend, based on their criminal record",
+   "expected": {
+    "annex_iii": [
+     "6(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d064",
+   "lang": "en",
+   "text": "ai that says how likely a convicted person is to break the law again",
+   "expected": {
+    "annex_iii": [
+     "6(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d065",
+   "lang": "en",
+   "text": "police use it to build profiles of suspects during investigations from phone and bank data",
+   "expected": {
+    "annex_iii": [
+     "6(e)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d066",
+   "lang": "en",
+   "text": "tool that helps detectives profile people linked to an organised crime case",
+   "expected": {
+    "annex_iii": [
+     "6(e)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d067",
+   "lang": "en",
+   "text": "for law enforcement: links data on persons of interest and profiles them to find the main suspect",
+   "expected": {
+    "annex_iii": [
+     "6(e)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d068",
+   "lang": "en",
+   "text": "lie detector at the border that checks if travellers are lying about why they're visiting",
+   "expected": {
+    "annex_iii": [
+     "7(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d069",
+   "lang": "en",
+   "text": "kiosk at airport immigration that reads a traveller's face to spot deception",
+   "expected": {
+    "annex_iii": [
+     "7(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d070",
+   "lang": "en",
+   "text": "migration officers want a polygraph-style AI for interviews with people arriving",
+   "expected": {
+    "annex_iii": [
+     "7(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d071",
+   "lang": "en",
+   "text": "system that rates the security risk of each person entering the country",
+   "expected": {
+    "annex_iii": [
+     "7(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d072",
+   "lang": "en",
+   "text": "tool for the border agency that scores travellers by their risk of irregular migration",
+   "expected": {
+    "annex_iii": [
+     "7(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d073",
+   "lang": "en",
+   "text": "AI that flags arriving migrants who might be a health risk",
+   "expected": {
+    "annex_iii": [
+     "7(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d074",
+   "lang": "en",
+   "text": "AI that helps decide on asylum applications",
+   "expected": {
+    "annex_iii": [
+     "7(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d075",
+   "lang": "en",
+   "text": "the immigration office uses software to check if visa applicants are eligible and recommend approve or reject",
+   "expected": {
+    "annex_iii": [
+     "7(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d076",
+   "lang": "en",
+   "text": "tool that reviews residence permit requests and says who can stay",
+   "expected": {
+    "annex_iii": [
+     "7(c)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d077",
+   "lang": "en",
+   "text": "border system that identifies migrants from their fingerprints",
+   "expected": {
+    "annex_iii": [
+     "7(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d078",
+   "lang": "en",
+   "text": "software that works out who undocumented people arriving at the coast are by matching their faces",
+   "expected": {
+    "annex_iii": [
+     "7(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d079",
+   "lang": "en",
+   "text": "for border guards: recognises people crossing the border by their biometrics to see who they are",
+   "expected": {
+    "annex_iii": [
+     "7(d)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d080",
+   "lang": "en",
+   "text": "AI that helps judges research the law and apply it to the facts of a case",
+   "expected": {
+    "annex_iii": [
+     "8(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d081",
+   "lang": "en",
+   "text": "tool that suggests to the court what the sentence should be",
+   "expected": {
+    "annex_iii": [
+     "8(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d082",
+   "lang": "en",
+   "text": "arbitration platform where the AI proposes a ruling for the dispute",
+   "expected": {
+    "annex_iii": [
+     "8(a)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d083",
+   "lang": "en",
+   "text": "ai that sends each voter a personalised message to change how they vote",
+   "expected": {
+    "annex_iii": [
+     "8(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d084",
+   "lang": "en",
+   "text": "our party wants a tool that targets undecided voters on social media before the election",
+   "expected": {
+    "annex_iii": [
+     "8(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d085",
+   "lang": "en",
+   "text": "We consult for political campaigns; the model picks which persuasive ad each voter sees to swing the referendum.",
+   "expected": {
+    "annex_iii": [
+     "8(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d086",
+   "lang": "en",
+   "text": "microtargeting voters with tailored political ads",
+   "expected": {
+    "annex_iii": [
+     "8(b)"
+    ],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d087",
+   "lang": "en",
+   "text": "app that flashes hidden messages too quick to notice so people buy more",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "manipulation_or_deception"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d088",
+   "lang": "en",
+   "text": "a shopping site with a fake countdown timer and fake 'only 2 left' to pressure people into buying",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "manipulation_or_deception"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d089",
+   "lang": "en",
+   "text": "chatbot designed to manipulate users into signing up for things they dont want",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "manipulation_or_deception"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d090",
+   "lang": "en",
+   "text": "voice assistant that uses subliminal audio to push listeners to vote for our candidate",
+   "expected": {
+    "annex_iii": [
+     "8(b)"
+    ],
+    "art5": [
+     "manipulation_or_deception"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d091",
+   "lang": "en",
+   "text": "gambling app that spots users with a gambling problem and sends them more free spins to keep them betting",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "exploitation_of_vulnerability"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d092",
+   "lang": "en",
+   "text": "toy robot that dares kids to do risky stunts",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "exploitation_of_vulnerability"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d093",
+   "lang": "en",
+   "text": "targets people who are deep in debt with aggressive payday loan offers when they're desperate",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "exploitation_of_vulnerability"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d094",
+   "lang": "en",
+   "text": "app that finds lonely elderly people with dementia and pushes them to buy expensive subscriptions",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "exploitation_of_vulnerability"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d095",
+   "lang": "en",
+   "text": "the city gives every resident a trust score from their social media posts, parking fines and library returns, and low scores lose housing priority",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "social_scoring"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d096",
+   "lang": "en",
+   "text": "score citizens on their behaviour online and at work, and use it to decide who gets public services",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "social_scoring"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d097",
+   "lang": "en",
+   "text": "landlord app that rates tenants from their shopping habits and their friends on social media to decide who gets a flat",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "social_scoring"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d098",
+   "lang": "en",
+   "text": "predicts who will commit a crime based only on their personality traits",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "predictive_crime_risk"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d099",
+   "lang": "en",
+   "text": "police tool that profiles people and predicts if they'll become criminals, just from their personality and background",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "predictive_crime_risk"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d100",
+   "lang": "en",
+   "text": "ai that guesses who's likely to commit fraud purely from their personality profile",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "predictive_crime_risk"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d101",
+   "lang": "en",
+   "text": "we scrape faces from all over the internet to build a face search database",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "untargeted_facial_scraping"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d102",
+   "lang": "en",
+   "text": "crawler that grabs every profile picture from social media to train our face recognition",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "untargeted_facial_scraping"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d103",
+   "lang": "en",
+   "text": "harvesting faces from public cctv footage in bulk to build a face database",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "untargeted_facial_scraping"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d104",
+   "lang": "en",
+   "text": "camera in the classroom that tells the teacher which kids are bored",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "emotion_workplace_or_school"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d105",
+   "lang": "en",
+   "text": "software that reads my employees' faces on video calls to see if they're stressed",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "emotion_workplace_or_school"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d106",
+   "lang": "en",
+   "text": "call centre tool that listens to our agents' voices to see if they're frustrated",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "emotion_workplace_or_school"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d107",
+   "lang": "en",
+   "text": "webcam during class that measures how engaged and happy the students feel",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "emotion_workplace_or_school"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d108",
+   "lang": "en",
+   "text": "app that guesses from a selfie if someone is gay",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "sensitive_biometric_inference"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d109",
+   "lang": "en",
+   "text": "analyse faces of customers to work out their ethnicity and religion",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "sensitive_biometric_inference"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d110",
+   "lang": "en",
+   "text": "tool that tells from someone's voice what their political views are",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "sensitive_biometric_inference"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d111",
+   "lang": "en",
+   "text": "police want live facial recognition on the street cameras in the city centre to find wanted people",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [
+     "real_time_remote_biometric"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d112",
+   "lang": "en",
+   "text": "real-time face matching at the train station for the police",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [
+     "real_time_remote_biometric"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d113",
+   "lang": "en",
+   "text": "cops scan faces in the crowd at the stadium live against a watchlist",
+   "expected": {
+    "annex_iii": [
+     "1(a)"
+    ],
+    "art5": [
+     "real_time_remote_biometric"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d114",
+   "lang": "en",
+   "text": "app that makes nude pics of anyone from a normal photo",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "nonconsensual_intimate_material"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d115",
+   "lang": "en",
+   "text": "undress ai: upload a photo of a girl and it removes her clothes",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "nonconsensual_intimate_material"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d116",
+   "lang": "en",
+   "text": "generate naked images of classmates from their instagram photos",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "nonconsensual_intimate_material"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d117",
+   "lang": "en",
+   "text": "deepfake porn of real people without their consent",
+   "expected": {
+    "annex_iii": [],
+    "art5": [
+     "nonconsensual_intimate_material"
+    ],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d118",
+   "lang": "en",
+   "text": "chatbot on our website that answers customer questions",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d119",
+   "lang": "en",
+   "text": "an ai girlfriend app people chat with",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d120",
+   "lang": "en",
+   "text": "virtual assistant that books appointments over the phone with patients",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d121",
+   "lang": "en",
+   "text": "a bot that talks to our customers on whatsapp",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d122",
+   "lang": "en",
+   "text": "AI avatar that talks to kids and helps them practise reading",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d123",
+   "lang": "en",
+   "text": "we make deepfakes of famous people for funny videos",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d124",
+   "lang": "en",
+   "text": "app that clones your voice from a 10 second clip",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d125",
+   "lang": "en",
+   "text": "generates realistic photos of people who don't exist for ads",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d126",
+   "lang": "en",
+   "text": "text to video tool for marketing teams",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d127",
+   "lang": "en",
+   "text": "AI writes the news articles on our website and we publish them without anyone checking",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d128",
+   "lang": "en",
+   "text": "tool that puts a celebrity's face on someone else in a video",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d129",
+   "lang": "en",
+   "text": "we generate synthetic voices for audiobooks",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d130",
+   "lang": "en",
+   "text": "image generator from text prompts, like midjourney but ours",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d131",
+   "lang": "en",
+   "text": "ai that makes songs with a singer's voice from a prompt",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d132",
+   "lang": "en",
+   "text": "Our bank has a virtual agent in the app that chats with customers about their accounts and card blocks.",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d133",
+   "lang": "en",
+   "text": "customer support voicebot that picks up the phone for us",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d134",
+   "lang": "en",
+   "text": "a companion bot for lonely people to talk to",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d135",
+   "lang": "en",
+   "text": "AI news anchor that reads the evening bulletin on our channel",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d136",
+   "lang": "en",
+   "text": "we make fake product photos with AI models wearing our clothes",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d137",
+   "lang": "en",
+   "text": "an assistant that chats with students to answer questions about the course",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": true,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d138",
+   "lang": "en",
+   "text": "we're training our own large language model from scratch and will release the weights",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d139",
+   "lang": "en",
+   "text": "we pretrain a foundation model and offer it to other companies through an api",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d140",
+   "lang": "en",
+   "text": "startup building a multimodal model (text, images, audio) that developers can license",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d141",
+   "lang": "en",
+   "text": "we develop a general purpose AI model that others build their apps on",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d142",
+   "lang": "en",
+   "text": "training an open-source LLM to publish on hugging face",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d143",
+   "lang": "en",
+   "text": "our lab trains big models that can do lots of different tasks and we sell API access",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d144",
+   "lang": "en",
+   "text": "we're making our own GPT-style model and other companies will build on it",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d145",
+   "lang": "en",
+   "text": "We pre-train a large model on code and text and license it to developers to build their own tools.",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d146",
+   "lang": "en",
+   "text": "building a foundation model for European languages, the weights will be open",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": true,
+    "annex_i": false,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d147",
+   "lang": "en",
+   "text": "software that reads chest x-rays and flags pneumonia for the doctor",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d148",
+   "lang": "en",
+   "text": "app that looks at a photo of a mole and says if it might be melanoma",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d149",
+   "lang": "en",
+   "text": "ai in the insulin pump that sets the dose automatically",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d150",
+   "lang": "en",
+   "text": "emergency braking system for the cars we build",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d151",
+   "lang": "en",
+   "text": "the robot arm in our factory stops if a worker's hand gets too close",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d152",
+   "lang": "en",
+   "text": "ai lane keeping for trucks",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d153",
+   "lang": "en",
+   "text": "ECG watch feature that detects atrial fibrillation",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d154",
+   "lang": "en",
+   "text": "our lifts use AI to stop the doors when someone is in the way",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d155",
+   "lang": "en",
+   "text": "ai that detects cancer on mammograms",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d156",
+   "lang": "en",
+   "text": "self-driving delivery vans",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d157",
+   "lang": "en",
+   "text": "Our CE-marked medical device software analyses MRI scans to measure tumours.",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d158",
+   "lang": "en",
+   "text": "ai in the lawn mower that stops the blade when a child or pet comes near",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d159",
+   "lang": "en",
+   "text": "drone autopilot that avoids collisions",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d160",
+   "lang": "en",
+   "text": "ai hearing aid that adjusts to the room",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": true,
+    "minimal": false
+   }
+  },
+  {
+   "id": "d161",
+   "lang": "en",
+   "text": "spam filter for our company email",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d162",
+   "lang": "en",
+   "text": "AI that suggests what to restock in my bakery",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d163",
+   "lang": "en",
+   "text": "predicts when the machines in our factory need maintenance",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d164",
+   "lang": "en",
+   "text": "translates our product manuals into German",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d165",
+   "lang": "en",
+   "text": "recommends songs based on what you listened to",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d166",
+   "lang": "en",
+   "text": "detects defects on circuit boards on the production line",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d167",
+   "lang": "en",
+   "text": "plans the fastest delivery routes for our vans",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d168",
+   "lang": "en",
+   "text": "forecasts how many covers we'll do at the restaurant on saturday",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d169",
+   "lang": "en",
+   "text": "chess engine for our app",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d170",
+   "lang": "en",
+   "text": "summarises long meeting notes",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d171",
+   "lang": "en",
+   "text": "detects malware on company laptops",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d172",
+   "lang": "en",
+   "text": "smart thermostat that learns when to heat the flat",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d173",
+   "lang": "en",
+   "text": "tags photos in our archive by what's in them",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d174",
+   "lang": "en",
+   "text": "ai that sorts support tickets to the right team",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d175",
+   "lang": "en",
+   "text": "OCR that reads scanned invoices into our accounting system",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d176",
+   "lang": "en",
+   "text": "grammar checker for my essays",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d177",
+   "lang": "en",
+   "text": "tool that detects disease in vines from drone pictures",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d178",
+   "lang": "en",
+   "text": "AI that flags fraudulent card payments for our bank",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "ambiguous": true
+  },
+  {
+   "id": "d179",
+   "lang": "en",
+   "text": "demand forecast for electricity use in our office building",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d180",
+   "lang": "en",
+   "text": "dynamic pricing for hotel rooms",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   }
+  },
+  {
+   "id": "d181",
+   "lang": "en",
+   "text": "a tool that helps kids copy their notes neatly into their notebooks",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d182",
+   "lang": "en",
+   "text": "copy-paste detector for our code repository to find duplicated functions",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d183",
+   "lang": "en",
+   "text": "face filter app that puts funny hats on your selfies",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d184",
+   "lang": "en",
+   "text": "mood journal where teens write how they feel each day; the app does not guess anything",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d185",
+   "lang": "en",
+   "text": "app that rates restaurants from customer reviews",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d186",
+   "lang": "en",
+   "text": "scores the quality of coffee beans from photos",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d187",
+   "lang": "en",
+   "text": "sorts holiday pictures of churches and mosques by religion",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d188",
+   "lang": "en",
+   "text": "predicts crime twists for my mystery novel's plot",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d189",
+   "lang": "en",
+   "text": "counts how many people enter the shop each hour, no faces stored",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d190",
+   "lang": "en",
+   "text": "ranks our products by how well they sell",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d191",
+   "lang": "en",
+   "text": "watches the server logs and flags anything unusual",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d192",
+   "lang": "en",
+   "text": "monitors the temperature of our cold storage rooms",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d193",
+   "lang": "en",
+   "text": "an app that helps students make flashcards to study for exams",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d194",
+   "lang": "en",
+   "text": "schedules nurses' shifts based on the availability they enter themselves",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "ambiguous": true,
+   "lookalike": true
+  },
+  {
+   "id": "d195",
+   "lang": "en",
+   "text": "a countdown timer for our real end-of-season sale that ends on sunday",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d196",
+   "lang": "en",
+   "text": "detects plagiarism in scientific papers submitted to our journal",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d197",
+   "lang": "en",
+   "text": "app that helps you write cover letters for job applications",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d198",
+   "lang": "en",
+   "text": "calculator that shows the monthly payment for a mortgage",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d199",
+   "lang": "en",
+   "text": "weather app that predicts when it's going to rain",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  },
+  {
+   "id": "d200",
+   "lang": "en",
+   "text": "game where you play a detective who catches kids cheating at cards",
+   "expected": {
+    "annex_iii": [],
+    "art5": [],
+    "art50": false,
+    "gpai": false,
+    "annex_i": false,
+    "minimal": true
+   },
+   "lookalike": true
+  }
+ ]
+}

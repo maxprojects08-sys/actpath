@@ -1,10 +1,20 @@
 {
   "cases": 30,
-  "verdict_match_before_questions": 5,
+  "verdict_match_before_questions": 7,
   "verdict_match_after_questions": 22,
-  "questions_asked": 30,
-  "cases_with_questions": 24,
+  "questions_asked": 26,
+  "cases_with_questions": 22,
   "unresolved_after_questions": 4,
+  "prudence_before_questions": {
+    "correct": 7,
+    "wrong": 1,
+    "asked": 22
+  },
+  "prudence_after_answers": {
+    "correct": 22,
+    "wrong": 4,
+    "asked": 4
+  },
   "misses": [
     {
       "id": "nl_05",
@@ -197,17 +207,8 @@
       "expected_verdict": "HIGH-RISK",
       "actual_verdict": "HIGH-RISK",
       "verdict_match": true,
-      "questions": [
-        {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "education"
-          ],
-          "evidence": "ranks master's applications and decides who gets one of the 200 places"
-        }
-      ],
-      "question_count": 1,
+      "questions": [],
+      "question_count": 0,
       "reason": ""
     },
     {
@@ -217,14 +218,6 @@
       "verdict_match": true,
       "questions": [
         {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "credit"
-          ],
-          "evidence": "with the score under 550 the loan is refused automatic"
-        },
-        {
           "id": "role",
           "prompt": "Who built or provides the AI?",
           "answer": [
@@ -233,7 +226,7 @@
           "evidence": "our model takes the bank movements of the person"
         }
       ],
-      "question_count": 2,
+      "question_count": 1,
       "reason": ""
     },
     {
@@ -277,15 +270,6 @@
       "verdict_match": true,
       "questions": [
         {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "migration",
-            "migration_polygraph"
-          ],
-          "evidence": "give every arriving traveller a green/amber/red flag"
-        },
-        {
           "id": "role",
           "prompt": "Who built or provides the AI?",
           "answer": [
@@ -294,7 +278,7 @@
           "evidence": "We fuse PNR, visa history and open-source data"
         }
       ],
-      "question_count": 2,
+      "question_count": 1,
       "reason": ""
     },
     {
@@ -564,17 +548,8 @@
       "expected_verdict": "HIGH-RISK",
       "actual_verdict": "HIGH-RISK",
       "verdict_match": true,
-      "questions": [
-        {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "credit"
-          ],
-          "evidence": "prepares a recommendation on each personal loan file"
-        }
-      ],
-      "question_count": 1,
+      "questions": [],
+      "question_count": 0,
       "reason": ""
     },
     {

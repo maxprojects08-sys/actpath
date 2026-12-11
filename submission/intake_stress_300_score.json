@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "understood": 293,
+    "total": 300,
+    "pct": 97.7
+  },
+  "by_category": {
+    "art5": {
+      "understood": 37,
+      "total": 40,
+      "pct": 92.5
+    },
+    "annex_iii": {
+      "understood": 120,
+      "total": 122,
+      "pct": 98.4
+    },
+    "annex_i": {
+      "understood": 19,
+      "total": 20,
+      "pct": 95.0
+    },
+    "gpai": {
+      "understood": 15,
+      "total": 15,
+      "pct": 100.0
+    },
+    "art50": {
+      "understood": 22,
+      "total": 22,
+      "pct": 100.0
+    },
+    "minimal": {
+      "understood": 80,
+      "total": 81,
+      "pct": 98.8
+    }
+  },
+  "by_language": {
+    "en": {
+      "understood": 293,
+      "total": 300,
+      "pct": 97.7
+    }
+  },
+  "lookalikes": {
+    "understood": 29,
+    "total": 30,
+    "pct": 96.7
+  },
+  "lookalike_false_prohibited": 0,
+  "wrong_confident": {
+    "false_prohibited": 0,
+    "false_high_risk": 0,
+    "wrong_point": 0
+  },
+  "cases_file": "intake_stress_300.json",
+  "failure_ids": [
+    "s001",
+    "s074",
+    "s131",
+    "s132",
+    "s134",
+    "s204",
+    "s286"
+  ]
+}

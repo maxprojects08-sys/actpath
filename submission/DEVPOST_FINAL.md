@@ -33,7 +33,7 @@ You describe your AI system in plain words. ActPath reads it back under **What w
 - **AI alone vs ActPath**: the same 30 questions answered by frontier models with no tools, scored the same way (see below);
 - **under the hood** (judge view): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
 - **Relate in your browser**: the decision layer runs in Relate compiled to WebAssembly, so you can type Cypher against it with no server;
-- **a plain answer for everyday AI**: ActPath names 79 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
+- **a plain answer for everyday AI**: ActPath names 92 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
 
 **Worked example you can check in 30 seconds:** open the what-if link above. The CV formatting tool starts at *not high-risk*. Toggle profiling: the verdict flips to *high-risk*, and the diff graph shows why: profiling overrides the Article 6(3) exception, so the Annex III risk class and its 19 duties apply.
 
@@ -51,7 +51,7 @@ The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 r
 | WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | Explore → Relate in your browser |
 | MCP | Relate's read-only MCP server plus `scripts/actpath_mcp.py`, so an agent queries the same file | README → MCP |
 
-**Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it.
+**Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it. Coverage, checked by `python -m scripts.coverage_report`, is two separate measures. Full text, identical to the official text: 14/14 annexes, 119/119 articles, 552/552 numbered paragraphs and 180/180 recitals. Annex points as their own nodes: 125/187; the wording of all 187 is inside the full annex text, so this counts how finely the annexes are split, not missing text.
 
 **Why a single read-only file.** The law changes rarely and an answer about it must be reproducible. Shipping the whole graph as one file in the repository means anyone can open the same store offline, check its hash and re-run every path, and get the same answer tomorrow.
 
@@ -68,7 +68,7 @@ Every number links to a generated file in the repo and is re-checked in CI.
 | Same parity over every valid combination of Annex III point, Article 5 practice, role, public body, profiling, Article 6(3) exception and four dates | 17776/17776 profiles | `submission/exhaustive_parity.md` |
 | European Commission guidance examples | 9/10 (95% CI 59.6–98.2%) | `submission/commission_examples.md` |
 | Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 on the structured screen (17/17 expected prohibitions caught); 25/41 from the raw text | `submission/commission_extra.md` |
-| Held-out descriptions written by another model (Qwen): right verdict before any question | 5/30 (95% CI 7.3–33.6%) (24 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
+| Held-out descriptions written by another model (Qwen): right verdict before any question | 7/30 (95% CI 11.8–40.9%) (22 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
 | Same 30, answering the questions only from each case's own text | 22/30 (95% CI 55.6–85.8%) (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
 | Same Cypher, native Relate vs Relate WASM in the browser | 863/863 (95% CI 99.6–100%) identical | `submission/parity_wasm.md` |
 
@@ -106,8 +106,9 @@ Relate first: we modelled the legal reasoning as nodes and relationships before 
 ## Challenges
 
 - **A law that changes its own dates.** The Digital Omnibus moved Annex III duties to 2 December 2027 and Annex I to 2 August 2028 while other dates stayed. Overwriting would lose history, so we keep both versions as linked date nodes.
-- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (5/30) and the wrong-answer count stays small.
+- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (7/30) and the wrong-answer count stays small.
 - **Two layers without breaking either.** Importing the full official text without touching the hand-checked decision layer needed its own bridge relationships and tests.
+- **Giving back to Relate.** We hit a panic in the Python binding at interpreter shutdown, when a connection opened on a worker thread is finalised. We reproduced it on relate-db 1.5.0 and 1.6.0 and reported it upstream: [relatedb/relate#1803](https://github.com/relatedb/relate/issues/1803). Until a fix ships, we close each connection on the thread that opened it.
 
 ## What we learned
 
@@ -116,7 +117,7 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 ## What's next
 
 - Expert legal review of every decision-layer node.
-- Load the full `.rl` file in the browser once Relate WASM can open file bundles (today it opens in-memory and OPFS stores only, so we ship the decision layer as a Cypher script).
+- Load the full `.rl` file in the browser. Support for this has landed upstream (#1382) and ships in the next `relate-wasm` release; today we ship the decision layer as a Cypher script.
 - Add delegated acts and new Commission guidance as new graph versions.
 
 ## Honest limits

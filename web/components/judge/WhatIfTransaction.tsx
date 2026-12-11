@@ -39,12 +39,12 @@ export default function WhatIfTransaction() {
   return (
     <section className="glass rounded-[36px] p-6 sm:p-10" aria-labelledby="what-if-transaction">
       <div>
-        <p className="label">Under the hood</p>
+        <p className="label">Expert mode</p>
         <h2 id="what-if-transaction" className="display mt-3 text-[28px] leading-tight text-ink sm:text-[36px]">
           {data && !rolledBack ? "What-if did not report a rollback" : "What-if ran in a rolled-back transaction"}
         </h2>
         <p className="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">
-          Changing a fact never touches the legal graph. Both screenings run on a disposable copy of the Relate store, inside one transaction that is rolled back at the end.
+          Changing a fact never touches the legal graph. Both screenings run on a disposable copy of the Relate store, inside one transaction that is rolled back at the end. Below is one recorded run, for the example system, not for the system on this page.
         </p>
 
         {failed && <div className="mt-6"><ErrorNote message="Could not load the what-if transaction record." onRetry={load} /></div>}

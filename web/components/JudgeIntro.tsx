@@ -1,53 +1,71 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import type { ScreenResponse } from "@/lib/types";
 import type { Subject } from "./App";
+import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
 import Coverage from "./judge/Coverage";
 import ExhaustiveParity from "./judge/ExhaustiveParity";
+import Fold from "./judge/Fold";
 import LlmBaseline from "./judge/LlmBaseline";
+import { ErrorNote, Skeleton } from "./ui";
 
-/** Shown on the landing page in judge mode: where to look first, and the live store. */
+const SHOWCASE = "recruitment-screening";
+const demo = (id: string): Subject => ({ input: { demo_id: id }, name: "", description: "", demoId: id });
+
+/**
+ * Shown on the landing page while the evidence is on: one real answer drawn as the graph that proves
+ * it, large and first; then where to go next, and the checks folded to one row each.
+ */
 export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject) => void; onExplore: () => void }) {
-  const tours: [string, string, () => void][] = [
-    ["Hiring screener, end to end", "The verdict path, time travel, re-checked claims and every Cypher query behind them.",
-      () => onDemo({ input: { demo_id: "recruitment-screening" }, name: "", description: "", demoId: "recruitment-screening" })],
-    ["One fact flips the verdict", "A CV formatting tool: switch on profiling and compare the two paths and the graph diff.",
-      () => onDemo({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })],
-    ["The whole Act as a graph", "Full-text search over the official wording, CONTAINS and REFERS_TO navigation, saved Cypher questions and Relate in the browser.", onExplore],
-  ];
+  const [screen, setScreen] = useState<ScreenResponse | null>(null);
+  const [title, setTitle] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api.screen({ demo_id: SHOWCASE }).then((s) => { if (live) setScreen(s); }).catch(() => { if (live) setFailed(true); });
+    api.demos().then((d) => { if (live) setTitle(d.demos.find((x) => x.id === SHOWCASE)?.title ?? null); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  const go = "min-h-11 rounded-full px-5 text-[15px] font-semibold transition-colors";
+
   return (
     <>
       <section className="mt-20" aria-labelledby="judge-intro">
-        <p className="label">Under the hood is on</p>
-        <h2 id="judge-intro" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Where to <span className="text-gold">look</span></h2>
-        <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">Every screen now also shows its queries and the store that answered.</p>
-        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {tours.map(([title, body, go], i) => (
-            <li key={title} className="flex">
-              <button onClick={go} className="glass group flex w-full flex-col rounded-[24px] p-6 text-left transition-colors hover:bg-white/[0.05] sm:p-7">
-                <span className="cite text-[13px] text-gold">0{i + 1}</span>
-                <span className="mt-3 block text-[20px] font-semibold leading-snug text-ink">{title}</span>
-                <span className="mt-2 block text-[15px] leading-relaxed text-ink-2">{body}</span>
-                <span aria-hidden className="mt-auto pt-5 text-[15px] font-medium text-gold transition-transform duration-300 group-hover:translate-x-1">Open &rarr;</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="glass mt-16 grid grid-cols-1 gap-x-12 gap-y-6 rounded-[36px] p-6 sm:p-10 lg:grid-cols-12" aria-labelledby="judge-store">
-        <div className="lg:col-span-4">
-          <p className="label">One file</p>
-          <h2 id="judge-store" className="display mt-3 text-[30px] leading-tight text-ink sm:text-[40px]">The Relate store</h2>
-          <p className="mt-3 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">Every answer is read from this one file. Its layers, bridges and indexes are under the hood of any result.</p>
+        <h2 id="judge-intro" className="display text-center text-[32px] leading-[1.05] text-ink sm:text-[48px]">Expert mode</h2>
+        <p className="mx-auto mt-3 max-w-[46ch] text-center text-[16px] leading-relaxed text-ink-2">
+          Every answer is a path through the Act. {title ? <>{title}: the gold line is the path the graph walked to its verdict.</> : "The gold line is the path the graph walked to its verdict."}
+        </p>
+        <div className="mt-8">
+          {failed && <ErrorNote message="The example could not be loaded." />}
+          {!screen && !failed && <Skeleton className="h-[560px] rounded-[24px]" />}
+          {screen && (
+            <EvidenceGraph nodes={screen.evidence_graph.main_chain.nodes} edges={screen.evidence_graph.main_chain.edges}
+              highlightIds={screen.verdict?.evidence?.path_node_ids} height={560} label={`Evidence graph for the example${title ? `: ${title}` : ""}`} />
+          )}
         </div>
-        <div className="min-w-0 lg:col-span-8"><StorePanel compact /></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button onClick={() => onDemo(demo(SHOWCASE))} className={`${go} bg-gold text-[#120d00] hover:bg-gold-deep`}>Open this result</button>
+          <button onClick={() => onDemo(demo("cv-formatting-tool"))} className={`${go} text-ink ring-1 ring-inset ring-white/20 hover:bg-white/[0.06]`}>See one fact flip a verdict</button>
+          <button onClick={onExplore} className={`${go} text-ink ring-1 ring-inset ring-white/20 hover:bg-white/[0.06]`}>Explore the whole Act</button>
+        </div>
       </section>
-      {/* How much of the official EUR-Lex text is in the graph, from the generated coverage report. */}
-      <div className="mt-20"><Coverage /></div>
-      {/* Every valid input combination, screened by both engines. */}
-      <div className="mt-20"><ExhaustiveParity /></div>
-      {/* Measured results only: the same cases answered by general-purpose models alone. */}
-      <div className="mt-20"><LlmBaseline /></div>
+      <section className="mx-auto mt-16 max-w-5xl" aria-labelledby="judge-checks">
+        <h2 id="judge-checks" className="display text-[24px] text-ink sm:text-[28px]">The checks behind it</h2>
+        <div className="mt-4 space-y-3">
+          <Fold title="The store that answered" hint="One file, opened read-only, checked against its source."><StorePanel compact /></Fold>
+          <Fold title="Official text coverage" hint="How much of the EUR-Lex text is in the graph."><Coverage bare /></Fold>
+          <Fold title="Two engines, every combination" hint="The app's engine against an independent one."><ExhaustiveParity bare /></Fold>
+          <Fold title="AI alone vs ActPath" hint="The same cases answered by general-purpose models."><LlmBaseline bare /></Fold>
+        </div>
+        <p className="mt-4 text-[13.5px] text-ink-3">
+          Reported upstream:{" "}
+          <a href="https://github.com/relatedb/relate/issues/1803" target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-mono text-[13px] text-ink-2 underline decoration-white/20 underline-offset-4 hover:text-ink hover:decoration-white/60 sm:min-h-0">relatedb/relate#1803</a>
+        </p>
+      </section>
     </>
   );
 }

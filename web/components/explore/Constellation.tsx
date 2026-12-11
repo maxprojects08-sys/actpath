@@ -71,9 +71,13 @@ function layout(nodes: { id: string; label: string; title: string }[], pairs: [s
  * The decision layer as a constellation of small coloured dots with faint links. It can be panned by
  * dragging and zoomed with the wheel or the buttons; nodes a question returned are lit, the rest dim.
  */
-export default function Constellation({ highlight, className }: { highlight?: Set<string>; className?: string }) {
+export default function Constellation({ highlight, className, width = 1000, height = 900 }: {
+  highlight?: Set<string>; className?: string;
+  /** The drawing's own coordinate size: match the frame's shape so the graph fills it. */
+  width?: number; height?: number;
+}) {
   const reduce = useReducedMotion();
-  const W = 1000, H = 900;
+  const W = width, H = height;
   const [graph, setGraph] = useState<{ stars: Star[]; links: Link[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
@@ -84,16 +88,18 @@ export default function Constellation({ highlight, className }: { highlight?: Se
   useEffect(() => {
     let live = true;
     fetch("/decision.cypher").then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((text) => { if (!live) return; const { nodes, links } = parse(text); setGraph(layout(nodes, links, W, H)); })
+      .then((text) => { if (!live) return; const { nodes, links } = parse(text); setGraph(layout(nodes, links, W, H)); setView({ x: 0, y: 0, k: 1 }); })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, []);
+  }, [W, H]);
 
-  // Wheel zoom around the pointer; the listener is not passive so the page does not scroll under it.
+  // Pinch, or Ctrl/Cmd and the wheel, zooms around the pointer. A plain wheel keeps scrolling the page,
+  // so a large graph never traps the reader.
   useEffect(() => {
     const el = svg.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const rect = el.getBoundingClientRect();
       const px = ((e.clientX - rect.left) / rect.width) * W, py = ((e.clientY - rect.top) / rect.height) * H;
@@ -104,7 +110,7 @@ export default function Constellation({ highlight, className }: { highlight?: Se
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [graph]);
+  }, [graph, W, H]);
 
   const zoom = (f: number) => setView((v) => {
     const k = Math.min(6, Math.max(0.6, v.k * f));
@@ -117,11 +123,11 @@ export default function Constellation({ highlight, className }: { highlight?: Se
     return [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [graph]);
 
-  if (failed) return <p className={cx2("text-[15px] text-white/60", className)}>The graph picture could not be loaded. The questions on the left still run against the full store.</p>;
+  if (failed) return <p className={cx2("text-[15px] text-white/60", className)}>The graph picture could not be loaded. The questions still run against the full store.</p>;
 
   return (
     <div className={cx2("relative flex flex-col", className)}>
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The decision layer of the Act as a graph: ${graph?.stars.length ?? 0} nodes and ${graph?.links.length ?? 0} relationships. Drag to pan, use the wheel or the buttons to zoom.`}
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The decision layer of the Act as a graph: ${graph?.stars.length ?? 0} nodes and ${graph?.links.length ?? 0} relationships. Drag to pan; pinch or use the buttons to zoom.`}
         className="min-h-0 w-full flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; }}
         onPointerMove={(e) => {
@@ -139,11 +145,15 @@ export default function Constellation({ highlight, className }: { highlight?: Se
           {graph?.stars.map((s, i) => {
             const on = !lit || lit.has(s.id);
             return (
-              <motion.circle key={s.id} cx={s.x} cy={s.y} r={s.r / Math.sqrt(view.k)} fill={colourOf(s.label)}
-                initial={reduce ? false : { opacity: 0 }} animate={{ opacity: on ? 0.95 : 0.3 }}
-                transition={{ duration: 0.5, delay: reduce ? 0 : Math.min(1.2, i * 0.006) }}
-                style={{ filter: on && lit ? `drop-shadow(0 0 6px ${colourOf(s.label)})` : undefined }}
-                onPointerEnter={() => setHover(s)} onPointerLeave={() => setHover(null)} />
+              <g key={s.id}>
+                {/* A lit node grows and gets a ring, so even one lit node is easy to find. */}
+                {on && lit && <circle cx={s.x} cy={s.y} r={(s.r * 1.6 + 9) / Math.sqrt(view.k)} fill="none" stroke={colourOf(s.label)} strokeOpacity={0.55} strokeWidth={1.5 / view.k} />}
+                <motion.circle cx={s.x} cy={s.y} r={(on && lit ? s.r * 1.6 : s.r) / Math.sqrt(view.k)} fill={colourOf(s.label)}
+                  initial={reduce ? false : { opacity: 0 }} animate={{ opacity: on ? 0.95 : lit ? 0.22 : 0.9 }}
+                  transition={{ duration: 0.5, delay: reduce || lit ? 0 : Math.min(1.2, i * 0.006) }}
+                  style={{ filter: on && lit ? `drop-shadow(0 0 8px ${colourOf(s.label)})` : undefined }}
+                  onPointerEnter={() => setHover(s)} onPointerLeave={() => setHover(null)} />
+              </g>
             );
           })}
         </g>
