@@ -1,14 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Loader2, Play, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Loader2, Play, Search, Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
 import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
-import { CypherBlock, ErrorNote, Pill, Skeleton, cx } from "./ui";
+import { CypherBlock, ErrorNote, Pill, Skeleton, Tabs, cx } from "./ui";
 
 /** Break the official wording at its own numbered paragraphs and lettered points for reading. */
 function paragraphs(text: string): string[] {
@@ -233,11 +233,8 @@ export default function Explore({ judge }: { judge: boolean }) {
     <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
       <h1 className="display text-[34px] font-semibold leading-tight sm:text-[44px]">Explore the whole Act</h1>
       <p className="mt-2 max-w-2xl text-[16px] text-ink-2">Search the official wording and see which duties each paragraph creates.</p>
-      <div className="mt-6 inline-flex rounded-full bg-line-2 p-1" role="tablist">
-        {([["act", "Search the official text"], ["questions", "Saved graph questions"]] as const).map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("rounded-full px-4 py-1.5 text-[14px] transition-colors", tab === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
-        ))}
-      </div>
+      <Tabs variant="bar" className="mt-6" group="explore" label="Explore" value={tab} onChange={setTab}
+        items={[{ id: "act", label: "Search the official text", icon: Search }, { id: "questions", label: "Saved graph questions", icon: Sparkles }]} />
       <div className="mt-6" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : <SavedQuestions />}</div>
       {judge && (
         <section className="mt-16" aria-labelledby="store-h">

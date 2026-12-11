@@ -1,6 +1,7 @@
 "use client";
 
-import { Code2, Search } from "lucide-react";
+import { motion } from "framer-motion";
+import { BookOpen, Code2, Search, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { View } from "./App";
 import { cx } from "./ui";
 
@@ -19,17 +20,22 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
   judge: boolean; onToggleJudge: () => void; view: View; onNavigate: (view: View) => void;
 }) {
   const dark = view === "home";
-  const link = (target: View, label: string) => (
-    <button
-      onClick={() => onNavigate(target)}
-      aria-current={view === target ? "page" : undefined}
-      className={cx("rounded-full px-3 py-1.5 text-[14px] transition-colors", dark
-        ? (view === target ? "bg-white/10 text-white" : "text-white/70 hover:text-white")
-        : (view === target ? "bg-line-2 text-ink" : "text-ink-2 hover:text-ink"))}
-    >
-      {label}
-    </button>
-  );
+  const link = (target: View, label: string, Icon: LucideIcon) => {
+    const on = view === target || (target === "home" && view === "wizard");
+    return (
+      <button
+        onClick={() => onNavigate(target)}
+        aria-current={on ? "page" : undefined}
+        className={cx("relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[14px] transition-colors", dark
+          ? (on ? "text-white" : "text-white/65 hover:text-white")
+          : (on ? "text-ink" : "text-ink-2 hover:text-ink"))}
+      >
+        {on && <motion.span layoutId="nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} className={cx("absolute inset-0 rounded-full", dark ? "bg-white/12 ring-1 ring-white/15" : "bg-card shadow-[0_1px_2px_rgba(22,33,59,0.12)] ring-1 ring-line")} />}
+        <Icon className={cx("relative size-4", on ? "text-gold" : "")} aria-hidden />
+        <span className="relative">{label}</span>
+      </button>
+    );
+  };
   return (
     <header className={cx("sticky top-0 z-40 border-b backdrop-blur-md transition-colors", dark ? "border-white/10 bg-ink/90 text-white" : "border-line/70 bg-paper/85")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
@@ -39,8 +45,8 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
         </button>
         <nav className="flex items-center gap-1" aria-label="Main">
           <span className="hidden sm:contents">
-            {link("home", "Check an AI")}
-            {link("explore", "Explore the Act")}
+            {link("home", "Check an AI", ShieldCheck)}
+            {link("explore", "Explore the Act", BookOpen)}
           </span>
           <button onClick={() => onNavigate("explore")} className={cx("grid size-9 place-items-center rounded-full sm:hidden", dark ? "text-white/80 hover:bg-white/10" : "text-ink-2 hover:bg-line-2")} aria-label="Explore the Act">
             <Search className="size-4" aria-hidden />

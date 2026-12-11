@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertTriangle, Check, Copy } from "lucide-react";
-import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { AlertTriangle, Check, Copy, type LucideIcon } from "lucide-react";
+import { useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import type { VerdictLabel } from "@/lib/types";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
@@ -106,4 +107,60 @@ export function CypherBlock({ cypher, params, meta, className }: { cypher: strin
 
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium", className)}>{children}</span>;
+}
+
+export interface TabItem<T extends string> { id: T; label: string; icon?: LucideIcon; count?: number }
+
+/**
+ * One menu style for the whole app. "bar": a full-width section menu with a gold underline that slides
+ * to the active item. "pill": a compact segmented control with a white thumb that slides.
+ */
+export function Tabs<T extends string>({ items, value, onChange, label, variant = "pill", group, className }: {
+  items: TabItem<T>[]; value: T; onChange: (id: T) => void; label: string; variant?: "bar" | "pill"; group: string; className?: string;
+}) {
+  const reduce = useReducedMotion();
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 420, damping: 36 };
+  const move = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = items.findIndex((t) => t.id === value);
+    const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -2;
+    if (next === -2) return;
+    e.preventDefault();
+    const target = items[(next + items.length) % items.length];
+    onChange(target.id);
+    (e.currentTarget.querySelector(`[data-tab="${target.id}"]`) as HTMLButtonElement | null)?.focus();
+  };
+  if (variant === "bar") {
+    return (
+      <div role="tablist" aria-label={label} onKeyDown={move} className={cx("flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]", className)}>
+        {items.map(({ id, label: text, icon: Icon, count }) => {
+          const on = id === value;
+          return (
+            <button key={id} data-tab={id} role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onChange(id)}
+              className={cx("relative flex shrink-0 items-center gap-2 px-3.5 pb-3 pt-2 text-[14.5px] transition-colors sm:px-4", on ? "font-semibold text-ink" : "text-ink-3 hover:text-ink")}>
+              {Icon && <Icon className={cx("size-4", on ? "text-gold" : "")} aria-hidden />}
+              {text}
+              {count !== undefined && <span className={cx("rounded-full px-1.5 text-[12px] font-semibold tabular-nums", on ? "bg-ink text-white" : "bg-line-2 text-ink-2")}>{count}</span>}
+              {on && <motion.span layoutId={`${group}-bar`} transition={spring} className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-gold" />}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+  return (
+    <div role="tablist" aria-label={label} onKeyDown={move} className={cx("inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-line-2 p-1 [scrollbar-width:none]", className)}>
+      {items.map(({ id, label: text, icon: Icon, count }) => {
+        const on = id === value;
+        return (
+          <button key={id} data-tab={id} role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onChange(id)}
+            className={cx("relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors", on ? "font-medium text-ink" : "text-ink-2 hover:text-ink")}>
+            {on && <motion.span layoutId={`${group}-pill`} transition={spring} className="absolute inset-0 rounded-full bg-card shadow-[0_1px_2px_rgba(22,33,59,0.12),0_4px_12px_-6px_rgba(22,33,59,0.25)]" />}
+            {Icon && <Icon className={cx("relative size-3.5", on ? "text-gold" : "")} aria-hidden />}
+            <span className="relative">{text}</span>
+            {count !== undefined && <span className="relative text-[12px] tabular-nums text-ink-3">{count}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
 }

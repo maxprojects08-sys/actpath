@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, BadgeCheck, CalendarClock, ChevronDown, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, ChevronDown, Code2, GitCompareArrows, ListChecks, Network, Route, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { countdownLabel, daysBetween, formatDate, todayIso } from "@/lib/format";
@@ -11,7 +11,7 @@ import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
-import { Button, CypherBlock, ErrorNote, Pill, Skeleton, cx, verdictStyle } from "./ui";
+import { Button, CypherBlock, ErrorNote, Pill, Skeleton, Tabs, cx, verdictStyle, type TabItem } from "./ui";
 
 const OPTION_LABEL: Record<string, string> = {
   provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
@@ -290,12 +290,12 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     return nodes.length ? { nodes, edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) } : screen.evidence_graph.main_chain;
   })();
   const omnibus = screen?.omnibus_changes ?? [];
-  const tabs: [Tab, string][] = [
-    ["duties", `Duties${duties.length ? ` (${duties.length})` : ""}`],
-    ...(omnibus.length > 0 ? [["law", "Law change"] as [Tab, string]] : []),
-    ["whatif", "What if"],
-    ["graph", "Graph"],
-    ...(judge ? [["hood", "Under the hood"] as [Tab, string]] : []),
+  const tabs: TabItem<Tab>[] = [
+    { id: "duties", label: "Duties", icon: ListChecks, count: duties.length },
+    ...(omnibus.length > 0 ? [{ id: "law" as Tab, label: "Law change", icon: History }] : []),
+    { id: "whatif", label: "What if", icon: GitCompareArrows },
+    { id: "graph", label: "Graph", icon: Network },
+    ...(judge ? [{ id: "hood" as Tab, label: "Under the hood", icon: Code2 }] : []),
   ];
 
   return (
@@ -363,13 +363,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
       {verdict && screen && (
         <>
-          <div className="no-print sticky top-[64px] z-20 -mx-5 overflow-x-auto bg-paper/90 px-5 py-2 backdrop-blur sm:-mx-8 sm:px-8" role="tablist" aria-label="Result sections">
-            <div className="inline-flex gap-1 rounded-full bg-line-2 p-1">
-              {tabs.map(([id, label]) => (
-                <button key={id} role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => setTab(id)}
-                  className={cx("whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] transition-colors", tab === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
-              ))}
-            </div>
+          <div className="no-print sticky top-16 z-20 -mx-5 bg-paper/90 px-5 pt-2 backdrop-blur-md sm:-mx-8 sm:px-8">
+            <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={setTab} />
           </div>
 
           <div id="panel-duties" role="tabpanel" className={cx("-mt-3", tab === "duties" ? "" : "hidden print:block")}>
@@ -416,12 +411,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
           {tab === "graph" && (
             <div id="panel-graph" role="tabpanel" className="-mt-3 no-print">
-              <div className="mb-4 inline-flex rounded-full bg-line-2 p-1" role="tablist" aria-label="Graph view">
-                {([["path", "Verdict path"], ["chain", "With duties"], ["full", "Full graph"]] as const).map(([id, label]) => (
-                  <button key={id} role="tab" aria-selected={graphView === id} onClick={() => setGraphView(id)}
-                    className={cx("rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors", graphView === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
-                ))}
-              </div>
+              <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
+                items={[{ id: "path", label: "Verdict path", icon: Route }, { id: "chain", label: "With duties", icon: ListChecks }, { id: "full", label: "Full graph", icon: Network }]} />
               {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
             </div>
           )}
