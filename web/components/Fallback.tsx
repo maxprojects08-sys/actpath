@@ -10,22 +10,22 @@ export default function Fallback({ label, heading, gold, body, children }: {
 }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="mx-auto flex h-[88px] w-full max-w-[1920px] items-center px-4 sm:px-8 lg:h-[144px] lg:px-16">
+      <header className="mx-auto flex h-16 w-full max-w-[1440px] items-center px-4 sm:px-8 lg:h-[68px]">
         <Link href="/" className="flex items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
-          <Logo size={34} />
-          <span className="display text-[30px] leading-none tracking-[-0.03em] text-ink lg:text-[34px]">ActPath</span>
+          <Logo size={24} />
+          <span className="display text-[21px] leading-none tracking-[-0.03em] text-ink">ActPath</span>
         </Link>
       </header>
       <main id="main" className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col items-center px-4 pt-10 text-center sm:px-8 lg:pt-20">
-        <p className="label text-[14px] tracking-[0.3em] sm:text-[18px]">{label}</p>
-        <h1 className="display mt-5 text-[48px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[88px] xl:text-[112px]">
+        <p className="label text-[12px] tracking-[0.2em]">{label}</p>
+        <h1 className="display mt-4 text-[40px] font-extrabold leading-[1] tracking-[-0.04em] text-ink sm:text-[56px]">
           {heading} <span className="text-gold">{gold}</span>
         </h1>
-        <p className="mt-8 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 sm:text-[20px]">{body}</p>
+        <p className="mt-5 max-w-[46ch] text-[16px] leading-relaxed text-ink-2 sm:text-[17px]">{body}</p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
-          <Link href="/" className="inline-flex min-h-12 items-center rounded-full bg-gold px-7 text-[17px] font-semibold text-[#120d00] transition-colors duration-300 hover:bg-[#ffc93a]">Check an AI</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-gold px-5 text-[15px] font-semibold text-[#120d00] transition-colors duration-300 hover:bg-[#ffc93a]">Check an AI</Link>
           {children}
-          <Link href="/?view=explore" className="pill min-h-12 px-7 text-[17px] font-semibold">Explore the Act</Link>
+          <Link href="/?view=explore" className="pill min-h-11 px-5 text-[15px] font-semibold">Explore the Act</Link>
         </div>
       </main>
       <footer className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-24 sm:px-8 lg:px-16">

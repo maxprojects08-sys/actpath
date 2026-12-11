@@ -46,12 +46,12 @@ function Choices({ choices, value, onPick, labelledBy, expand, compact, autoFocu
           <Fragment key={v}>
             <button ref={(el) => { refs.current[i] = el; }} role="radio" aria-checked={on}
               tabIndex={i === current ? 0 : -1} onKeyDown={(e) => onKey(e, i)} onClick={() => onPick(v)}
-              className={cx("glass flex items-center gap-4 rounded-control px-5 py-3.5 text-left transition-colors duration-300 hover:bg-white/[0.06]",
+              className={cx("glass flex items-center gap-3.5 rounded-[14px] px-4 py-3 text-left transition-colors duration-300 hover:bg-white/[0.06]",
                 on && "spectrum")}>
               <Marker on={on} />
               <span className="min-w-0 flex-1">
-                <span className={cx("block text-[16.5px] leading-snug sm:text-[18px]", on ? "font-semibold text-ink" : "font-medium text-ink-2")}>{label}</span>
-                {hint && <span className="mt-1 block font-mono text-[12.5px] uppercase tracking-[0.12em] text-gold">{hint}</span>}
+                <span className={cx("block text-[15.5px] leading-snug sm:text-[16px]", on ? "font-semibold text-ink" : "font-medium text-ink-2")}>{label}</span>
+                {hint && <span className="mt-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-gold">{hint}</span>}
               </span>
             </button>
             {on && expand}
@@ -60,12 +60,12 @@ function Choices({ choices, value, onPick, labelledBy, expand, compact, autoFocu
         return (
           <button key={v} ref={(el) => { refs.current[i] = el; }} role="radio" aria-checked={on}
             tabIndex={i === current ? 0 : -1} onKeyDown={(e) => onKey(e, i)} onClick={() => onPick(v)}
-            className={cx("glass flex min-h-[72px] items-start gap-4 rounded-[20px] px-5 py-5 text-left transition-colors duration-300 hover:bg-white/[0.06] sm:px-7",
+            className={cx("glass flex min-h-[60px] items-start gap-3.5 rounded-[16px] px-5 py-4 text-left transition-colors duration-300 hover:bg-white/[0.06] sm:px-7",
               on && "spectrum")}>
             <span className="mt-[3px]"><Marker on={on} /></span>
             <span className="min-w-0 flex-1">
-              <span className={cx("block text-[18px] font-semibold leading-snug sm:text-[21px]", on ? "text-ink" : "text-ink-2")}>{label}</span>
-              {hint && <span className="mt-1.5 block text-[14.5px] leading-snug text-ink-3 sm:text-[15.5px]">{hint}</span>}
+              <span className={cx("block text-[16px] font-semibold leading-snug sm:text-[17px]", on ? "text-ink" : "text-ink-2")}>{label}</span>
+              {hint && <span className="mt-1 block text-[14px] leading-snug text-ink-3">{hint}</span>}
             </span>
           </button>
         );
@@ -257,7 +257,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
   return (
     <section aria-labelledby="reading-title">
       <h2 id="reading-title" className="label">What we understood</h2>
-      <p className="mt-3 text-[19px] font-medium leading-[1.55] text-ink-2 sm:mt-4 sm:text-[26px] sm:leading-[1.6]">{parts}</p>
+      <p className="mt-3 text-[17px] font-medium leading-[1.55] text-ink-2 sm:text-[19px]">{parts}</p>
       {settled === 0 ? (
         <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-ink-2">
           Nothing in your description matched what the Act looks at. {capital(countWord(remaining))} {remaining === 1 ? "question" : "questions"} will fill the gaps.
@@ -273,13 +273,13 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
                   className={cx("grid grid-cols-[22px_1fr_auto] items-baseline gap-x-3 rounded-control border px-4 py-3 transition-colors duration-300",
                     f.kind === "topic" ? "border-gold/40 bg-gold/[0.08]" : "border-line bg-white/[0.03]", hot === n && "bg-gold/15")}>
                   <span className="tnum font-mono text-[13px] font-medium text-gold">{marked.has(n) ? n : ""}</span>
-                  <span className="min-w-0 text-[15.5px] leading-snug sm:text-[16.5px]">
+                  <span className="min-w-0 text-[15px] leading-snug sm:text-[16px]">
                     {f.kind === "topic"
                       ? <span className="text-ink-2">{f === topic ? <>You&rsquo;re talking about </> : <>Also </>}
                           <span className="font-semibold text-gold">{midSentence(f.label)}</span>
                           {f.phrase && <span className="text-ink-3"> (&ldquo;{f.phrase}&rdquo;)</span>}</span>
                       : <span className="font-medium text-ink">{f.label}</span>}
-                    {f.cite && <span className="cite ml-1.5 whitespace-nowrap text-[14px] text-ink-3">{f.cite}</span>}
+                    {f.cite && <span className="cite ml-1.5 inline-block text-[13px] text-ink-3">{f.cite}</span>}
                     {f.detail && <span className="block text-[13.5px] text-ink-2">{f.detail}</span>}
                     {!marked.has(n) && f.phrase && f.kind !== "topic" && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
                     {judge && c !== undefined && <span className="block font-mono text-[11.5px] text-ink-3 sm:ml-1.5 sm:inline">{c.toFixed(2)}</span>}
@@ -548,7 +548,7 @@ export default function Wizard({ judge, initialText = "", initialRole, onDone, o
   };
 
   return (
-    <div className="mx-auto max-w-[1920px] px-4 pt-6 sm:px-8 sm:pt-8 lg:px-16">
+    <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-8 sm:pt-8">
       <div className="flex min-h-8 items-center justify-between gap-4">
         {step === 1 && queue.length > 0 ? <Progress count={queue.length} at={at} /> : <span />}
         <button onClick={onCancel} className="inline-flex min-h-6 items-center rounded-tag text-[14.5px] text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink-3">Cancel</button>
@@ -563,13 +563,13 @@ export default function Wizard({ judge, initialText = "", initialRole, onDone, o
                 <span aria-hidden className="absolute inset-y-1 left-0 w-[3px] overflow-hidden rounded-full bg-white/10">
                   <span className="block h-1/3 w-full animate-[thread_1.1s_ease-in-out_infinite] bg-gold shadow-[0_0_12px_#f5b915]" />
                 </span>
-                <span className="display block text-[30px] leading-[1.15] text-ink sm:text-[48px]">{text || initialText}</span>
+                <span className="display block text-[24px] leading-[1.2] tracking-[-0.02em] text-ink sm:text-[32px]">{text || initialText}</span>
               </blockquote>
             </section>
           )}
           {describing && (
             <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
-              <h1 className="display text-[44px] leading-[1] text-ink sm:text-[72px] lg:col-span-5">What does your AI <span className="text-gold">do?</span></h1>
+              <h1 className="display text-[34px] leading-[1.05] text-ink sm:text-[44px] lg:col-span-5">What does your AI <span className="text-gold">do?</span></h1>
               <div className="mt-8 lg:col-span-7 lg:mt-3"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Check" size="md" rows={2} />
                 {examples.length > 0 && (
                   <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
@@ -593,7 +593,7 @@ export default function Wizard({ judge, initialText = "", initialRole, onDone, o
       {step === 1 && (
         <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-10 sm:mt-10 lg:grid-cols-12">
           <h1 className="sr-only">Check an AI</h1>
-          <div className="glass self-start p-5 sm:p-8 lg:sticky lg:top-40 lg:col-span-5">
+          <div className="glass self-start p-5 sm:p-8 lg:sticky lg:top-24 lg:col-span-5">
             <Reading text={text} facts={understood} judge={judge} confidence={confidence} remaining={queue.length - at} clear={clear}
               onEdit={(f) => f.edit && ask(f.edit as QuestionId)} />
             <button onClick={() => setStep(0)} className="mt-3 inline-flex min-h-6 items-center rounded-tag text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Edit the description</button>
@@ -604,7 +604,7 @@ export default function Wizard({ judge, initialText = "", initialRole, onDone, o
               transition={{ duration: 0.18, ease: [0.2, 0.7, 0.2, 1] }}>
               {question && (
                 <>
-                  <h2 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[34px] leading-[1.02] text-ink focus-visible:outline-none sm:text-[56px]">{question.title}</h2>
+                  <h2 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[28px] leading-[1.1] tracking-[-0.03em] text-ink focus-visible:outline-none sm:text-[36px]">{question.title}</h2>
                   <div className="mt-6">
                     <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} expand={useStep}
                       onPick={(v) => { if (question.pick(v) !== false && v !== "else") advance(); }} />

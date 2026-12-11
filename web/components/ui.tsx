@@ -20,7 +20,7 @@ export function Button({ variant = "primary", className, children, ...props }: B
     <button
       {...props}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-[15px] font-medium transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-[15px] font-medium transition-[color,background-color,transform] duration-300 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45",
         styles[variant], className,
       )}
     >
