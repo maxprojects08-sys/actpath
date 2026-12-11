@@ -8,7 +8,7 @@ import { kindOf } from "./result/labels";
 import { cx } from "./ui";
 
 type Status = "added" | "removed" | "unchanged";
-export type GraphNode = EvidenceNode & { status?: Status };
+export type GraphNode = EvidenceNode & { status?: Status; /** Set on a node standing for a folded group of one kind. */ count?: number };
 export type GraphEdge = EvidenceEdge & { status?: Status };
 
 const COLUMNS: string[][] = [
@@ -30,9 +30,60 @@ interface Data extends Record<string, unknown> {
   node: GraphNode; dim: boolean; highlight: boolean; vertical: boolean; compact: boolean; onSelect: (n: GraphNode) => void;
 }
 
+const PLURAL: Record<string, string> = { Obligation: "duties", Article: "articles", ApplicationDate: "dates", RiskCategory: "risk classes" };
+const plural = (type: string) => PLURAL[type] ?? `${kindOf(type).toLowerCase()} nodes`;
+/** Kinds with more than this many nodes off the verdict path are drawn as one group until opened. */
+const GROUP_OVER = 4;
+
+/**
+ * Folds each crowded kind into one group node, keeping the verdict path's own nodes out of it.
+ * Edges to members become one edge per neighbour; nothing is lost, the group opens on click.
+ */
+function groupKinds(nodes: GraphNode[], edges: GraphEdge[], keep: Set<string>, open: Set<string>) {
+  const byType = new Map<string, GraphNode[]>();
+  for (const n of nodes) if (!keep.has(n.id) && !n.status) byType.set(n.type, [...(byType.get(n.type) ?? []), n]);
+  const member = new Map<string, string>();
+  const groups: GraphNode[] = [];
+  for (const [type, list] of byType) {
+    if (list.length <= GROUP_OVER || open.has(type)) continue;
+    const id = `group:${type}`;
+    list.forEach((n) => member.set(n.id, id));
+    const cites = list.map((n) => n.article).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    groups.push({
+      id, type, title: `${list.length} ${plural(type)}`, plain_title: `${list.length} ${plural(type)}`, count: list.length,
+      article: cites.length > 1 ? `${cites[0]} to ${cites[cites.length - 1]}` : cites[0] ?? "", effective_date: null, eurlex_url: null,
+    });
+  }
+  if (!groups.length) return { nodes, edges, grouped: [] as GraphNode[] };
+  const seen = new Set<string>();
+  const out: GraphEdge[] = [];
+  for (const e of edges) {
+    const from = member.get(e.from) ?? e.from, to = member.get(e.to) ?? e.to;
+    if (from === to) continue;
+    const key = `${from}>${to}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...e, from, to });
+  }
+  return { nodes: [...nodes.filter((n) => !member.has(n.id)), ...groups], edges: out, grouped: groups };
+}
+
 const LegalNodeCard = memo(function LegalNodeCard({ data }: NodeProps<Node<Data>>) {
   const { node, dim, highlight, vertical, compact, onSelect } = data;
   const status = node.status;
+  if (node.count) {
+    return (
+      <button onClick={() => onSelect(node)} aria-label={`${node.title}: show each one`}
+        className={cx("rounded-control border border-dashed border-ink-3 bg-paper px-3 py-2 text-left transition-colors hover:border-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-ink",
+          compact ? "w-[184px]" : "w-[204px]")}>
+        <Handle type="target" position={vertical ? Position.Top : Position.Left} className="!size-1.5 !border-0 !bg-ink-3" />
+        <div className="text-[11.5px] text-ink-3">{kindOf(node.type)}, grouped</div>
+        <div className="display text-[17px] font-semibold leading-snug text-ink">{node.title}</div>
+        <div className="text-[12px] text-ink-2 underline decoration-line-2 underline-offset-2">Show each one</div>
+        <Handle type="source" position={vertical ? Position.Bottom : Position.Right} className="!size-1.5 !border-0 !bg-ink-3" />
+      </button>
+    );
+  }
   return (
     <button
       onClick={() => onSelect(node)}
@@ -144,10 +195,18 @@ function layoutVertical(bands: GraphNode[][], perRow: number): { placed: Placed[
   return { placed, width, height: Math.max(CARD_H, y - BAND_GAP) };
 }
 
-export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, highlightIds, height = 460, label }: {
+export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, highlightIds, height = 460, label, group = false }: {
   nodes: GraphNode[]; edges: GraphEdge[]; asOf?: string; highlightIds?: string[]; height?: number; label: string;
+  /** Fold crowded kinds into one node each (for "everything cited" views). */
+  group?: boolean;
 }) {
-  const [selected, setSelected] = useState<GraphNode | null>(null);
+  const [selectedNode, setSelected] = useState<GraphNode | null>(null);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  // A group opens instead of showing details.
+  const selected = selectedNode?.count ? null : selectedNode;
+  useEffect(() => {
+    if (selectedNode?.count) { setOpen((o) => new Set(o).add(selectedNode.type)); setSelected(null); }
+  }, [selectedNode]);
   const frame = useRef<HTMLDivElement>(null);
   const [frameWidth, setFrameWidth] = useState(1000);
   useEffect(() => {
@@ -158,8 +217,10 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
     return () => observer.disconnect();
   }, []);
 
-  const { flowNodes, flowEdges, vertical, frameHeight, folded, dimmed } = useMemo(() => {
-    const { nodes, edges, folded } = foldCitationLeaves(rawNodes, rawEdges);
+  const { flowNodes, flowEdges, vertical, frameHeight, folded, dimmed, grouped } = useMemo(() => {
+    const base = foldCitationLeaves(rawNodes, rawEdges);
+    const { folded } = base;
+    const { nodes, edges, grouped } = group ? groupKinds(base.nodes, base.edges, new Set(highlightIds ?? []), open) : { ...base, grouped: [] as GraphNode[] };
     const byColumn = new Map<number, GraphNode[]>();
     // Small graphs (a single path) read best ranked by distance along their edges; large ones by node type.
     const ranks = nodes.length <= 14 ? rankByEdges(nodes, edges) : null;
@@ -214,8 +275,8 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
       };
     });
     const dimmed = flowNodes.filter((n) => n.data.dim).length;
-    return { flowNodes, flowEdges, vertical, frameHeight, folded, dimmed };
-  }, [rawNodes, rawEdges, asOf, highlightIds, frameWidth, height]);
+    return { flowNodes, flowEdges, vertical, frameHeight, folded, dimmed, grouped };
+  }, [rawNodes, rawEdges, asOf, highlightIds, frameWidth, height, group, open]);
 
   // The frame is measured after the first paint, so fit again whenever the layout or the frame changes.
   const [flow, setFlow] = useState<ReactFlowInstance<Node<Data>, Edge> | null>(null);
@@ -286,9 +347,18 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
           </div>
         )}
       </div>
-      {(folded > 0 || dimmed > 0 || highlightIds?.length) && (
-        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-ink-3">
+      {(folded > 0 || dimmed > 0 || highlightIds?.length || grouped.length > 0 || open.size > 0) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-[13px] text-ink-3">
           {highlightIds?.length ? <span className="inline-flex items-center gap-2"><span aria-hidden className="h-[3px] w-5 bg-gold" /> The verdict path</span> : null}
+          {grouped.length > 0 && (
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden className="h-3.5 w-5 rounded-[3px] border border-dashed border-ink-3" />
+              Grouped: {grouped.map((g) => g.title).join(", ")}. Select a group to see each one
+            </span>
+          )}
+          {open.size > 0 && (
+            <button onClick={() => setOpen(new Set())} className="min-h-[44px] text-ink underline decoration-line-2 underline-offset-4 hover:decoration-ink sm:min-h-0">Group them again</button>
+          )}
           {dimmed > 0 && asOf && <span>Faded: not yet in force on {formatDate(asOf, true)}</span>}
           {folded > 0 && <span>{folded} Article {folded === 1 ? "node is" : "nodes are"} folded into the duty that cites it</span>}
         </div>

@@ -106,12 +106,22 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const description = subject.description || demo?.description || "";
   const verdict = screen?.verdict;
   const style = verdictStyle(verdict?.label);
-  const dates = useMemo(() => {
-    const set = new Set(timeline?.dates.map((d) => d.date) ?? []);
-    set.add(todayIso());
-    return [...set].filter((d) => d >= todayIso() || d === todayIso()).sort().slice(0, 5);
-  }, [timeline]);
   const duties = screen?.duties ?? [];
+  // Stops on the time rail: today, then only the dates on which some of these duties start.
+  // Dates from the Act's calendar that start none of them would be empty stops, so they are left out.
+  const starts = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const d of screen?.duties ?? []) if (d.applies_from && d.applies_from > todayIso()) out[d.applies_from] = (out[d.applies_from] ?? 0) + 1;
+    return out;
+  }, [screen?.duties]);
+  const [railStarts, setRailStarts] = useState<Record<string, number>>({});
+  useEffect(() => { if (asOf === todayIso() && Object.keys(starts).length) setRailStarts(starts); }, [starts, asOf]);
+  const dates = useMemo(() => {
+    const set = new Set(timeline?.dates.map((d) => d.date).filter((d) => railStarts[d]) ?? []);
+    for (const d of Object.keys(railStarts)) set.add(d);
+    set.add(todayIso());
+    return [...set].filter((d) => d >= todayIso()).sort().slice(0, 5);
+  }, [timeline, railStarts]);
   const active = duties.filter((d) => d.in_force_on_as_of).length;
   const groups = screen?.duties_by_deadline ?? [];
   const profiles = "profile" in subject.input ? Boolean(subject.input.profile.profiles_natural_persons) : Boolean((demo?.profile as Record<string, unknown> | undefined)?.profiles_natural_persons);
@@ -253,7 +263,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
             {/* The calendar only matters when some duty starts later; otherwise the ledger says it all. */}
             {duties.some((d) => d.applies_from && d.applies_from > todayIso()) && (
-              <div className="no-print"><TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
+              <div className="no-print"><TimeRail dates={dates} starts={railStarts} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
             )}
             <div className="mt-10 first:mt-0">
               <DutyLedger groups={groups} duties={duties} asOf={asOf}
@@ -289,7 +299,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               </p>
               <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
-              {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
+              {graph && <EvidenceGraph key={graphView} group={graphView === "full"} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
             </div>
           )}
 

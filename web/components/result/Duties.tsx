@@ -10,8 +10,8 @@ import { cx } from "../ui";
  * Move through the law's calendar. A quiet rail in the same gold as the verdict path: the part of the
  * calendar already reached is drawn, and the sentence above says how many duties apply on that day.
  */
-export function TimeRail({ dates, value, onChange, total, active, loading }: {
-  dates: string[]; value: string; onChange: (d: string) => void; total: number; active: number; loading: boolean;
+export function TimeRail({ dates, starts = {}, value, onChange, total, active, loading }: {
+  dates: string[]; /** How many of these duties start on each stop. */ starts?: Record<string, number>; value: string; onChange: (d: string) => void; total: number; active: number; loading: boolean;
 }) {
   const reduce = useReducedMotion();
   const today = todayIso();
@@ -49,6 +49,9 @@ export function TimeRail({ dates, value, onChange, total, active, loading }: {
                   on ? "bg-gold" : passed ? "border-2 border-gold bg-paper" : "border-2 border-line bg-paper group-hover:border-ink-3")} />
                 <span className={cx("whitespace-nowrap text-[12.5px] tabular-nums sm:text-[13.5px]", on ? "font-semibold text-ink" : "text-ink-3 group-hover:text-ink")}>
                   {d === today ? "Today" : formatDate(d)}
+                </span>
+                <span className="-mt-1.5 whitespace-nowrap text-[12px] tabular-nums text-ink-3">
+                  {d !== today && starts[d] ? `${starts[d]} start` : "\u00a0"}
                 </span>
               </button>
             );
