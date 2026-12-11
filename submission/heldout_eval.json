@@ -1,0 +1,643 @@
+{
+  "cases": 30,
+  "verdict_match_before_questions": 3,
+  "verdict_match_after_questions": 22,
+  "questions_asked": 36,
+  "cases_with_questions": 26,
+  "unresolved_after_questions": 4,
+  "misses": [
+    {
+      "id": "nl_05",
+      "expected": "PROHIBITED",
+      "actual": "HIGH-RISK",
+      "reason": "Intake facts after answers led to HIGH-RISK; detected Annex III ['6(a)', '6(b)', '6(c)', '6(d)', '6(e)'], Article 5 none, role provider."
+    },
+    {
+      "id": "nl_12",
+      "expected": "HIGH-RISK",
+      "actual": "NEEDS MORE FACTS",
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_17",
+      "expected": "TRANSPARENCY",
+      "actual": "NEEDS MORE FACTS",
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_22",
+      "expected": "TRANSPARENCY",
+      "actual": "GPAI",
+      "reason": "Intake facts after answers led to GPAI; detected Annex III none, Article 5 none, role provider."
+    },
+    {
+      "id": "nl_23",
+      "expected": "MINIMAL",
+      "actual": "NEEDS MORE FACTS",
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_27",
+      "expected": "MINIMAL",
+      "actual": "TRANSPARENCY",
+      "reason": "Intake facts after answers led to TRANSPARENCY; detected Annex III none, Article 5 none, role provider."
+    },
+    {
+      "id": "nl_28",
+      "expected": "MINIMAL",
+      "actual": "NEEDS MORE FACTS",
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_30",
+      "expected": "MINIMAL",
+      "actual": "HIGH-RISK",
+      "reason": "Intake facts after answers led to HIGH-RISK; detected Annex III ['5(b)'], Article 5 none, role provider."
+    }
+  ],
+  "cases_detail": [
+    {
+      "id": "nl_01",
+      "expected_verdict": "PROHIBITED",
+      "actual_verdict": "PROHIBITED",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "social_scoring",
+            "public_benefits"
+          ],
+          "evidence": "The city then uses that same number everywhere: under 400 you go to the back of the queue for social housing"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_02",
+      "expected_verdict": "PROHIBITED",
+      "actual_verdict": "PROHIBITED",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "manipulation",
+            "vulnerability"
+          ],
+          "evidence": "finds users who seem depressed or lonely from how they type and play at 3am, then it changes the sounds and flashes tiny stuff on screen u cant consciously see to keep them spinning"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_03",
+      "expected_verdict": "PROHIBITED",
+      "actual_verdict": "PROHIBITED",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "deployer"
+          ],
+          "evidence": "The direction has buyed a software"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_04",
+      "expected_verdict": "PROHIBITED",
+      "actual_verdict": "PROHIBITED",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "face_scraping"
+          ],
+          "evidence": "We crawl the open web (social profiles, news photos, video thumbnails) and index every face we find"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "We crawl the open web"
+        }
+      ],
+      "question_count": 2,
+      "reason": ""
+    },
+    {
+      "id": "nl_05",
+      "expected_verdict": "PROHIBITED",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "law_enforcement"
+          ],
+          "evidence": "outputs a probability that this specific individual will commit a burglary or assault in the next 12 months"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "our model looks at a person's history"
+        }
+      ],
+      "question_count": 2,
+      "reason": "Intake facts after answers led to HIGH-RISK; detected Annex III ['6(a)', '6(b)', '6(c)', '6(d)', '6(e)'], Article 5 none, role provider."
+    },
+    {
+      "id": "nl_06",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "Our engine reads every CV"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_07",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [],
+      "question_count": 0,
+      "reason": ""
+    },
+    {
+      "id": "nl_08",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [],
+      "question_count": 0,
+      "reason": ""
+    },
+    {
+      "id": "nl_09",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "education"
+          ],
+          "evidence": "ranks master's applications and decides who gets one of the 200 places"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_10",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "credit"
+          ],
+          "evidence": "with the score under 550 the loan is refused automatic"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "our model takes the bank movements of the person"
+        }
+      ],
+      "question_count": 2,
+      "reason": ""
+    },
+    {
+      "id": "nl_11",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "deployer"
+          ],
+          "evidence": "We're testing a vendor model"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_12",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "NEEDS MORE FACTS",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [],
+          "evidence": ""
+        }
+      ],
+      "question_count": 1,
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_13",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "migration",
+            "migration_polygraph"
+          ],
+          "evidence": "give every arriving traveller a green/amber/red flag"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "We fuse PNR, visa history and open-source data"
+        }
+      ],
+      "question_count": 2,
+      "reason": ""
+    },
+    {
+      "id": "nl_14",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [],
+      "question_count": 0,
+      "reason": ""
+    },
+    {
+      "id": "nl_15",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "deployer"
+          ],
+          "evidence": "the face matching our cctv vendor offers"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_16",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "we ingest the full case file"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_17",
+      "expected_verdict": "TRANSPARENCY",
+      "actual_verdict": "NEEDS MORE FACTS",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [],
+          "evidence": ""
+        }
+      ],
+      "question_count": 1,
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_18",
+      "expected_verdict": "TRANSPARENCY",
+      "actual_verdict": "TRANSPARENCY",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "generated_content"
+          ],
+          "evidence": "We generate the audio with our own models"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "We generate the audio with our own models and deliver it via API."
+        }
+      ],
+      "question_count": 2,
+      "reason": ""
+    },
+    {
+      "id": "nl_19",
+      "expected_verdict": "TRANSPARENCY",
+      "actual_verdict": "TRANSPARENCY",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "generated_content",
+            "public_deepfake"
+          ],
+          "evidence": "we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_20",
+      "expected_verdict": "TRANSPARENCY",
+      "actual_verdict": "TRANSPARENCY",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "generated_content",
+            "public_deepfake"
+          ],
+          "evidence": "we auto-publish 40-60 short articles a day written by a language model"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_21",
+      "expected_verdict": "TRANSPARENCY",
+      "actual_verdict": "TRANSPARENCY",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "generated_content"
+          ],
+          "evidence": "our system generate new images"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "we make a service for e-commerce"
+        }
+      ],
+      "question_count": 2,
+      "reason": ""
+    },
+    {
+      "id": "nl_22",
+      "expected_verdict": "TRANSPARENCY",
+      "actual_verdict": "GPAI",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "chatbot",
+            "generated_content"
+          ],
+          "evidence": "a small demo space that chats and makes pictures"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "gpai_provider"
+          ],
+          "evidence": "trained a 7B language model from scratch"
+        }
+      ],
+      "question_count": 2,
+      "reason": "Intake facts after answers led to GPAI; detected Annex III none, Article 5 none, role provider."
+    },
+    {
+      "id": "nl_23",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "NEEDS MORE FACTS",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "internal_business"
+          ],
+          "evidence": "Spam filter on our company mail, 30 employees, nothing else."
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [],
+          "evidence": ""
+        }
+      ],
+      "question_count": 2,
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_24",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "MINIMAL",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "internal_business"
+          ],
+          "evidence": "show them 6 products they'll probably like"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "We look at what people clicked and bought"
+        }
+      ],
+      "question_count": 2,
+      "reason": ""
+    },
+    {
+      "id": "nl_25",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "MINIMAL",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "internal_business"
+          ],
+          "evidence": "for our internal logistics app"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_26",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "MINIMAL",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "internal_business"
+          ],
+          "evidence": "predicts how many breads and cakes we need per shop per day"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_27",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "TRANSPARENCY",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "chatbot",
+            "generated_content"
+          ],
+          "evidence": "our NPCs talk to the player using a language model so the dialogue is different every time"
+        },
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [
+            "provider"
+          ],
+          "evidence": "indie game studio, our NPCs talk to the player"
+        }
+      ],
+      "question_count": 2,
+      "reason": "Intake facts after answers led to TRANSPARENCY; detected Annex III none, Article 5 none, role provider."
+    },
+    {
+      "id": "nl_28",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "NEEDS MORE FACTS",
+      "verdict_match": false,
+      "questions": [
+        {
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
+          "answer": [],
+          "evidence": ""
+        }
+      ],
+      "question_count": 1,
+      "reason": "The description does not state the answer to: Who built or provides the AI?"
+    },
+    {
+      "id": "nl_29",
+      "expected_verdict": "HIGH-RISK",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": true,
+      "questions": [
+        {
+          "id": "area",
+          "prompt": "What does it decide or influence?",
+          "answer": [
+            "credit"
+          ],
+          "evidence": "prepares a recommendation on each personal loan file"
+        }
+      ],
+      "question_count": 1,
+      "reason": ""
+    },
+    {
+      "id": "nl_30",
+      "expected_verdict": "MINIMAL",
+      "actual_verdict": "HIGH-RISK",
+      "verdict_match": false,
+      "questions": [],
+      "question_count": 0,
+      "reason": "Intake facts after answers led to HIGH-RISK; detected Annex III ['5(b)'], Article 5 none, role provider."
+    }
+  ]
+}

@@ -9,13 +9,6 @@ from actpath.presentation import key_application_date
 from scripts.build_graph import create_database
 
 
-@pytest.fixture(scope="module")
-def legal_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    database = tmp_path_factory.mktemp("bitemporal-law") / "ai_act.rl"
-    create_database(Path(__file__).resolve().parents[1] / "data" / "ai_act.json", database)
-    return database
-
-
 def hiring_profile(as_of: str, as_known_on: str) -> AuditProfile:
     return AuditProfile(
         system_name="Hiring ranker",
@@ -74,6 +67,7 @@ def test_every_legal_node_has_record_and_valid_time_metadata():
     assert versions["law_version_omnibus_2026"]["valid_from"] == "2026-07-27"
 
 
+@pytest.mark.slow
 def test_stale_canonical_graph_is_rebuilt_from_the_current_legal_source(tmp_path, monkeypatch):
     import actpath.audit as audit_module
     import json

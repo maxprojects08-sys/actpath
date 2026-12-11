@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.exceptions import RequestValidationError
 
 from actpath.api_models import (
+    IntegritySeal,
     AuditProfilePayload,
     BenchmarkMetric,
     BenchmarkResponse,
@@ -54,6 +55,7 @@ from actpath.retrieval import DEFAULT_DATABASE, annex_iii_match_provenance
 from actpath.serialize import _evidence_graph, serialize_audit
 from actpath.what_if import compare_what_if
 from actpath.verify import verify_store
+from scripts.build_graph import DEFAULT_SOURCE, load_graph_data, source_fingerprint
 
 
 app = FastAPI(title="ActPath API", version="1.0.0", description="Read-only EU AI Act screening backed by Relate.")
@@ -179,6 +181,58 @@ def legal_graph_snapshot() -> tuple[Path, str]:
     return snapshot, fingerprint
 
 
+class StoreIntegrityError(RuntimeError):
+    """The Relate store being served does not match the committed legal graph source."""
+
+
+@lru_cache(maxsize=4)
+def _integrity_seal(database_name: str, fingerprint: str) -> dict[str, Any]:
+    """Compare the served store with the committed source, once per immutable store snapshot.
+
+    Relate builds are not byte-for-byte reproducible, so the committed reference is
+    data/ai_act.json: the store seals its normalized SHA-256 and graph_version when it is built
+    (scripts/verify_store.py checks the same pair). Optionally, ACTPATH_EXPECTED_STORE_SHA256 pins
+    the exact store file of a deployment.
+    """
+    database = Path(database_name)
+    with read_connection(database) as connection:
+        row = connection.execute(
+            "MATCH (law:Law {id: 'ai_act'}) "
+            "RETURN law.graph_version AS graph_version, law.source_sha256 AS source_sha256"
+        ).single()
+    committed_hash = source_fingerprint(DEFAULT_SOURCE)
+    committed_version = str(load_graph_data(DEFAULT_SOURCE).get("version", ""))
+    graph_version = str(row["graph_version"]) if row else ""
+    source_hash = str(row["source_sha256"]) if row else ""
+    problems = []
+    if _article_database_fingerprint(database) != fingerprint:
+        problems.append("the served store copy differs from data/ai_act.rl")
+    if source_hash != committed_hash:
+        problems.append("its sealed source SHA-256 differs from the committed data/ai_act.json")
+    if graph_version != committed_version:
+        problems.append(f"its graph_version {graph_version or 'is missing'} differs from {committed_version}")
+    pinned = os.getenv("ACTPATH_EXPECTED_STORE_SHA256", "").strip().lower()
+    if pinned and pinned != fingerprint:
+        problems.append("its SHA-256 differs from ACTPATH_EXPECTED_STORE_SHA256")
+    return {
+        "store_sha256": fingerprint, "graph_version": graph_version, "source_sha256": source_hash,
+        "committed_source_sha256": committed_hash, "committed_graph_version": committed_version,
+        "sealed": not problems, "problems": problems,
+    }
+
+
+def integrity_seal() -> dict[str, Any]:
+    database, fingerprint = legal_graph_snapshot()
+    return _integrity_seal(str(database.resolve()), fingerprint)
+
+
+def _sealed_provenance(payload: dict[str, Any]) -> dict[str, Any]:
+    seal = integrity_seal()
+    provenance = {**payload.get("provenance", {}), "store_sha256": seal["store_sha256"],
+                  "graph_version": seal["graph_version"]}
+    return {**payload, "provenance": provenance}
+
+
 def _relate_version() -> str:
     try:
         return version("relate-db")
@@ -267,7 +321,8 @@ def _empty_screen_response(missing: MissingFact, graph: dict[str, Any], fingerpr
     return ScreenResponse.model_validate({
         "verdict": None, "needs_more_fact": missing, "duties": [], "duties_by_deadline": [], "omnibus_changes": [],
         "evidence_graph": {"main_chain": {"nodes": [], "edges": []}, "full": {"nodes": [], "edges": []}},
-        "provenance": {"query_count": 0, "total_ms": 0, "queries": []},
+        "provenance": {"query_count": 0, "total_ms": 0, "queries": [],
+                       "store_sha256": fingerprint, "graph_version": graph["graph_version"]},
         "meta": {"graph_version": graph["graph_version"], "nodes": graph["nodes"],
               "relationships": graph["relationships"], "as_of_date": None, "as_known_on": None,
               "relate_version": _relate_version()},
@@ -319,7 +374,7 @@ def _screen_payload(
             serialized = {**serialized, "provenance": {**serialized["provenance"], "cached": True}}
     else:
         serialized = _build_screen_payload(*args)
-    serialized = {**serialized, "cypher_queries": int(serialized["cypher_queries"]) + 1}
+    serialized = _sealed_provenance({**serialized, "cypher_queries": int(serialized["cypher_queries"]) + 1})
     return ScreenResponse.model_validate(serialized)
 
 
@@ -333,6 +388,11 @@ async def validation_error_handler(_request: Request, exc: RequestValidationErro
 @app.exception_handler(ValueError)
 async def bad_request_handler(_request: Request, exc: ValueError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"error": {"message": str(exc)}, "cypher_queries": 0})
+
+
+@app.exception_handler(StoreIntegrityError)
+async def store_integrity_handler(_request: Request, exc: StoreIntegrityError) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"error": {"message": str(exc)}, "cypher_queries": 1})
 
 
 @app.exception_handler(relate.Error)
@@ -462,11 +522,17 @@ def timeline(request: ScreenRequest) -> TimelineResponse:
 @app.get("/api/verify", response_model=VerifyResponse)
 def verify(claim_id: str = Query(min_length=1, max_length=16_384)) -> VerifyResponse:
     database, _ = legal_graph_snapshot()
+    seal = integrity_seal()
+    if not seal["sealed"]:
+        # Never report a claim as verified against a store that is not the committed legal graph.
+        raise StoreIntegrityError("Store integrity check failed: " + "; ".join(seal["problems"])
+                                  + f" (served store SHA-256 {seal['store_sha256']}).")
     verification = verify_claim(claim_id, database)
     graph = EvidenceGraphPart.model_validate(
         _evidence_graph([verification["path"]], main_chain=False)
     )
-    return VerifyResponse(evidence=verification["evidence"], path=graph, cypher_queries=1)
+    return VerifyResponse(evidence=verification["evidence"], path=graph,
+                          provenance=IntegritySeal.model_validate(seal), cypher_queries=1)
 
 
 @app.get("/api/benchmark", response_model=BenchmarkResponse)
@@ -577,6 +643,7 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
     after_data = decorate_screen(after_data, after_result, after_profile, database)
     before_data["cypher_queries"] += 1
     after_data["cypher_queries"] += 1
+    before_data, after_data = _sealed_provenance(before_data), _sealed_provenance(after_data)
     before_nodes = {node["id"]: node for node in before_data["evidence_graph"]["full"]["nodes"]}
     after_nodes = {node["id"]: node for node in after_data["evidence_graph"]["full"]["nodes"]}
     before_edges = {(edge["from"] if "from" in edge else edge["from_"] , edge["to"], edge["type"]): edge

@@ -1400,6 +1400,34 @@
         "title": "HeldoutMetric",
         "type": "object"
       },
+      "HeldoutMiss": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "expected",
+          "actual",
+          "reason"
+        ],
+        "title": "HeldoutMiss",
+        "type": "object"
+      },
       "HeldoutResponse": {
         "properties": {
           "cypher_queries": {
@@ -1420,6 +1448,16 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "with_answers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldoutWithAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1429,6 +1467,68 @@
           "cypher_queries"
         ],
         "title": "HeldoutResponse",
+        "type": "object"
+      },
+      "HeldoutWithAnswers": {
+        "description": "Second, separately labelled measurement: intake questions answered from each case's own text.",
+        "properties": {
+          "answers_file": {
+            "title": "Answers File",
+            "type": "string"
+          },
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "cases_with_questions": {
+            "title": "Cases With Questions",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "misses": {
+            "items": {
+              "$ref": "#/components/schemas/HeldoutMiss"
+            },
+            "title": "Misses",
+            "type": "array"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unresolved_after_questions": {
+            "title": "Unresolved After Questions",
+            "type": "integer"
+          },
+          "verdict_match_after_questions": {
+            "title": "Verdict Match After Questions",
+            "type": "integer"
+          },
+          "verdict_match_before_questions": {
+            "title": "Verdict Match Before Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "source",
+          "answers_file",
+          "cases",
+          "verdict_match_before_questions",
+          "verdict_match_after_questions",
+          "questions_asked",
+          "cases_with_questions",
+          "unresolved_after_questions",
+          "misses"
+        ],
+        "title": "HeldoutWithAnswers",
         "type": "object"
       },
       "IntakeRequest": {
@@ -1494,6 +1594,45 @@
           "cypher_queries"
         ],
         "title": "IntakeResponse",
+        "type": "object"
+      },
+      "IntegritySeal": {
+        "description": "Which Relate store answered, and whether it matches the committed legal graph source.",
+        "properties": {
+          "committed_graph_version": {
+            "title": "Committed Graph Version",
+            "type": "string"
+          },
+          "committed_source_sha256": {
+            "title": "Committed Source Sha256",
+            "type": "string"
+          },
+          "graph_version": {
+            "title": "Graph Version",
+            "type": "string"
+          },
+          "sealed": {
+            "title": "Sealed",
+            "type": "boolean"
+          },
+          "source_sha256": {
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "store_sha256": {
+            "title": "Store Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "store_sha256",
+          "graph_version",
+          "source_sha256",
+          "committed_source_sha256",
+          "committed_graph_version",
+          "sealed"
+        ],
+        "title": "IntegritySeal",
         "type": "object"
       },
       "LawChangeDuty": {
@@ -1824,6 +1963,17 @@
             "title": "Cached",
             "type": "boolean"
           },
+          "graph_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graph Version"
+          },
           "queries": {
             "items": {
               "$ref": "#/components/schemas/QueryProvenance"
@@ -1834,6 +1984,17 @@
           "query_count": {
             "title": "Query Count",
             "type": "integer"
+          },
+          "store_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Sha256"
           },
           "total_ms": {
             "title": "Total Ms",
@@ -2160,6 +2321,16 @@
           },
           "path": {
             "$ref": "#/components/schemas/EvidenceGraphPart"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegritySeal"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

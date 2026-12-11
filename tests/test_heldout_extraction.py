@@ -6,14 +6,6 @@ from pathlib import Path
 import pytest
 
 from actpath.intake import suggest_analysis_facts
-from scripts.build_graph import create_database
-
-
-@pytest.fixture(scope="module")
-def legal_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    database = tmp_path_factory.mktemp("heldout-intake") / "ai_act.rl"
-    create_database(Path(__file__).resolve().parents[1] / "data" / "ai_act.json", database)
-    return database
 
 
 @pytest.fixture(scope="module")

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from pathlib import Path
 
 import relate
@@ -9,6 +11,7 @@ import relate
 from scripts.build_graph import DEFAULT_SOURCE, create_database, load_graph_data
 
 
+@pytest.mark.slow
 def test_commission_guidance_nodes_are_cited_and_link_to_statutory_rules(tmp_path: Path) -> None:
     data = load_graph_data(DEFAULT_SOURCE)
     guidance = [node for node in data["nodes"] if node["label"] == "CommissionGuidance"]

@@ -9,6 +9,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import relate
+
 from actpath.audit_types import AuditProfile
 from actpath.db import read_connection
 from actpath.query_log import record_query_run
@@ -46,7 +48,49 @@ def hashed_embedding(text: str) -> list[float]:
     return vector
 
 
-HYBRID_RETRIEVAL_QUERY = """
+# Native hybrid fusion (Relate 1.5 preview feature "hybrid-search", enabled in actpath.db): one SEARCH over both indexes,
+# fused by the engine with weighted reciprocal rank fusion (WRRF, k = 60, equal weights). The two
+# single-index subqueries only report each node's per-index rank and score for display and for the
+# intake's vector-confidence threshold; the fused score and order come from the engine.
+NATIVE_HYBRID_RETRIEVAL_QUERY = """
+CALL {
+  MATCH (node:LegalNode)
+  SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score
+  WITH node, score ORDER BY score DESC, node.id
+  RETURN collect([node.id, score]) AS vector_hits
+}
+CALL {
+  MATCH (node:LegalNode)
+  SEARCH node IN (FULLTEXT INDEX legal_node_text FOR $query LIMIT $candidate_limit) SCORE AS score
+  WITH node, score ORDER BY score DESC, node.id
+  RETURN collect([node.id, score]) AS fulltext_hits
+}
+MATCH (node:LegalNode)
+SEARCH node IN (COMBINE (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit,
+                         FULLTEXT INDEX legal_node_text FOR $query LIMIT $candidate_limit) USING WRRF)
+       SCORE AS rrf_score
+WITH node, rrf_score, vector_hits, fulltext_hits,
+     head([i IN range(0, size(vector_hits) - 1) WHERE vector_hits[i][0] = node.id]) AS vector_rank,
+     head([i IN range(0, size(fulltext_hits) - 1) WHERE fulltext_hits[i][0] = node.id]) AS fulltext_rank
+WITH node, rrf_score, vector_rank, fulltext_rank,
+     CASE WHEN vector_rank IS NULL THEN null ELSE vector_hits[vector_rank][1] END AS vector_score,
+     CASE WHEN fulltext_rank IS NULL THEN null ELSE fulltext_hits[fulltext_rank][1] END AS fulltext_score
+OPTIONAL MATCH (node)-[:SUPERSEDED_BY*1..3]->(current)
+WHERE NOT (current)-[:SUPERSEDED_BY]->()
+WITH node, vector_rank, vector_score, fulltext_rank, fulltext_score, rrf_score,
+     head(collect(current)) AS current
+RETURN node.id AS id, node.kind AS label, node.title AS title,
+       node.summary AS summary, node.search_text AS search_text, node.source AS source, node.article AS article,
+       node.effective_date AS effective_date, node.date_label AS date_label,
+       vector_rank, vector_score, fulltext_rank, fulltext_score, rrf_score,
+       current.id AS current_id, current.title AS current_title,
+       (current IS NOT NULL) AS superseded
+ORDER BY rrf_score DESC, id
+""".strip()
+
+# Hand-written RRF over the same two candidate lists (1 / (61 + zero-based rank) = 1 / (60 + rank)).
+# Kept as the test oracle for the native fusion and as the fallback when the preview is unavailable.
+HAND_WRITTEN_RRF_QUERY = """
 CALL {
   MATCH (node:LegalNode)
   SEARCH node IN (VECTOR INDEX legal_node_embedding FOR $embedding LIMIT $candidate_limit) SCORE AS score
@@ -92,8 +136,13 @@ def retrieve_legal_nodes(
     limit: int = 5,
     *,
     query_runs: list[dict[str, Any]] | None = None,
+    fusion: str = "native",
 ) -> list[dict[str, Any]]:
-    """Search legal nodes in one hybrid Cypher query with RRF fusion and supersession lookup."""
+    """Search legal nodes in one hybrid Cypher query with RRF fusion and supersession lookup.
+
+    ``fusion="native"`` uses Relate's own ``SEARCH ... COMBINE ... USING WRRF``; ``"hand_written"``
+    runs the Cypher RRF oracle over the same candidate lists.
+    """
     query_tokens = TOKEN_PATTERN.findall(query.casefold())
     fulltext_query = " ".join(query_tokens)
     if not fulltext_query:
@@ -102,14 +151,19 @@ def retrieve_legal_nodes(
     # Retrieve a broad candidate set before fusion so focused legal duties are not
     # displaced by generic umbrella categories that happen to share a few tokens.
     candidate_limit = max(limit * 5, 25)
-    with read_connection(database) as connection:
-        rows = record_query_run(
-            connection,
-            "hybrid_retrieval",
-            HYBRID_RETRIEVAL_QUERY,
-            {"embedding": vector, "query": fulltext_query, "candidate_limit": candidate_limit},
-            query_runs,
-        )
+    params = {"embedding": vector, "query": fulltext_query, "candidate_limit": candidate_limit}
+    rows: Any = None
+    if fusion == "native":
+        try:
+            with read_connection(database) as connection:
+                rows = record_query_run(connection, "hybrid_retrieval", NATIVE_HYBRID_RETRIEVAL_QUERY, params, query_runs)
+        except relate.Error:
+            rows = None  # An engine without the hybrid-search preview falls back to the hand-written fusion.
+    elif fusion != "hand_written":
+        raise ValueError(f"Unknown fusion mode: {fusion!r}")
+    if rows is None:
+        with read_connection(database) as connection:
+            rows = record_query_run(connection, "hybrid_retrieval", HAND_WRITTEN_RRF_QUERY, params, query_runs)
     focused_phrases = [" ".join(pair) for pair in zip(query_tokens, query_tokens[1:]) if len(pair[0]) > 2 and len(pair[1]) > 2]
     unique_query_tokens = {token for token in query_tokens if len(token) > 3}
     relevant: list[dict[str, Any]] = []

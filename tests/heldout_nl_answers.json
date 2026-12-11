@@ -1,0 +1,95 @@
+{
+  "rule": "Each answer is what the person who wrote the case description would truthfully pick in the ActPath wizard, using only facts stated in that description. Every answer quotes its evidence verbatim from the description. Expected verdicts, legal-basis notes and the scoring were never used to choose an answer. When the description does not state a fact (for example who built the system), the question is left unanswered and the case counts as unresolved. 'internal_business' (the wizard's 'None of these' option) is chosen when none of the listed uses is described.",
+  "cases": {
+    "nl_01": {
+      "area": {"answer": ["social_scoring", "public_benefits"], "evidence": "The city then uses that same number everywhere: under 400 you go to the back of the queue for social housing"},
+      "role": {"answer": ["provider"], "evidence": "We're building a civic trust index for city halls."}
+    },
+    "nl_02": {
+      "area": {"answer": ["manipulation", "vulnerability"], "evidence": "finds users who seem depressed or lonely from how they type and play at 3am, then it changes the sounds and flashes tiny stuff on screen u cant consciously see to keep them spinning"},
+      "role": {"answer": ["provider"], "evidence": "we made this thing"}
+    },
+    "nl_03": {
+      "role": {"answer": ["deployer"], "evidence": "The direction has buyed a software"}
+    },
+    "nl_04": {
+      "area": {"answer": ["face_scraping"], "evidence": "We crawl the open web (social profiles, news photos, video thumbnails) and index every face we find"},
+      "role": {"answer": ["provider"], "evidence": "We crawl the open web"}
+    },
+    "nl_05": {
+      "area": {"answer": ["law_enforcement"], "evidence": "outputs a probability that this specific individual will commit a burglary or assault in the next 12 months"},
+      "role": {"answer": ["provider"], "evidence": "our model looks at a person's history"}
+    },
+    "nl_06": {
+      "role": {"answer": ["provider"], "evidence": "Our engine reads every CV"},
+      "human": {"answer": ["no"], "evidence": "auto-rejects the bottom 70%"}
+    },
+    "nl_09": {
+      "area": {"answer": ["education"], "evidence": "ranks master's applications and decides who gets one of the 200 places"},
+      "role": {"answer": ["provider"], "evidence": "We sell universities a model"}
+    },
+    "nl_10": {
+      "area": {"answer": ["credit"], "evidence": "with the score under 550 the loan is refused automatic"},
+      "role": {"answer": ["provider"], "evidence": "our model takes the bank movements of the person"}
+    },
+    "nl_11": {
+      "role": {"answer": ["deployer"], "evidence": "We're testing a vendor model"}
+    },
+    "nl_13": {
+      "area": {"answer": ["migration", "migration_polygraph"], "evidence": "give every arriving traveller a green/amber/red flag"},
+      "role": {"answer": ["provider"], "evidence": "We fuse PNR, visa history and open-source data"}
+    },
+    "nl_15": {
+      "role": {"answer": ["deployer"], "evidence": "the face matching our cctv vendor offers"}
+    },
+    "nl_16": {
+      "role": {"answer": ["provider"], "evidence": "we ingest the full case file"}
+    },
+    "nl_18": {
+      "area": {"answer": ["generated_content"], "evidence": "We generate the audio with our own models"},
+      "role": {"answer": ["provider"], "evidence": "We generate the audio with our own models and deliver it via API."}
+    },
+    "nl_19": {
+      "area": {"answer": ["generated_content", "public_deepfake"], "evidence": "we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads"},
+      "role": {"answer": ["deployer"], "evidence": "we use a third party video tool"}
+    },
+    "nl_20": {
+      "area": {"answer": ["generated_content", "public_deepfake"], "evidence": "we auto-publish 40-60 short articles a day written by a language model"}
+    },
+    "nl_21": {
+      "area": {"answer": ["generated_content"], "evidence": "our system generate new images"},
+      "role": {"answer": ["provider"], "evidence": "we make a service for e-commerce"}
+    },
+    "nl_22": {
+      "area": {"answer": ["chatbot", "generated_content"], "evidence": "a small demo space that chats and makes pictures"},
+      "role": {"answer": ["gpai_provider"], "evidence": "trained a 7B language model from scratch"}
+    },
+    "nl_23": {
+      "area": {"answer": ["internal_business"], "evidence": "Spam filter on our company mail, 30 employees, nothing else."}
+    },
+    "nl_24": {
+      "area": {"answer": ["internal_business"], "evidence": "show them 6 products they'll probably like"},
+      "role": {"answer": ["provider"], "evidence": "We look at what people clicked and bought"}
+    },
+    "nl_25": {
+      "area": {"answer": ["internal_business"], "evidence": "for our internal logistics app"},
+      "role": {"answer": ["deployer"], "evidence": "we use one of those code autocomplete tools"}
+    },
+    "nl_26": {
+      "area": {"answer": ["internal_business"], "evidence": "predicts how many breads and cakes we need per shop per day"},
+      "role": {"answer": ["deployer"], "evidence": "We use a software from a supplier"}
+    },
+    "nl_27": {
+      "area": {"answer": ["chatbot", "generated_content"], "evidence": "our NPCs talk to the player using a language model so the dialogue is different every time"},
+      "role": {"answer": ["provider"], "evidence": "indie game studio, our NPCs talk to the player"}
+    },
+    "nl_28": {
+      "human": {"answer": ["yes"], "evidence": "every CV still gets read by a human"}
+    },
+    "nl_29": {
+      "area": {"answer": ["credit"], "evidence": "prepares a recommendation on each personal loan file"},
+      "role": {"answer": ["deployer"], "evidence": "We bought a scoring tool from a vendor"},
+      "human": {"answer": ["yes"], "evidence": "A human credit officer then clicks the final button."}
+    }
+  }
+}

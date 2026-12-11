@@ -33,12 +33,14 @@ jobs:
         run: python -m ruff check actpath scripts tests app.py
       - name: Run Mypy type check
         run: python -m mypy --ignore-missing-imports actpath
-      - name: Run tests
+      - name: Run fast tests (default selection, slow tests deselected)
         run: python -m pytest -q
+      - name: Run slow tests (graph builds, all-tab AppTest judge smoke, evaluation sweeps)
+        run: python -m pytest -q -m slow
       - name: Run the graph-backed evaluation
         run: python -m scripts.run_eval
-      - name: Run all-tab AppTest judge smoke
-        run: python -m pytest -q tests/test_judge_smoke.py
+      - name: Run the read-only judge smoke
+        run: python -m actpath.judge
 
   standalone-api:
     runs-on: ubuntu-latest

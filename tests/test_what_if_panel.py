@@ -10,7 +10,6 @@ from actpath.audit_types import AuditProfile
 from actpath.ui.what_if import build_what_if_changes, render_what_if_panel
 from actpath.visualization import ADDED_COLOR, REMOVED_COLOR, combine_paths, graphviz_diff
 from actpath.what_if import compare_what_if
-from scripts.build_graph import DEFAULT_SOURCE, create_database
 
 ROOT = Path(__file__).resolve().parents[1]
 AS_OF = "2026-12-10"
@@ -30,13 +29,6 @@ def hiring_profile() -> AuditProfile:
         as_of_date=AS_OF,
         as_known_on=AS_OF,
     )
-
-
-@pytest.fixture(scope="module")
-def legal_database(tmp_path_factory) -> Path:
-    database = tmp_path_factory.mktemp("what-if") / "ai_act.rl"
-    create_database(DEFAULT_SOURCE, database)
-    return database
 
 
 def test_toggle_keys_are_real_profile_fields():
@@ -239,6 +231,7 @@ def test_panel_is_importable_with_the_documented_signature():
     assert parameters[:3] == ["profile", "result", "database"]
 
 
+@pytest.mark.slow
 def test_panel_renders_and_flips_in_streamlit(legal_database, tmp_path):
     app_test = pytest.importorskip("streamlit.testing.v1")
     script = tmp_path / "panel_app.py"

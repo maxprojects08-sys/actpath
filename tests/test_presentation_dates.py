@@ -8,14 +8,6 @@ import pytest
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.presentation import article_sort_key, key_application_date, verdict_for_result
-from scripts.build_graph import create_database
-
-
-@pytest.fixture(scope="module")
-def legal_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    destination = tmp_path_factory.mktemp("headline-date") / "ai_act.rl"
-    create_database(Path(__file__).resolve().parents[1] / "data" / "ai_act.json", destination)
-    return destination
 
 
 def audit(legal_database: Path, **facts):
