@@ -45,8 +45,12 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
           <div className="display whitespace-nowrap text-[26px] font-semibold text-ink-3 sm:text-[28px]">
             <s className="decoration-risk-banned/70 decoration-2">{formatDate(data.original_date, true)}</s>
           </div>
-          <motion.span aria-hidden initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.5, delay: 0.1 }}
-            style={{ originX: 0 }} className="hidden h-[2px] w-10 shrink-0 bg-gold sm:mx-4 sm:block" />
+          <span aria-hidden className="hidden shrink-0 items-center sm:mx-4 sm:flex">
+            <span className="size-[12px] rounded-full border-2 border-ink-3 bg-paper" />
+            <motion.span initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.5, delay: 0.1 }}
+              style={{ originX: 0 }} className="h-[3px] w-12 bg-gold" />
+            <span className="size-[14px] rounded-full bg-gold" />
+          </span>
           <div className="display whitespace-nowrap text-[26px] font-semibold text-ink sm:text-[28px]">{formatDate(data.current_date, true)}</div>
         </div>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-2">
@@ -70,7 +74,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
           ))}
         </ul>
         {mine.length > 0 && others.length > 0 && (
-          <div className="mt-4">
+          <div className="no-print mt-4">
             <button onClick={() => setAll(!all)} aria-expanded={all} className="text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
               {all ? "Hide" : "Show"} the {others.length} other duties in the Act that moved
             </button>

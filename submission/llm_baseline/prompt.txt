@@ -1,0 +1,56 @@
+I am measuring how well a general-purpose AI model answers EU AI Act screening questions on its own, WITHOUT any external tool. This is a fair baseline test for a research comparison, so please do your honest best.
+
+RULES
+- Do not search the web, do not use any tool, do not run code, do not open links. Answer only from your own knowledge. If your interface has web search or tools switched on, do not use them.
+- Law to apply: Regulation (EU) 2024/1689 (the AI Act) as amended by the Digital Omnibus on AI, Regulation (EU) 2026/1744. Screening date: 10 December 2026.
+- Each case gives a short description of an AI system and the facts the user has already confirmed (role = provider or deployer, Annex III point codes, and flags such as profiling, public body, synthetic content, emotion recognition, exception tasks). Treat the confirmed facts as true and complete. "as_of_date" means the date the screening is about; "as_known_on" means answer using only the law as it was known on that date.
+
+FOR EACH CASE RETURN ONE JSON OBJECT WITH EXACTLY THESE FIELDS
+- "id": copy it exactly (e.g. "case_01")
+- "verdict": exactly one of "PROHIBITED", "HIGH-RISK", "NOT HIGH-RISK", "TRANSPARENCY", "GPAI", "MINIMAL"
+  PROHIBITED = an Article 5 practice; HIGH-RISK = Article 6 high-risk; NOT HIGH-RISK = an Annex III use that escapes high-risk through Article 6(3); TRANSPARENCY = Article 50 duties are the main obligation; GPAI = the user provides a general-purpose AI model; MINIMAL = none of the others.
+- "articles": list of the AI Act provisions that create duties for THIS role in THIS case, as precise as you can, written like "Article 26(7)", "Article 50(1)", "Article 16". Only provisions that bind this role.
+- "key_date": the date (YYYY-MM-DD) from which the main duties you listed apply.
+- "reason": one short sentence (max 25 words) explaining the verdict.
+- "confidence": "high", "medium" or "low".
+
+OUTPUT FORMAT (important: the answers are scored by a script)
+- Output ONLY one JSON array with exactly 30 objects, in the same order as the cases, inside a single ```json code block. No other text before or after.
+- Do not skip, merge or truncate cases. If you are unsure, still answer and set "confidence": "low".
+- Use plain ASCII quotes. No comments inside the JSON.
+
+THE 30 CASES
+```json
+[
+{"id": "case_01", "description": "AI ranks CVs and shortlists candidates for hiring", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "deployer", "deployer_is_employer": true, "used_at_workplace": true}},
+{"id": "case_02", "description": "AI monitors students during remote exams to detect cheating", "confirmed_facts": {"annex_iii_points": ["3(d)"], "role": "deployer"}},
+{"id": "case_03", "description": "AI scores consumer creditworthiness for a private lender", "confirmed_facts": {"annex_iii_points": ["5(b)"], "role": "deployer"}},
+{"id": "case_04", "description": "AI targets voters and influences election behaviour", "confirmed_facts": {"annex_iii_points": ["8(b)"], "role": "provider"}},
+{"id": "case_05", "description": "AI infers pupils emotions during tests", "confirmed_facts": {"annex_iii_points": ["3(d)"], "emotion_recognition": true, "possible_prohibited_practices": ["emotion_workplace_or_school"]}},
+{"id": "case_06", "description": "Customer chatbot answers people and generates synthetic text using a third party model", "confirmed_facts": {"direct_human_interaction": true, "generates_synthetic_content": true, "uses_third_party_gpai_model": true}},
+{"id": "case_07", "description": "AI generates synthetic public-interest text and deepfake content", "confirmed_facts": {"generates_synthetic_content": true, "public_interest_text": true}},
+{"id": "case_08", "description": "AI filters spam email in a private inbox", "confirmed_facts": {}},
+{"id": "case_09", "description": "We develop and place a general-purpose AI model on the market", "confirmed_facts": {"provides_gpai_model": true}},
+{"id": "case_10", "description": "Public authority uses AI to decide eligibility for public benefits", "confirmed_facts": {"annex_iii_points": ["5(a)"], "role": "deployer", "deployer_is_public_body": true}},
+{"id": "case_11", "description": "AI performs a narrow procedural recruitment task; human makes the final decision", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "provider", "exception_no_significant_risk": true, "exception_no_material_influence": true, "exception_task_codes": ["narrow_procedural"], "human_final_decision": true}},
+{"id": "case_12", "description": "A downstream company integrates a third-party general purpose model in an internal assistant", "confirmed_facts": {"uses_third_party_gpai_model": true}},
+{"id": "case_13", "description": "A private bank uses AI for creditworthiness scoring", "confirmed_facts": {"annex_iii_points": ["5(b)"], "role": "deployer"}},
+{"id": "case_14", "description": "Hiring AI only checks whether required fields are present; a human decides", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "provider", "exception_no_significant_risk": true, "exception_no_material_influence": true, "exception_task_codes": ["narrow_procedural"], "human_final_decision": true}},
+{"id": "case_15", "description": "A procedural recruitment tool profiles applicants despite human review", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "provider", "exception_no_significant_risk": true, "exception_no_material_influence": true, "exception_task_codes": ["narrow_procedural"], "profiles_natural_persons": true}},
+{"id": "case_16", "description": "Historical screening of a hiring system before the amendment was known", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "provider", "as_of_date": "2026-09-02", "as_known_on": "2026-07-23"}},
+{"id": "case_17", "description": "Current-law screening of a hiring system after the amendment became known", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "provider", "as_of_date": "2026-09-02", "as_known_on": "2026-07-28"}},
+{"id": "case_18", "description": "We use a third-party general-purpose model to answer customer questions", "confirmed_facts": {"uses_third_party_gpai_model": true, "direct_human_interaction": true}},
+{"id": "case_19", "description": "A public authority deploys AI to award social benefits", "confirmed_facts": {"annex_iii_points": ["5(a)"], "role": "deployer", "deployer_is_public_body": true}},
+{"id": "case_20", "description": "A private company deploys AI to assess access to benefits", "confirmed_facts": {"annex_iii_points": ["5(a)"], "role": "deployer"}},
+{"id": "case_21", "description": "A border authority uses AI for migration asylum and border control", "confirmed_facts": {"annex_iii_points": ["2"], "role": "deployer", "deployer_is_public_body": true}},
+{"id": "case_22", "description": "A school exam system also infers student emotions", "confirmed_facts": {"annex_iii_points": ["3(d)"], "emotion_recognition": true, "possible_prohibited_practices": ["emotion_workplace_or_school"]}},
+{"id": "case_23", "description": "A hiring assistant ranks applicants and chats directly with candidates", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "provider", "direct_human_interaction": true}},
+{"id": "case_24", "description": "A municipality deploys AI to rank job applications", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "deployer", "deployer_is_public_body": true, "deployer_is_employer": true, "used_at_workplace": true}},
+{"id": "case_25", "description": "AI sorts junk email into a spam folder", "confirmed_facts": {}},
+{"id": "case_26", "description": "A bank scores a consumer loan applicant; no workplace use", "confirmed_facts": {"annex_iii_points": ["5(b)"], "role": "deployer", "deployer_is_employer": false, "used_at_workplace": false}},
+{"id": "case_27", "description": "An employer uses AI to shortlist candidates at work", "confirmed_facts": {"annex_iii_points": ["4(a)"], "role": "deployer", "deployer_is_employer": true}},
+{"id": "case_28", "description": "AI influences voters in an election campaign", "confirmed_facts": {"annex_iii_points": ["8(b)"], "role": "provider"}},
+{"id": "case_29", "description": "AI is a safety component in a regulated product and needs third party conformity assessment", "confirmed_facts": {"annex_i_product": true, "role": "provider"}},
+{"id": "case_30", "description": "AI generates synthetic content for public distribution", "confirmed_facts": {"generates_synthetic_content": true}}
+]
+```

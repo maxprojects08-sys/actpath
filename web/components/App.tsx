@@ -11,7 +11,9 @@ import Explore from "./Explore";
 import type { ScreenInput } from "@/lib/api";
 
 export type View = "home" | "wizard" | "result" | "explore";
-export interface Subject { input: ScreenInput; name: string; description: string; demoId?: string }
+/** A fact the wizard read from the person's own description, and the words it came from. */
+export interface Understood { key: string; label: string; phrase?: string; cite?: string; detail?: string; edit?: string }
+export interface Subject { input: ScreenInput; name: string; description: string; demoId?: string; understood?: Understood[] }
 
 export default function App() {
   const params = useSearchParams();
