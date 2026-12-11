@@ -9,7 +9,7 @@ import { cx } from "./ui";
 /** Graph size for the masthead, summed from /api/graph/stats. Read once per page load. */
 let cachedStats: { nodes: number; rels: number } | null = null;
 
-/** Masthead: the mark, a segmented pill nav in the centre, graph stats and the "Under the hood" switch on the right. */
+/** Masthead: the mark, a segmented pill nav in the centre, graph stats and the Expert mode switch on the right. */
 export default function Header({ judge, onToggleJudge, view, onNavigate }: {
   judge: boolean; onToggleJudge: () => void; view: View; onNavigate: (view: View) => void;
 }) {

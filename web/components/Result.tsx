@@ -88,6 +88,14 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     window.addEventListener("actpath:tab", onTab);
     return () => window.removeEventListener("actpath:tab", onTab);
   }, [judge]);
+  // Expert mode turned off while its panel is open: close the panel and drop it from the address.
+  useEffect(() => {
+    if (judge || tab !== "hood") return;
+    setTab("none");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url);
+  }, [judge, tab]);
   const chooseTab = (t: Tab) => {
     const next = t === tab ? "none" : t;
     setTab(next);
