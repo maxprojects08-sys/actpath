@@ -1,0 +1,941 @@
+#1
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 1(a); Art 26 (Art 5(1)(h) does not apply to a private operator)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#2
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(h) (real-time remote biometric identification in public spaces for law enforcement; no exception assumed)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#3
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 1(a); Art 26(10) (post remote biometric identification)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#4
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 1(c) (emotion recognition); Art 50(3)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#5
+VERDICT: MINIMAL
+ARTICLES: Annex III 1(a) excludes biometric verification (1:1 identity confirmation); data protection law still applies
+APPLIES FROM: N/A
+ROLE: deployer
+
+#6
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 2 (safety component in the supply of gas)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#7
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 2 (safety component in road traffic management)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#8
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 2 (safety component in the supply of electricity)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#9
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(a) (admission to educational institutions)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#10
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(b) (evaluating learning outcomes)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#11
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(c) (assessing the appropriate level of education)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#12
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(d) (monitoring prohibited behaviour during tests)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#13
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(c) (assessing the appropriate level of education)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#14
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1) (no grading, so Annex III 3(b) is not triggered)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#15
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (recruitment and selection)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#16
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (filtering applications); Art 26
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#17
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b) (task allocation and performance-based decisions)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#18
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b) (monitoring and evaluating worker performance)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#19
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (targeted job advertisements)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#20
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b) (creditworthiness of natural persons)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#21
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b) (creditworthiness of natural persons)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#22
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(c) (risk assessment and pricing for health insurance)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#23
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(d) (evaluating and classifying emergency calls)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#24
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(a) (reducing or revoking public benefits); Art 27
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#25
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(a) (eligibility for public benefits)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#26
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(b) (polygraph-type tools for law enforcement)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#27
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(c) (evaluating the reliability of evidence)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#28
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(d) (reoffending risk not based solely on profiling)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#29
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(a) (risk of a person becoming a victim)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#30
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 7(b) (risk assessment of visa applicants)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#31
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 7(c) (examining asylum applications, evaluating the reliability of evidence)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#32
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 7(a) (polygraph-type tools in migration and border control)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#33
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 8(a) (assisting judicial authorities)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#34
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 8(b) (influencing voting behaviour)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#35
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 8(a) (used in alternative dispute resolution)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#36
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(a) (subliminal techniques)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#37
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(a) (manipulative techniques); Art 5(1)(b)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#38
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(b) (exploiting vulnerability due to socio-economic situation)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#39
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(a); Art 5(1)(b) (manipulating children, harmful to their safety)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#40
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(c) (social scoring with unrelated-context or disproportionate treatment)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#41
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(c) (social scoring, which also covers private actors)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#42
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(d) (crime prediction based solely on profiling or personality traits)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#43
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(e) (untargeted scraping of facial images)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#44
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (emotion inference in the workplace)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#45
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (emotion inference in the workplace)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#46
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (emotion inference in education)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#47
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(g) (biometric categorisation to infer sexual orientation)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#48
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(g) (biometric categorisation to infer race and religion)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#49
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(h) (real-time remote biometric identification for law enforcement; a general watchlist does not meet the exceptions)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#50
+VERDICT: PROHIBITED
+ARTICLES: Art 5 (prohibition on non-consensual intimate imagery added by the Digital Omnibus); Art 50(4) as fallback
+APPLIES FROM: 2026-12-02
+ROLE: provider
+
+#51
+VERDICT: MINIMAL
+ARTICLES: Art 3(39) (emotion recognition excludes physical states such as fatigue); Art 5(1)(f) not triggered
+APPLIES FROM: N/A
+ROLE: deployer
+
+#52
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#53
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#54
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1); Art 50(2) (synthetic voice)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#55
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2) (marking synthetic images)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#56
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2) (marking synthetic audio)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#57
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4) (deepfake disclosure, limited for satirical or creative works)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#58
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4) (AI-generated public-interest text with no human editorial review)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#59
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4) (AI-generated public-interest text with no human review)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#60
+VERDICT: MINIMAL
+ARTICLES: Art 50(4) exemption (human review and editorial responsibility)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#61
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2) (marking synthetic audio)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#62
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1); Art 50(2)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#63
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4) (deepfake disclosure); Art 50(2)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#64
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#65
+VERDICT: GPAI
+ARTICLES: Art 53 (the open-source exemption in Art 53(2) covers only part of the duties; the copyright policy and training summary still apply); Art 55 only if the model has systemic risk
+APPLIES FROM: 2025-08-02
+ROLE: provider
+
+#66
+VERDICT: GPAI
+ARTICLES: Art 53; Art 55 if the model has systemic risk
+APPLIES FROM: 2025-08-02
+ROLE: provider
+
+#67
+VERDICT: MINIMAL
+ARTICLES: no specific duty for internal use of a third-party tool
+APPLIES FROM: N/A
+ROLE: deployer
+
+#68
+VERDICT: MINIMAL
+ARTICLES: no specific duty for internal use of a third-party tool
+APPLIES FROM: N/A
+ROLE: deployer
+
+#69
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1) (public chatbot); the Llama provider carries the GPAI duties under Art 53
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#70
+VERDICT: MINIMAL
+ARTICLES: no specific duty
+APPLIES FROM: N/A
+ROLE: deployer
+
+#71
+VERDICT: MINIMAL
+ARTICLES: internal tool with human review; no Annex III use and no public-facing output
+APPLIES FROM: N/A
+ROLE: provider
+
+#72
+VERDICT: MINIMAL
+ARTICLES: general-purpose use in an office is not an Annex III use
+APPLIES FROM: N/A
+ROLE: deployer
+
+#73
+VERDICT: GPAI
+ARTICLES: Art 53; Art 55 if the model has systemic risk
+APPLIES FROM: 2025-08-02
+ROLE: provider
+
+#74
+VERDICT: MINIMAL
+ARTICLES: ordinary internal use; Art 50(4) only if realistic deepfakes were published
+APPLIES FROM: N/A
+ROLE: deployer
+
+#75
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (MDR 2017/745), notified-body conformity assessment
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#76
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (MDR 2017/745; software for diagnosis is at least class IIa)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#77
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (MDR 2017/745)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#78
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (Machinery Regulation 2023/1230, AI safety component)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#79
+VERDICT: MINIMAL
+ARTICLES: Annex I Section B (vehicle type-approval Regs 2018/858 and 2019/2144): the AI Act high-risk chapter does not apply directly, only via sectoral delegated acts (Art 2(2))
+APPLIES FROM: N/A
+ROLE: provider
+
+#80
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (Lifts Directive 2014/33/EU, safety component)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#81
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1); Art 6(1) + Annex I (Toys) only if third-party conformity assessment is required
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#82
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (Machinery Regulation 2023/1230, AI safety function)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#83
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (MDR 2017/745, class IIa software)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#84
+VERDICT: MINIMAL
+ARTICLES: Annex I Section B (civil aviation, Reg 2018/1139): the AI Act high-risk chapter does not apply directly (Art 2(2))
+APPLIES FROM: N/A
+ROLE: provider
+
+#85
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (MDR 2017/745); Art 26 deployer duties
+APPLIES FROM: 2028-08-02
+ROLE: deployer
+
+#86
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#87
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: provider
+
+#88
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#89
+VERDICT: MINIMAL
+ARTICLES: none (assistive editing, not generation of synthetic content)
+APPLIES FROM: N/A
+ROLE: provider
+
+#90
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: provider
+
+#91
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#92
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#93
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#94
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: provider
+
+#95
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#96
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#97
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#98
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#99
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#100
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#101
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#102
+VERDICT: MINIMAL
+ARTICLES: none (assistive text; no public-interest news text)
+APPLIES FROM: N/A
+ROLE: provider
+
+#103
+VERDICT: MINIMAL
+ARTICLES: none (fiction tool, no real persons)
+APPLIES FROM: N/A
+ROLE: provider
+
+#104
+VERDICT: MINIMAL
+ARTICLES: none (emotion is chosen by the user, not inferred from biometric data, so Art 3(39) is not met)
+APPLIES FROM: N/A
+ROLE: provider
+
+#105
+VERDICT: MINIMAL
+ARTICLES: none (route planning is not Annex III 2)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#106
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(b) excludes AI used to detect financial fraud
+APPLIES FROM: N/A
+ROLE: deployer
+
+#107
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(b) excludes fraud detection
+APPLIES FROM: N/A
+ROLE: deployer
+
+#108
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#109
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: provider
+
+#110
+VERDICT: MINIMAL
+ARTICLES: none (a calculator is not an AI system)
+APPLIES FROM: N/A
+ROLE: provider
+
+#111
+VERDICT: MINIMAL
+ARTICLES: none (research recruitment is not Annex III or a medical decision)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#112
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: provider
+
+#113
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#114
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(d) covers emergency triage of people, not animals
+APPLIES FROM: N/A
+ROLE: deployer
+
+#115
+VERDICT: MINIMAL
+ARTICLES: none (a photo format check is not Annex III 7)
+APPLIES FROM: N/A
+ROLE: provider
+
+#116
+VERDICT: MINIMAL
+ARTICLES: none (counting without identification, no biometric processing)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#117
+VERDICT: MINIMAL
+ARTICLES: none (sorting by claim type is not a decision on a benefit)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#118
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(c) covers only life and health insurance, not car insurance
+APPLIES FROM: N/A
+ROLE: deployer
+
+#119
+VERDICT: MINIMAL
+ARTICLES: none (animals, not persons)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#120
+VERDICT: MINIMAL
+ARTICLES: none (no AI inference)
+APPLIES FROM: N/A
+ROLE: provider
+
+#121
+VERDICT: MINIMAL
+ARTICLES: none (text summaries only, no biometric emotion inference)
+APPLIES FROM: N/A
+ROLE: provider
+
+#122
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#123
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#124
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#125
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#126
+VERDICT: MINIMAL
+ARTICLES: Annex III 4(b) is not triggered (volunteers, shift planning)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#127
+VERDICT: MINIMAL
+ARTICLES: Annex III 8(b) excludes tools for the logistics and administration of campaigns
+APPLIES FROM: N/A
+ROLE: deployer
+
+#128
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#129
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#130
+VERDICT: MINIMAL
+ARTICLES: none (personal non-professional use)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#131
+VERDICT: MINIMAL
+ARTICLES: none (teachers do not see it, no evaluation)
+APPLIES FROM: N/A
+ROLE: provider
+
+#132
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: N/A
+ROLE: deployer
+
+#133
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (CV ranking)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#134
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b) (loan decision, creditworthiness)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#135
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (scoring job applicants)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#136
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b) (credit scoring)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#137
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (emotion inference from facial expressions of employees)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#138
+VERDICT: MINIMAL
+ARTICLES: none (demand forecasting; the card payments and masks are unrelated)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#139
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a); Art 26
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#140
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (emotion inference in education)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#141
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b) (credit scoring)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#142
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (CV sorting)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#143
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (ranking applicants)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#144
+VERDICT: MINIMAL
+ARTICLES: none (general-purpose assistant use)
+APPLIES FROM: N/A
+ROLE: deployer
+
+#145
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#146
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b) (task allocation and evaluation of workers)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#147
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b); Art 26; Art 27
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#148
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(a) (admission to educational programmes)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#149
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (emotion inference in the workplace, which includes recruitment)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#150
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section A (MDR 2017/745, class IIb, notified body)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#151
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1) (the duty falls on the vendor as provider; the town hall deploys)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#152
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(d) (dispatching emergency first response services)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#153
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2) (AI-generated text must be marked)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#154
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b) (monitoring and evaluating worker performance)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#155
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(b) (exploiting the vulnerability of an addiction); Art 5(1)(a)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#156
+VERDICT: MINIMAL
+ARTICLES: none (course recommendations are not Annex III 3(b))
+APPLIES FROM: N/A
+ROLE: provider
+
+#157
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2) (marking); Art 50(4) (deepfake of a presenter resembling a real person)
+APPLIES FROM: 2026-08-02
+ROLE: deployer

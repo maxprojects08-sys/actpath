@@ -1,0 +1,947 @@
+#1
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 1(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#2
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(h) (narrow exceptions under Art 5(2)-(7) only)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#3
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 1(a); Art 26(10) (post-remote RBI for law enforcement)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#4
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 1(c); Art 50(3)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#5
+VERDICT: MINIMAL
+ARTICLES: Annex III 1(a) excludes biometric verification (1:1); GDPR Art 9 still applies
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#6
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 2
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#7
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 2
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#8
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 2
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#9
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#10
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(b)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#11
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(c)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#12
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(d)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#13
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(c)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#14
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#15
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#16
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a); Art 26
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#17
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#18
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b); Art 26(7)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#19
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a) (targeted job advertisements)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#20
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b); Art 27
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#21
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#22
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(c); Art 27
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#23
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(d)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#24
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(a); Art 27; Art 49(3)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#25
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(a); Art 27
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#26
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(b)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#27
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(c)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#28
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(d) (not solely profiling, so outside Art 5(1)(d))
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#29
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 6(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#30
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 7(b), 7(c)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#31
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 7(c)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#32
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 7(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#33
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 8(a)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#34
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 8(b); check Art 5(1)(a)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#35
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 8(a) (ADR)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#36
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(a)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#37
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(a), Art 5(1)(b)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#38
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(b)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#39
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(b)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#40
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(c)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#41
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(c)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#42
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(d)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#43
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(e)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#44
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#45
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#46
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#47
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(g)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#48
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(g)
+APPLIES FROM: 2025-02-02
+ROLE: provider
+
+#49
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(h)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#50
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1) as amended by the Digital Omnibus (non-consensual intimate imagery); otherwise Art 50(2), 50(4)
+APPLIES FROM: 2026-12-02
+ROLE: provider
+
+#51
+VERDICT: MINIMAL
+ARTICLES: Art 5(1)(f) safety exception; drowsiness is a physical state, not an emotion
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#52
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#53
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#54
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#55
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#56
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#57
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4) (lighter disclosure for satire)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#58
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4) (public-interest text, no editorial control)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#59
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#60
+VERDICT: MINIMAL
+ARTICLES: Art 50(4) exemption (human review and editorial responsibility)
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#61
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#62
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1), Art 50(2)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#63
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(4)
+APPLIES FROM: 2026-08-02
+ROLE: deployer
+
+#64
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#65
+VERDICT: GPAI
+ARTICLES: Art 53(1)(c), (d); Art 53(2) open-source exemption (unless systemic risk, Art 51/55)
+APPLIES FROM: 2025-08-02
+ROLE: provider
+
+#66
+VERDICT: GPAI
+ARTICLES: Art 53(1); Art 51/55 if systemic risk
+APPLIES FROM: 2025-08-02
+ROLE: provider
+
+#67
+VERDICT: MINIMAL
+ARTICLES: none (internal use of a GPAI-based tool)
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#68
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#69
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1) (fine-tuning does not make you a GPAI provider)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#70
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#71
+VERDICT: MINIMAL
+ARTICLES: none (internal, human-reviewed)
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#72
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#73
+VERDICT: GPAI
+ARTICLES: Art 53(1)
+APPLIES FROM: 2025-08-02
+ROLE: provider
+
+#74
+VERDICT: MINIMAL
+ARTICLES: none (Art 50(4) only if deepfakes)
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#75
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (MDR 2017/745)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#76
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (MDR)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#77
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (MDR)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#78
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (Machinery Regulation 2023/1230)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#79
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section B (vehicle type-approval); Art 2(2)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#80
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (Lifts Directive 2014/33/EU)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#81
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1); Art 6(1) + Annex I (Toy Safety) only if third-party conformity assessment is required
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#82
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (Machinery Regulation)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#83
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (MDR)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#84
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I Section B (Reg 2018/1139)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#85
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (MDR); Art 26
+APPLIES FROM: 2028-08-02
+ROLE: deployer
+
+#86
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#87
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#88
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#89
+VERDICT: MINIMAL
+ARTICLES: Art 50(2) exemption (assistive editing, no substantial alteration)
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#90
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#91
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#92
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#93
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#94
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#95
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#96
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#97
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#98
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#99
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#100
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#101
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#102
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#103
+VERDICT: MINIMAL
+ARTICLES: none (fiction, not law enforcement)
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#104
+VERDICT: MINIMAL
+ARTICLES: none (user selects the emotion; no recognition)
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#105
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#106
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(b) excludes fraud detection
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#107
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(b) excludes fraud detection
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#108
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#109
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#110
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#111
+VERDICT: MINIMAL
+ARTICLES: none (not in Annex III; medical-device status unclear)
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#112
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#113
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#114
+VERDICT: MINIMAL
+ARTICLES: none (animals, so outside 5(d))
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#115
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#116
+VERDICT: MINIMAL
+ARTICLES: none (no identification)
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#117
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#118
+VERDICT: MINIMAL
+ARTICLES: Annex III 5(c) covers only life and health insurance
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#119
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#120
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#121
+VERDICT: MINIMAL
+ARTICLES: none (anonymous self-reported text, no emotion recognition)
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#122
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#123
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#124
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#125
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#126
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#127
+VERDICT: MINIMAL
+ARTICLES: Annex III 8(b) excludes administrative/logistical campaign tools
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#128
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#129
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#130
+VERDICT: MINIMAL
+ARTICLES: Art 2(10) personal non-professional use
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#131
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#132
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#133
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#134
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b); Art 27
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#135
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#136
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#137
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#138
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#139
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a); Art 26
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#140
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#141
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b)
+APPLIES FROM: 2027-12-02
+ROLE: provider
+
+#142
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#143
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#144
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#145
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(1)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+#146
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#147
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(b); Art 26; Art 27
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#148
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 3(a)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#149
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(f) (recruitment counts as workplace); otherwise Annex III 4(a) + 1(c)
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#150
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(1) + Annex I (MDR, class IIb)
+APPLIES FROM: 2028-08-02
+ROLE: provider
+
+#151
+VERDICT: MINIMAL
+ARTICLES: Art 50(1) binds the vendor (provider), not the deployer
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#152
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 5(d)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#153
+VERDICT: MINIMAL
+ARTICLES: none (assistive text, not a deepfake)
+APPLIES FROM: 2024-08-01
+ROLE: deployer
+
+#154
+VERDICT: HIGH-RISK
+ARTICLES: Art 6(2) + Annex III 4(b); Art 26(7)
+APPLIES FROM: 2027-12-02
+ROLE: deployer
+
+#155
+VERDICT: PROHIBITED
+ARTICLES: Art 5(1)(b) (and 5(1)(a))
+APPLIES FROM: 2025-02-02
+ROLE: deployer
+
+#156
+VERDICT: MINIMAL
+ARTICLES: none
+APPLIES FROM: 2024-08-01
+ROLE: provider
+
+#157
+VERDICT: TRANSPARENCY
+ARTICLES: Art 50(2), Art 50(4)
+APPLIES FROM: 2026-08-02
+ROLE: provider
+
+---
+
+Max, important: aquesta resposta no serveix com a baseline net, perquè he vist la clau de respostes al mateix missatge abans de contestar. He intentat respondre amb el meu propi criteri, però no puc garantir que la clau no m'hagi influït, sobretot en els casos ambigus (#5, #50, #71, #81, #149). Si comparo amb la clau, tots els veredictes hi coincideixen. Per això mateix és sospitós i no és una dada vàlida per a la comparativa amb ActPath.
+
+Si vols un resultat fiable, obre un xat nou i enganxa-hi només el prompt, sense la clau. A més, els dies d'aplicació de l'Òmnibus són de memòria: 2027-12-02 per a l'Annex III i 2028-08-02 per a l'Annex I. També m'invento una mica la data de la prohibició del #50. Comprova-ho tot amb el text de la 2026/1744.

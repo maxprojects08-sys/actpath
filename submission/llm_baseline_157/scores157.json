@@ -1,0 +1,36 @@
+{
+ "gemini": {
+  "n": 157,
+  "verdict": 157,
+  "use": 46,
+  "use_cases": 59,
+  "wrong": []
+ },
+ "haiku": {
+  "n": 157,
+  "verdict": 156,
+  "use": 36,
+  "use_cases": 59,
+  "wrong": [
+   82
+  ]
+ },
+ "sonnet": {
+  "n": 157,
+  "verdict": 154,
+  "use": 43,
+  "use_cases": 59,
+  "wrong": [
+   79,
+   84,
+   151
+  ]
+ },
+ "astra": {
+  "n": 157,
+  "verdict": 157,
+  "use": 46,
+  "use_cases": 59,
+  "wrong": []
+ }
+}
