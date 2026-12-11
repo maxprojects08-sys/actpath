@@ -99,7 +99,7 @@ export function CypherBlock({ cypher, params, meta, className }: { cypher: strin
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="cypher overflow-x-auto px-4 py-3 whitespace-pre"><code>{highlight(cypher)}</code></pre>
+      <pre tabIndex={0} aria-label="Cypher query" className="cypher overflow-x-auto px-4 py-3 whitespace-pre focus-visible:outline-offset-[-2px]"><code>{highlight(cypher)}</code></pre>
       {paramText && <div className="cypher border-t border-white/10 px-4 py-2 text-slate-400">params <span className="par">{paramText}</span></div>}
     </div>
   );
