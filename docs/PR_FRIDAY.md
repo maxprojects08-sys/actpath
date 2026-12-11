@@ -32,6 +32,7 @@
 ## Deployment notes
 
 - `actpath-api` is deployed from a small bundle (`deploy/vercel-api/`): `build.sh` downloads a pinned public commit (with the 31 MB `.rl`) and applies the API changes. The project's Ignored Build Step skips Git pushes without `build.sh` at the root, so pushes to main cannot replace the working API.
+- `actpath` (web) is deployed from files, not Git: the base `web/` files plus `patches/01.diff`..`07.diff` applied by the build command. A Git deployment of this branch was tried and failed: the project is not linked to the repo, so the Root Directory `web` is not honoured for Git sources and the root `vercel.json` (Python API) took over. To ship a new web change: add `patches/NN.diff` (`git diff <prev> <new> --relative=web`) and redeploy.
 - `actpath` (web) rewrites `/api/*` to `https://actpath-api.vercel.app`, so the browser sees one domain.
 
 ## Visual critique log
