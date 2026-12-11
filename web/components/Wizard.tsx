@@ -107,7 +107,16 @@ const FLAG_LABEL: [string, string][] = [
 ];
 
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const phraseOf = (reason: unknown) => (typeof reason === "string" ? reason.replace(/^Matched phrase:\s*/i, "").trim() : undefined);
+/**
+ * The words a reason quotes: "Matched phrase: we use" gives "we use". A bare code such as
+ * "emotion_workplace_or_school" is not words from the text, so it gives nothing.
+ */
+const phraseOf = (reason: unknown) => {
+  if (typeof reason !== "string") return undefined;
+  const words = reason.replace(/^Matched phrases?:\s*/i, "").trim().replace(/^["'“‘]|["'”’]$/g, "");
+  if (!words || /^[a-z0-9]+(_[a-z0-9]+)+$/i.test(words)) return undefined;
+  return words;
+};
 
 /**
  * A plain name for a listed use, from the graph: the first search term the graph stores for that point
@@ -120,21 +129,46 @@ function plainUse(point: PointSuggestion | undefined, code: string, facts: Recor
   return (point?.description || point?.title || code).split(/[;,]/)[0].trim();
 }
 
-interface Mark { start: number; end: number; n: number }
+interface Mark { start: number; end: number; n: number; first: boolean }
 
-/** Where each understood phrase sits in the person's own sentence; overlapping hits keep the first. */
+/** Lower case, curly quotes straightened, so "Employees’" in the text matches "employees'" in a reason. */
+const fold = (t: string) => t.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c);
+
+/** Every whole-word place a phrase occurs; a reason listing several phrases ("a; b") is split. */
+function spans(text: string, phrase: string): [number, number][] {
+  const hay = fold(text);
+  const find = (needle: string) => {
+    const out: [number, number][] = [];
+    const n = fold(needle).replace(/\s+/g, " ").trim();
+    if (n.length < 2) return out;
+    for (let i = hay.indexOf(n); i >= 0; i = hay.indexOf(n, i + 1)) {
+      const whole = !isWordChar(hay[i - 1]) && !isWordChar(hay[i + n.length]);
+      if (whole) out.push([i, i + n.length]);
+    }
+    return out;
+  };
+  const direct = find(phrase);
+  if (direct.length) return direct;
+  return phrase.split(/[;,|]/).flatMap((part) => find(part));
+}
+
+/**
+ * Where each understood phrase sits in the person's own sentence. All occurrences are marked; the
+ * first carries the note number. Where phrases overlap, the longer one wins; a fact whose words sit
+ * entirely inside another mark keeps its note in the list, quoted, instead of a mark.
+ */
 function locate(text: string, facts: Understood[]): Mark[] {
-  const lower = text.toLowerCase();
-  const marks: Mark[] = [];
-  facts.forEach((f, i) => {
-    if (!f.phrase) return;
-    const at = lower.indexOf(f.phrase.toLowerCase());
-    if (at < 0) return;
-    const end = at + f.phrase.length;
-    if (marks.some((m) => at < m.end && end > m.start)) return;
-    marks.push({ start: at, end, n: i + 1 });
-  });
-  return marks.sort((a, b) => a.start - b.start);
+  const candidates = facts.flatMap((f, i) => (f.phrase ? spans(text, f.phrase).map(([start, end]) => ({ start, end, n: i + 1 })) : []))
+    .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const kept: Omit<Mark, "first">[] = [];
+  for (const c of candidates) {
+    if (kept.some((m) => c.start < m.end && c.end > m.start)) continue;
+    kept.push(c);
+  }
+  kept.sort((a, b) => a.start - b.start);
+  const seen = new Set<number>();
+  return kept.map((m) => { const first = !seen.has(m.n); seen.add(m.n); return { ...m, first }; });
 }
 
 /**
@@ -150,9 +184,8 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
   const [shown, setShown] = useState(false);
   useEffect(() => { const t = setTimeout(() => setShown(true), 30); return () => clearTimeout(t); }, []);
   // Number the notes in reading order: facts found in the sentence first, by where they appear.
-  const lower = text.toLowerCase();
-  const pos = (f: Understood) => { const i = f.phrase ? lower.indexOf(f.phrase.toLowerCase()) : -1; return i < 0 ? Infinity : i; };
-  const facts = [...given].sort((a, b) => pos(a) - pos(b));
+  const firstAt = new Map(locate(text, given).filter((m) => m.first).map((m) => [given[m.n - 1].key, m.start]));
+  const facts = [...given].sort((a, b) => (firstAt.get(a.key) ?? Infinity) - (firstAt.get(b.key) ?? Infinity));
   const marks = locate(text, facts);
   const marked = new Set(marks.map((m) => m.n));
   const [hot, setHot] = useState<number | null>(null);
@@ -161,7 +194,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
   marks.forEach((m, i) => {
     if (m.start > last) parts.push(text.slice(last, m.start));
     parts.push(
-      <mark key={m.n} onMouseEnter={() => setHot(m.n)} onMouseLeave={() => setHot(null)}
+      <mark key={`${m.n}-${m.start}`} onMouseEnter={() => setHot(m.n)} onMouseLeave={() => setHot(null)}
         style={{
           textDecorationColor: shown ? "var(--color-gold)" : "transparent",
           transition: reduce ? undefined : `text-decoration-color 350ms ease-out ${150 + i * 180}ms, background-color 150ms`,
@@ -169,7 +202,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
         className={cx("rounded-[2px] bg-transparent text-ink underline decoration-2 underline-offset-[6px] [box-decoration-break:clone]", hot === m.n && "bg-gold-soft")}>
         {text.slice(m.start, m.end)}
       </mark>,
-      <sup key={`n${m.n}`} className="tnum ml-0.5 font-sans text-[11px] font-semibold text-gold-ink">{m.n}</sup>,
+      m.first ? <sup key={`n${m.n}`} className="tnum ml-0.5 font-sans text-[11px] font-semibold text-gold-ink">{m.n}</sup> : null,
     );
     last = m.end;
   });
