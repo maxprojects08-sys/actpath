@@ -42,6 +42,10 @@
 
 **Round 3**: the what-if list showed 19 added duties at once and pushed the diff graph off screen; now 6 with "Show 13 more".
 
+**Round 4** (judge lens): judges land on `?mode=judge` at the landing page and saw nothing judge-specific above the fold; added "For judges: three places to look" with the live store panel; the Cypher panel sat at the bottom of a long result, so the verdict now links straight to it; Explore opened empty, now it opens on a live search; added an Open Graph image for link previews.
+
+**Round 5**: the one-more-fact answers read "Provider"/"Deployer" (jargon), now plain words; the description disappeared after answering; the held-out evaluation was only a file path, now shown in judge mode from `/api/heldout`, honestly (3/30 exact verdicts without answering the follow-up question, 22/29 point sets).
+
 ## Checks
 
 `ruff`, `mypy`, `pytest`, `run_eval` (30/30, 808/808, 45/45), `validate_graph.py`, `web: tsc --noEmit`, `eslint`, `next build`: all green before each commit.
