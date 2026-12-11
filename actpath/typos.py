@@ -68,6 +68,9 @@ def _repair(word: str) -> str | None:
         return None
     budget = 2 if len(word) >= 9 else 1
     for target in sorted(VOCABULARY):
+        # A different ending is an inflection ("feeling" / "feelings"), not a typo.
+        if target.startswith(word) or word.startswith(target):
+            continue
         if target[0] == word[0] and _edit_ok(word, target, budget):
             return target
     return None
