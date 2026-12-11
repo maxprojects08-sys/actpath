@@ -53,6 +53,8 @@ Both Vercel projects build from a pinned commit of this public repository (no Gi
 
 **Strict-judge review** (a separate reviewer read the diff): fixed hard-coded legal text in the wizard and result page (the "Why we ask" text now comes from the graph node each answer feeds), the law-change panel always using the Annex III schedule, string-sorted article lists, a redundant `EXISTS { }`, node types guessed from ids, a verify drawer that claimed success on failure, and a what-if that ignored time travel. The US-scope sentence now cites Article 2(1)(c).
 
+**Round 7** (minimal, from user testing): the wizard asks at most three plain questions, one per screen, with two or three large choices; facts the description already settled are skipped. Listed uses show as short phrases from the graph's own summaries instead of Annex point codes, and the intake now lists every use the keyword rules pre-selected. The result keeps the verdict on top and puts duties, law change, what-if, graph and the judge panels in tabs; duty rows are one line and expand on click. The mobile result page went from 7,167 px to about 2,400 px tall, and judge panels no longer overflow at 390 px.
+
 ## Checks
 
 `ruff`, `mypy`, `pytest`, `run_eval` (30/30, 808/808, 45/45), `validate_graph.py`, `web: tsc --noEmit`, `eslint`, `next build`: all green before each commit.
