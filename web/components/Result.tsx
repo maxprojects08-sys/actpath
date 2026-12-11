@@ -17,7 +17,7 @@ import Checking, { midSentence } from "./result/Checking";
 import { linkUnderstood } from "./result/understood";
 import { DutyLedger, TimeRail } from "./result/Duties";
 import LawChange from "./result/LawChange";
-import { Button, ErrorNote, Tabs, cx, verdictStyle, type TabItem } from "./ui";
+import { ErrorNote, Tabs, cx, verdictStyle, type TabItem } from "./ui";
 
 const OPTION_LABEL: Record<string, string> = {
   provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
@@ -129,7 +129,11 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   }, [timeline, railStarts]);
   const active = duties.filter((d) => d.in_force_on_as_of).length;
   const groups = screen?.duties_by_deadline ?? [];
-  const profiles = "profile" in subject.input ? Boolean(subject.input.profile.profiles_natural_persons) : Boolean((demo?.profile as Record<string, unknown> | undefined)?.profiles_natural_persons);
+  // The facts the what-if can flip, as they stand for this system.
+  const baseFacts = useMemo(() => {
+    const p = ("profile" in subject.input ? subject.input.profile : (demo?.profile ?? {})) as Record<string, unknown>;
+    return Object.fromEntries(["profiles_natural_persons", "direct_human_interaction", "deployer_is_public_body", "generates_synthetic_content"].map((k) => [k, p[k] === true]));
+  }, [subject.input, demo]);
   const graph = (() => {
     if (!screen) return undefined;
     if (graphView === "full") return screen.evidence_graph.full;
@@ -175,6 +179,9 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   useEffect(() => { setOpenDuty(null); setLastDuty(null); }, [subject]);
   const profileRole = "profile" in subject.input ? subject.input.profile.role : (demo?.profile as Record<string, unknown> | undefined)?.role;
   const roleLabel = typeof profileRole === "string" && profileRole ? profileRole : null;
+  // "CV formatting tool, used by you": the system's name or topic and the role, for the what-if heading.
+  const subjectLine = [demo?.title ?? (topic ? topic : subject.name && subject.name !== "Your AI system" ? subject.name : null),
+    roleLabel === "deployer" ? "used by you" : roleLabel === "provider" ? "built by you" : null].filter(Boolean).join(", ") || undefined;
 
   return (
     <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">
@@ -282,17 +289,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           )}
 
           <div id="panel-whatif" role="tabpanel" className={cx("mt-8", tab === "whatif" ? "" : "hidden")}>
-            {profiles ? (
-              <div className="max-w-2xl">
-                <h2 className="display text-[26px] font-semibold leading-tight">What if it did not profile people?</h2>
-                <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">
-                  This system profiles people, so the comparison starts from a tool that does not. Open the example and switch profiling on to watch the verdict change.
-                </p>
-                <Button variant="secondary" className="mt-5 min-h-11" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if example</Button>
-              </div>
-            ) : (
-              <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
-            )}
+            <WhatIf input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
           </div>
 
           {tab === "graph" && (
