@@ -78,7 +78,7 @@ def test_cached_demo_screen_says_it_was_cached():
 def test_heldout_report_is_parsed_from_the_file():
     body = client.get("/api/heldout").json()
     labels = {metric["label"]: (metric["count"], metric["total"]) for metric in body["metrics"]}
-    assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (3, 30)
+    assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (5, 30)
     assert labels["Exact Annex III point-set match, non-low-confidence"] == (22, 29)
 
 

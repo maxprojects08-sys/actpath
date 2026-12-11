@@ -17,8 +17,8 @@ Under Article 2(1)(c) the AI Act also reaches providers and deployers outside th
 | Legal traps fallen into | 0/17 | `python -m scripts.run_eval` |
 | Parity with an independent Python engine | 45/45 | `python -m scripts.run_eval` |
 | Commission guidance examples | 9/10 | `python -m scripts.run_commission_examples` |
-| Held-out descriptions written by another model: exact verdict before any follow-up answer | 3/30 (26 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
-| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 after 34 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Held-out descriptions written by another model: exact verdict before any follow-up answer | 5/30 (24 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 after 30 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
 
 Sources: `submission/eval_results.md`, `submission/commission_examples.md`. Per-case held-out results: `submission/heldout_eval.md`.
 
@@ -154,7 +154,7 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | --- | ---: | ---: | --- |
 | ActPath 30-case evaluation | 30/30 | 100% | `python -m scripts.run_eval` |
 | ActPath graph-backed claims | 808/808 | 100% | `python -m scripts.run_eval` |
-| Qwen held-out verdicts (no answers; unresolved counts as a miss) | 3/30 | 10.0% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out verdicts (no answers; unresolved counts as a miss) | 5/30 | 16.7% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Annex III point sets (non-low-confidence) | 22/29 | 75.9% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 | Keyword JSON baseline verdicts | 17/30 | 56.7% | `python -m scripts.run_eval` |
