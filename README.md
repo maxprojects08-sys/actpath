@@ -50,7 +50,7 @@ The web app never contains legal text, articles or dates: everything on screen c
 make judge        # or: python -m actpath.judge (no make on Windows)
 ```
 
-It opens `data/ai_act.rl` read-only and prints the store path, SHA-256, Relate version, decision-layer and official-text-layer counts, then runs three named Cypher queries (the recruitment-screening verdict path, the cv-formatting-tool what-if flip when profiling is switched on, and a whole-Act full-text search for "human oversight") with their rows and timings. It finishes in about a second and exits non-zero if any check fails.
+It opens `data/ai_act.rl` read-only and prints the store path, SHA-256, Relate version, decision-layer and official-text-layer counts, a one-line integrity seal (the source SHA-256 sealed in the store matches the committed `data/ai_act.json`), then runs three named Cypher queries (the recruitment-screening verdict path, the cv-formatting-tool what-if flip when profiling is switched on, and a whole-Act full-text search for "human oversight") with their rows and timings. It finishes in about a second and exits non-zero if any check fails.
 
 Every `/api/screen` and `/api/what-if` answer carries the same seal in its `provenance` block (`store_sha256`, `graph_version`). `/api/verify` also returns the seal and refuses with HTTP 409 if the served store's sealed source SHA-256 or `graph_version` differs from the committed `data/ai_act.json` (Relate builds are not byte-for-byte reproducible, so the committed reference is the source hash sealed into the store; a deployment can also pin the exact file with `ACTPATH_EXPECTED_STORE_SHA256`).
 
