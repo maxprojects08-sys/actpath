@@ -66,6 +66,7 @@ export default function ExhaustiveParity({ bare = false }: { bare?: boolean }) {
                   <span className="tnum font-semibold text-ink">{data.before_fix.matching.toLocaleString("en")}/{data.before_fix.profiles.toLocaleString("en")}</span> before a fix to the reference engine
                 </p>
               )}
+              <TemporalLine />
             </>
           )}
         </div>
@@ -153,5 +154,25 @@ function Body({ data }: { data: Summary }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* /temporal_eval.json, written by `python -m scripts.temporal_eval`. Only the fields shown here. */
+interface Temporal { pairs: number; pairs_matching: number; cases: number; as_of_dates: string[] }
+
+/** One line: the duties active on each date, Relate engine vs reference engine. Hidden until loaded. */
+function TemporalLine() {
+  const [data, setData] = useState<Temporal | null>(null);
+  useEffect(() => {
+    fetch("/temporal_eval.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((json: Temporal | null) => setData(json))
+      .catch(() => setData(null));
+  }, []);
+  if (!data) return null;
+  return (
+    <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink-2">
+      <span className="tnum font-semibold text-ink">{data.pairs_matching}/{data.pairs}</span> case-date pairs with the same active duties ({data.cases} cases, {data.as_of_dates.length} dates, law as known before and after the Digital Omnibus)
+    </p>
   );
 }

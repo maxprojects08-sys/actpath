@@ -52,6 +52,7 @@ def build() -> dict[str, Any]:
     commission_md = (SUBMISSION / "commission_extra.md").read_text(encoding="utf-8")
     wasm = _json(SUBMISSION / "parity_wasm.json")
     exhaustive = _json(ROOT / "web" / "public" / "exhaustive_parity.json")
+    temporal = _json(SUBMISSION / "temporal_eval.json")
     coverage = {k["key"]: k for k in _json(ROOT / "web" / "public" / "coverage.json")["kinds"]}
     intake = {
         name: _json(SUBMISSION / f"intake_{name}_score.json")["overall"]
@@ -73,6 +74,7 @@ def build() -> dict[str, Any]:
         {"label": "Keyword search baseline, verdicts", "value": _fraction(keyword[1])},
         {"label": "Cypher engine vs independent Python engine, test cases", "value": pair(parity)},
         {"label": "Cypher engine vs independent Python engine, every valid profile", "value": [exhaustive["matching"], exhaustive["profiles"]]},
+        {"label": "Duties active on each date vs independent Python engine, case-date pairs", "value": [temporal["pairs_matching"], temporal["pairs"]]},
         {"label": "Native Relate vs Relate in the browser (WASM), identical queries", "value": [wasm["identical"], wasm["total"]]},
         {"label": "Held-out descriptions, verdict after the intake questions", "value": [heldout["verdict_match_after_questions"], heldout["cases"]]},
         {"label": "Commission Article 5 examples, blind, structured screen", "value": pair(screen_track)},

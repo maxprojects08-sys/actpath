@@ -5,6 +5,16 @@
   "questions_asked": 26,
   "cases_with_questions": 22,
   "unresolved_after_questions": 4,
+  "prudence_before_questions": {
+    "correct": 7,
+    "wrong": 1,
+    "asked": 22
+  },
+  "prudence_after_answers": {
+    "correct": 22,
+    "wrong": 4,
+    "asked": 4
+  },
   "misses": [
     {
       "id": "nl_05",

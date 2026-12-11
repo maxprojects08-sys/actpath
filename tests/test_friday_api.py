@@ -139,3 +139,10 @@ def test_face_words_match_whole_words_only():
 
     assert suggest_from_description("We scraped web text and host the weights on huggingface.")["possible_prohibited_practices"] == []
     assert "untargeted_facial_scraping" in suggest_from_description("We crawl the web and index every face we find.")["possible_prohibited_practices"]
+
+
+def test_intake_lists_every_area_even_when_sure():
+    # "No, it's something else" in the wizard offers every area, so the full catalogue is always listed.
+    body = client.post("/api/intake", json={"description": "Our AI ranks job applicants and filters CVs."}).json()
+    codes = [point["point_code"] for point in body["annex_iii_points"]]
+    assert len(set(codes)) == 25 and codes[0] in body["suggested_facts"]["annex_iii_points"]

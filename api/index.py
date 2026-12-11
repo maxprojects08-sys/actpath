@@ -460,18 +460,17 @@ def intake(request: IntakeRequest) -> IntakeResponse:
         points.append(PointSuggestion(point_code=str(item["point_code"]), title=str(item["title"]),
                                       description=str(item.get("summary", "")),
                                       confidence=max(0.0, min(1.0, confidence))))
-    if not [code for code in detected if float(confidence_by_code.get(code, 0.9)) >= 0.8]:
-        # No sure reading: list every Annex III use, so the wizard can offer the areas by name.
-        with read_connection(database) as connection:
-            all_rows = connection.execute(
-                "MATCH (p:AnnexIIIPoint) RETURN p.point_code AS code, p.title AS title, p.summary AS summary ORDER BY code"
-            ).fetchall()
-        for row in all_rows:
-            item = dict(row)
-            if any(point.point_code == str(item["code"]) for point in points):
-                continue
-            points.append(PointSuggestion(point_code=str(item["code"]), title=str(item["title"]),
-                                          description=str(item["summary"] or ""), confidence=0.0))
+    # Every Annex III use is listed (the rest with confidence 0), so "it's something else" can offer every area.
+    with read_connection(database) as connection:
+        all_rows = connection.execute(
+            "MATCH (p:AnnexIIIPoint) RETURN p.point_code AS code, p.title AS title, p.summary AS summary ORDER BY code"
+        ).fetchall()
+    for row in all_rows:
+        item = dict(row)
+        if any(point.point_code == str(item["code"]) for point in points):
+            continue
+        points.append(PointSuggestion(point_code=str(item["code"]), title=str(item["title"]),
+                                      description=str(item["summary"] or ""), confidence=0.0))
     if points:
         # The Annex III area title, read from the graph, gives each listed use a short plain heading.
         with read_connection(database) as connection:

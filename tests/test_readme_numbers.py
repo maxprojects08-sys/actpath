@@ -295,6 +295,33 @@ def test_official_text_coverage_numbers() -> None:
         assert f"- {value['present']} of {value['official']} {value['kind']} present." in report
     assert coverage["paragraph_hashes"]["graph_list_sha256"] in report
 
+def test_coverage_wording_separates_full_text_from_point_nodes() -> None:
+    """'Identical full text' and 'annex points as their own nodes' are two measures, both from coverage.json."""
+    from scripts.coverage_report import reading_lines
+
+    coverage = json.loads((SUBMISSION / "coverage.json").read_text(encoding="utf-8"))
+    annexes, points = coverage["kinds"]["annexes"], coverage["kinds"]["annex_points"]
+    # "Identical" is backed by the script's exact comparison, not only by presence.
+    assert annexes["wording_exact"] == annexes["present"] == annexes["official"] == 14
+    assert not annexes["wording_mismatches"] and "whitespace runs collapsed" in coverage["normalisation"]
+    assert (points["present"], points["official"], points["present_in_annex_text"]) == (125, 187, 187)
+    line = next(text for text in README.splitlines() if text.startswith("Official text coverage"))
+    assert "**Full text, identical to the official text:**" in line
+    assert f"**Annex points as their own nodes:** {points['present']} of {points['official']} annex points" in line
+    assert f"the wording of {points['present_in_annex_text']} of {points['official']} official annex points" in line
+    assert f"the {points['official'] - points['present']} not split out" in line
+    report = (SUBMISSION / "coverage.md").read_text(encoding="utf-8")
+    assert "\n".join(reading_lines(coverage)) in report
+    assert f"Annex points not split out as their own nodes ({len(points['missing'])})" in report
+    assert "Annex points missing" not in report
+    assert (f"Full text, identical to the official text: {annexes['wording_exact']}/{annexes['official']} annexes"
+            in DEVPOST)
+    assert (f"Annex points as their own nodes: {points['present']}/{points['official']}; the wording of all "
+            f"{points['present_in_annex_text']} is inside the full annex text") in DEVPOST
+    panel = (ROOT / "web" / "components" / "judge" / "Coverage.tsx").read_text(encoding="utf-8")
+    assert "present_in_annex_text" in panel and "Annexes with their full text, identical to the official text" in panel
+
+
 # --- Wilson intervals and exhaustive parity ---------------------------------------------------
 
 EXHAUSTIVE: dict[str, Any] = json.loads((SUBMISSION / "exhaustive_parity.json").read_text(encoding="utf-8"))
@@ -373,6 +400,55 @@ def test_exhaustive_parity_numbers_match_json() -> None:
     for key in ("profiles", "matching", "field_matching", "all_combinations", "excluded_invalid", "graph_verdicts"):
         assert web[key] == EXHAUSTIVE[key], key
     assert web["before_fix"]["matching"] == before["matching"]
+
+
+def test_temporal_eval_numbers_match_json() -> None:
+    """README, eval_results.md, the report and judge-mode JSON all quote submission/temporal_eval.json."""
+    temporal = json.loads((SUBMISSION / "temporal_eval.json").read_text(encoding="utf-8"))
+    pairs = (temporal["pairs_matching"], temporal["pairs"])
+    runs = "{}/{} runs".format(temporal["runs_matching"], temporal["runs"])
+    assert pairs == (270, 270) and runs == "810/810 runs"
+    cell = _row(README, "Temporal evaluation: duties active on")[1]
+    assert cell == "{}/{} case-date pairs".format(*pairs)
+    assert "Temporal evaluation" in _row(README, "Temporal evaluation")[0] and str(temporal["cases"]) in _row(README, "Temporal evaluation")[0]
+    assert "{}/{} case-date pairs ({})".format(*pairs, runs) in README
+    assert "Temporal evaluation: {}/{} case-date pairs matching".format(*pairs) in EVAL_REPORT
+    assert f"; {runs})" in EVAL_REPORT
+    report = (SUBMISSION / "temporal_eval.md").read_text(encoding="utf-8")
+    assert "**{}/{} case-date pairs matching**".format(*pairs) in report and f"({runs} across" in report
+    web = json.loads((ROOT / "web" / "public" / "temporal_eval.json").read_text(encoding="utf-8"))
+    assert (web["pairs_matching"], web["pairs"]) == pairs and web["mismatch_count"] == len(temporal["mismatches"])
+
+
+def test_prudence_numbers_match_outputs() -> None:
+    """'ActPath asks instead of guessing' lines equal the counts in heldout_eval.json and commission_extra.md."""
+    from actpath.stats import format_prudence, prudence
+
+    before, after = HELDOUT_JSON["prudence_before_questions"], HELDOUT_JSON["prudence_after_answers"]
+    assert (before["correct"], before["wrong"], before["asked"]) == (7, 1, 22)
+    assert (after["correct"], after["wrong"], after["asked"]) == (22, 4, 4)
+    cases = HELDOUT_JSON["cases"]
+    # The same counts as the older headline numbers.
+    assert before["correct"] == HELDOUT_JSON["verdict_match_before_questions"]
+    assert before["asked"] == HELDOUT_JSON["cases_with_questions"]
+    assert sum(before.values()) == sum(after.values()) == cases
+    assert (after["correct"], after["asked"]) == (HELDOUT_JSON["verdict_match_after_questions"],
+                                                  HELDOUT_JSON["unresolved_after_questions"])
+    line_before = format_prudence(before["correct"], before["wrong"], before["asked"])
+    line_after = format_prudence(after["correct"], after["wrong"], after["asked"], answered_label=f"of {cases}",
+                                 asked_label="still asks")
+    assert line_before == ("answered 8 without asking, 7/8 correct, precision 87.5% (95% CI 52.9–97.8%); "
+                           "asked 22 times; wrong 1")
+    assert round(float(prudence(7, 1, 22)["precision"]), 3) == 0.875
+    for text in (HELDOUT_REPORT, README):
+        assert line_before in text and line_after in text
+    assert _row(README, "ActPath asks instead of guessing")[1] == line_before
+    extra = _commission_extra_truth()
+    for track, label in (("screen", "Screen track"), ("intake", "Intake track")):
+        k, n = extra[track]
+        line = format_prudence(k, n - k, 0)
+        assert f"- {label}: {line}." in COMMISSION_EXTRA_REPORT, track
+    assert format_prudence(extra["screen"][0], extra["screen"][1] - extra["screen"][0], 0) in README
 
 
 # --- slow: rerun the evaluators and compare with the committed outputs ------------------------

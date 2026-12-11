@@ -17,7 +17,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_05 | PROHIBITED | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | predictive_crime_risk -> none |
 | nl_06 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a) | none -> none |
 | nl_07 | HIGH-RISK | HIGH-RISK | 4(b) -> 4(b) | none -> none |
-| nl_08 | HIGH-RISK | HIGH-RISK | 3(d) -> 4(b) | none -> none |
+| nl_08 | HIGH-RISK | HIGH-RISK | 3(d) -> 3(d), 4(b) | none -> none |
 | nl_09 | HIGH-RISK | HIGH-RISK | 3(a) -> 3(a) | none -> none |
 | nl_10 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(b) -> 5(b) | none -> none |
 | nl_11 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(c) -> 5(c) | none -> none |
@@ -49,7 +49,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_04**: verdict expected PROHIBITED, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_05**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['predictive_crime_risk'], detected []. Intake question: What does it decide or influence?
 - **nl_06**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
-- **nl_08**: Annex III expected ['3(d)'], detected ['4(b)'].
+- **nl_08**: Annex III expected ['3(d)'], detected ['3(d)', '4(b)'].
 - **nl_10**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_11**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_12**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
@@ -130,3 +130,10 @@ Examples:
 - **nl_27**: expected MINIMAL, got TRANSPARENCY. Intake facts after answers led to TRANSPARENCY; detected Annex III none, Article 5 none, role provider.
 - **nl_28**: expected MINIMAL, got NEEDS MORE FACTS. The description does not state the answer to: Who built or provides the AI?
 - **nl_30**: expected MINIMAL, got HIGH-RISK. Intake facts after answers led to HIGH-RISK; detected Annex III ['5(b)'], Article 5 none, role provider.
+
+## ActPath asks instead of guessing
+
+Of the verdicts given without a pending question, how many are right (precision), how often the intake asks a question instead, and how many are wrong. A question is not counted as a wrong answer: the tool says which fact it still needs instead of guessing a verdict.
+
+- Before any question is answered: answered 8 without asking, 7/8 correct, precision 87.5% (95% CI 52.9–97.8%); asked 22 times; wrong 1.
+- After its questions are answered from each case's own text: answered 26 of 30, 22/26 correct, precision 84.6% (95% CI 66.5–93.8%); still asks 4 times; wrong 4.

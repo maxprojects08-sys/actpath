@@ -58,6 +58,13 @@
       ]
     },
     {
+      "label": "Duties active on each date vs independent Python engine, case-date pairs",
+      "value": [
+        270,
+        270
+      ]
+    },
+    {
       "label": "Native Relate vs Relate in the browser (WASM), identical queries",
       "value": [
         863,

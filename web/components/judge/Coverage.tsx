@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ErrorNote, Skeleton } from "../ui";
 
 /* Shape of /coverage.json, written by `python -m scripts.coverage_report`. */
-interface Kind { key: string; kind: string; present: number; official: number; wording_exact: number; missing: string[] }
+interface Kind { key: string; kind: string; present: number; official: number; wording_exact: number; missing: string[]; present_in_annex_text?: number }
 interface Grounding {
   total: number; grounded_in_official_text: number; grounded_in_paragraph_or_point: number;
   not_grounded: string[]; article_level_only: string[];
@@ -74,6 +74,7 @@ export default function Coverage({ bare = false }: { bare?: boolean }) {
 
 function Body({ data }: { data: CoverageData }) {
   const hashes = data.paragraph_hashes;
+  const annexes = data.kinds.find((k) => k.key === "annexes");
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div className={panel}>
@@ -98,10 +99,15 @@ function Body({ data }: { data: CoverageData }) {
           </tbody>
         </table>
         </div>
+      {data.kinds.filter((k) => k.present_in_annex_text !== undefined).map((k) => (
+        <p key={k.key} className="mt-3 max-w-[62ch] text-[14.5px] text-ink-2">
+          Two separate measures. Annexes with their full text, identical to the official text: {annexes ? `${annexes.wording_exact} of ${annexes.official}` : "see the table"}. {label(k.kind)} as their own nodes: {k.present} of {k.official}; the wording of {k.present_in_annex_text} of {k.official} is inside the full annex text, so none is missing as text.
+        </p>
+      ))}
       {data.kinds.filter((k) => k.missing.length > 0).map((k) => (
         <details key={k.key} className="mt-3">
           <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-ink">
-            {label(k.kind)} missing as separate nodes: {k.missing.length}
+            {k.present_in_annex_text !== undefined ? `${label(k.kind)} not split out as their own nodes (text in the annex)` : `${label(k.kind)} missing as separate nodes`}: {k.missing.length}
           </summary>
           <ul className="mt-2 list-disc pl-5 text-[13.5px] text-ink-2">
             {k.missing.map((m) => <li key={m}>{m}</li>)}

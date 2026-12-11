@@ -609,9 +609,11 @@ def suggest_from_description(description: str) -> dict[str, Any]:
              or not stems(("record", "evidence", "conviction", "convicted", "history", "previous offen", "past offen", "arrest", "behaviour", "behavior", "facts"))),
         "real_time_remote_biometric": contains_word(face_terms + ("biometric",))
         and contains(("live", "real time", "real-time", "realtime", "the moment", "instantly", "as they pass", "as they walk"))
-        and (contains(("police", "law enforcement", "law-enforcement", "wanted person", "wanted people", "wanted suspects")) or _words(text, ("cops", "cop", "officers")))
+        # Law enforcement must be affirmed: "we're not the police" is not a police use.
+        and (_affirmed(text, ("police", "law enforcement", "law-enforcement", "wanted person", "wanted people", "wanted suspects"))
+             or (_words(text, ("cops", "cop", "officers")) and _affirmed(text, ("cops", "cop", "officers"))))
         and contains(("station", "street", "public", "square", "airport", "stadium", "city centre", "city center", "crowd", "festival", "protest", "demonstration", "rally",
-                      "march", "concert", "shopping street", "metro", "football", "match", "downtown", "city", "town centre", "high street", "subway", "outdoors", "passers-by", "passersby")),
+                      "march", "concert", "shopping street", "metro", "football", "match day", "football match", "downtown", "city", "town centre", "high street", "subway", "outdoors", "passers-by", "passersby")),
         "emotion_workplace_or_school": workplace_emotion,
         # Article 5(1)(a): a covert or deceptive technique aimed at changing what people decide or buy.
         "manipulation_or_deception": (
@@ -785,7 +787,7 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     if trains_general_model:
         facts["provides_gpai_model"] = True
         facts["uses_gpai_model"] = True
-    if contains(("government", "ministry", "police")):
+    if _affirmed(text, ("government", "ministry", "police")):
         facts["deployer_is_public_body"] = True
     if contains(("town hall", "municipality", "municipal", "council", "public authority", "benefits office", "social services department")):
         facts["deployer_is_public_body"] = True

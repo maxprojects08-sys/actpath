@@ -51,6 +51,11 @@ def _load(source: Path, stamp: tuple[int, int]) -> dict[str, Any]:
 
 def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
     """Apply explicit rules without Relate, Cypher, or the graph-audit implementation."""
+    return _evaluate(profile, source)[0]
+
+
+def _evaluate(profile: AuditProfile, source: Path) -> tuple[ReferenceDecision, dict[str, set[str]]]:
+    """The decision plus, for every listed obligation, the branches that list it (see ``duties``)."""
     stat = source.stat()
     data = _load(Path(source), (stat.st_mtime_ns, stat.st_size))
     nodes = {node["id"]: node for node in data["nodes"]}
@@ -137,13 +142,17 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
         "",
     )
     obligation_ids: set[str] = set()
+    branches: dict[str, set[str]] = {}
+    branch = ""
 
     def add_obligation(obligation_id: str) -> None:
         obligation = nodes.get(obligation_id)
         if not obligation:
             return
         obligation_ids.add(obligation_id)
+        branches.setdefault(obligation_id, set()).add(branch)
 
+    branch = "annex_iii"
     if high_points:
         risk = "high_risk_annex_iii"
         point_codes = {nodes[point].get("point_code") for point in high_points}
@@ -176,6 +185,7 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
                         if role_id in outgoing.get((ensured, "BINDS"), []):
                             add_obligation(ensured)
 
+    branch = "annex_i"
     if high_i:
         for obligation_id in outgoing.get(("high_risk_annex_i", "REQUIRES"), []):
             if role_id not in outgoing.get((obligation_id, "BINDS"), []):
@@ -186,10 +196,12 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
                 continue
             add_obligation(obligation_id)
 
+    branch = "annex_iii"  # the Article 6(3) follow-up duties belong to the Annex III schedule
     if exception_points and not profile.profiles_natural_persons:
         for exception_id in outgoing.get(("article_6_3_exception", "REQUIRES"), []):
             add_obligation(exception_id)
 
+    branch = "own_date"
     if profile.provides_gpai_model:
         for obligation_id in outgoing.get(("gpai_model", "REQUIRES"), []):
             if provider_role_id in outgoing.get((obligation_id, "BINDS"), []):
@@ -232,4 +244,61 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
         valid = [value for value in values if value]
         main_date = min(valid) if valid else None
 
-    return ReferenceDecision(verdict, frozenset(articles), main_date)
+    practice_branches = {practice: {"prohibition"} for practice in selected_practices}
+    return ReferenceDecision(verdict, frozenset(articles), main_date), {**branches, **practice_branches}
+
+
+@dataclass(frozen=True)
+class ReferenceDuty:
+    """One listed duty (obligation or Article 5 prohibition) and the date it applies from."""
+
+    id: str
+    applies_from: str | None
+
+    def active_on(self, day: date) -> bool:
+        return self.applies_from is not None and date.fromisoformat(self.applies_from) <= day
+
+
+def duties(profile: AuditProfile, source: Path) -> tuple[ReferenceDuty, ...]:
+    """Every duty the reference engine lists, with the date the law in force gives it.
+
+    Pure Python over the canonical JSON, like ``evaluate``. Date rule, per duty:
+
+    - a duty listed through the Annex III or Annex I high-risk branch (including the Article 6(3)
+      follow-up duties) applies from the application date of that schedule in the law version in
+      force on ``profile.as_of_date`` as known on ``profile.as_known_on`` (``_application_date``,
+      the same bitemporal rule ``evaluate`` uses for its key date), provided the duty carries an
+      ``APPLIES_FROM`` edge to that date;
+    - every other duty (Article 4, Article 5 practices, Article 50, Chapter V) applies from the date
+      its own ``APPLIES_FROM`` edge points to, counting only date nodes already recorded on the
+      as-known-on day;
+    - a duty listed through several branches applies from the earliest of their dates.
+    """
+    _, branches = _evaluate(profile, source)
+    stat = source.stat()
+    data = _load(Path(source), (stat.st_mtime_ns, stat.st_size))
+    nodes = {node["id"]: node for node in data["nodes"]}
+    applies_from: dict[str, list[str]] = {}
+    for edge in data["edges"]:
+        if edge["type"] == "APPLIES_FROM":
+            applies_from.setdefault(edge["from"], []).append(edge["to"])
+    known_on = _day(profile.as_known_on or profile.as_of_date)
+    schedules = {
+        name: _application_date(name, profile, nodes, data["edges"]) for name in ("annex_iii", "annex_i")
+    }
+    listed = []
+    for duty_id, via in sorted(branches.items()):
+        dates: list[str] = []
+        for name in via:
+            if name in schedules:
+                schedule = schedules[name]
+                if schedule and schedule["id"] in applies_from.get(duty_id, []):
+                    dates.append(schedule["effective_date"])
+                continue
+            dates.extend(
+                nodes[target]["effective_date"] for target in applies_from.get(duty_id, [])
+                if target in nodes and not nodes[target].get("schedule") and nodes[target].get("effective_date")
+                and _day(nodes[target].get("recorded_from", "1900-01-01")) <= known_on
+            )
+        listed.append(ReferenceDuty(duty_id, min(dates) if dates else None))
+    return tuple(listed)
