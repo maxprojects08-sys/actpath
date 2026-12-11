@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -47,13 +48,20 @@ def _actual_articles(result: Any) -> set[str]:
     return {str(item.get("article", "")) for item in items if item.get("article")}
 
 
+@lru_cache(maxsize=4)
+def _prohibition_codes(source: Path, stamp: tuple[int, int]) -> dict[str, str]:
+    """ProhibitedPractice id -> intake code, read once per source file version."""
+    legal_data = json.loads(source.read_text(encoding="utf-8"))
+    return {node["id"]: node.get("intake_code") for node in legal_data["nodes"]
+            if node.get("label") == "ProhibitedPractice"}
+
+
 def _all_conclusion_articles(result: Any, profile: AuditProfile) -> set[str]:
     articles = _actual_articles(result)
-    legal_data = json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))
+    stat = DEFAULT_SOURCE.stat()
+    practices = _prohibition_codes(DEFAULT_SOURCE, (stat.st_mtime_ns, stat.st_size))
     expected_prohibition_ids = {
-        node["id"] for node in legal_data["nodes"]
-        if node.get("label") == "ProhibitedPractice"
-        and node.get("intake_code") in profile.possible_prohibited_practices
+        node_id for node_id, code in practices.items() if code in profile.possible_prohibited_practices
     }
     selected_prohibitions = {
         item["id"] for item in result.related_sources
@@ -124,18 +132,34 @@ def _proof_claims(result: Any, expected_date: str | None) -> tuple[int, int, lis
     return len(claims) - len(failed), len(claims), failed
 
 
+def graph_key_date(result: Any) -> str | None:
+    """ISO form of the key application date shown for the main conclusion."""
+    key_date = key_application_date(result, today=date(2026, 7, 28))
+    match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", key_date or "")
+    if not match:
+        return None
+    return datetime.strptime(f"{match.group(1)} {match.group(2)} {match.group(3)}", "%d %B %Y").date().isoformat()
+
+
+def parity_row(name: str, profile: AuditProfile, result: Any) -> dict[str, Any]:
+    """Compare one graph (Cypher) result with the independent Python reference engine."""
+    graph_verdict = _verdict(result)
+    graph_articles = _all_conclusion_articles(result, profile)
+    graph_date = graph_key_date(result)
+    reference = evaluate_reference(profile, DEFAULT_SOURCE)
+    return {
+        "case": name, "verdict_ok": graph_verdict == reference.verdict,
+        "articles_ok": graph_articles == set(reference.articles), "date_ok": graph_date == reference.key_date,
+        "graph_verdict": graph_verdict, "reference_verdict": reference.verdict,
+        "graph_articles": sorted(graph_articles), "reference_articles": sorted(reference.articles),
+        "graph_date": graph_date, "reference_date": reference.key_date,
+    }
+
+
 def _case_result(case: dict[str, Any], database: Path) -> tuple[dict[str, Any], Any]:
     result = run_audit(_profile(case), database)
-    verdict = _verdict(result)
-    key_date = key_application_date(result, today=date(2026, 7, 28))
-    found_date = None
-    if key_date:
-        match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", key_date)
-        if match:
-            found_date = datetime.strptime(
-                f"{match.group(1)} {match.group(2)} {match.group(3)}", "%d %B %Y"
-            ).date().isoformat()
-    return {"verdict": verdict, "date": found_date, "articles_ok": _article_assertions(case, result)}, result
+    return {"verdict": _verdict(result), "date": graph_key_date(result),
+            "articles_ok": _article_assertions(case, result)}, result
 
 
 def _rate(correct: int, total: int) -> str:
@@ -153,15 +177,7 @@ def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[st
         actual, result = _case_result(case, database)
         expected_verdict = case["expected_verdict"]
         expected_date = case.get("expected_date")
-        reference = evaluate_reference(_profile(case), DEFAULT_SOURCE)
-        graph_articles = _all_conclusion_articles(result, _profile(case))
-        reference_articles_ok = graph_articles == set(reference.articles)
-        reference_verdict_ok = actual["verdict"] == reference.verdict
-        reference_date_ok = actual["date"] == reference.key_date
-        parity_rows.append({"case": case["name"], "verdict_ok": reference_verdict_ok,
-                            "articles_ok": reference_articles_ok, "date_ok": reference_date_ok,
-                            "graph_articles": sorted(graph_articles), "reference_articles": sorted(reference.articles),
-                            "graph_date": actual["date"], "reference_date": reference.key_date})
+        parity_rows.append(parity_row(case["name"], _profile(case), result))
         proof_count, proof_total, failures = _proof_claims(result, expected_date)
         graph_proofs += proof_count
         graph_claims += proof_total
@@ -177,21 +193,7 @@ def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[st
     for golden in golden_cases:
         case = dict(golden)
         case["description"] = golden.get("description", golden["name"])
-        result = run_audit(_profile(case), database)
-        graph_verdict = _verdict(result)
-        graph_articles = _all_conclusion_articles(result, _profile(case))
-        graph_date_text = key_application_date(result, today=date(2026, 7, 28))
-        date_match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", graph_date_text or "")
-        graph_date = datetime.strptime(
-            f"{date_match.group(1)} {date_match.group(2)} {date_match.group(3)}", "%d %B %Y"
-        ).date().isoformat() if date_match else None
-        reference = evaluate_reference(_profile(case), DEFAULT_SOURCE)
-        parity_rows.append({
-            "case": case["name"], "verdict_ok": graph_verdict == reference.verdict,
-            "articles_ok": graph_articles == set(reference.articles), "date_ok": graph_date == reference.key_date,
-            "graph_articles": sorted(graph_articles), "reference_articles": sorted(reference.articles),
-            "graph_date": graph_date, "reference_date": reference.key_date,
-        })
+        parity_rows.append(parity_row(case["name"], _profile(case), run_audit(_profile(case), database)))
     actpath_correct = sum(row["verdict_ok"] and row["articles_ok"] and row["date_ok"] for row in rows)
 
     baseline_verdict = baseline_articles = 0
