@@ -39,11 +39,14 @@ function Citation({ node, className }: { node: EvidenceNode; className?: string 
   ) : <span className={className}>{node.article}</span>;
 }
 
-function StationBody({ station, judge }: { station: Station; judge: boolean }) {
+function StationBody({ station, judge, added }: { station: Station; judge: boolean; added?: boolean }) {
   const { node } = station;
   return (
     <div className="min-w-0">
-      <div className="text-[12.5px] text-ink-3">{kindOf(node.type)}</div>
+      <div className="text-[12.5px] text-ink-3">
+        {kindOf(node.type)}
+        {added && <span className="ml-2 whitespace-nowrap font-medium text-risk-ok">New</span>}
+      </div>
       <div className={cx("mt-0.5 font-medium leading-snug text-ink", node.type === "ApplicationDate" ? "display text-[20px]" : "text-[15px]")}>
         {title(node)}
       </div>
@@ -80,8 +83,10 @@ function StationBody({ station, judge }: { station: Station; judge: boolean }) {
  * first fact to the date the duties apply, each station carrying its citation. This is the one
  * orchestrated motion on the page: the thread draws itself once when the verdict arrives.
  */
-export default function VerdictPath({ nodes, edges, order, label, judge, vertical = false, ariaLabel = "How the Act leads to this verdict" }: {
+export default function VerdictPath({ nodes, edges, order, label, judge, vertical = false, ariaLabel = "How the Act leads to this verdict", added }: {
   nodes: EvidenceNode[]; edges: EvidenceEdge[]; order?: string[]; label?: string; judge: boolean;
+  /** Node ids to mark as new, when comparing two paths. */
+  added?: string[];
   /** Always stack the stations, for narrow containers such as the drawer. */
   vertical?: boolean; ariaLabel?: string;
 }) {
@@ -135,7 +140,7 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
                 )}
               </div>
               <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={pop(i)} className="mt-4 pr-2">
-                <StationBody station={station} judge={judge} />
+                <StationBody station={station} judge={judge} added={added?.includes(station.node.id)} />
               </motion.div>
             </li>
           );
@@ -150,7 +155,7 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
               )}
             </div>
             <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={pop(i)} className="min-w-0 flex-1 pb-2">
-              <StationBody station={station} judge={judge} />
+              <StationBody station={station} judge={judge} added={added?.includes(station.node.id)} />
               {rel && <div className="-ml-1.5 mt-3 mb-1">{rel}</div>}
             </motion.div>
           </li>

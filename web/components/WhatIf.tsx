@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api, type ScreenInput } from "@/lib/api";
 import type { ScreenResponse, WhatIfResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
-import VerdictPath from "./result/VerdictPath";
+import VerdictPath, { useMedia } from "./result/VerdictPath";
 import { ErrorNote, Skeleton, cx, verdictStyle } from "./ui";
 
 function pathOf(screen: ScreenResponse) {
@@ -14,9 +14,15 @@ function pathOf(screen: ScreenResponse) {
   return { nodes: full.nodes.filter((n) => ids.has(n.id)), edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) };
 }
 
-function Side({ screen, label, judge, emphasis }: { screen: ScreenResponse; label: string; judge: boolean; emphasis?: boolean }) {
+function Side({ screen, label, judge, emphasis, foldOnPhone, compare }: {
+  screen: ScreenResponse; label: string; judge: boolean; emphasis?: boolean; foldOnPhone?: boolean; compare?: ScreenResponse;
+}) {
   const verdict = screen.verdict;
+  const wide = useMedia("(min-width: 768px)");
+  const [unfolded, setUnfolded] = useState(false);
   if (!verdict) return null;
+  // On a phone two long paths push the change itself off screen, so the "before" path starts folded.
+  const folded = Boolean(foldOnPhone && !wide && !unfolded);
   const style = verdictStyle(verdict.label);
   const path = pathOf(screen);
   return (
@@ -26,9 +32,15 @@ function Side({ screen, label, judge, emphasis }: { screen: ScreenResponse; labe
         <span className={cx("display text-[28px] font-semibold leading-none", style.fg)}>{style.word}</span>
         <span className="text-[14px] text-ink-2">{screen.duties.length} {screen.duties.length === 1 ? "duty" : "duties"}</span>
       </div>
-      {path.nodes.length > 0 && (
+      {path.nodes.length > 0 && folded && (
+        <button onClick={() => setUnfolded(true)} className="mt-3 text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
+          Show the path before the change
+        </button>
+      )}
+      {path.nodes.length > 0 && !folded && (
         <div className="mt-6 sm:pl-[4.5rem]">
-          <VerdictPath nodes={path.nodes} edges={path.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge} />
+          <VerdictPath nodes={path.nodes} edges={path.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge}
+            added={compare ? path.nodes.map((n) => n.id).filter((id) => !compare.verdict?.evidence?.path_node_ids.includes(id)) : undefined} />
         </div>
       )}
     </div>
@@ -111,8 +123,8 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
       <AnimatePresence mode="wait">
         {data && (
           <motion.div key={String(on)} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-8 space-y-10" aria-live="polite">
-            <Side screen={data.before} label="Before" judge={judge} />
-            <Side screen={data.after} label="After" judge={judge} emphasis />
+            <Side screen={data.before} label="Before" judge={judge} foldOnPhone />
+            <Side screen={data.after} label="After" judge={judge} emphasis compare={data.before} />
             {data.after.verdict && <p className="max-w-2xl text-[15.5px] leading-relaxed text-ink-2">{data.after.verdict.why}</p>}
 
             {(added.length > 0 || removed.length > 0) && (
