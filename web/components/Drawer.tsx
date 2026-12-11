@@ -50,7 +50,7 @@ function Shell({ title, onClose, children }: { title: string; onClose: () => voi
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-paper px-6 py-4">
           <h2 id="drawer-title" className="display min-w-0 text-[20px] font-semibold leading-snug">{title}</h2>
-          <button onClick={onClose} className="-mr-2 shrink-0 rounded-control p-2 text-ink-2 hover:bg-line-2 hover:text-ink" aria-label="Close"><X className="size-5" aria-hidden /></button>
+          <button onClick={onClose} className="-mr-3 shrink-0 rounded-control p-3 text-ink-2 hover:bg-line-2 hover:text-ink" aria-label="Close"><X className="size-5" aria-hidden /></button>
         </div>
         <div className="px-6 pb-10 pt-6">{children}</div>
       </motion.div>
@@ -123,7 +123,7 @@ function GroundBody({ dutyId, judge }: { dutyId: string; judge: boolean }) {
         <figure key={p.id} className="mb-8">
           <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <span className="cite text-[15px] font-semibold text-ink">{p.reference}</span>
-            {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Official text on EUR-Lex</a>}
+            {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink sm:min-h-0">Official text on EUR-Lex</a>}
           </figcaption>
           <blockquote className="display mt-3 max-w-[68ch] border-l-[3px] border-gold pl-4 text-[17px] font-normal leading-[1.6] text-ink">
             {p.wording}

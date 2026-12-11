@@ -150,7 +150,7 @@ function ActSearch({ judge }: { judge: boolean }) {
         {SUGGESTIONS.map((s, i) => (
           <span key={s}>
             <button onClick={() => void run(s)} aria-pressed={result?.query === s}
-              className={cx("text-ink-2", linkStyle, result?.query === s && "font-medium text-ink decoration-gold decoration-2")}>{s}</button>
+              className={cx("relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] text-ink-2", linkStyle, result?.query === s && "font-medium text-ink decoration-gold decoration-2")}>{s}</button>
             {i < SUGGESTIONS.length - 1 ? ", " : ""}
           </span>
         ))}

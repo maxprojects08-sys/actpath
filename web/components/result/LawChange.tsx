@@ -13,7 +13,7 @@ function Source({ text, label }: { text: string; label: string }) {
   return (
     <p className="text-[13px] leading-relaxed text-ink-3">
       <span className="text-ink-2">{label}</span> {match ? match[1] : text}
-      {match && <>{" "}<a href={match[2]} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">EUR-Lex</a></>}
+      {match && <>{" "}<a href={match[2]} target="_blank" rel="noreferrer" className="relative underline decoration-line underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:text-ink hover:decoration-ink">EUR-Lex</a></>}
     </p>
   );
 }
@@ -75,7 +75,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
         </ul>
         {mine.length > 0 && others.length > 0 && (
           <div className="no-print mt-4">
-            <button onClick={() => setAll(!all)} aria-expanded={all} className="text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
+            <button onClick={() => setAll(!all)} aria-expanded={all} className="inline-flex min-h-11 items-center text-left text-[14px] sm:min-h-0 text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
               {all ? "Hide" : "Show"} the {others.length} other duties in the Act that moved
             </button>
             {all && (

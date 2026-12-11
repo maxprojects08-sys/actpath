@@ -130,7 +130,7 @@ export default function RelateConsole({ judge = false }: { judge?: boolean }) {
             return (
               <li key={example.title}>
                 <button type="button" aria-pressed={on} onClick={() => { setQuery(example.cypher); setResult(null); }}
-                  className={cx("block w-full border-l-[3px] py-1.5 pl-3 text-left text-[15px] transition-colors", on ? "border-gold font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink")}>
+                  className={cx("block min-h-11 w-full border-l-[3px] py-2 pl-3 sm:min-h-0 sm:py-1.5 text-left text-[15px] transition-colors", on ? "border-gold font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink")}>
                   {example.title}
                 </button>
               </li>
@@ -143,7 +143,7 @@ export default function RelateConsole({ judge = false }: { judge?: boolean }) {
         <textarea id="cypher-input" value={query} onChange={(e) => setQuery(e.target.value)} rows={7} spellCheck={false}
           className="block w-full rounded-panel bg-code p-4 font-mono text-[12.5px] leading-relaxed text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" />
         <div className="mt-3 flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={!db.current}>Run in this tab</Button>
+          <Button type="submit" className="min-h-11" disabled={!db.current}>Run in this tab</Button>
           {result && !result.error && <span className="text-[14px] text-ink-3">{result.rows?.length ?? 0} {(result.rows?.length ?? 0) === 1 ? "row" : "rows"} in {(result.elapsed_ms ?? 0).toFixed(1)} ms</span>}
         </div>
       </form>

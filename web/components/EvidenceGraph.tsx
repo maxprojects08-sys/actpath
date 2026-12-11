@@ -323,7 +323,7 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={24} size={1} color="#d6dce6" />
-          <Controls showInteractive={false} position="top-right" className="!shadow-sm" aria-label="Zoom controls" />
+          <Controls showInteractive={false} position="top-right" className="!shadow-sm max-sm:[&_button]:!size-11 max-sm:[&_svg]:!size-4" aria-label="Zoom controls" />
         </ReactFlow>
 
         {selected && (

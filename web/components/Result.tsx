@@ -22,7 +22,7 @@ const OPTION_LABEL: Record<string, string> = {
 
 function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...props} className="rounded-md px-2 py-1 font-medium text-ink-2 hover:bg-line-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
+    <button {...props} className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-medium sm:min-h-0 text-ink-2 hover:bg-line-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
       {children}
     </button>
   );
@@ -227,7 +227,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <p className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
               <p className="mt-3 max-w-[62ch] text-[16px] font-medium leading-relaxed text-ink">{summary}</p>
               {judge && (
-                <button onClick={() => setTab("hood")} className="no-print mt-3 text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
+                <button onClick={() => setTab("hood")} className="no-print mt-3 inline-flex min-h-11 items-center sm:min-h-0 text-left text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
                   See the {screen.provenance.query_count} Cypher queries behind this answer
                 </button>
               )}
@@ -240,7 +240,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                   <p className="text-[13.5px] text-ink-3">
                     {verdict.verified ? "Each step is a relationship stored in the legal graph." : "This path could not be confirmed in the graph."}{" "}
                     <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges })}
-                      className="no-print font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                      className="no-print inline-flex min-h-11 items-center sm:min-h-0 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
                       Re-check it
                     </button>
                   </p>
@@ -285,7 +285,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                 <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">
                   This system profiles people, so the comparison starts from a tool that does not. Open the example and switch profiling on to watch the verdict change.
                 </p>
-                <Button variant="secondary" className="mt-5" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if example</Button>
+                <Button variant="secondary" className="mt-5 min-h-11" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if example</Button>
               </div>
             ) : (
               <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />

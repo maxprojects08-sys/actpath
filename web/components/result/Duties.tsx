@@ -31,7 +31,7 @@ export function TimeRail({ dates, starts = {}, value, onChange, total, active, l
         <label className="flex items-center gap-2 text-[13.5px] text-ink-3">
           Pick any date
           <input type="date" value={value} min="2024-08-01" max="2031-12-31" onChange={(e) => e.target.value && onChange(e.target.value)}
-            className="rounded-md border border-line bg-card px-2 py-1 text-[13.5px] text-ink" />
+            className="min-h-11 rounded-md border border-line bg-card px-2 py-1 text-[13.5px] text-ink sm:min-h-0" />
         </label>
       </div>
       <div className="relative mt-5 px-[7px]" role="radiogroup" aria-label="Dates when duties change">
@@ -44,7 +44,7 @@ export function TimeRail({ dates, starts = {}, value, onChange, total, active, l
             const passed = i <= reached;
             return (
               <button key={d} role="radio" aria-checked={on} onClick={() => onChange(d)}
-                className={cx("group -mx-[7px] flex flex-col gap-2 rounded-md", i === 0 ? "items-start" : i === stops.length - 1 ? "items-end" : "items-center")}>
+                className={cx("group -mx-[7px] flex min-w-11 flex-col gap-2 rounded-md", i === 0 ? "items-start" : i === stops.length - 1 ? "items-end" : "items-center")}>
                 <span className={cx("block size-[14px] rounded-full ring-4 ring-paper transition-colors",
                   on ? "bg-gold" : passed ? "border-2 border-gold bg-paper" : "border-2 border-line bg-paper group-hover:border-ink-3")} />
                 <span className={cx("whitespace-nowrap text-[12.5px] tabular-nums sm:text-[13.5px]", on ? "font-semibold text-ink" : "text-ink-3 group-hover:text-ink")}>
@@ -86,9 +86,9 @@ function DutyRow({ duty, asOf, onVerify, onGround }: { duty: DutyPayload; asOf: 
             <div className="pb-4 pl-[26px] pr-2">
               <p className="max-w-2xl text-[15px] leading-relaxed text-ink-2">{duty.plain_summary}</p>
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px]">
-                <button onClick={onGround} className="font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">Read the exact wording</button>
-                {duty.evidence && <button onClick={onVerify} className="text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Re-check in the graph</button>}
-                {duty.eurlex_url && <a href={duty.eurlex_url} target="_blank" rel="noreferrer" className="text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">{duty.article} on EUR-Lex</a>}
+                <button onClick={onGround} className="inline-flex min-h-11 items-center sm:min-h-0 font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">Read the exact wording</button>
+                {duty.evidence && <button onClick={onVerify} className="inline-flex min-h-11 items-center sm:min-h-0 text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Re-check in the graph</button>}
+                {duty.eurlex_url && <a href={duty.eurlex_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center sm:min-h-0 text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">{duty.article} on EUR-Lex</a>}
                 <span className="text-ink-3">{live ? "Applies" : countdownLabel(duty.applies_from ? daysBetween(asOf, duty.applies_from) : null)}</span>
               </div>
             </div>

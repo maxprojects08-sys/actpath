@@ -21,7 +21,7 @@ export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
         {provenance.queries.map((q, i) => (
           <li key={q.name + i} className="border-b border-line">
             <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-2.5 text-left hover:bg-card sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
+              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-3 text-left hover:bg-card sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
               <span className="text-right text-[12.5px] tabular-nums text-ink-3">{i + 1}</span>
               <span className="min-w-0 truncate font-mono text-[13px]">{q.name}</span>
               <span className="hidden sm:block" aria-hidden><span className="block h-1 bg-ink-3/60" style={{ width: `${Math.max(4, (q.ms / max) * 100)}%` }} /></span>
@@ -190,7 +190,7 @@ export function AgentPanel() {
           <li>Check the tools: <code className="font-mono text-[12.5px]">python scripts/check_mcp.py</code></li>
           <li>Add the server to your agent, for example Claude Code.</li>
         </ol>
-        <a className="mt-4 inline-block text-[14.5px] font-medium underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink" href="https://github.com/maxprojects08-sys/actpath/blob/main/docs/AGENT_DEMO.md" target="_blank" rel="noreferrer">Full walkthrough and transcript</a>
+        <a className="mt-4 inline-flex min-h-11 items-center text-[14.5px] font-medium underline sm:min-h-0 decoration-gold decoration-2 underline-offset-4 hover:decoration-ink" href="https://github.com/maxprojects08-sys/actpath/blob/main/docs/AGENT_DEMO.md" target="_blank" rel="noreferrer">Full walkthrough and transcript</a>
       </div>
       <CypherBlock meta="terminal" cypher={"relate serve --mcp stdio --database ./data/ai_act.rl --read-only\n\nclaude mcp add --scope project --transport stdio actpath-relate -- \\\n  relate serve --mcp stdio --database ./data/ai_act.rl --read-only"} />
     </div>
