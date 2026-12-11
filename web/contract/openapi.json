@@ -2341,6 +2341,37 @@
         "title": "VerifyResponse",
         "type": "object"
       },
+      "WhatIfExecution": {
+        "description": "How the what-if ran: on a disposable copy of the store, in a Relate transaction rolled back at the end.",
+        "properties": {
+          "store": {
+            "const": "disposable copy",
+            "title": "Store",
+            "type": "string"
+          },
+          "transaction": {
+            "const": "rolled_back",
+            "title": "Transaction",
+            "type": "string"
+          },
+          "write_probe": {
+            "description": "A probe node written inside the transaction after the comparison; 'discarded' means it was absent after the rollback.",
+            "enum": [
+              "discarded",
+              "not_run"
+            ],
+            "title": "Write Probe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction",
+          "store",
+          "write_probe"
+        ],
+        "title": "WhatIfExecution",
+        "type": "object"
+      },
       "WhatIfRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2406,6 +2437,9 @@
           },
           "diff_graph": {
             "$ref": "#/components/schemas/DiffGraph"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/WhatIfExecution"
           }
         },
         "required": [
@@ -2413,7 +2447,8 @@
           "after",
           "delta",
           "diff_graph",
-          "cypher_queries"
+          "cypher_queries",
+          "execution"
         ],
         "title": "WhatIfResponse",
         "type": "object"

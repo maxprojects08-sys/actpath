@@ -1,28 +1,35 @@
 import Link from "next/link";
-import { Wordmark } from "./Logo";
+import { Logo } from "./Logo";
 
-/** Shared frame for the 404 and error pages: wordmark, one heading, one sentence, the ways back in. */
-export default function Fallback({ heading, body, children }: { heading: string; body: string; children?: React.ReactNode }) {
+/**
+ * Shared frame for the 404 and error pages, in the home page's language: a mono label, a large
+ * heading whose last words are gold, one sentence, and the ways back in as pills.
+ */
+export default function Fallback({ label, heading, gold, body, children }: {
+  label: string; heading: string; gold: string; body: string; children?: React.ReactNode;
+}) {
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-5 sm:px-8">
-          <Link href="/" className="rounded-tag" aria-label="ActPath, start a new check"><Wordmark /></Link>
-        </div>
+    <div className="flex min-h-screen flex-col">
+      <header className="mx-auto flex h-[88px] w-full max-w-[1920px] items-center px-4 sm:px-8 lg:h-[144px] lg:px-16">
+        <Link href="/" className="flex items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
+          <Logo size={34} />
+          <span className="display text-[30px] leading-none tracking-[-0.03em] text-ink lg:text-[34px]">ActPath</span>
+        </Link>
       </header>
-      <main id="main" className="mx-auto grid max-w-6xl grid-cols-1 gap-x-12 px-5 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-12">
-        <h1 className="display text-[40px] font-semibold leading-[1.04] tracking-[-0.015em] sm:text-[60px] lg:col-span-6">{heading}</h1>
-        <div className="mt-6 lg:col-span-6 lg:mt-3">
-          <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-2">{body}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6">
-            {children}
-            <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-gold px-6 text-[16px] font-semibold text-[#120d00] hover:bg-[#ffc93a]">Check an AI</Link>
-            <Link href="/?view=explore" className="rounded-tag text-[15.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink-3">Explore the Act</Link>
-          </div>
+      <main id="main" className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col items-center px-4 pt-10 text-center sm:px-8 lg:pt-20">
+        <p className="label text-[14px] tracking-[0.3em] sm:text-[18px]">{label}</p>
+        <h1 className="display mt-5 text-[48px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[88px] xl:text-[112px]">
+          {heading} <span className="text-gold">{gold}</span>
+        </h1>
+        <p className="mt-8 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 sm:text-[20px]">{body}</p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
+          <Link href="/" className="inline-flex min-h-12 items-center rounded-full bg-gold px-7 text-[17px] font-semibold text-[#120d00] transition-colors duration-300 hover:bg-[#ffc93a]">Check an AI</Link>
+          {children}
+          <Link href="/?view=explore" className="pill min-h-12 px-7 text-[17px] font-semibold">Explore the Act</Link>
         </div>
       </main>
-      <footer className="mx-auto max-w-6xl px-5 pb-10 pt-24 text-[14px] text-ink-3 sm:px-8">
-        <p className="border-t border-line pt-5"><span className="font-medium text-ink-2">Legal information, not legal advice.</span> Every answer links to the official text on EUR-Lex.</p>
+      <footer className="mx-auto w-full max-w-[1920px] px-4 pb-8 pt-24 sm:px-8 lg:px-16">
+        <p className="text-[14px] font-medium text-ink-2">Legal-information screening, not legal advice.</p>
       </footer>
     </div>
   );

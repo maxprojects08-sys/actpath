@@ -13,7 +13,12 @@
 **No fet / limitacions**
 - El codi ja és a GitHub, a la branca `claude/new-session-pdgz2k` (la sessió nova només pot pujar a aquesta branca).
 - `actpath.vercel.app` és d'un altre compte, per això el domini és `actpath-eu.vercel.app`.
-- No hi ha `submission/llm_baseline.md`, així que no hi ha taula "LLM sol vs ActPath".
+- Ja hi ha `submission/llm_baseline.md` (taula "AI alone vs ActPath", amb proves de McNemar exactes).
+
+**Afegit després (divendres)**
+- "What we understood": l'assistent llegeix la descripció i ressalta les teves frases; la intake reconeix 79 usos quotidians i més maneres de dir les coses.
+- Números actuals: held-out 5/30 abans de preguntes (24 pregunten, 1 malament), 22/30 després; paritat nativa vs WASM 863/863; exemples cecs de la Comissió 36/41 (17/17 prohibits); `tests/test_readme_numbers.py` comprova els números publicats.
+- El nou disseny fosc de la web està entrant ara.
 - L'app a Vercel es desplega des de fitxers (no des de Git): després del merge no cal fer res perquè continuï funcionant.
 
 **El que has de fer tu avui**: fer merge d'aquest PR, gravar el vídeo amb `VIDEO_PLAN.md`, omplir Devpost amb `DEVPOST_FINAL.md` i enviar abans de les 23:00.

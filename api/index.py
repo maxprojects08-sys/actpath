@@ -53,7 +53,7 @@ from actpath.explorer import run_read_only_query
 from actpath.intake import needs_one_more_fact, suggest_analysis_facts
 from actpath.retrieval import DEFAULT_DATABASE, annex_iii_match_provenance
 from actpath.serialize import _evidence_graph, serialize_audit
-from actpath.what_if import compare_what_if
+from actpath.what_if import compare_what_if, run_rolled_back
 from actpath.verify import verify_store
 from scripts.build_graph import DEFAULT_SOURCE, load_graph_data, source_fingerprint
 
@@ -631,16 +631,22 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
     after_profile = after_payload.to_audit_profile()
     database, _ = legal_graph_snapshot()
     effective_changes = {name: getattr(after_profile, name) for name in request.changes}
-    before_result, after_result, changes = compare_what_if(before_profile, effective_changes, database)
     graph = _graph_metadata(database)
-    before_data = serialize_audit(before_result, before_profile, graph_version=graph["graph_version"],
-                                   node_count=graph["nodes"], relationship_count=graph["relationships"],
-                                   relate_version=_relate_version(), today=request.as_of)
-    before_data = decorate_screen(before_data, before_result, before_profile, database)
-    after_data = serialize_audit(after_result, after_profile, graph_version=graph["graph_version"],
-                                 node_count=graph["nodes"], relationship_count=graph["relationships"],
-                                 relate_version=_relate_version(), today=request.as_of)
-    after_data = decorate_screen(after_data, after_result, after_profile, database)
+    # Every query of the comparison runs on a /tmp copy inside one Relate transaction that is
+    # rolled back at the end (actpath.what_if.run_rolled_back); the served snapshot is only copied.
+    def compare(store: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, list[str]]]:
+        before_result, after_result, changes = compare_what_if(before_profile, effective_changes, store)
+        before_data = serialize_audit(before_result, before_profile, graph_version=graph["graph_version"],
+                                       node_count=graph["nodes"], relationship_count=graph["relationships"],
+                                       relate_version=_relate_version(), today=request.as_of)
+        before_data = decorate_screen(before_data, before_result, before_profile, store)
+        after_data = serialize_audit(after_result, after_profile, graph_version=graph["graph_version"],
+                                     node_count=graph["nodes"], relationship_count=graph["relationships"],
+                                     relate_version=_relate_version(), today=request.as_of)
+        after_data = decorate_screen(after_data, after_result, after_profile, store)
+        return before_data, after_data, changes
+
+    (before_data, after_data, changes), execution = run_rolled_back(database, compare)
     before_data["cypher_queries"] += 1
     after_data["cypher_queries"] += 1
     before_data, after_data = _sealed_provenance(before_data), _sealed_provenance(after_data)
@@ -664,6 +670,7 @@ def what_if(request: WhatIfRequest) -> WhatIfResponse:
                "verdict_changed": before_data["verdict"]["label"] != after_data["verdict"]["label"]},
         "diff_graph": {"nodes": nodes, "edges": edges},
         "cypher_queries": before_data["cypher_queries"] + after_data["cypher_queries"] - 1,
+        "execution": execution.as_dict(),
     })
 
 
