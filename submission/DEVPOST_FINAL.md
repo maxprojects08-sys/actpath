@@ -25,7 +25,7 @@ The Act also reaches companies outside the EU whose AI output is used in the EU 
 
 You describe your AI system in plain words. ActPath reads it back under **What we understood**, with your own phrases highlighted, suggests which listed use matches, asks only the facts that would change the answer (three questions at most, four if you reject the use it suggests), and returns:
 
-- **a verdict** (prohibited, high-risk, transparency, minimal) with one sentence of reasoning and a **Verified path** button that re-runs the Cypher live and draws the path, node by node;
+- **a verdict** (prohibited, high-risk, transparency, minimal) with one sentence of reasoning and a **Re-check this path in the graph** button that re-runs the Cypher live and draws the path, node by node;
 - **every duty for your role**, grouped by the date it starts, each linked to EUR-Lex and to the exact paragraph of the official text that creates it;
 - **time travel**: pick any date and watch duties switch on. The graph keeps both the original and the amended application dates, so you can also ask what the law said on a past date;
 - **what-if**: a CV formatting tool is not high-risk under the Article 6(3) exception. Switch on "It profiles people" and it becomes high-risk: 19 duties appear and 2 exemption duties fall away, shown as a diff graph;
@@ -44,7 +44,7 @@ The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 r
 | Relate capability | Where it is used | How to check |
 |---|---|---|
 | Single-file embedded store, read-only | Whole app and API open `data/ai_act.rl` read-only; SHA-256 shown in judge view | `python scripts/verify_store.py` |
-| Cypher paths as evidence | Each conclusion returns its path; Verified path re-runs it and compares | 808/808 claims backed, `python -m scripts.run_eval` |
+| Cypher paths as evidence | Each conclusion returns its path; "Re-check this path in the graph" re-runs it and compares | 808/808 claims backed, `python -m scripts.run_eval` |
 | Quantified path patterns, ANY SHORTEST, COUNT { }, EXISTS { } | Ready-made questions in Explore | Explore |
 | Full-text + vector indexes, hybrid retrieval (one native `SEARCH ... COMBINE ... USING WRRF`) | Suggesting the Annex III point from a plain description; search over the official text | `actpath/retrieval.py` |
 | Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | Duties → Pick any date |
@@ -88,7 +88,7 @@ The models mostly get the *verdict* right. Where they differ from ActPath is the
 
 | Criterion | Look here | One action |
 |---|---|---|
-| Relate and connected context (30) | Judge view → Under the hood; table above | Click "Verified path" on any verdict |
+| Relate and connected context (30) | Judge view → Under the hood; table above | Click "Re-check this path in the graph" on any verdict |
 | Functionality and completeness (25) | Live app, 10 demos | Open the what-if link and toggle profiling |
 | Usefulness (20) | Duties by date, linked to EUR-Lex | Duties → Pick any date |
 | Documentation and reproducibility (15) | README "Run locally in 30 seconds" | `python -m scripts.run_eval` |

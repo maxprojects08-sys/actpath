@@ -10,7 +10,7 @@
 
 5. **What does "hand-checked" mean?** Every decision-layer node carries an exact citation (`source`) to the Act or the amending regulation, checked by hand. Uncertain nodes are marked `needs_review`.
 
-6. **What does "Verified path" do?** Each claim carries a signed reference to the query that produced it. `/api/verify` re-runs that Cypher on the read-only store and checks the same path comes back.
+6. **What does "Re-check this path in the graph" do?** Each claim carries a signed reference to the query that produced it. `/api/verify` re-runs that Cypher on the read-only store and checks the same path comes back.
 
 7. **How does time travel work?** Application dates are nodes. When the Digital Omnibus (Regulation (EU) 2026/1744) moved a date, we added the new date node and linked the old one with SUPERSEDED_BY. A query with `as_of` returns what applies on that date. This bitemporal pattern is our own modelling choice, not a Relate feature.
 
