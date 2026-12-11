@@ -1,9 +1,9 @@
 {
   "cases": 30,
-  "verdict_match_before_questions": 3,
+  "verdict_match_before_questions": 5,
   "verdict_match_after_questions": 22,
-  "questions_asked": 34,
-  "cases_with_questions": 26,
+  "questions_asked": 30,
+  "cases_with_questions": 24,
   "unresolved_after_questions": 4,
   "misses": [
     {
@@ -365,14 +365,6 @@
       "verdict_match": true,
       "questions": [
         {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "generated_content"
-          ],
-          "evidence": "We generate the audio with our own models"
-        },
-        {
           "id": "role",
           "prompt": "Who built or provides the AI?",
           "answer": [
@@ -381,7 +373,7 @@
           "evidence": "We generate the audio with our own models and deliver it via API."
         }
       ],
-      "question_count": 2,
+      "question_count": 1,
       "reason": ""
     },
     {
@@ -391,13 +383,12 @@
       "verdict_match": true,
       "questions": [
         {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
+          "id": "role",
+          "prompt": "Who built or provides the AI?",
           "answer": [
-            "generated_content",
-            "public_deepfake"
+            "deployer"
           ],
-          "evidence": "we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads"
+          "evidence": "we use a third party video tool"
         }
       ],
       "question_count": 1,
@@ -408,18 +399,8 @@
       "expected_verdict": "TRANSPARENCY",
       "actual_verdict": "TRANSPARENCY",
       "verdict_match": true,
-      "questions": [
-        {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "generated_content",
-            "public_deepfake"
-          ],
-          "evidence": "we auto-publish 40-60 short articles a day written by a language model"
-        }
-      ],
-      "question_count": 1,
+      "questions": [],
+      "question_count": 0,
       "reason": ""
     },
     {
@@ -427,25 +408,8 @@
       "expected_verdict": "TRANSPARENCY",
       "actual_verdict": "TRANSPARENCY",
       "verdict_match": true,
-      "questions": [
-        {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "generated_content"
-          ],
-          "evidence": "our system generate new images"
-        },
-        {
-          "id": "role",
-          "prompt": "Who built or provides the AI?",
-          "answer": [
-            "provider"
-          ],
-          "evidence": "we make a service for e-commerce"
-        }
-      ],
-      "question_count": 2,
+      "questions": [],
+      "question_count": 0,
       "reason": ""
     },
     {

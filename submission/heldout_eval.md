@@ -3,8 +3,8 @@
 This is a separate, untouched set of 30 Qwen-written descriptions. It was not added to the authored training/evaluation corpus, and no extraction rules were tuned against it. The offline intake was run without an API key; unresolved decisive facts are reported as questions instead of guessed.
 
 - Cases: 30 (29 non-low-confidence)
-- Exact verdict match, all cases (unresolved counts as a miss): 3/30 (10.0%)
-- Exact verdict match, non-low-confidence: 3/29 (10.3%)
+- Exact verdict match, all cases (unresolved counts as a miss): 5/30 (16.7%)
+- Exact verdict match, non-low-confidence: 5/29 (17.2%)
 - Exact Annex III point-set match, non-low-confidence: 22/29 (75.9%)
 - Exact Article 5 practice-set match, non-low-confidence: 26/29 (89.7%)
 
@@ -27,10 +27,10 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_15 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 1(a) -> 1(a) | none -> none |
 | nl_16 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 8(a) -> 8(a) | none -> none |
 | nl_17 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
-| nl_18 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
-| nl_19 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
-| nl_20 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
-| nl_21 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
+| nl_18 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
+| nl_19 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
+| nl_20 | TRANSPARENCY | TRANSPARENCY | none -> none | none -> none |
+| nl_21 | TRANSPARENCY | TRANSPARENCY | none -> none | none -> none |
 | nl_22 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
 | nl_23 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_24 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
@@ -58,10 +58,8 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_15**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_16**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_17**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
-- **nl_18**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
-- **nl_19**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
-- **nl_20**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
-- **nl_21**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
+- **nl_18**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
+- **nl_19**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_22**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_23**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_24**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
@@ -86,9 +84,9 @@ Examples:
 - nl_11 asks *Who built or provides the AI?*; answer `deployer`, quoting "We're testing a vendor model".
 - nl_17 asks *Who built or provides the AI?*; "We put a support chatbot on our webshop" does not say who built it, so the question stays unanswered and the case is unresolved.
 
-- Exact verdict match before questions (same as above): 3/30
+- Exact verdict match before questions (same as above): 5/30
 - Exact verdict match after answering questions from the case text: 22/30
-- Questions asked: 34 across 26 cases
+- Questions asked: 30 across 24 cases
 - Still unresolved after answers: 4/30
 
 | Case | Expected | Result after answers | Questions and answers (evidence from the case text) |
@@ -110,10 +108,10 @@ Examples:
 | nl_15 | HIGH-RISK | HIGH-RISK | role = deployer ("the face matching our cctv vendor offers") |
 | nl_16 | HIGH-RISK | HIGH-RISK | role = provider ("we ingest the full case file") |
 | nl_17 | TRANSPARENCY | NEEDS MORE FACTS | role = not stated |
-| nl_18 | TRANSPARENCY | TRANSPARENCY | area = generated_content ("We generate the audio with our own models"); role = provider ("We generate the audio with our own models and deliver it via API.") |
-| nl_19 | TRANSPARENCY | TRANSPARENCY | area = generated_content, public_deepfake ("we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads") |
-| nl_20 | TRANSPARENCY | TRANSPARENCY | area = generated_content, public_deepfake ("we auto-publish 40-60 short articles a day written by a language model") |
-| nl_21 | TRANSPARENCY | TRANSPARENCY | area = generated_content ("our system generate new images"); role = provider ("we make a service for e-commerce") |
+| nl_18 | TRANSPARENCY | TRANSPARENCY | role = provider ("We generate the audio with our own models and deliver it via API.") |
+| nl_19 | TRANSPARENCY | TRANSPARENCY | role = deployer ("we use a third party video tool") |
+| nl_20 | TRANSPARENCY | TRANSPARENCY | none |
+| nl_21 | TRANSPARENCY | TRANSPARENCY | none |
 | nl_22 | TRANSPARENCY | GPAI | role = gpai_provider ("trained a 7B language model from scratch") |
 | nl_23 | MINIMAL | NEEDS MORE FACTS | area = internal_business ("Spam filter on our company mail, 30 employees, nothing else."); role = not stated |
 | nl_24 | MINIMAL | MINIMAL | area = internal_business ("show them 6 products they'll probably like"); role = provider ("We look at what people clicked and bought") |

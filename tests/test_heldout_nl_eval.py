@@ -79,9 +79,9 @@ def test_heldout_endpoint_reports_both_measurements_separately() -> None:
 
     body = TestClient(app).get("/api/heldout").json()
     labels = {metric["label"]: (metric["count"], metric["total"]) for metric in body["metrics"]}
-    assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (3, 30)
+    assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (5, 30)
     answered = body["with_answers"]
-    assert answered["verdict_match_before_questions"] == 3
+    assert answered["verdict_match_before_questions"] == 5
     assert answered["cases"] == 30
     assert answered["verdict_match_after_questions"] + len(answered["misses"]) == 30
     assert all(miss["reason"] for miss in answered["misses"])
