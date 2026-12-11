@@ -1400,6 +1400,34 @@
         "title": "HeldoutMetric",
         "type": "object"
       },
+      "HeldoutMiss": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "expected",
+          "actual",
+          "reason"
+        ],
+        "title": "HeldoutMiss",
+        "type": "object"
+      },
       "HeldoutResponse": {
         "properties": {
           "cypher_queries": {
@@ -1420,6 +1448,16 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "with_answers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeldoutWithAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1429,6 +1467,68 @@
           "cypher_queries"
         ],
         "title": "HeldoutResponse",
+        "type": "object"
+      },
+      "HeldoutWithAnswers": {
+        "description": "Second, separately labelled measurement: intake questions answered from each case's own text.",
+        "properties": {
+          "answers_file": {
+            "title": "Answers File",
+            "type": "string"
+          },
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "cases_with_questions": {
+            "title": "Cases With Questions",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "misses": {
+            "items": {
+              "$ref": "#/components/schemas/HeldoutMiss"
+            },
+            "title": "Misses",
+            "type": "array"
+          },
+          "questions_asked": {
+            "title": "Questions Asked",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unresolved_after_questions": {
+            "title": "Unresolved After Questions",
+            "type": "integer"
+          },
+          "verdict_match_after_questions": {
+            "title": "Verdict Match After Questions",
+            "type": "integer"
+          },
+          "verdict_match_before_questions": {
+            "title": "Verdict Match Before Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "source",
+          "answers_file",
+          "cases",
+          "verdict_match_before_questions",
+          "verdict_match_after_questions",
+          "questions_asked",
+          "cases_with_questions",
+          "unresolved_after_questions",
+          "misses"
+        ],
+        "title": "HeldoutWithAnswers",
         "type": "object"
       },
       "IntakeRequest": {

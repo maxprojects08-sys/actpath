@@ -11,14 +11,19 @@ from typing import Any
 
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
-from actpath.intake import suggest_analysis_facts
+from actpath.intake import needs_one_more_fact, suggest_analysis_facts
 from actpath.presentation import verdict_for_result
-from actpath.question_engine import next_question
+from actpath.question_engine import apply_answer, next_question
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "tests" / "heldout_nl_cases.json"
 REPORT_PATH = ROOT / "submission" / "heldout_eval.md"
+ANSWERS_PATH = ROOT / "tests" / "heldout_nl_answers.json"
+JSON_REPORT_PATH = ROOT / "submission" / "heldout_eval.json"
+MAX_QUESTIONS = 4
+# needs_one_more_fact() ids -> the wizard question that resolves them (same ids as next_question()).
+_MISSING_FACT_QUESTION = {"role": "role", "human_final_decision": "human", "annex_iii_area": "area"}
 VERDICTS = {
     "prohibited": "PROHIBITED",
     "high-risk": "HIGH-RISK",
@@ -51,6 +56,108 @@ def _make_profile(case: dict[str, Any], facts: dict[str, Any]) -> AuditProfile:
     )
 
 
+def _blocker(facts: dict[str, Any], answered: set[str]) -> dict[str, Any] | None:
+    """The question the intake asks before it will give a verdict (None when it can answer)."""
+    first_question = next_question(facts, answered)
+    if not facts.get("role"):
+        return first_question or {"id": "role", "prompt": "Who provides or uses this AI system?"}
+    if first_question and first_question.get("id") in {"area", "role", "human"}:
+        return first_question
+    return None
+
+
+def _question_by_id(question_id: str) -> dict[str, Any] | None:
+    """Return the wizard's own definition of a question (options and fact mappings)."""
+    probes: dict[str, dict[str, Any]] = {
+        "area": {},
+        "role": {"annex_iii_points": ["4(a)"]},
+        "human": {"annex_iii_points": ["4(a)"], "role": "provider", "fact_confidence": {"role": 1.0},
+                  "exception_task_codes": ["narrow_procedural"]},
+    }
+    probe = probes.get(question_id)
+    question = next_question(probe, set()) if probe is not None else None
+    return question if question and question.get("id") == question_id else None
+
+
+def _pending_question(facts: dict[str, Any], answered: set[str]) -> dict[str, Any] | None:
+    """Intake blockers first (as above), then the decisive fact /api/intake would still ask for."""
+    blocker = _blocker(facts, answered)
+    if blocker is not None:
+        return blocker
+    missing = needs_one_more_fact(facts)
+    question_id = _MISSING_FACT_QUESTION.get(str(missing["id"])) if missing else None
+    if question_id and question_id not in answered:
+        return _question_by_id(question_id)
+    return None
+
+
+def load_answers(path: Path = ANSWERS_PATH) -> dict[str, dict[str, dict[str, Any]]]:
+    """Per-case answers taken only from each case's own description (see submission/heldout_eval.md)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {str(case_id): dict(answers) for case_id, answers in data["cases"].items()}
+
+
+def evaluate_with_answers(
+    cases: list[dict[str, Any]],
+    answers: dict[str, dict[str, dict[str, Any]]],
+    database: Path = DEFAULT_DATABASE,
+) -> list[dict[str, Any]]:
+    """Run each case through the intake and answer its questions from that case's own text.
+
+    A question the description does not answer stays unanswered and the case is reported as
+    unresolved. Expected verdicts are read only after the run, to score it.
+    """
+    rows: list[dict[str, Any]] = []
+    for case in cases:
+        case_id = str(case["id"])
+        case_answers = answers.get(case_id, {})
+        facts = suggest_analysis_facts(str(case["description"]), database)
+        facts["description"] = str(case["description"])
+        answered: set[str] = set()
+        asked: list[dict[str, Any]] = []
+        unresolved = ""
+        question = _pending_question(facts, answered)
+        while question is not None and len(asked) < MAX_QUESTIONS:
+            question_id = str(question["id"])
+            answer = case_answers.get(question_id)
+            asked.append({
+                "id": question_id,
+                "prompt": str(question.get("prompt", "")),
+                "answer": list(answer["answer"]) if answer else [],
+                "evidence": str(answer.get("evidence", "")) if answer else "",
+            })
+            if not answer or "options" not in question:
+                unresolved = f"The description does not state the answer to: {question.get('prompt', question_id)}"
+                break
+            facts = apply_answer(facts, question, list(answer["answer"]))
+            answered.add(question_id)
+            question = _pending_question(facts, answered)
+        if question is not None and not unresolved:
+            unresolved = f"Still unresolved after {MAX_QUESTIONS} questions."
+        actual_verdict = "NEEDS MORE FACTS"
+        if not unresolved:
+            result = run_audit(_make_profile(case, facts), database)
+            actual_verdict = verdict_for_result(result)[0]
+        expected_verdict = VERDICTS.get(str(case.get("expected_verdict", "")).casefold(), "UNKNOWN")
+        reason = ""
+        if actual_verdict != expected_verdict:
+            reason = unresolved or (
+                f"Intake facts after answers led to {actual_verdict}; detected Annex III "
+                f"{sorted(facts.get('annex_iii_points', [])) or 'none'}, Article 5 "
+                f"{sorted(facts.get('possible_prohibited_practices', [])) or 'none'}, role {facts.get('role') or 'none'}."
+            )
+        rows.append({
+            "id": case_id,
+            "expected_verdict": expected_verdict,
+            "actual_verdict": actual_verdict,
+            "verdict_match": actual_verdict == expected_verdict,
+            "questions": asked,
+            "question_count": len(asked),
+            "reason": reason,
+        })
+    return rows
+
+
 def evaluate_cases(cases: list[dict[str, Any]], database: Path = DEFAULT_DATABASE) -> list[dict[str, Any]]:
     legal = json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))
     practice_by_article: dict[str, set[str]] = {}
@@ -68,12 +175,7 @@ def evaluate_cases(cases: list[dict[str, Any]], database: Path = DEFAULT_DATABAS
         expected_points, expected_practices = _expected_targets(case, practice_by_article)
         detected_points = set(facts.get("annex_iii_points", []))
         detected_practices = set(facts.get("possible_prohibited_practices", []))
-        first_question = next_question(facts, set())
-        blocker = None
-        if not facts.get("role"):
-            blocker = first_question or {"id": "role", "prompt": "Who provides or uses this AI system?"}
-        elif first_question and first_question.get("id") in {"area", "role", "human"}:
-            blocker = first_question
+        blocker = _blocker(facts, set())
 
         actual_verdict = "NEEDS MORE FACTS"
         if blocker is None:
@@ -145,17 +247,92 @@ def render_report(rows: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def answered_summary(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[str, Any]:
+    """Machine-readable summary of both measurements (served by GET /api/heldout)."""
+    return {
+        "cases": len(after),
+        "verdict_match_before_questions": sum(bool(row["verdict_match"]) for row in before),
+        "verdict_match_after_questions": sum(bool(row["verdict_match"]) for row in after),
+        "questions_asked": sum(int(row["question_count"]) for row in after),
+        "cases_with_questions": sum(1 for row in after if row["question_count"]),
+        "unresolved_after_questions": sum(1 for row in after if row["actual_verdict"] == "NEEDS MORE FACTS"),
+        "misses": [
+            {"id": row["id"], "expected": row["expected_verdict"], "actual": row["actual_verdict"],
+             "reason": row["reason"]}
+            for row in after if not row["verdict_match"]
+        ],
+        "cases_detail": after,
+    }
+
+
+def render_answered_section(summary: dict[str, Any]) -> str:
+    total = summary["cases"]
+    lines = [
+        "## Measured as the app is used: questions answered from each case's own text",
+        "",
+        "The run above stops at the first question. The app does not: `/api/intake` and the wizard ask"
+        " up to a few multiple-choice questions and then screen. This second, separately labelled"
+        " measurement runs each case through the same intake (`suggest_analysis_facts`, the wizard's"
+        " `next_question`, then `needs_one_more_fact`) and, when a question is asked, answers it with"
+        " the fact stated in that case's own description. The answers are fixed in"
+        " `tests/heldout_nl_answers.json`.",
+        "",
+        "Rule for the answers: each one is what the author of the description would truthfully pick,"
+        " using only facts stated in that description, and each quotes its evidence verbatim (a test"
+        " checks that every quote occurs in the case text). Expected verdicts and legal-basis notes"
+        " were never used to choose an answer. When the description does not state a fact, such as"
+        " who built the system, the question stays unanswered and the case counts as unresolved."
+        " No extraction rule was changed for this set.",
+        "",
+        "Examples:",
+        "",
+        "- nl_09 asks *What does it decide or influence?*; answer `education`, quoting \"ranks master's"
+        " applications and decides who gets one of the 200 places\".",
+        "- nl_11 asks *Who built or provides the AI?*; answer `deployer`, quoting \"We're testing a vendor model\".",
+        "- nl_17 asks *Who built or provides the AI?*; \"We put a support chatbot on our webshop\" does not"
+        " say who built it, so the question stays unanswered and the case is unresolved.",
+        "",
+        f"- Exact verdict match before questions (same as above): {summary['verdict_match_before_questions']}/{total}",
+        f"- Exact verdict match after answering questions from the case text: {summary['verdict_match_after_questions']}/{total}",
+        f"- Questions asked: {summary['questions_asked']} across {summary['cases_with_questions']} cases",
+        f"- Still unresolved after answers: {summary['unresolved_after_questions']}/{total}",
+        "",
+        "| Case | Expected | Result after answers | Questions and answers (evidence from the case text) |",
+        "|---|---|---|---|",
+    ]
+    for row in summary["cases_detail"]:
+        asked = "; ".join(
+            f"{item['id']} = {', '.join(item['answer']) or 'not stated'}"
+            + (f" (\"{item['evidence']}\")" if item["evidence"] else "")
+            for item in row["questions"]
+        ) or "none"
+        lines.append(f"| {row['id']} | {row['expected_verdict']} | {row['actual_verdict']} | {asked.replace('|', '/')} |")
+    lines.extend(["", "### Misses after answers", ""])
+    for miss in summary["misses"]:
+        lines.append(f"- **{miss['id']}**: expected {miss['expected']}, got {miss['actual']}. {miss['reason']}")
+    if not summary["misses"]:
+        lines.append("No misses in this run.")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, default=CASES_PATH)
     parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
     parser.add_argument("--output", type=Path, default=REPORT_PATH)
+    parser.add_argument("--answers", type=Path, default=ANSWERS_PATH)
+    parser.add_argument("--json-output", type=Path, default=JSON_REPORT_PATH)
     args = parser.parse_args()
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
     rows = evaluate_cases(cases, args.database)
+    answered = evaluate_with_answers(cases, load_answers(args.answers), args.database)
+    summary = answered_summary(rows, answered)
+    report = render_report(rows) + "\n" + render_answered_section(summary)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(render_report(rows), encoding="utf-8")
-    print(render_report(rows))
+    args.output.write_text(report, encoding="utf-8")
+    args.json_output.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(report)
     return 0
 
 

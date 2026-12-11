@@ -6,6 +6,7 @@ Cypher it ran with its parameters and timing, so the frontend can show how each 
 
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
@@ -406,10 +407,33 @@ class HeldoutMetric(BaseModel):
     total: int
 
 
+class HeldoutMiss(BaseModel):
+    id: str
+    expected: str
+    actual: str
+    reason: str
+
+
+class HeldoutWithAnswers(BaseModel):
+    """Second, separately labelled measurement: intake questions answered from each case's own text."""
+
+    label: str
+    source: str
+    answers_file: str
+    cases: int
+    verdict_match_before_questions: int
+    verdict_match_after_questions: int
+    questions_asked: int
+    cases_with_questions: int
+    unresolved_after_questions: int
+    misses: list[HeldoutMiss]
+
+
 class HeldoutResponse(BaseModel):
     source: str
     summary: str
     metrics: list[HeldoutMetric]
+    with_answers: HeldoutWithAnswers | None = None
     cypher_queries: int
 
 
@@ -423,13 +447,29 @@ def heldout() -> HeldoutResponse:
     if not path.is_file():
         raise ValueError("The held-out evaluation report is not available in this deployment.")
     lines = path.read_text(encoding="utf-8").splitlines()
-    summary = next((line for line in lines if line and not line.startswith(("#", "-", "|"))), "")
+    # The first section is the original measurement (no answers); later "## " sections are reported separately.
+    first_section = lines[: next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))]
+    summary = next((line for line in first_section if line and not line.startswith(("#", "-", "|"))), "")
     metrics = []
-    for line in lines:
+    for line in first_section:
         match = re.match(r"^- (.+?): (\d+)/(\d+)", line)
         if match:
             metrics.append(HeldoutMetric(label=match.group(1), count=int(match.group(2)), total=int(match.group(3))))
-    return HeldoutResponse(source="submission/heldout_eval.md", summary=summary, metrics=metrics, cypher_queries=0)
+    with_answers = None
+    answered_path = path.with_suffix(".json")
+    if answered_path.is_file():
+        data = json.loads(answered_path.read_text(encoding="utf-8"))
+        with_answers = HeldoutWithAnswers(
+            label="Measured as the app is used: intake questions answered from each case's own text",
+            source="submission/heldout_eval.json",
+            answers_file="tests/heldout_nl_answers.json",
+            **{key: data[key] for key in (
+                "cases", "verdict_match_before_questions", "verdict_match_after_questions", "questions_asked",
+                "cases_with_questions", "unresolved_after_questions", "misses",
+            )},
+        )
+    return HeldoutResponse(source="submission/heldout_eval.md", summary=summary, metrics=metrics,
+                           with_answers=with_answers, cypher_queries=0)
 
 
 class FactReason(BaseModel):

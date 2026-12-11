@@ -73,3 +73,64 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_30**: verdict expected MINIMAL, got HIGH-RISK.
 
 Reproduce with `python -m scripts.run_heldout_nl_eval`.
+
+## Measured as the app is used: questions answered from each case's own text
+
+The run above stops at the first question. The app does not: `/api/intake` and the wizard ask up to a few multiple-choice questions and then screen. This second, separately labelled measurement runs each case through the same intake (`suggest_analysis_facts`, the wizard's `next_question`, then `needs_one_more_fact`) and, when a question is asked, answers it with the fact stated in that case's own description. The answers are fixed in `tests/heldout_nl_answers.json`.
+
+Rule for the answers: each one is what the author of the description would truthfully pick, using only facts stated in that description, and each quotes its evidence verbatim (a test checks that every quote occurs in the case text). Expected verdicts and legal-basis notes were never used to choose an answer. When the description does not state a fact, such as who built the system, the question stays unanswered and the case counts as unresolved. No extraction rule was changed for this set.
+
+Examples:
+
+- nl_09 asks *What does it decide or influence?*; answer `education`, quoting "ranks master's applications and decides who gets one of the 200 places".
+- nl_11 asks *Who built or provides the AI?*; answer `deployer`, quoting "We're testing a vendor model".
+- nl_17 asks *Who built or provides the AI?*; "We put a support chatbot on our webshop" does not say who built it, so the question stays unanswered and the case is unresolved.
+
+- Exact verdict match before questions (same as above): 3/30
+- Exact verdict match after answering questions from the case text: 22/30
+- Questions asked: 36 across 26 cases
+- Still unresolved after answers: 4/30
+
+| Case | Expected | Result after answers | Questions and answers (evidence from the case text) |
+|---|---|---|---|
+| nl_01 | PROHIBITED | PROHIBITED | area = social_scoring, public_benefits ("The city then uses that same number everywhere: under 400 you go to the back of the queue for social housing") |
+| nl_02 | PROHIBITED | PROHIBITED | area = manipulation, vulnerability ("finds users who seem depressed or lonely from how they type and play at 3am, then it changes the sounds and flashes tiny stuff on screen u cant consciously see to keep them spinning") |
+| nl_03 | PROHIBITED | PROHIBITED | role = deployer ("The direction has buyed a software") |
+| nl_04 | PROHIBITED | PROHIBITED | area = face_scraping ("We crawl the open web (social profiles, news photos, video thumbnails) and index every face we find"); role = provider ("We crawl the open web") |
+| nl_05 | PROHIBITED | HIGH-RISK | area = law_enforcement ("outputs a probability that this specific individual will commit a burglary or assault in the next 12 months"); role = provider ("our model looks at a person's history") |
+| nl_06 | HIGH-RISK | HIGH-RISK | role = provider ("Our engine reads every CV") |
+| nl_07 | HIGH-RISK | HIGH-RISK | none |
+| nl_08 | HIGH-RISK | HIGH-RISK | none |
+| nl_09 | HIGH-RISK | HIGH-RISK | area = education ("ranks master's applications and decides who gets one of the 200 places") |
+| nl_10 | HIGH-RISK | HIGH-RISK | area = credit ("with the score under 550 the loan is refused automatic"); role = provider ("our model takes the bank movements of the person") |
+| nl_11 | HIGH-RISK | HIGH-RISK | role = deployer ("We're testing a vendor model") |
+| nl_12 | HIGH-RISK | NEEDS MORE FACTS | role = not stated |
+| nl_13 | HIGH-RISK | HIGH-RISK | area = migration, migration_polygraph ("give every arriving traveller a green/amber/red flag"); role = provider ("We fuse PNR, visa history and open-source data") |
+| nl_14 | HIGH-RISK | HIGH-RISK | none |
+| nl_15 | HIGH-RISK | HIGH-RISK | role = deployer ("the face matching our cctv vendor offers") |
+| nl_16 | HIGH-RISK | HIGH-RISK | role = provider ("we ingest the full case file") |
+| nl_17 | TRANSPARENCY | NEEDS MORE FACTS | role = not stated |
+| nl_18 | TRANSPARENCY | TRANSPARENCY | area = generated_content ("We generate the audio with our own models"); role = provider ("We generate the audio with our own models and deliver it via API.") |
+| nl_19 | TRANSPARENCY | TRANSPARENCY | area = generated_content, public_deepfake ("we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads") |
+| nl_20 | TRANSPARENCY | TRANSPARENCY | area = generated_content, public_deepfake ("we auto-publish 40-60 short articles a day written by a language model") |
+| nl_21 | TRANSPARENCY | TRANSPARENCY | area = generated_content ("our system generate new images"); role = provider ("we make a service for e-commerce") |
+| nl_22 | TRANSPARENCY | GPAI | area = chatbot, generated_content ("a small demo space that chats and makes pictures"); role = gpai_provider ("trained a 7B language model from scratch") |
+| nl_23 | MINIMAL | NEEDS MORE FACTS | area = internal_business ("Spam filter on our company mail, 30 employees, nothing else."); role = not stated |
+| nl_24 | MINIMAL | MINIMAL | area = internal_business ("show them 6 products they'll probably like"); role = provider ("We look at what people clicked and bought") |
+| nl_25 | MINIMAL | MINIMAL | area = internal_business ("for our internal logistics app") |
+| nl_26 | MINIMAL | MINIMAL | area = internal_business ("predicts how many breads and cakes we need per shop per day") |
+| nl_27 | MINIMAL | TRANSPARENCY | area = chatbot, generated_content ("our NPCs talk to the player using a language model so the dialogue is different every time"); role = provider ("indie game studio, our NPCs talk to the player") |
+| nl_28 | MINIMAL | NEEDS MORE FACTS | role = not stated |
+| nl_29 | HIGH-RISK | HIGH-RISK | area = credit ("prepares a recommendation on each personal loan file") |
+| nl_30 | MINIMAL | HIGH-RISK | none |
+
+### Misses after answers
+
+- **nl_05**: expected PROHIBITED, got HIGH-RISK. Intake facts after answers led to HIGH-RISK; detected Annex III ['6(a)', '6(b)', '6(c)', '6(d)', '6(e)'], Article 5 none, role provider.
+- **nl_12**: expected HIGH-RISK, got NEEDS MORE FACTS. The description does not state the answer to: Who built or provides the AI?
+- **nl_17**: expected TRANSPARENCY, got NEEDS MORE FACTS. The description does not state the answer to: Who built or provides the AI?
+- **nl_22**: expected TRANSPARENCY, got GPAI. Intake facts after answers led to GPAI; detected Annex III none, Article 5 none, role provider.
+- **nl_23**: expected MINIMAL, got NEEDS MORE FACTS. The description does not state the answer to: Who built or provides the AI?
+- **nl_27**: expected MINIMAL, got TRANSPARENCY. Intake facts after answers led to TRANSPARENCY; detected Annex III none, Article 5 none, role provider.
+- **nl_28**: expected MINIMAL, got NEEDS MORE FACTS. The description does not state the answer to: Who built or provides the AI?
+- **nl_30**: expected MINIMAL, got HIGH-RISK. Intake facts after answers led to HIGH-RISK; detected Annex III ['5(b)'], Article 5 none, role provider.

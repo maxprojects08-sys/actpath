@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts.run_heldout_nl_eval import CASES_PATH
 from scripts.score_llm_baseline import score
 
@@ -48,3 +50,50 @@ def test_llm_answer_scorer_does_not_invent_scores_without_files(tmp_path: Path) 
     assert result["strict"] == {"correct": 0, "total": 0}
     assert result["lenient"] == {"correct": 0, "total": 0}
     assert result["consistency"] == {"matching_pairs": 0, "pairs": 0}
+
+
+def test_heldout_answers_quote_only_their_own_case_text() -> None:
+    from actpath.question_engine import AREA_OPTIONS, ROLE_OPTIONS
+    from scripts.run_heldout_nl_eval import ANSWERS_PATH
+
+    cases = {case["id"]: case for case in json.loads(CASES_PATH.read_text(encoding="utf-8"))}
+    data = json.loads(ANSWERS_PATH.read_text(encoding="utf-8"))
+    valid = {
+        "area": {option["id"] for option in AREA_OPTIONS},
+        "role": {option["id"] for option in ROLE_OPTIONS},
+        "human": {"yes", "no", "unsure"},
+    }
+    assert "never used" in data["rule"]
+    for case_id, answers in data["cases"].items():
+        description = cases[case_id]["description"]
+        for question_id, answer in answers.items():
+            assert set(answer) == {"answer", "evidence"}, (case_id, question_id)
+            assert answer["evidence"] and answer["evidence"] in description, (case_id, question_id)
+            assert set(answer["answer"]) <= valid[question_id], (case_id, question_id)
+
+
+def test_heldout_endpoint_reports_both_measurements_separately() -> None:
+    from fastapi.testclient import TestClient
+
+    from api.index import app
+
+    body = TestClient(app).get("/api/heldout").json()
+    labels = {metric["label"]: (metric["count"], metric["total"]) for metric in body["metrics"]}
+    assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (3, 30)
+    answered = body["with_answers"]
+    assert answered["verdict_match_before_questions"] == 3
+    assert answered["cases"] == 30
+    assert answered["verdict_match_after_questions"] + len(answered["misses"]) == 30
+    assert all(miss["reason"] for miss in answered["misses"])
+
+
+@pytest.mark.slow
+def test_heldout_answered_run_matches_the_committed_report() -> None:
+    from scripts.run_heldout_nl_eval import (
+        JSON_REPORT_PATH, answered_summary, evaluate_cases, evaluate_with_answers, load_answers,
+    )
+
+    cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    summary = answered_summary(evaluate_cases(cases), evaluate_with_answers(cases, load_answers()))
+    committed = json.loads(JSON_REPORT_PATH.read_text(encoding="utf-8"))
+    assert summary == committed

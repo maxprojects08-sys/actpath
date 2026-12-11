@@ -18,6 +18,7 @@ Under Article 2(1)(c) the AI Act also reaches providers and deployers outside th
 | Parity with an independent Python engine | 45/45 | `python -m scripts.run_eval` |
 | Commission guidance examples | 9/10 | `python -m scripts.run_commission_examples` |
 | Held-out descriptions written by another model: exact verdict before any follow-up answer | 3/30 (26 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 after 36 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
 
 Sources: `submission/eval_results.md`, `submission/commission_examples.md`. Per-case held-out results: `submission/heldout_eval.md`.
 
