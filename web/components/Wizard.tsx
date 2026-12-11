@@ -3,8 +3,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import type { AuditProfilePayload, DemoItem, FactReason, IntakeResponse, Role } from "@/lib/types";
-import type { Subject } from "./App";
+import type { AuditProfilePayload, DemoItem, IntakeResponse, PointSuggestion, Role } from "@/lib/types";
+import type { Subject, Understood } from "./App";
 import AskBox from "./AskBox";
 import { Button, ErrorNote, cx } from "./ui";
 
@@ -18,33 +18,7 @@ const PROFILE_KEYS: (keyof AuditProfilePayload)[] = [
   "human_final_decision",
 ];
 
-/** The graph's own summary of a listed use, up to its first clause break; never cut mid-sentence. */
-function clauseText(summary: string): string {
-  return summary.split(";")[0].trim();
-}
-
-function Why({ reason }: { reason: FactReason }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mt-6">
-      <button onClick={() => setOpen(!open)} aria-expanded={open}
-        className="rounded-tag text-[14.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
-        {open ? "Hide why we ask" : "Why we ask"}
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-            <p className="mt-3 max-w-[62ch] border-l-2 border-line pl-4 text-[15px] leading-relaxed text-ink-2">
-              {reason.text} <span className="cite whitespace-nowrap text-ink">{reason.article}</span>
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-type QuestionId = "area" | "use" | "role" | "profiles" | "human";
+type QuestionId = "area" | "use" | "role";
 interface Choice { value: string; label: string; hint?: string }
 
 /** Big answer rows. The marker is a path node: hollow until chosen, gold when chosen. */
@@ -108,8 +82,141 @@ function Progress({ count, at }: { count: number; at: number }) {
           </span>
         ))}
       </div>
-      <span className="tnum text-[14px] text-ink-2">Question {at + 1} of {count}</span>
+      <span className="tnum text-[14px] text-ink-2">{count === 1 ? "One question" : `Question ${at + 1} of ${count}`}</span>
     </div>
+  );
+}
+
+
+/** Confidence at or above this is treated as understood from the text and not asked again. */
+const SURE = 0.8;
+
+/** Short plain labels for the facts the reader can pick up. Legal names and citations come from the API. */
+const ROLE_LABEL: Record<string, string> = { provider: "You build it or sell it", deployer: "You use someone else's AI" };
+const FLAG_LABEL: [string, string][] = [
+  ["direct_human_interaction", "People interact with it directly"],
+  ["generates_synthetic_content", "It generates or alters content"],
+  ["emotion_recognition", "It recognises emotions"],
+  ["biometric_categorisation", "It sorts people by biometric data"],
+  ["used_at_workplace", "It is used at work"],
+  ["deployer_is_public_body", "A public body uses it"],
+  ["profiles_natural_persons", "It scores or rates people"],
+  ["provides_gpai_model", "You provide a general-purpose AI model"],
+  ["uses_gpai_model", "It is built on a general-purpose AI model"],
+  ["annex_i_product", "It is part of a regulated product"],
+];
+
+const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const phraseOf = (reason: unknown) => (typeof reason === "string" ? reason.replace(/^Matched phrase:\s*/i, "").trim() : undefined);
+
+/**
+ * A plain name for a listed use, from the graph: the first search term the graph stores for that point
+ * ("recruitment", "emotion recognition"), else the start of its official summary.
+ */
+function plainUse(point: PointSuggestion | undefined, code: string, facts: Record<string, unknown>): string {
+  const near = (facts.nearby_annex_iii_points as { point_code: string; search_text?: string }[] | undefined)?.find((p) => p.point_code === code);
+  const term = near?.search_text?.split(";")[0].trim();
+  if (term) return capital(term);
+  return (point?.description || point?.title || code).split(/[;,]/)[0].trim();
+}
+
+interface Mark { start: number; end: number; n: number }
+
+/** Where each understood phrase sits in the person's own sentence; overlapping hits keep the first. */
+function locate(text: string, facts: Understood[]): Mark[] {
+  const lower = text.toLowerCase();
+  const marks: Mark[] = [];
+  facts.forEach((f, i) => {
+    if (!f.phrase) return;
+    const at = lower.indexOf(f.phrase.toLowerCase());
+    if (at < 0) return;
+    const end = at + f.phrase.length;
+    if (marks.some((m) => at < m.end && end > m.start)) return;
+    marks.push({ start: at, end, n: i + 1 });
+  });
+  return marks.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * "What we understood": the person's sentence, annotated like a careful reader would, with numbered
+ * marks that point to the plain fact each phrase settled. Facts found without a phrase follow.
+ */
+function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
+  text: string; facts: Understood[]; onEdit: (f: Understood) => void; judge: boolean;
+  confidence: (f: Understood) => number | undefined; remaining: number;
+}) {
+  const reduce = useReducedMotion();
+  // The marks are drawn in one by one once the reading is shown: the answer to pressing Check.
+  const [shown, setShown] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setShown(true), 30); return () => clearTimeout(t); }, []);
+  // Number the notes in reading order: facts found in the sentence first, by where they appear.
+  const lower = text.toLowerCase();
+  const pos = (f: Understood) => { const i = f.phrase ? lower.indexOf(f.phrase.toLowerCase()) : -1; return i < 0 ? Infinity : i; };
+  const facts = [...given].sort((a, b) => pos(a) - pos(b));
+  const marks = locate(text, facts);
+  const marked = new Set(marks.map((m) => m.n));
+  const [hot, setHot] = useState<number | null>(null);
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  marks.forEach((m, i) => {
+    if (m.start > last) parts.push(text.slice(last, m.start));
+    parts.push(
+      <mark key={m.n} onMouseEnter={() => setHot(m.n)} onMouseLeave={() => setHot(null)}
+        style={{
+          textDecorationColor: shown ? "var(--color-gold)" : "transparent",
+          transition: reduce ? undefined : `text-decoration-color 350ms ease-out ${150 + i * 180}ms, background-color 150ms`,
+        }}
+        className={cx("rounded-[2px] bg-transparent text-ink underline decoration-2 underline-offset-[6px] [box-decoration-break:clone]", hot === m.n && "bg-gold-soft")}>
+        {text.slice(m.start, m.end)}
+      </mark>,
+      <sup key={`n${m.n}`} className="tnum ml-0.5 font-sans text-[11px] font-semibold text-gold-ink">{m.n}</sup>,
+    );
+    last = m.end;
+  });
+  if (last < text.length) parts.push(text.slice(last));
+  const settled = facts.length;
+
+  return (
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title" className="text-[15px] font-semibold">What we understood</h2>
+      <p className="display mt-3 text-[19px] leading-[1.6] text-ink-2 sm:text-[21px]">{parts}</p>
+      {settled === 0 ? (
+        <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-ink-2">
+          Nothing here matched what the Act looks at yet. {remaining === 1 ? "One question" : `${remaining} questions`} will fill the gaps.
+        </p>
+      ) : (
+        <>
+          <ol className="mt-5 border-t border-line">
+            {facts.map((f, i) => {
+              const n = i + 1;
+              const c = confidence(f);
+              return (
+                <li key={f.key} onMouseEnter={() => setHot(n)} onMouseLeave={() => setHot(null)}
+                  className={cx("grid grid-cols-[20px_1fr_auto] items-baseline gap-x-2 border-b border-line py-2.5 transition-colors", hot === n && "bg-gold-soft/60")}>
+                  <span className="tnum text-[12px] font-semibold text-gold-ink">{marked.has(n) ? n : ""}</span>
+                  <span className="min-w-0 text-[15px] leading-snug">
+                    <span className="font-medium text-ink">{f.label}</span>
+                    {f.cite && <span className="cite ml-1.5 whitespace-nowrap text-[14px] text-ink-3">{f.cite}</span>}
+                    {f.detail && <span className="block text-[13.5px] text-ink-2">{f.detail}</span>}
+                    {!marked.has(n) && f.phrase && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
+                    {judge && c !== undefined && <span className="ml-1.5 font-mono text-[11.5px] text-ink-3">{c.toFixed(2)}</span>}
+                  </span>
+                  {f.edit ? (
+                    <button onClick={() => onEdit(f)} className="rounded-tag text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink"
+                      aria-label={`Change: ${f.label}`}>Change</button>
+                  ) : <span />}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-3 text-[14px] text-ink-3">
+            {remaining === 0 ? "Your description covered everything we need."
+              : remaining === 1 ? "Only one question left: your description covered the rest."
+                : `${remaining} questions left: your description covered the rest.`}
+          </p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -121,21 +228,19 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<Role | null>(null);
+  const [roleFromText, setRoleFromText] = useState(false);
   const [points, setPoints] = useState<string[]>([]);
-  const [profiles, setProfiles] = useState<boolean | null>(null);
-  const [humanDecides, setHumanDecides] = useState<boolean | null>(null);
-  const [guessed, setGuessed] = useState(false);
+  const [detected, setDetected] = useState<string[]>([]);
   const [usePicked, setUsePicked] = useState(false);
   const [area, setArea] = useState<string | null>(null);
 
   useEffect(() => { api.demos().then((d) => setExamples(d.demos.slice(1, 7))).catch(() => undefined); }, []);
   const reduce = useReducedMotion();
   const [draftKey, setDraftKey] = useState(0);
-  // "Why we ask" is the summary of the graph node each answer feeds, not text written in the app.
-  const [reasons, setReasons] = useState<Record<string, FactReason>>({});
-  useEffect(() => { api.intakeReasons().then((r) => setReasons(r.reasons)).catch(() => undefined); }, []);
 
-  // At most three questions, one per screen. Facts the description already settled are not asked again.
+  // At most three questions, one per screen, and only the ones that can change the answer: what it is
+  // used for (a confirmation when the text named one use) and who you are (when the text did not say).
+  // Facts the description settled are shown as understood, and can be changed, but are not asked again.
   const [queue, setQueue] = useState<QuestionId[]>([]);
   const [at, setAt] = useState(0);
 
@@ -146,24 +251,18 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       const result = await api.intake(input.trim());
       setIntake(result);
       const facts = result.suggested_facts as Record<string, unknown>;
-      const detectedRole = (facts.role as Role | null) ?? null;
-      const detectedPoints = (facts.annex_iii_points as string[]) ?? [];
-      const detectedProfiling = facts.profiles_natural_persons === true;
-      setRole(detectedRole);
-      // Nothing is pre-selected: a guessed use is only kept once the person picks it.
-      setPoints([]);
-      setProfiles(detectedProfiling ? true : null);
-      setHumanDecides(null); setUsePicked(false);
-      const next: QuestionId[] = [];
-      // Always ask: a missed keyword must never hide the listed uses. Without a keyword hit the nearest uses are offered.
-      setGuessed(detectedPoints.length > 0);
+      const conf = (facts.fact_confidence ?? {}) as { role?: number; annex_iii_points?: Record<string, number> };
+      const sureRole = facts.role && !facts.role_unclear && (conf.role ?? 1) >= SURE ? (facts.role as Role) : null;
+      const sureUses = ((facts.annex_iii_points as string[]) ?? []).filter((c) => (conf.annex_iii_points?.[c] ?? 1) >= SURE);
+      setRole(sureRole); setRoleFromText(!!sureRole);
+      setDetected(sureUses);
+      // One clear use: pre-select it so confirming is one tap. Several: the person picks.
+      setPoints(sureUses.length === 1 ? sureUses : []);
+      setUsePicked(sureUses.length === 1);
       setArea(null);
-      next.push(detectedPoints.length > 0 ? "use" : "area");
-      if (!detectedRole || facts.role_unclear) next.push("role");
-      if (!detectedProfiling) next.push("profiles");
-      next.push("human");
-      // A fact left open here is asked on the result page only if it changes the answer.
-      setQueue(next.slice(0, 3)); setAt(0);
+      const next: QuestionId[] = [sureUses.length > 0 ? "use" : "area"];
+      if (!sureRole) next.push("role");
+      setQueue(next); setAt(0);
       setStep(1);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -178,8 +277,29 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     void analyse(initialText);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const facts = useMemo(() => (intake?.suggested_facts ?? {}) as Record<string, unknown>, [intake]);
+  const reasons = useMemo(() => (facts.fact_reasons ?? {}) as Record<string, string>, [facts]);
+  const allSuggestions = useMemo(() => intake?.annex_iii_points ?? [], [intake]);
+
+  // Everything the text settled, in reading order of importance, with the phrase that settled it.
+  const understood = useMemo<Understood[]>(() => {
+    if (!intake) return [];
+    const out: Understood[] = [];
+    if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: phraseOf(reasons.role), edit: "role" });
+    for (const code of detected) {
+      const point = allSuggestions.find((p) => p.point_code === code);
+      out.push({ key: `use-${code}`, label: plainUse(point, code, facts), cite: point?.title, phrase: phraseOf(reasons[`Annex III ${code}`]), edit: "use" });
+    }
+    for (const code of (facts.possible_prohibited_practices as string[] | undefined) ?? []) {
+      const key = Object.keys(reasons).find((k) => k.endsWith(`: ${code}`));
+      const phrase = phraseOf(key ? reasons[key] : undefined);
+      out.push({ key: `ban-${code}`, label: "May be a banned practice", cite: key?.split(":")[0], phrase: phrase && phrase !== code ? phrase : undefined });
+    }
+    for (const [key, label] of FLAG_LABEL) if (facts[key] === true) out.push({ key, label, phrase: phraseOf(reasons[key]) });
+    return out;
+  }, [intake, facts, reasons, role, roleFromText, detected, allSuggestions]);
+
   const profile = useMemo<AuditProfilePayload>(() => {
-    const facts = (intake?.suggested_facts ?? {}) as Record<string, unknown>;
     const out: Record<string, unknown> = {};
     for (const key of PROFILE_KEYS) if (key in facts) out[key] = facts[key];
     return {
@@ -190,24 +310,39 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       role,
       ...(role ? { role_unclear: false } : {}),
       annex_iii_points: points,
-      profiles_natural_persons: profiles === true,
-      human_final_decision: humanDecides,
+      profiles_natural_persons: facts.profiles_natural_persons === true,
+      human_final_decision: (facts.human_final_decision as boolean | null | undefined) ?? null,
     };
-  }, [intake, text, role, points, profiles, humanDecides]);
+  }, [facts, text, role, points]);
 
-  const finish = () => onDone({ input: { profile }, name: "Your AI system", description: text.trim() });
+  const finish = () => onDone({ input: { profile }, name: "Your AI system", description: text.trim(), understood });
   // Finish on the next render, once the last answer is in the profile.
   const [finishing, setFinishing] = useState(false);
   useEffect(() => { if (finishing) { setFinishing(false); finish(); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const detectedCodes = ((intake?.suggested_facts as Record<string, unknown> | undefined)?.annex_iii_points as string[] | undefined) ?? [];
-  const allSuggestions = intake?.annex_iii_points ?? [];
+  const guessed = detected.length > 0;
   const suggestions = guessed
-    ? allSuggestions.filter((p) => detectedCodes.includes(p.point_code)).slice(0, 3)
+    ? allSuggestions.filter((p) => detected.includes(p.point_code)).slice(0, 3)
     : allSuggestions.filter((p) => p.area === area);
   // Areas in the Act's own order, named by the graph.
   const areas = [...allSuggestions].sort((a, b) => a.point_code.localeCompare(b.point_code, "en", { numeric: true }))
     .reduce<string[]>((list, p) => (p.area && !list.includes(p.area) ? [...list, p.area] : list), []);
+  const current = queue[at];
+
+  /** Ask (again) about a fact: jump to its question, or add it after the current one. */
+  const ask = (id: QuestionId) => {
+    const target: QuestionId = id === "use" ? (queue.includes("use") ? "use" : "area") : id;
+    const i = queue.indexOf(target);
+    if (i >= 0) { setAt(i); return; }
+    if (id === "role") setRoleFromText(false);
+    setQueue((q) => [...q.slice(0, at + 1), target, ...q.slice(at + 1)]);
+    setAt(at + 1);
+  };
+  /** "It's something else": swap the confirmation for the full list of areas. */
+  const somethingElse = () => {
+    setDetected([]); setPoints([]); setUsePicked(false); setArea(null);
+    setQueue((q) => q.map((id) => (id === "use" ? "area" : id)));
+  };
   const pickArea = (v: string) => {
     setUsePicked(true);
     if (v === "none") { setArea(null); setPoints([]); setQueue((q) => q.filter((id) => id !== "use")); return; }
@@ -217,45 +352,60 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     setPoints([]);
     setQueue((q) => (q.includes("use") ? q : [...q.slice(0, at + 1), "use", ...q.slice(at + 1)]));
   };
-  const current = queue[at];
-  const advance = () => setTimeout(() => { if (at + 1 < queue.length) setAt(at + 1); else setFinishing(true); }, 220);
+  // Move on after a pick, reading the queue as it is once the pick has been applied (a pick can add a question).
+  const [stepping, setStepping] = useState(false);
+  const advance = () => setTimeout(() => setStepping(true), 220);
+  useEffect(() => {
+    if (!stepping) return;
+    setStepping(false);
+    if (at + 1 < queue.length) setAt(at + 1); else setFinishing(true);
+  }, [stepping, at, queue.length]);
 
-  const question: { title: string; choices: Choice[]; value: string | null; pick: (v: string) => void; reason?: FactReason } | null =
+  const confirming = current === "use" && guessed && detected.length === 1;
+  const only = detected.length === 1 ? allSuggestions.find((p) => p.point_code === detected[0]) : undefined;
+  const onlyLabel = detected.length === 1 ? plainUse(only, detected[0], facts) : "";
+
+  const question: { title: string; choices: Choice[]; value: string | null; pick: (v: string) => void; note?: string } | null =
     current === "area" ? {
-      title: "Is it used in any of these areas?",
+      title: understood.length ? "Is it also used in any of these areas?" : "Is it used in any of these areas?",
       choices: [...areas.map((a) => ({ value: a, label: a })), { value: "none", label: "None of these" }],
       value: usePicked ? (area ?? "none") : null,
       pick: pickArea,
+    } : confirming ? {
+      title: `We read this as ${onlyLabel.charAt(0).toLowerCase() + onlyLabel.slice(1)}. Is that right?`,
+      choices: [
+        { value: detected[0], label: "Yes, that's it", hint: [only?.description?.split(";")[0].trim(), only?.title].filter(Boolean).join(", ") },
+        { value: "else", label: "No, it is something else" },
+        { value: "none", label: "None of the uses the Act lists" },
+      ],
+      value: usePicked ? (points[0] ?? "none") : null,
+      pick: (v) => { if (v === "else") { somethingElse(); return; } setUsePicked(true); setPoints(v === "none" ? [] : [v]); },
     } : current === "use" ? {
-      title: guessed ? "What is it mainly used for?" : "Which of these is closest?",
+      title: guessed ? "Which of these is it mainly used for?" : "Which of these is closest?",
       choices: [...suggestions.map((s) => guessed
-        ? { value: s.point_code, label: clauseText(s.description || s.title), hint: s.area }
-        : { value: s.point_code, label: clauseText(s.description || s.title) }), { value: "none", label: "None of these" }],
-      value: guessed ? (usePicked ? (points[0] ?? "none") : null) : (points[0] ?? null),
+        ? { value: s.point_code, label: (s.description || s.title).split(";")[0].trim(), hint: s.area }
+        : { value: s.point_code, label: (s.description || s.title).split(";")[0].trim() }), { value: "none", label: "None of these" }],
+      value: usePicked ? (points[0] ?? "none") : null,
       pick: (v) => { setUsePicked(true); setPoints(v === "none" ? [] : [v]); },
     } : current === "role" ? {
       title: "Who are you?",
-      choices: [{ value: "provider", label: "We build it or sell it" }, { value: "deployer", label: "We use someone else's AI" }],
+      choices: [{ value: "provider", label: ROLE_LABEL.provider }, { value: "deployer", label: ROLE_LABEL.deployer }],
       value: role,
-      pick: (v) => setRole(v as Role),
-    } : current === "profiles" ? {
-      title: "Does it score or rate individual people?",
-      choices: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }],
-      value: profiles === null ? null : profiles ? "yes" : "no",
-      pick: (v) => setProfiles(v === "yes"),
-      reason: reasons.profiles_natural_persons,
-    } : current === "human" ? {
-      title: "Does a person make the final decision?",
-      choices: [{ value: "yes", label: "Yes, a person decides" }, { value: "no", label: "No, the AI decides" }, { value: "unsure", label: "Not sure" }],
-      value: humanDecides === null ? null : humanDecides ? "yes" : "no",
-      pick: (v) => setHumanDecides(v === "unsure" ? null : v === "yes"),
-      reason: reasons.human_final_decision,
+      pick: (v) => { setRole(v as Role); },
     } : null;
 
   // Move focus to each new question so keyboard and screen-reader users land on it.
   const headingRef = useCallback((el: HTMLHeadingElement | null) => { el?.focus({ preventScroll: true }); }, []);
   const back = () => (at > 0 ? setAt(at - 1) : setStep(0));
   const describing = step === 0 && !(loading && initialText);
+  const confidence = (f: Understood) => {
+    const conf = (facts.fact_confidence ?? {}) as Record<string, unknown>;
+    if (f.key === "role") return conf.role as number | undefined;
+    if (f.key.startsWith("use-")) return (conf.annex_iii_points as Record<string, number> | undefined)?.[f.key.slice(4)];
+    if (f.key.startsWith("ban-")) return (conf.possible_prohibited_practices as Record<string, number> | undefined)?.[f.key.slice(4)];
+    const v = conf[f.key];
+    return typeof v === "number" && v > 0 ? v : undefined;
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
@@ -264,11 +414,9 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
         <button onClick={onCancel} className="rounded-tag text-[14.5px] text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink-3">Cancel</button>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={step === 0 ? "describe" : current}
-          initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -12 }}
-          transition={{ duration: 0.18, ease: [0.2, 0.7, 0.2, 1] }} className="mt-8 sm:mt-12">
-          {step === 0 && loading && initialText && (
+      {step === 0 && (
+        <div className="mt-8 sm:mt-12">
+          {loading && initialText && (
             <section aria-live="polite" aria-busy="true" className="max-w-[760px]">
               <p className="text-[15px] text-ink-2">Reading your description</p>
               <blockquote className="relative mt-4 max-w-[62ch] pl-6">
@@ -283,52 +431,59 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
             <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
               <h1 className="display text-[36px] font-semibold leading-[1.04] tracking-[-0.015em] sm:text-[52px] lg:col-span-5">What does your AI do?</h1>
               <div className="mt-7 lg:col-span-7 lg:mt-2"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Continue" />
-              {examples.length > 0 && (
-                <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
-                  <span className="text-ink-3">Start from an example: </span>
-                  {examples.slice(0, 4).map((ex, i, list) => (
-                    <span key={ex.id}>
-                      <button onClick={() => { setText(ex.description); setDraftKey((k) => k + 1); }}
-                        className="rounded-tag text-ink underline decoration-line underline-offset-[5px] hover:decoration-ink">{ex.title}</button>
-                      {i < list.length - 1 ? ", " : ""}
-                    </span>
-                  ))}
-                </p>
-              )}
-              {error && <div className="mt-6"><ErrorNote message={error} onRetry={() => void analyse()} /></div>}
+                {examples.length > 0 && (
+                  <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
+                    <span className="text-ink-3">Start from an example: </span>
+                    {examples.slice(0, 4).map((ex, i, list) => (
+                      <span key={ex.id}>
+                        <button onClick={() => { setText(ex.description); setDraftKey((k) => k + 1); }}
+                          className="rounded-tag text-ink underline decoration-line underline-offset-[5px] hover:decoration-ink">{ex.title}</button>
+                        {i < list.length - 1 ? ", " : ""}
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {error && <div className="mt-6"><ErrorNote message={error} onRetry={() => void analyse()} /></div>}
               </div>
             </section>
           )}
+        </div>
+      )}
 
-          {step === 1 && question && (
-            <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
-              <div className="self-start lg:sticky lg:top-24 lg:col-span-5">
-                <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[32px] font-semibold leading-[1.06] tracking-[-0.015em] focus-visible:outline-none sm:text-[46px]">{question.title}</h1>
-                {text && (
-                  <blockquote className="display mt-6 hidden max-w-[40ch] border-l-2 border-gold pl-4 text-[17px] leading-relaxed text-ink-2 lg:block">
-                    <span className="sr-only">Your description: </span>{text}
-                  </blockquote>
-                )}
-              </div>
-              <div className="lg:col-span-7">
-              <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} onPick={(v) => { question.pick(v); advance(); }} />
-              {judge && current === "use" && intake && (
-                <p className="mt-3 font-mono text-[12px] leading-relaxed text-ink-3">
-                  Match scores: {suggestions.map((s) => `${s.point_code} ${s.confidence.toFixed(2)}`).join(", ")}. Indexes: {intake.matching.index_names_used.join(", ")}.
-                </p>
+      {step === 1 && (
+        <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 sm:mt-12 lg:grid-cols-12">
+          <div className="self-start lg:sticky lg:top-24 lg:col-span-5">
+            <Reading text={text} facts={understood} judge={judge} confidence={confidence} remaining={queue.length - at}
+              onEdit={(f) => f.edit && ask(f.edit as QuestionId)} />
+            <button onClick={() => setStep(0)} className="mt-3 rounded-tag text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Edit the description</button>
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.section key={current} className="lg:col-span-7"
+              initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -12 }}
+              transition={{ duration: 0.18, ease: [0.2, 0.7, 0.2, 1] }}>
+              {question && (
+                <>
+                  <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[30px] font-semibold leading-[1.08] tracking-[-0.015em] focus-visible:outline-none sm:text-[40px]">{question.title}</h1>
+                  <div className="mt-6">
+                    <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} onPick={(v) => { question.pick(v); if (v !== "else") advance(); }} />
+                  </div>
+                  {judge && current === "use" && intake && (
+                    <p className="mt-3 font-mono text-[12px] leading-relaxed text-ink-3">
+                      Match scores: {suggestions.map((s) => `${s.point_code} ${s.confidence.toFixed(2)}`).join(", ")}. Indexes: {intake.matching.index_names_used.join(", ")}.
+                    </p>
+                  )}
+                  <div className="mt-10 flex items-center justify-between border-t border-line pt-5">
+                    <Button variant="ghost" className="-ml-3" onClick={back}>Back</Button>
+                    {question.value !== null && (
+                      <Button onClick={() => (at + 1 < queue.length ? setAt(at + 1) : finish())}>{at + 1 < queue.length ? "Next" : "See result"}</Button>
+                    )}
+                  </div>
+                </>
               )}
-              {question.reason && <Why reason={question.reason} />}
-              <div className="mt-10 flex items-center justify-between border-t border-line pt-5">
-                <Button variant="ghost" className="-ml-3" onClick={back}>Back</Button>
-                {question.value !== null && (
-                  <Button onClick={() => (at + 1 < queue.length ? setAt(at + 1) : finish())}>{at + 1 < queue.length ? "Next" : "See result"}</Button>
-                )}
-              </div>
-              </div>
-            </section>
-          )}
-        </motion.div>
-      </AnimatePresence>
+            </motion.section>
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

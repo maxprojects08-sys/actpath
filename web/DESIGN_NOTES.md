@@ -162,6 +162,18 @@ Pages that ask something use one asymmetric grid on wide screens (`lg:grid-cols-
 - The ask box is a ruled sheet: 44 px ruled lines, the description in the serif at 24 px, like
   filling in an official form. Its note line says which day the Act is applied as of.
 
+## The wizard reads the description back
+
+After Check, the left column shows "What we understood": the person's own sentence with each phrase
+the intake matched underlined in gold and numbered like a footnote, and under it a ruled list of the
+plain facts those phrases settled (role, listed use with its Annex III reference, chatbot, content
+generation, possible Article 5 practice...). Facts from the text are not asked again; each has a
+"Change" link that asks it. One detected use becomes a confirmation ("We read this as recruitment.
+Is that right?") with the answer pre-selected. The count says how many questions are left and that
+the description covered the rest. Phrases come from `suggested_facts.fact_reasons`; fact labels are
+short UI labels, use names come from the graph. The wizard passes `understood` on `Subject` for the
+result page.
+
 ## Copy
 
 Plain, specific, sentence case, active voice. Buttons say what happens: "Check", "Next",
