@@ -91,11 +91,14 @@ def evaluate(profile: AuditProfile, source: Path) -> ReferenceDecision:
         )
         and not profile.profiles_natural_persons
     )
+    is_prohibited = bool(selected_practices)
+    # A selected Article 5 practice takes precedence over the whole Annex III branch, including the
+    # Article 6(3) derogation: no Annex III or Article 6(3) duties are listed for a prohibited practice.
     exception_points = {
         point for point in selected_points
-        if exception_ok and "article_6_3_exception" in incoming.get((point, "MAY_EXEMPT"), [])
+        if exception_ok and not is_prohibited
+        and "article_6_3_exception" in incoming.get((point, "MAY_EXEMPT"), [])
     }
-    is_prohibited = bool(selected_practices)
     high_points = selected_points - exception_points if not is_prohibited else set()
     high_i = profile.annex_i_eligible and not is_prohibited
     is_high = bool(high_points or high_i)

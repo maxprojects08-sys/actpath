@@ -187,7 +187,7 @@ def run(workers: int, cache_retrieval: bool = True) -> dict[str, Any]:
 # --- summary and report -----------------------------------------------------------------------
 
 FIX_NOTE = {
-    "commit_before_fix": "f73c676",
+    "commit_before_fix": "80b04b8",
     "summary": (
         "All mismatches before the fix were in the article set: profiles with an Article 5 practice, an "
         "Annex III point and a claimed Article 6(3) exception without profiling. The reference engine added "
@@ -215,8 +215,9 @@ OBSERVATIONS = [
     "by role. Agreement between the engines does not settle this; it needs a legal review, and is left unchanged "
     "here.",
     "Shared behaviour, not a parity failure: an Article 5 practice gives the PROHIBITED verdict on every as-of "
-    "date, including dates before the practice applies (for example points (1)(ba)/(bb) before 2 December 2026); "
-    "both engines then show the practice's application date as the key date.",
+    "date, including dates before the practice applies (Article 5(1)(ba) and (bb) apply from 2 December 2026, "
+    "so the 2025-03-01 and 2026-09-01 profiles are affected); both engines then show the practice's application "
+    "date as the key date.",
 ]
 
 
