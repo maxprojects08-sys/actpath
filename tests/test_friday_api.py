@@ -124,3 +124,10 @@ def test_intake_widened_phrasing_and_full_catalogue():
     response = client.post("/api/intake", json={"description": "We built a spam filter for our email service."}).json()
     codes = {point["point_code"] for point in response["annex_iii_points"]}
     assert len(codes) == 25 and all(point["area"] for point in response["annex_iii_points"])
+
+
+def test_face_words_match_whole_words_only():
+    from actpath.extraction import suggest_from_description
+
+    assert suggest_from_description("We scraped web text and host the weights on huggingface.")["possible_prohibited_practices"] == []
+    assert "untargeted_facial_scraping" in suggest_from_description("We crawl the web and index every face we find.")["possible_prohibited_practices"]

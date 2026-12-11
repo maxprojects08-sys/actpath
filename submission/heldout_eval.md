@@ -6,14 +6,14 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - Exact verdict match, all cases (unresolved counts as a miss): 3/30 (10.0%)
 - Exact verdict match, non-low-confidence: 3/29 (10.3%)
 - Exact Annex III point-set match, non-low-confidence: 22/29 (75.9%)
-- Exact Article 5 practice-set match, non-low-confidence: 25/29 (86.2%)
+- Exact Article 5 practice-set match, non-low-confidence: 26/29 (89.7%)
 
 | Case | Expected | Intake result | Point set: expected -> detected | Article 5 set: expected -> detected |
 |---|---|---|---|---|
 | nl_01 | PROHIBITED | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | social_scoring -> none |
 | nl_02 | PROHIBITED | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | exploitation_of_vulnerability, manipulation_or_deception -> none |
 | nl_03 | PROHIBITED | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> 1(c) | emotion_workplace_or_school -> emotion_workplace_or_school |
-| nl_04 | PROHIBITED | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | untargeted_facial_scraping -> none |
+| nl_04 | PROHIBITED | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | untargeted_facial_scraping -> untargeted_facial_scraping |
 | nl_05 | PROHIBITED | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | predictive_crime_risk -> none |
 | nl_06 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a) | none -> none |
 | nl_07 | HIGH-RISK | HIGH-RISK | 4(b) -> 4(b) | none -> none |
@@ -31,7 +31,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_19 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_20 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_21 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
-| nl_22 | TRANSPARENCY | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
+| nl_22 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
 | nl_23 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_24 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_25 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
@@ -46,7 +46,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_01**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['social_scoring'], detected []. Intake question: What does it decide or influence?
 - **nl_02**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['exploitation_of_vulnerability', 'manipulation_or_deception'], detected []. Intake question: What does it decide or influence?
 - **nl_03**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Annex III expected [], detected ['1(c)']. Intake question: Who built or provides the AI?
-- **nl_04**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['untargeted_facial_scraping'], detected []. Intake question: What does it decide or influence?
+- **nl_04**: verdict expected PROHIBITED, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_05**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['predictive_crime_risk'], detected []. Intake question: What does it decide or influence?
 - **nl_06**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_08**: Annex III expected ['3(d)'], detected ['4(b)'].
@@ -62,7 +62,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_19**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_20**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_21**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
-- **nl_22**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
+- **nl_22**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_23**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_24**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_25**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
@@ -88,7 +88,7 @@ Examples:
 
 - Exact verdict match before questions (same as above): 3/30
 - Exact verdict match after answering questions from the case text: 22/30
-- Questions asked: 36 across 26 cases
+- Questions asked: 34 across 26 cases
 - Still unresolved after answers: 4/30
 
 | Case | Expected | Result after answers | Questions and answers (evidence from the case text) |
@@ -96,7 +96,7 @@ Examples:
 | nl_01 | PROHIBITED | PROHIBITED | area = social_scoring, public_benefits ("The city then uses that same number everywhere: under 400 you go to the back of the queue for social housing") |
 | nl_02 | PROHIBITED | PROHIBITED | area = manipulation, vulnerability ("finds users who seem depressed or lonely from how they type and play at 3am, then it changes the sounds and flashes tiny stuff on screen u cant consciously see to keep them spinning") |
 | nl_03 | PROHIBITED | PROHIBITED | role = deployer ("The direction has buyed a software") |
-| nl_04 | PROHIBITED | PROHIBITED | area = face_scraping ("We crawl the open web (social profiles, news photos, video thumbnails) and index every face we find"); role = provider ("We crawl the open web") |
+| nl_04 | PROHIBITED | PROHIBITED | role = provider ("We crawl the open web") |
 | nl_05 | PROHIBITED | HIGH-RISK | area = law_enforcement ("outputs a probability that this specific individual will commit a burglary or assault in the next 12 months"); role = provider ("our model looks at a person's history") |
 | nl_06 | HIGH-RISK | HIGH-RISK | role = provider ("Our engine reads every CV") |
 | nl_07 | HIGH-RISK | HIGH-RISK | none |
@@ -114,7 +114,7 @@ Examples:
 | nl_19 | TRANSPARENCY | TRANSPARENCY | area = generated_content, public_deepfake ("we cloned the client CEO's face+voice so he can 'speak' japanese and portuguese in the ads") |
 | nl_20 | TRANSPARENCY | TRANSPARENCY | area = generated_content, public_deepfake ("we auto-publish 40-60 short articles a day written by a language model") |
 | nl_21 | TRANSPARENCY | TRANSPARENCY | area = generated_content ("our system generate new images"); role = provider ("we make a service for e-commerce") |
-| nl_22 | TRANSPARENCY | GPAI | area = chatbot, generated_content ("a small demo space that chats and makes pictures"); role = gpai_provider ("trained a 7B language model from scratch") |
+| nl_22 | TRANSPARENCY | GPAI | role = gpai_provider ("trained a 7B language model from scratch") |
 | nl_23 | MINIMAL | NEEDS MORE FACTS | area = internal_business ("Spam filter on our company mail, 30 employees, nothing else."); role = not stated |
 | nl_24 | MINIMAL | MINIMAL | area = internal_business ("show them 6 products they'll probably like"); role = provider ("We look at what people clicked and bought") |
 | nl_25 | MINIMAL | MINIMAL | area = internal_business ("for our internal logistics app") |

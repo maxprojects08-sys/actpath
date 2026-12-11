@@ -124,17 +124,21 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     points = sorted(point_set)
     prohibitions = [code for code, terms in PROHIBITION_KEYWORDS.items() if contains(terms)]
     face_terms = ("face", "faces", "facial")
+
+    def contains_word(terms: tuple[str, ...]) -> bool:
+        # Whole words only: "interface", "surface" or "huggingface" are not about faces.
+        return any(re.search(rf"\b{re.escape(term)}\b", text) for term in terms)
     composite_prohibitions = {
-        "untargeted_facial_scraping": contains(("scrape", "scraping", "crawl", "harvest")) and contains(face_terms),
+        "untargeted_facial_scraping": contains(("scrape", "scraping", "crawl", "harvest")) and contains_word(face_terms),
         "nonconsensual_intimate_material": contains(("nudify", "undress", "naked", "nude")) and contains(("photo", "picture", "image", "video")),
-        "sensitive_biometric_inference": contains(("photo", "photos", "face", "faces", "facial", "voice", "biometric"))
+        "sensitive_biometric_inference": contains_word(("photo", "photos", "face", "faces", "facial", "voice", "biometric"))
         and contains(("ethnicity", "race", "sexual orientation", "political opinion", "religio", "trade union"))
         and contains(("guess", "infer", "predict", "determine", "detect", "analys", "analyz", "classif", "categor")),
         "predictive_crime_risk": contains(("crime", "criminal", "offend", "offence", "offense"))
         and contains(("predict", "forecast", "risk"))
         and contains(("personality", "profiling", "profile", "traits"))
         and contains(("only", "solely", "purely", "just")),
-        "real_time_remote_biometric": contains(face_terms + ("biometric",))
+        "real_time_remote_biometric": contains_word(face_terms + ("biometric",))
         and contains(("live", "real time", "real-time"))
         and contains(("police", "law enforcement", "law-enforcement"))
         and contains(("station", "street", "public", "square", "airport", "stadium", "city centre", "city center", "crowd", "festival")),

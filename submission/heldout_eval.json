@@ -2,7 +2,7 @@
   "cases": 30,
   "verdict_match_before_questions": 3,
   "verdict_match_after_questions": 22,
-  "questions_asked": 36,
+  "questions_asked": 34,
   "cases_with_questions": 26,
   "unresolved_after_questions": 4,
   "misses": [
@@ -119,14 +119,6 @@
       "verdict_match": true,
       "questions": [
         {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "face_scraping"
-          ],
-          "evidence": "We crawl the open web (social profiles, news photos, video thumbnails) and index every face we find"
-        },
-        {
           "id": "role",
           "prompt": "Who built or provides the AI?",
           "answer": [
@@ -135,7 +127,7 @@
           "evidence": "We crawl the open web"
         }
       ],
-      "question_count": 2,
+      "question_count": 1,
       "reason": ""
     },
     {
@@ -463,15 +455,6 @@
       "verdict_match": false,
       "questions": [
         {
-          "id": "area",
-          "prompt": "What does it decide or influence?",
-          "answer": [
-            "chatbot",
-            "generated_content"
-          ],
-          "evidence": "a small demo space that chats and makes pictures"
-        },
-        {
           "id": "role",
           "prompt": "Who built or provides the AI?",
           "answer": [
@@ -480,7 +463,7 @@
           "evidence": "trained a 7B language model from scratch"
         }
       ],
-      "question_count": 2,
+      "question_count": 1,
       "reason": "Intake facts after answers led to GPAI; detected Annex III none, Article 5 none, role provider."
     },
     {

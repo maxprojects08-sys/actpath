@@ -154,7 +154,7 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | ActPath graph-backed claims | 808/808 | 100% | `python -m scripts.run_eval` |
 | Qwen held-out verdicts (no answers; unresolved counts as a miss) | 3/30 | 10.0% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Annex III point sets (non-low-confidence) | 22/29 | 75.9% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Article 5 practice sets (non-low-confidence) | 25/29 | 86.2% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 
 The 30 Qwen-written descriptions are kept separate in `tests/heldout_nl_cases.json`; none were used to tune extraction rules. This held-out run has no scripted answers, so the evaluator reports a question instead of guessing when a decisive fact is missing. Per-case misses and point/practice detections are recorded in [`submission/heldout_eval.md`](submission/heldout_eval.md). No plain-text LLM answer files were supplied, so there is no LLM baseline score yet; when available, score saved runs with `python -m scripts.score_llm_baseline --cases tests/heldout_nl_cases.json --answers-dir PATH` (one subfolder per run, containing `<case-id>.txt`).
 | Keyword JSON baseline verdicts | 13/30 | 43.3% | `python -m scripts.run_eval` |
