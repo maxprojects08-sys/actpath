@@ -1,21 +1,51 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { api, type ScreenInput } from "@/lib/api";
-import type { WhatIfResponse } from "@/lib/types";
+import type { ScreenResponse, WhatIfResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
+import VerdictPath from "./result/VerdictPath";
 import { ErrorNote, Skeleton, cx, verdictStyle } from "./ui";
 
+function pathOf(screen: ScreenResponse) {
+  const ids = new Set(screen.verdict?.evidence?.path_node_ids ?? []);
+  const full = screen.evidence_graph.full;
+  return { nodes: full.nodes.filter((n) => ids.has(n.id)), edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) };
+}
+
+function Side({ screen, label, judge, emphasis }: { screen: ScreenResponse; label: string; judge: boolean; emphasis?: boolean }) {
+  const verdict = screen.verdict;
+  if (!verdict) return null;
+  const style = verdictStyle(verdict.label);
+  const path = pathOf(screen);
+  return (
+    <div className={cx("border-t pt-5", emphasis ? "border-ink" : "border-line")}>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="w-14 text-[14px] text-ink-3">{label}</span>
+        <span className={cx("display text-[28px] font-semibold leading-none", style.fg)}>{style.word}</span>
+        <span className="text-[14px] text-ink-2">{screen.duties.length} {screen.duties.length === 1 ? "duty" : "duties"}</span>
+      </div>
+      {path.nodes.length > 0 && (
+        <div className="mt-6 sm:pl-[4.5rem]">
+          <VerdictPath nodes={path.nodes} edges={path.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One fact flipped: the verdict path before and after, and the duties the change adds or removes. */
 export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
   input: ScreenInput; currentlyProfiles: boolean; asOf?: string; judge: boolean;
 }) {
+  const reduce = useReducedMotion();
   const [on, setOn] = useState(currentlyProfiles);
   const [data, setData] = useState<WhatIfResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [showGraph, setShowGraph] = useState(false);
 
   useEffect(() => { setOn(currentlyProfiles); setData(null); }, [currentlyProfiles, input]);
 
@@ -42,8 +72,6 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
     finally { setLoading(false); }
   };
 
-  const before = data?.before.verdict;
-  const after = data?.after.verdict;
   const focus = (() => {
     if (!data) return { nodes: [], edges: [] };
     // Show what the change touched: changed nodes plus both ends of every changed relationship.
@@ -54,88 +82,82 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
     return { nodes: data.diff_graph.nodes.filter((n) => keep.has(n.id)), edges };
   })();
   const titles = new Map([...(data?.before.duties ?? []), ...(data?.after.duties ?? [])].map((d) => [d.id, d]));
+  const added = data?.delta.added_duties ?? [];
+  const removed = data?.delta.removed_duties ?? [];
 
   return (
-    <section className="print-break rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8" aria-labelledby="whatif-title">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <section className="print-break" aria-labelledby="whatif-title">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div className="max-w-xl">
-          <h2 id="whatif-title" className="display text-[26px] font-semibold">What if it profiled people?</h2>
+          <h2 id="whatif-title" className="display text-[26px] font-semibold leading-tight">What if it profiled people?</h2>
+          <p className="mt-1 text-[15px] text-ink-2">Change one fact and the engine walks the graph again.</p>
         </div>
-        <button
-          role="switch"
-          aria-checked={on}
-          onClick={flip}
-          disabled={loading}
-          className={cx("inline-flex items-center gap-3 rounded-full py-2 pl-2 pr-4 text-[14.5px] font-medium ring-1 transition-colors", on ? "bg-ink text-white ring-ink" : "bg-paper ring-line hover:ring-ink-3")}
-        >
-          <span className={cx("relative inline-flex h-6 w-11 items-center rounded-full transition-colors", on ? "bg-gold" : "bg-line")}>
-            <span className={cx("absolute size-5 rounded-full bg-white shadow transition-transform", on ? "translate-x-[22px]" : "translate-x-0.5")} />
+        <button role="switch" aria-checked={on} onClick={flip} disabled={loading}
+          className="group inline-flex items-center gap-3 rounded-md py-1 text-[15px] font-medium text-ink disabled:opacity-60">
+          <span className={cx("relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors", on ? "border-ink bg-ink" : "border-ink-3 bg-card group-hover:border-ink")}>
+            <span className={cx("absolute size-4 rounded-full transition-transform", on ? "translate-x-[23px] bg-gold" : "translate-x-[3px] bg-ink-3")} />
           </span>
           It profiles people
-          {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {loading && <span className="text-[13px] font-normal text-ink-3">Comparing</span>}
         </button>
       </div>
 
-      {error && <div className="mt-4"><ErrorNote message={error} /></div>}
-      {loading && !data && <Skeleton className="mt-6 h-32" />}
+      {error && <div className="mt-6"><ErrorNote message={error} /></div>}
+      {loading && !data && <div className="mt-8 space-y-4"><Skeleton className="h-10 w-80 max-w-full" /><Skeleton className="h-24" /></div>}
+      {!data && !loading && !error && (
+        <p className="mt-8 border-t border-line pt-5 text-[15px] text-ink-3">Turn the switch on to compare the two results.</p>
+      )}
 
       <AnimatePresence mode="wait">
-        {data && before && after && (
-          <motion.div key={String(on)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-6" aria-live="polite">
-            <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-              <div className={cx("rounded-2xl p-4", verdictStyle(before.label).soft)}>
-                <div className="text-[12px] text-ink-3">Before</div>
-                <div className={cx("display text-[22px] font-semibold", verdictStyle(before.label).fg)}>{verdictStyle(before.label).word}</div>
-                <div className="text-[13px] text-ink-2">{data.before.duties.length} duties</div>
-              </div>
-              <ArrowRight className="mx-auto size-5 rotate-90 text-ink-3 sm:rotate-0" aria-hidden />
-              <motion.div
-                initial={{ rotateX: 90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ type: "spring", damping: 14, stiffness: 160, delay: 0.1 }}
-                className={cx("rounded-2xl p-4 ring-2", verdictStyle(after.label).soft, verdictStyle(after.label).ring)}
-              >
-                <div className="text-[12px] text-ink-3">After</div>
-                <div className={cx("display text-[22px] font-semibold", verdictStyle(after.label).fg)}>{verdictStyle(after.label).word}</div>
-                <div className="text-[13px] text-ink-2">
-                  {data.after.duties.length} duties
-                  <span className="ml-2 font-semibold text-risk-ok">+{data.delta.added_duties.length}</span>
-                  <span className="ml-1.5 font-semibold text-risk-banned">−{data.delta.removed_duties.length}</span>
-                </div>
-              </motion.div>
-            </div>
-            <p className="mt-4 text-[14.5px] text-ink-2">{after.why}</p>
+        {data && (
+          <motion.div key={String(on)} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-8 space-y-10" aria-live="polite">
+            <Side screen={data.before} label="Before" judge={judge} />
+            <Side screen={data.after} label="After" judge={judge} emphasis />
+            {data.after.verdict && <p className="max-w-2xl text-[15.5px] leading-relaxed text-ink-2">{data.after.verdict.why}</p>}
 
-            {(data.delta.added_duties.length > 0 || data.delta.removed_duties.length > 0) && (
-              <ul className="mt-4 space-y-1.5">
-                {(showAll ? data.delta.added_duties : data.delta.added_duties.slice(0, 6)).map((id, i) => (
-                  <motion.li key={id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.05 }} className="flex items-center gap-3 rounded-xl bg-risk-ok-soft px-3.5 py-2 text-[14px]">
-                    <span className="font-semibold text-risk-ok">+</span>
-                    <span className="flex-1">{titles.get(id)?.plain_title ?? id}</span>
-                    <span className="font-mono text-[12px] text-ink-3">{titles.get(id)?.article}</span>
-                  </motion.li>
-                ))}
-                {!showAll && data.delta.added_duties.length > 6 && (
-                  <li>
-                    <button onClick={() => setShowAll(true)} className="w-full rounded-xl bg-risk-ok-soft/60 px-3.5 py-2 text-left text-[13.5px] font-medium text-risk-ok hover:bg-risk-ok-soft">
-                      Show {data.delta.added_duties.length - 6} more added duties
-                    </button>
-                  </li>
+            {(added.length > 0 || removed.length > 0) && (
+              <div>
+                <h3 className="text-[15px] font-semibold">
+                  {added.length} {added.length === 1 ? "duty" : "duties"} added, {removed.length} removed
+                </h3>
+                <ul className="mt-3 border-t border-ink">
+                  {(showAll ? added : added.slice(0, 6)).map((id) => (
+                    <li key={id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-2 border-b border-line py-2.5 text-[15px]">
+                      <span className="font-semibold text-risk-ok" aria-label="Added">+</span>
+                      <span>{titles.get(id)?.plain_title ?? id}</span>
+                      <span className="text-[13px] tabular-nums text-ink-3">{titles.get(id)?.article}</span>
+                    </li>
+                  ))}
+                  {removed.map((id) => (
+                    <li key={id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-2 border-b border-line py-2.5 text-[15px] text-ink-2">
+                      <span className="font-semibold text-risk-banned" aria-label="Removed">−</span>
+                      <s className="decoration-risk-banned/60">{titles.get(id)?.plain_title ?? id}</s>
+                      <span className="text-[13px] tabular-nums text-ink-3">{titles.get(id)?.article}</span>
+                    </li>
+                  ))}
+                </ul>
+                {added.length > 6 && (
+                  <button onClick={() => setShowAll(!showAll)} aria-expanded={showAll} className="mt-3 text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
+                    {showAll ? "Show fewer" : `Show all ${added.length} added duties`}
+                  </button>
                 )}
-                {data.delta.removed_duties.map((id) => (
-                  <motion.li key={id} initial={{ opacity: 1 }} animate={{ opacity: 0.75 }} transition={{ delay: 0.4 }} className="flex items-center gap-3 rounded-xl bg-risk-banned-soft px-3.5 py-2 text-[14px]">
-                    <span className="font-semibold text-risk-banned">−</span>
-                    <span className="flex-1 line-through decoration-risk-banned/60">{titles.get(id)?.plain_title ?? id}</span>
-                    <span className="font-mono text-[12px] text-ink-3">{titles.get(id)?.article}</span>
-                  </motion.li>
-                ))}
-              </ul>
+              </div>
             )}
 
-            <div className="mt-6">
-              <div className="mb-2 flex items-center gap-4 text-[12.5px] text-ink-3">
-                <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-risk-ok" /> added by the change</span>
-                <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-risk-banned" /> removed</span>
-              </div>
-              <EvidenceGraph nodes={focus.nodes} edges={focus.edges} height={judge ? 560 : 460} label="Evidence graph comparing before and after" />
+            <div className="no-print">
+              <button onClick={() => setShowGraph(!showGraph)} aria-expanded={showGraph}
+                className="text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
+                {showGraph ? "Hide" : "Show"} every relationship the change touched ({focus.edges.length})
+              </button>
+              {showGraph && (
+                <div className="mt-4">
+                  <div className="mb-2 flex items-center gap-5 text-[13px] text-ink-3">
+                    <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 bg-risk-ok" /> added by the change</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-0 w-4 border-t-2 border-dashed border-risk-banned" /> removed</span>
+                  </div>
+                  <EvidenceGraph nodes={focus.nodes} edges={focus.edges} height={judge ? 560 : 460} label="Evidence graph comparing before and after" />
+                </div>
+              )}
             </div>
           </motion.div>
         )}

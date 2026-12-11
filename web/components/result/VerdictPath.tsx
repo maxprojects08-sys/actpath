@@ -95,7 +95,8 @@ export default function VerdictPath({ nodes, edges, order, label, judge }: {
       {stations.map((station, i) => {
         const last = i === stations.length - 1;
         const next = stations[i + 1];
-        const risk = station.node.type === "RiskCategory" || station.node.type === "ProhibitedPractice" ? RISK_DOT[label ?? ""] : undefined;
+        // A risk class only takes the verdict colour when the verdict is that class (not for an exemption).
+        const risk = (station.node.type === "RiskCategory" || station.node.type === "ProhibitedPractice") && label !== "NOT HIGH-RISK" ? RISK_DOT[label ?? ""] : undefined;
         const dot = (
           <motion.span
             initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={pop(i)}
