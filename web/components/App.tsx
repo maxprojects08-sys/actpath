@@ -108,7 +108,7 @@ export default function App() {
         >
           {view === "home" && <Landing judge={judge} onAsk={(text, role) => { setDraft(text); setDraftRole(role); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
           {view === "wizard" && <Wizard judge={judge} initialText={draft} initialRole={draftRole} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
-          {(view === "result" || view === "whatif") && subject && <Result judge={judge} subject={subject} page={view === "whatif" ? "whatif" : "result"} onPage={(p) => go(p)} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} />}
+          {(view === "result" || view === "whatif") && subject && <Result judge={judge} subject={subject} page={view === "whatif" ? "whatif" : "result"} onPage={(p) => go(p)} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} onExplore={() => go("explore")} />}
           {view === "explore" && <Explore judge={judge} />}
         </motion.main>
       </AnimatePresence>

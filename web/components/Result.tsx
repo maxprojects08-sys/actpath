@@ -13,14 +13,18 @@ import Coverage from "./judge/Coverage";
 import ExhaustiveParity from "./judge/ExhaustiveParity";
 import LlmBaseline from "./judge/LlmBaseline";
 import WhatIfTransaction from "./judge/WhatIfTransaction";
-import Overview from "./result/Overview";
+import PathSummary from "./result/Overview";
+import Loader from "./result/Loader";
+import { DutyList, VerdictHero } from "./result/Verdict";
 import DutyDetail from "./result/DutyDetail";
 import YourWords from "./result/YourWords";
 import Checking, { midSentence } from "./result/Checking";
+import { EASE } from "./result/look";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { linkUnderstood } from "./result/understood";
 import { DutyLedger, TimeRail } from "./result/Duties";
 import LawChange from "./result/LawChange";
-import { ErrorNote, Tabs, cx, verdictStyle, type TabItem } from "./ui";
+import { ErrorNote, Tabs, cx, verdictStyle } from "./ui";
 
 const OPTION_LABEL: Record<string, string> = {
   provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
@@ -36,10 +40,10 @@ function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButto
 
 function Section({ id, title, lead, children, aside }: { id: string; title: string; lead?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="print-break glass min-w-0 rounded-[36px] p-6 sm:p-10">
+    <section aria-labelledby={id} className="print-break glass min-w-0 rounded-[24px] p-6 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
-          <h2 id={id} className="display text-[28px] leading-tight text-ink sm:text-[36px]">{title}</h2>
+          <h2 id={id} className="display text-[24px] leading-tight text-ink sm:text-[28px]">{title}</h2>
           {lead && <p className="mt-2 text-[16px] text-ink-2">{lead}</p>}
         </div>
         {aside}
@@ -49,8 +53,10 @@ function Section({ id, title, lead, children, aside }: { id: string; title: stri
   );
 }
 
-export default function Result({ judge, subject, onRestart, onSubject, page, onPage }: {
+export default function Result({ judge, subject, onRestart, onSubject, page, onPage, onExplore }: {
   judge: boolean; subject: Subject; onRestart: () => void; onSubject: (s: Subject) => void;
+  /** Opens the Act explorer from the result's "Explore the Act" button. */
+  onExplore?: () => void;
   /** Which page to show: the full result, or What-if on its own (the header's What-if). Optional: without it the
    *  result follows ?tab=whatif and the "actpath:tab" event itself. */
   page?: "result" | "whatif"; onPage?: (p: "result" | "whatif") => void;
@@ -64,8 +70,9 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   const [demo, setDemo] = useState<DemoItem | null>(null);
   const [graphView, setGraphView] = useState<"path" | "chain" | "full">("chain");
   const [checklistBusy, setChecklistBusy] = useState(false);
-  type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
-  const [tab, setTab] = useState<Tab>("duties");
+  // The detail sections behind the "go deeper" buttons. None is open at first: the first view is the verdict and the duties.
+  type Tab = "none" | "duties" | "law" | "whatif" | "graph" | "hood";
+  const [tab, setTab] = useState<Tab>("none");
   const sections = useRef<HTMLDivElement>(null);
   const [ownPage, setOwnPage] = useState<"result" | "whatif">("result");
   const whatifPage = (page ?? ownPage) === "whatif";
@@ -97,10 +104,20 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     return () => window.removeEventListener("actpath:tab", onTab);
   }, [judge]);
   const chooseTab = (t: Tab) => {
-    setTab(t);
+    const next = t === tab ? "none" : t;
+    setTab(next);
     const url = new URL(window.location.href);
-    if (t === "duties") url.searchParams.delete("tab"); else url.searchParams.set("tab", t);
+    if (next === "none") url.searchParams.delete("tab"); else url.searchParams.set("tab", next);
     window.history.replaceState(window.history.state, "", url);
+    if (next !== "none") setPendingScroll(true);
+  };
+  // What-if is its own page: the app is told (prop), or the result switches itself and tells the header.
+  const openWhatIf = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "whatif");
+    window.history.replaceState(window.history.state, "", url);
+    if (onPage) onPage("whatif");
+    else { setOwnPage("whatif"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "whatif" })); }
   };
 
   // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
@@ -115,12 +132,19 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     return ticket === latest.current;
   }, [subject.input]);
 
+  // The loading sequence runs once per subject; coming back from a duty or a section does not replay the reveal.
+  const [revealed, setRevealed] = useState(false);
+  const [played, setPlayed] = useState(false);
+  const reduce = useReducedMotion();
   useEffect(() => {
-    setScreen(null); setAsOf(todayIso());
+    setScreen(null); setAsOf(todayIso()); setRevealed(false); setPlayed(false);
     void load();
     api.timeline(subject.input).then(setTimeline).catch(() => setTimeline(null));
     if (subject.demoId) api.demos().then((d) => setDemo(d.demos.find((x) => x.id === subject.demoId) ?? null)).catch(() => undefined);
   }, [subject, load]);
+
+  // Arriving on the What-if page skips the reveal: going back to the full result shows it straight away.
+  useEffect(() => { if (whatifPage && screen) { setRevealed(true); setPlayed(true); } }, [whatifPage, screen]);
 
   const travel = async (date: string) => {
     setAsOf(date); setTravelling(true);
@@ -147,7 +171,6 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   };
 
   const titled = subject.name || demo?.title || "";
-  const name = titled || "Your AI system";
   const description = subject.description || demo?.description || "";
   // What the description is about, in everyday words, when the wizard recognised a topic.
   const topic = subject.understood?.find((u) => u.kind === "topic")?.label;
@@ -187,13 +210,6 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     return nodes.length ? { nodes, edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) } : screen.evidence_graph.main_chain;
   })();
   const omnibus = screen?.omnibus_changes ?? [];
-  const tabs: TabItem<Tab>[] = [
-    { id: "duties", label: "Duties", count: duties.length },
-    ...(omnibus.length > 0 ? [{ id: "law" as Tab, label: "Law change" }] : []),
-    { id: "whatif", label: "What if" },
-    { id: "graph", label: "Graph" },
-    ...(judge ? [{ id: "hood" as Tab, label: "Under the hood" }] : []),
-  ];
 
   const pathPart = useMemo(() => {
     if (!screen || !verdict?.evidence) return null;
@@ -222,7 +238,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   const [lastDuty, setLastDuty] = useState<string | null>(null);
   const openDutyAt = (i: number) => {
     if (i < 0 || !duties[i]) return;
-    setOpenDuty(i); setLastDuty(duties[i].id);
+    setOpenDuty(i); setLastDuty(duties[i].id); setPlayed(true);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
   useEffect(() => { setOpenDuty(null); setLastDuty(null); }, [subject]);
@@ -235,7 +251,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   // What-if as its own page (the header's What-if): only the switches and the before/after panel.
   if (whatifPage && !screen?.needs_more_fact) {
     return (
-      <div className="mx-auto max-w-[1800px] px-5 pt-4 sm:px-8 2xl:px-16">
+      <div className="mx-auto max-w-[1200px] px-5 pt-4 sm:px-8">
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
           <button onClick={leaveWhatIf} className="inline-flex min-h-11 items-center gap-2 rounded-full text-[16px] font-medium text-ink-2 hover:text-ink">
             <span aria-hidden>&larr;</span> {verdict ? `Full result: ${style.word}` : "Full result"}
@@ -252,142 +268,139 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     );
   }
 
+  // The line above the verdict: what was checked, in a few words.
+  const context = topic ? <>You described <span className="font-semibold text-ink-2">{midSentence(topic)}</span></>
+    : titled && titled !== "Your AI system" ? <span className="font-semibold text-ink-2">{titled}</span>
+    : description ? <span className="line-clamp-1" title={description}>&ldquo;{description}&rdquo;</span> : null;
+  const toDuties = () => {
+    const reduceNow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("duties")?.scrollIntoView({ behavior: reduceNow ? "auto" : "smooth", block: "start" });
+  };
+  // The ways to go deeper, after the duties. Sections open below; What-if and Explore are their own pages.
+  const deeper: { id: string; label: string; onClick: () => void; panel?: Tab; busy?: boolean }[] = [
+    { id: "graph", label: "See the graph path", panel: "graph", onClick: () => chooseTab("graph") },
+    { id: "whatif", label: "What if…", onClick: openWhatIf },
+    ...(duties.length > 0 ? [{ id: "duties", label: "Dates and evidence", panel: "duties" as Tab, onClick: () => chooseTab("duties") }] : []),
+    ...(omnibus.length > 0 ? [{ id: "law", label: "How the dates changed", panel: "law" as Tab, onClick: () => chooseTab("law") }] : []),
+    ...(onExplore ? [{ id: "explore", label: "Explore the Act", onClick: onExplore }] : []),
+    { id: "checklist", label: checklistBusy ? "Preparing checklist" : "Download checklist", busy: checklistBusy, onClick: () => void downloadChecklist() },
+    { id: "pdf", label: "Save as PDF", onClick: () => window.print() },
+    ...(judge ? [{ id: "hood", label: "Under the hood", panel: "hood" as Tab, onClick: () => chooseTab("hood") }] : []),
+  ];
+
   return (
-    <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">
-      <section aria-labelledby="verdict-title">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <div className="min-w-0 max-w-2xl">
-            {topic ? (
-              <>
-                <p className="text-[15px] text-ink-2">You described <span className="font-semibold text-ink">{midSentence(topic)}</span>.</p>
-                {description && !showWords && screen && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>&ldquo;{description}&rdquo;</p>}
-              </>
-            ) : showWords && verdict ? (
-              // The description is read back under the path, so only a real system name is worth repeating here.
-              demo?.title ? <p className="text-[15px] font-medium text-ink">{demo.title}</p> : null
-            ) : !screen ? (
-              <p className="text-[15px] font-medium text-ink">{name}</p>
-            ) : titled || !description ? (
-              <>
-                <p className="text-[15px] font-medium text-ink">{name}</p>
-                {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
-              </>
-            ) : (
-              <p className="line-clamp-2 text-[15px] text-ink-2" title={description}>&ldquo;{description}&rdquo;</p>
-            )}
-          </div>
-          <div className="no-print -ml-2 flex shrink-0 items-center gap-1 text-[14px] sm:ml-0 sm:-mr-2">
-            {verdict && <span className="hidden sm:contents">
-              <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>
-              <TextButton onClick={() => window.print()}>Save as PDF</TextButton>
-            </span>}
-            <TextButton onClick={onRestart}>New check</TextButton>
+    <div className="mx-auto max-w-[1200px] px-5 pt-4 sm:px-8">
+      <div className="no-print flex min-h-11 items-center justify-end text-[14px]">
+        <TextButton onClick={onRestart}>New check</TextButton>
+      </div>
+
+      {error && <div className="mt-8"><ErrorNote message={error} onRetry={() => void load()} /></div>}
+      {!revealed && !error && (
+        <Loader ready={screen !== null} subject={topic ?? (titled || undefined)} onFinished={() => setRevealed(true)} />
+      )}
+
+      {revealed && screen?.needs_more_fact && (
+        <div className="mx-auto mt-10 max-w-2xl">
+          <p className="text-[14px] text-ink-3">One more fact decides the result</p>
+          <h1 id="verdict-title" className="display mt-2 text-[26px] font-semibold leading-tight sm:text-[30px]">{screen.needs_more_fact.question}</h1>
+          <div className="mt-6 grid grid-cols-1 gap-2.5" role="group" aria-labelledby="verdict-title">
+            {screen.needs_more_fact.options.map((o) => (
+              <button key={o} onClick={() => void answer(o)}
+                className="group flex min-h-[56px] items-center gap-4 rounded-control bg-card px-4 py-3 text-left shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow duration-150 hover:shadow-[inset_0_0_0_2px_var(--color-ink)] sm:px-5">
+                <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-full border-2 border-ink-3/70 bg-card group-hover:border-ink" />
+                <span className="text-[16px] font-medium leading-snug">{OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}</span>
+              </button>
+            ))}
           </div>
         </div>
+      )}
 
-        {error && <div className="mt-8"><ErrorNote message={error} onRetry={() => void load()} /></div>}
-        {!screen && !error && (
-          <Checking subject={topic ?? (titled || undefined)} description={description || undefined} />
-        )}
-
-        {screen?.needs_more_fact && (
-          <div className="mt-10 max-w-2xl">
-            <p className="text-[14px] text-ink-3">One more fact decides the result</p>
-            <h1 id="verdict-title" className="display mt-2 text-[28px] font-semibold leading-tight sm:text-[34px]">{screen.needs_more_fact.question}</h1>
-            <div className="mt-8 grid grid-cols-1 gap-2.5" role="group" aria-labelledby="verdict-title">
-              {screen.needs_more_fact.options.map((o) => (
-                <button key={o} onClick={() => void answer(o)}
-                  className="group flex min-h-[60px] items-center gap-4 rounded-control bg-card px-4 py-4 text-left shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow duration-150 hover:shadow-[inset_0_0_0_2px_var(--color-ink)] sm:px-5">
-                  <span aria-hidden className="grid size-[18px] shrink-0 place-items-center rounded-full border-2 border-ink-3/70 bg-card group-hover:border-ink" />
-                  <span className="text-[17px] font-medium leading-snug sm:text-[18px]">{OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {verdict && screen && openDuty === null && (
-          <div className="mt-8 sm:mt-12">
-            <Overview verdict={verdict} duties={duties} role={roleLabel}
-              nodes={pathPart?.nodes ?? []} edges={pathPart?.edges ?? []} order={verdict.evidence?.path_node_ids}
-              sources={sources} opened={lastDuty} onOpen={(d) => openDutyAt(duties.indexOf(d))} asOf={asOf} today={asOf === todayIso()}
-              onRecheck={verdict.evidence ? () => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges }) : undefined}>
-              {showWords && <div className="mt-10"><YourWords text={subject.description} sources={sources} hot={hot} onHot={setHot} /></div>}
-            </Overview>
-          </div>
-        )}
-        {verdict && openDuty !== null && duties[openDuty] && (
-          <div className="mt-6 sm:mt-10">
-            <DutyDetail duty={duties[openDuty]} index={openDuty} total={duties.length} verdict={verdict} judge={judge}
-              onBack={() => setOpenDuty(null)}
-              onPrev={openDuty > 0 ? () => openDutyAt(openDuty - 1) : undefined}
-              onNext={openDuty < duties.length - 1 ? () => openDutyAt(openDuty + 1) : undefined} />
-          </div>
-        )}
-      </section>
-
-      {verdict && screen && openDuty === null && (
+      {revealed && verdict && screen && openDuty === null && (
         <>
-          <div ref={sections} className="no-print sticky top-[88px] z-20 -mx-5 mt-14 scroll-mt-28 bg-paper/75 px-5 backdrop-blur-md lg:top-[144px] pt-2 sm:-mx-8 sm:px-8">
-            <Tabs variant="bar" className="[&_button]:min-h-11 [&_button]:min-w-11" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
-          </div>
+          <VerdictHero verdict={verdict} context={context} role={roleLabel} play={!played} onDuties={duties.length > 0 ? toDuties : undefined} />
 
-          <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
-            {/* The calendar only matters when some duty starts later; otherwise the ledger says it all. */}
-            {duties.some((d) => d.applies_from && d.applies_from > todayIso()) && (
-              <div className="no-print"><TimeRail dates={dates} starts={railStarts} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
-            )}
-            <div className="mt-10 first:mt-0">
-              <DutyLedger groups={groups} duties={duties} asOf={asOf}
-                onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title, edges: screen.evidence_graph.full.edges })}
-                onGround={(duty) => setDrawer({ kind: "ground", dutyId: duty.id, title: duty.plain_title })} />
-            </div>
-            <div className="no-print mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <p className="text-[15px] text-ink-2">Take these {duties.length === 1 ? "duty" : `${duties.length} duties`} with you:</p>
-              <div className="-ml-2 flex items-center gap-1 text-[14.5px]">
-                <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Download the checklist"}</TextButton>
-                <TextButton onClick={() => window.print()}>Save as PDF</TextButton>
+          <motion.div initial={played || reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.9 }}>
+            <DutyList duties={duties} asOf={asOf} today={asOf === todayIso()} opened={lastDuty} onOpen={(d) => openDutyAt(duties.indexOf(d))} />
+
+            <nav aria-labelledby="deeper-title" className="no-print mx-auto mt-12 max-w-[760px]">
+              <h2 id="deeper-title" className="text-[14px] font-medium text-ink-3">Go deeper</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {deeper.map((d) => {
+                  const on = d.panel !== undefined && tab === d.panel;
+                  return (
+                    <li key={d.id}>
+                      <button onClick={d.onClick} disabled={d.busy}
+                        aria-expanded={d.panel ? on : undefined} aria-controls={d.panel ? `panel-${d.panel}` : undefined}
+                        className={cx("pill min-h-10 px-4 py-1.5 text-[14px] font-medium transition-transform active:scale-[0.97] disabled:opacity-60", on && "pill-on")}>
+                        {d.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </motion.div>
+
+          <div ref={sections} className="scroll-mt-24">
+            <div id="panel-duties" role="region" aria-label="Dates and evidence" className={cx("mt-10", tab === "duties" ? "" : "hidden print:block")}>
+              {/* The calendar only matters when some duty starts later; otherwise the ledger says it all. */}
+              {duties.some((d) => d.applies_from && d.applies_from > todayIso()) && (
+                <div className="no-print"><TimeRail dates={dates} starts={railStarts} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
+              )}
+              <div className="mt-10 first:mt-0">
+                <DutyLedger groups={groups} duties={duties} asOf={asOf}
+                  onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title, edges: screen.evidence_graph.full.edges })}
+                  onGround={(duty) => setDrawer({ kind: "ground", dutyId: duty.id, title: duty.plain_title })} />
               </div>
             </div>
+
+            {omnibus.length > 0 && (
+              <div id="panel-law" role="region" aria-label="How the dates changed" className={cx("mt-10", tab === "law" ? "" : "hidden print:block")}>
+                <LawChange dutyIds={duties.map((d) => d.id)} currentDate={omnibus[0]?.current_date ?? undefined} judge={judge} />
+              </div>
+            )}
+
+            <AnimatePresence mode="wait">
+              {tab === "graph" && (
+                <motion.div key="graph" id="panel-graph" role="region" aria-label="The graph path" className="no-print mt-10"
+                  initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+                  <PathSummary verdict={verdict} duties={duties} nodes={pathPart?.nodes ?? []} edges={pathPart?.edges ?? []} order={verdict.evidence?.path_node_ids} sources={sources}
+                    onRecheck={verdict.evidence ? () => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges }) : undefined} />
+                  {showWords && <div className="mt-8"><YourWords text={subject.description} sources={sources} hot={hot} onHot={setHot} /></div>}
+                  <p className="mb-4 mt-8 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
+                    Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
+                  </p>
+                  <Tabs className="mb-4 [&_button]:min-h-10" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
+                    items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
+                  {graph && <EvidenceGraph key={graphView} group={graphView === "full"} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {judge && tab === "hood" && (
+              <div id="panel-hood" role="region" aria-label="Under the hood" className="mt-10 space-y-8">
+                <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
+                  <QueryList provenance={screen.provenance} />
+                </Section>
+                <Section id="store-title" title="The Relate store"><StorePanel /></Section>
+                <div className="py-10"><Coverage /></div>
+                <div className="py-10"><ExhaustiveParity /></div>
+                <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
+                <Section id="res-title" title="Measured results"><Results /></Section>
+                <div className="py-10"><LlmBaseline /></div>
+                <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
+              </div>
+            )}
           </div>
-
-          {omnibus.length > 0 && (
-            <div id="panel-law" role="tabpanel" className={cx("mt-8", tab === "law" ? "" : "hidden print:block")}>
-              <LawChange dutyIds={duties.map((d) => d.id)} currentDate={omnibus[0]?.current_date ?? undefined} judge={judge} />
-            </div>
-          )}
-
-          <div id="panel-whatif" role="tabpanel" className={cx("mt-8", tab === "whatif" ? "" : "hidden")}>
-            <WhatIf input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
-            {judge && tab === "whatif" && <div className="mt-12"><WhatIfTransaction /></div>}
-          </div>
-
-          {tab === "graph" && (
-            <div id="panel-graph" role="tabpanel" className="mt-8 no-print">
-              <p className="mb-5 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
-                Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
-              </p>
-              <Tabs className="mb-4 [&_button]:min-h-11" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
-                items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
-              {graph && <EvidenceGraph key={graphView} group={graphView === "full"} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
-            </div>
-          )}
-
-          {judge && tab === "hood" && (
-            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-8">
-              <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
-                <QueryList provenance={screen.provenance} />
-              </Section>
-              <Section id="store-title" title="The Relate store"><StorePanel /></Section>
-              <div className="py-10"><Coverage /></div>
-              <div className="py-10"><ExhaustiveParity /></div>
-              <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
-              <Section id="res-title" title="Measured results"><Results /></Section>
-              <div className="py-10"><LlmBaseline /></div>
-              <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
-            </div>
-          )}
         </>
+      )}
+      {verdict && openDuty !== null && duties[openDuty] && (
+        <div className="mt-4 sm:mt-6">
+          <DutyDetail duty={duties[openDuty]} index={openDuty} total={duties.length} verdict={verdict} judge={judge}
+            onBack={() => setOpenDuty(null)}
+            onPrev={openDuty > 0 ? () => openDutyAt(openDuty - 1) : undefined}
+            onNext={openDuty < duties.length - 1 ? () => openDutyAt(openDuty + 1) : undefined} />
+        </div>
       )}
       {verdict && (
         <p className="mt-12 hidden border-t border-line pt-4 text-[12px] text-ink-2 print:block">
