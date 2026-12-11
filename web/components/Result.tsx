@@ -9,10 +9,17 @@ import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
-import VerdictPath from "./result/VerdictPath";
+import Coverage from "./judge/Coverage";
+import LlmBaseline from "./judge/LlmBaseline";
+import WhatIfTransaction from "./judge/WhatIfTransaction";
+import Overview from "./result/Overview";
+import DutyDetail from "./result/DutyDetail";
+import YourWords from "./result/YourWords";
+import Checking, { midSentence } from "./result/Checking";
+import { linkUnderstood } from "./result/understood";
 import { DutyLedger, TimeRail } from "./result/Duties";
 import LawChange from "./result/LawChange";
-import { Button, ErrorNote, Skeleton, Tabs, cx, verdictStyle, type TabItem } from "./ui";
+import { ErrorNote, Tabs, cx, verdictStyle, type TabItem } from "./ui";
 
 const OPTION_LABEL: Record<string, string> = {
   provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
@@ -20,7 +27,7 @@ const OPTION_LABEL: Record<string, string> = {
 
 function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...props} className="rounded-md px-2 py-1 font-medium text-ink-2 hover:bg-line-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
+    <button {...props} className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-medium sm:min-h-0 text-ink-2 hover:bg-line-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
       {children}
     </button>
   );
@@ -28,11 +35,11 @@ function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButto
 
 function Section({ id, title, lead, children, aside }: { id: string; title: string; lead?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="print-break">
+    <section aria-labelledby={id} className="print-break glass min-w-0 rounded-[36px] p-6 sm:p-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
-          <h2 id={id} className="display text-[26px] font-semibold">{title}</h2>
-          {lead && <p className="mt-1 text-[15px] text-ink-2">{lead}</p>}
+          <h2 id={id} className="display text-[28px] leading-tight text-ink sm:text-[36px]">{title}</h2>
+          {lead && <p className="mt-2 text-[16px] text-ink-2">{lead}</p>}
         </div>
         {aside}
       </div>
@@ -41,8 +48,11 @@ function Section({ id, title, lead, children, aside }: { id: string; title: stri
   );
 }
 
-export default function Result({ judge, subject, onRestart, onSubject }: {
+export default function Result({ judge, subject, onRestart, onSubject, page, onPage }: {
   judge: boolean; subject: Subject; onRestart: () => void; onSubject: (s: Subject) => void;
+  /** Which page to show: the full result, or What-if on its own (the header's What-if). Optional: without it the
+   *  result follows ?tab=whatif and the "actpath:tab" event itself. */
+  page?: "result" | "whatif"; onPage?: (p: "result" | "whatif") => void;
 }) {
   const [screen, setScreen] = useState<ScreenResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +65,42 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const [checklistBusy, setChecklistBusy] = useState(false);
   type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
   const [tab, setTab] = useState<Tab>("duties");
+  const sections = useRef<HTMLDivElement>(null);
+  const [ownPage, setOwnPage] = useState<"result" | "whatif">("result");
+  const whatifPage = (page ?? ownPage) === "whatif";
+  // Leaving the What-if page: the app is told (prop, or the "actpath:view" event for the header), the URL drops ?tab=.
+  const leaveWhatIf = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url);
+    if (onPage) onPage("result");
+    else { setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" })); }
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const [pendingScroll, setPendingScroll] = useState(false);
+
+  // The header's What-if view opens this screen on its What-if section: by ?tab= on arrival and by an
+  // "actpath:tab" event while the result is already showing.
+  useEffect(() => {
+    const valid = (t: unknown): t is Tab => t === "duties" || t === "law" || t === "whatif" || t === "graph" || (t === "hood" && judge);
+    // "whatif" opens What-if as its own page; any other section returns to the full result on that section.
+    const select = (t: unknown) => {
+      if (!valid(t)) return;
+      setOpenDuty(null);
+      if (t === "whatif") { setOwnPage("whatif"); return; }
+      setOwnPage("result"); setTab(t); if (t !== "duties") setPendingScroll(true);
+    };
+    select(new URLSearchParams(window.location.search).get("tab"));
+    const onTab = (e: Event) => select((e as CustomEvent).detail);
+    window.addEventListener("actpath:tab", onTab);
+    return () => window.removeEventListener("actpath:tab", onTab);
+  }, [judge]);
+  const chooseTab = (t: Tab) => {
+    setTab(t);
+    const url = new URL(window.location.href);
+    if (t === "duties") url.searchParams.delete("tab"); else url.searchParams.set("tab", t);
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
   const latest = useRef(0);
@@ -102,17 +148,33 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const titled = subject.name || demo?.title || "";
   const name = titled || "Your AI system";
   const description = subject.description || demo?.description || "";
+  // What the description is about, in everyday words, when the wizard recognised a topic.
+  const topic = subject.understood?.find((u) => u.kind === "topic")?.label;
   const verdict = screen?.verdict;
   const style = verdictStyle(verdict?.label);
-  const dates = useMemo(() => {
-    const set = new Set(timeline?.dates.map((d) => d.date) ?? []);
-    set.add(todayIso());
-    return [...set].filter((d) => d >= todayIso() || d === todayIso()).sort().slice(0, 5);
-  }, [timeline]);
   const duties = screen?.duties ?? [];
+  // Stops on the time rail: today, then only the dates on which some of these duties start.
+  // Dates from the Act's calendar that start none of them would be empty stops, so they are left out.
+  const starts = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const d of screen?.duties ?? []) if (d.applies_from && d.applies_from > todayIso()) out[d.applies_from] = (out[d.applies_from] ?? 0) + 1;
+    return out;
+  }, [screen?.duties]);
+  const [railStarts, setRailStarts] = useState<Record<string, number>>({});
+  useEffect(() => { if (asOf === todayIso() && Object.keys(starts).length) setRailStarts(starts); }, [starts, asOf]);
+  const dates = useMemo(() => {
+    const set = new Set(timeline?.dates.map((d) => d.date).filter((d) => railStarts[d]) ?? []);
+    for (const d of Object.keys(railStarts)) set.add(d);
+    set.add(todayIso());
+    return [...set].filter((d) => d >= todayIso()).sort().slice(0, 5);
+  }, [timeline, railStarts]);
   const active = duties.filter((d) => d.in_force_on_as_of).length;
   const groups = screen?.duties_by_deadline ?? [];
-  const profiles = "profile" in subject.input ? Boolean(subject.input.profile.profiles_natural_persons) : Boolean((demo?.profile as Record<string, unknown> | undefined)?.profiles_natural_persons);
+  // The facts the what-if can flip, as they stand for this system.
+  const baseFacts = useMemo(() => {
+    const p = ("profile" in subject.input ? subject.input.profile : (demo?.profile ?? {})) as Record<string, unknown>;
+    return Object.fromEntries(["profiles_natural_persons", "direct_human_interaction", "deployer_is_public_body", "generates_synthetic_content"].map((k) => [k, p[k] === true]));
+  }, [subject.input, demo]);
   const graph = (() => {
     if (!screen) return undefined;
     if (graphView === "full") return screen.evidence_graph.full;
@@ -132,31 +194,79 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     ...(judge ? [{ id: "hood" as Tab, label: "Under the hood" }] : []),
   ];
 
-  const upcoming = groups.filter((g) => g.status === "upcoming" && g.date);
-  const nowCount = groups.filter((g) => g.status === "in_force").reduce((n, g) => n + g.duty_ids.length, 0);
-  const summary = (() => {
-    if (!duties.length) return "No duties were found for these facts.";
-    const parts = [
-      ...(nowCount ? [`${nowCount} ${nowCount === 1 ? "applies" : "apply"} now`] : []),
-      ...upcoming.map((g) => `${g.duty_ids.length} from ${formatDate(g.date, true)}`),
-    ];
-    if (nowCount === duties.length) return `${duties.length === 1 ? "Your 1 duty applies" : `All ${duties.length} of your duties apply`} now.`;
-    const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] ?? "";
-    return `${duties.length} ${duties.length === 1 ? "duty" : "duties"} for you${list ? `: ${list}` : ""}.`;
-  })();
-  const pathPart = (() => {
+  const pathPart = useMemo(() => {
     if (!screen || !verdict?.evidence) return null;
     const ids = new Set(verdict.evidence.path_node_ids);
     const full = screen.evidence_graph.full;
     return { nodes: full.nodes.filter((n) => ids.has(n.id)), edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) };
-  })();
+  }, [screen, verdict]);
+
+  // How the typed description drove the answer: its phrases, tied to the stations they produced.
+  const sources = useMemo(
+    () => (pathPart && subject.understood?.length && subject.description ? linkUnderstood(subject.description, subject.understood, pathPart.nodes) : []),
+    [pathPart, subject.understood, subject.description],
+  );
+  const showWords = sources.some((s) => s.at || s.nodeId);
+  const [hot, setHot] = useState<number | null>(null);
+
+  // The duty open in the detail view, and the one last opened (it keeps the spectrum border in the list).
+  const [openDuty, setOpenDuty] = useState<number | null>(null);
+  // Bring the chosen section into view once the result is on screen.
+  useEffect(() => {
+    if (!pendingScroll || !screen || openDuty !== null || !sections.current) return;
+    setPendingScroll(false);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => sections.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  }, [pendingScroll, screen, openDuty]);
+  const [lastDuty, setLastDuty] = useState<string | null>(null);
+  const openDutyAt = (i: number) => {
+    if (i < 0 || !duties[i]) return;
+    setOpenDuty(i); setLastDuty(duties[i].id);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  useEffect(() => { setOpenDuty(null); setLastDuty(null); }, [subject]);
+  const profileRole = "profile" in subject.input ? subject.input.profile.role : (demo?.profile as Record<string, unknown> | undefined)?.role;
+  const roleLabel = typeof profileRole === "string" && profileRole ? profileRole : null;
+  // "CV formatting tool, used by you": the system's name or topic and the role, for the what-if heading.
+  const subjectLine = [demo?.title ?? (topic ? topic : subject.name && subject.name !== "Your AI system" ? subject.name : null),
+    roleLabel === "deployer" ? "used by you" : roleLabel === "provider" ? "built by you" : null].filter(Boolean).join(", ") || undefined;
+
+  // What-if as its own page (the header's What-if): only the switches and the before/after panel.
+  if (whatifPage && !screen?.needs_more_fact) {
+    return (
+      <div className="mx-auto max-w-[1800px] px-5 pt-4 sm:px-8 2xl:px-16">
+        <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+          <button onClick={leaveWhatIf} className="inline-flex min-h-11 items-center gap-2 rounded-full text-[16px] font-medium text-ink-2 hover:text-ink">
+            <span aria-hidden>&larr;</span> {verdict ? `Full result: ${style.word}` : "Full result"}
+          </button>
+          <TextButton onClick={onRestart}>New check</TextButton>
+        </div>
+        {error && <ErrorNote message={error} onRetry={() => void load()} />}
+        {!screen && !error && <Checking subject={topic ?? (titled || undefined)} description={description || undefined} />}
+        {verdict && screen && (
+          <WhatIf page input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+        )}
+        {judge && verdict && screen && <div className="mt-12"><WhatIfTransaction /></div>}
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 max-w-2xl">
-            {titled || !description ? (
+            {topic ? (
+              <>
+                <p className="text-[15px] text-ink-2">You described <span className="font-semibold text-ink">{midSentence(topic)}</span>.</p>
+                {description && !showWords && screen && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>&ldquo;{description}&rdquo;</p>}
+              </>
+            ) : showWords && verdict ? (
+              // The description is read back under the path, so only a real system name is worth repeating here.
+              demo?.title ? <p className="text-[15px] font-medium text-ink">{demo.title}</p> : null
+            ) : !screen ? (
+              <p className="text-[15px] font-medium text-ink">{name}</p>
+            ) : titled || !description ? (
               <>
                 <p className="text-[15px] font-medium text-ink">{name}</p>
                 {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
@@ -166,17 +276,17 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             )}
           </div>
           <div className="no-print -ml-2 flex shrink-0 items-center gap-1 text-[14px] sm:ml-0 sm:-mr-2">
-            {verdict && <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>}
-            {verdict && <TextButton onClick={() => window.print()}>Save as PDF</TextButton>}
+            {verdict && <span className="hidden sm:contents">
+              <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>
+              <TextButton onClick={() => window.print()}>Save as PDF</TextButton>
+            </span>}
             <TextButton onClick={onRestart}>New check</TextButton>
           </div>
         </div>
 
         {error && <div className="mt-8"><ErrorNote message={error} onRetry={() => void load()} /></div>}
         {!screen && !error && (
-          <div className="mt-10 space-y-4" aria-label="Loading the result">
-            <Skeleton className="h-16 w-72" /><Skeleton className="h-5 w-[min(100%,36rem)]" /><Skeleton className="mt-10 h-28" />
-          </div>
+          <Checking subject={topic ?? (titled || undefined)} description={description || undefined} />
         )}
 
         {screen?.needs_more_fact && (
@@ -195,56 +305,48 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           </div>
         )}
 
-        {verdict && (
-          <>
-            <div className="mt-8 sm:mt-10">
-              <h1 id="verdict-title" className={cx("display text-[40px] font-semibold leading-[1.05] sm:text-[48px]", style.fg)}>
-                {style.word}
-              </h1>
-              <p className="mt-4 max-w-3xl text-[18px] font-medium leading-snug text-ink sm:text-[20px]">{verdict.plain_label}</p>
-              <p className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
-              <p className="mt-3 max-w-[62ch] text-[16px] font-medium leading-relaxed text-ink">{summary}</p>
-              {judge && (
-                <button onClick={() => setTab("hood")} className="no-print mt-3 text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
-                  See the {screen.provenance.query_count} Cypher queries behind this answer
-                </button>
-              )}
-            </div>
-
-            {pathPart && pathPart.nodes.length > 0 && (
-              <div className="mt-10 border-t border-line pt-6 sm:mt-12">
-                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h2 className="text-[15px] font-semibold text-ink">The path through the Act</h2>
-                  <p className="text-[13.5px] text-ink-3">
-                    {verdict.verified ? "Each step is a relationship stored in the legal graph." : "This path could not be confirmed in the graph."}{" "}
-                    <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges })}
-                      className="no-print font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
-                      Re-check it
-                    </button>
-                  </p>
-                </div>
-                <VerdictPath nodes={pathPart.nodes} edges={pathPart.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge} />
-              </div>
-            )}
-          </>
+        {verdict && screen && openDuty === null && (
+          <div className="mt-8 sm:mt-12">
+            <Overview verdict={verdict} duties={duties} role={roleLabel}
+              nodes={pathPart?.nodes ?? []} edges={pathPart?.edges ?? []} order={verdict.evidence?.path_node_ids}
+              sources={sources} opened={lastDuty} onOpen={(d) => openDutyAt(duties.indexOf(d))} asOf={asOf} today={asOf === todayIso()}
+              onRecheck={verdict.evidence ? () => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges }) : undefined}>
+              {showWords && <div className="mt-10"><YourWords text={subject.description} sources={sources} hot={hot} onHot={setHot} /></div>}
+            </Overview>
+          </div>
+        )}
+        {verdict && openDuty !== null && duties[openDuty] && (
+          <div className="mt-6 sm:mt-10">
+            <DutyDetail duty={duties[openDuty]} index={openDuty} total={duties.length} verdict={verdict} judge={judge}
+              onBack={() => setOpenDuty(null)}
+              onPrev={openDuty > 0 ? () => openDutyAt(openDuty - 1) : undefined}
+              onNext={openDuty < duties.length - 1 ? () => openDutyAt(openDuty + 1) : undefined} />
+          </div>
         )}
       </section>
 
-      {verdict && screen && (
+      {verdict && screen && openDuty === null && (
         <>
-          <div className="no-print sticky top-16 z-20 -mx-5 mt-14 bg-paper px-5 pt-2 sm:-mx-8 sm:px-8">
-            <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={setTab} />
+          <div ref={sections} className="no-print sticky top-[88px] z-20 -mx-5 mt-14 scroll-mt-28 bg-paper/75 px-5 backdrop-blur-md lg:top-[144px] pt-2 sm:-mx-8 sm:px-8">
+            <Tabs variant="bar" className="[&_button]:min-h-11 [&_button]:min-w-11" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
           </div>
 
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
             {/* The calendar only matters when some duty starts later; otherwise the ledger says it all. */}
             {duties.some((d) => d.applies_from && d.applies_from > todayIso()) && (
-              <div className="no-print"><TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
+              <div className="no-print"><TimeRail dates={dates} starts={railStarts} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
             )}
             <div className="mt-10 first:mt-0">
               <DutyLedger groups={groups} duties={duties} asOf={asOf}
                 onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title, edges: screen.evidence_graph.full.edges })}
                 onGround={(duty) => setDrawer({ kind: "ground", dutyId: duty.id, title: duty.plain_title })} />
+            </div>
+            <div className="no-print mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <p className="text-[15px] text-ink-2">Take these {duties.length === 1 ? "duty" : `${duties.length} duties`} with you:</p>
+              <div className="-ml-2 flex items-center gap-1 text-[14.5px]">
+                <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Download the checklist"}</TextButton>
+                <TextButton onClick={() => window.print()}>Save as PDF</TextButton>
+              </div>
             </div>
           </div>
 
@@ -255,17 +357,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           )}
 
           <div id="panel-whatif" role="tabpanel" className={cx("mt-8", tab === "whatif" ? "" : "hidden")}>
-            {profiles ? (
-              <div className="max-w-2xl">
-                <h2 className="display text-[26px] font-semibold leading-tight">What if it did not profile people?</h2>
-                <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">
-                  This system profiles people, so the comparison starts from a tool that does not. Open the example and switch profiling on to watch the verdict change.
-                </p>
-                <Button variant="secondary" className="mt-5" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if example</Button>
-              </div>
-            ) : (
-              <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
-            )}
+            <WhatIf input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+            {judge && tab === "whatif" && <div className="mt-12"><WhatIfTransaction /></div>}
           </div>
 
           {tab === "graph" && (
@@ -273,20 +366,22 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <p className="mb-5 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
                 Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
               </p>
-              <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
+              <Tabs className="mb-4 [&_button]:min-h-11" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
-              {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
+              {graph && <EvidenceGraph key={graphView} group={graphView === "full"} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
             </div>
           )}
 
           {judge && tab === "hood" && (
-            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-14">
+            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-8">
               <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
                 <QueryList provenance={screen.provenance} />
               </Section>
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
+              <div className="py-10"><Coverage /></div>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
+              <div className="py-10"><LlmBaseline /></div>
               <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
             </div>
           )}

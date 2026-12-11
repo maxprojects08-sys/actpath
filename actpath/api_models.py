@@ -336,12 +336,24 @@ class DiffGraph(BaseModel):
     edges: list[dict[str, Any]]
 
 
+class WhatIfExecution(BaseModel):
+    """How the what-if ran: on a disposable copy of the store, in a Relate transaction rolled back at the end."""
+
+    transaction: Literal["rolled_back"]
+    store: Literal["disposable copy"]
+    write_probe: Literal["discarded", "not_run"] = Field(
+        ...,
+        description="A probe node written inside the transaction after the comparison; 'discarded' means it was absent after the rollback."
+    )
+
+
 class WhatIfResponse(BaseModel):
     before: ScreenResponse
     after: ScreenResponse
     delta: DutyDelta
     diff_graph: DiffGraph
     cypher_queries: int
+    execution: WhatIfExecution
 
 
 class ExploreQueriesResponse(BaseModel):

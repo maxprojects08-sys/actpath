@@ -1,0 +1,164 @@
+{
+  "generated_by": "python -m scripts.coverage_report",
+  "sources": {
+    "consolidated": {
+      "celex": "02024R1689-20260727",
+      "sha256": "5e7719f77e8a606b257dc25958ee3222c4383300a5a34270a5b850a2ce8b8715",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727"
+    },
+    "original": {
+      "celex": "32024R1689",
+      "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689"
+    }
+  },
+  "graph_version": "2026-12-10-official-act-text-v24",
+  "kinds": [
+    {
+      "key": "articles",
+      "kind": "articles",
+      "present": 119,
+      "official": 119,
+      "wording_exact": 119,
+      "missing": []
+    },
+    {
+      "key": "paragraphs",
+      "kind": "paragraphs",
+      "present": 552,
+      "official": 552,
+      "wording_exact": 552,
+      "missing": []
+    },
+    {
+      "key": "annexes",
+      "kind": "annexes",
+      "present": 14,
+      "official": 14,
+      "wording_exact": 14,
+      "missing": []
+    },
+    {
+      "key": "annex_points",
+      "kind": "annex points",
+      "present": 125,
+      "official": 187,
+      "wording_exact": 125,
+      "missing": [
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 2",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 3",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 4",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 5",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 6",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 7",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 8",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 9",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 10",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 11",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 12",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 13",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 14",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 15",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 16",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 17",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 18",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 19",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 20",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 21",
+        "Annex VI, point 1",
+        "Annex VI, point 2",
+        "Annex VI, point 3",
+        "Annex VI, point 4",
+        "Annex VII, 3. Quality management system, point 3.1",
+        "Annex VII, 3. Quality management system, point 3.2",
+        "Annex VII, 3. Quality management system, point 3.3",
+        "Annex VII, 3. Quality management system, point 3.4",
+        "Annex VII, 4. Control of the technical documentation., point 4.1",
+        "Annex VII, 4. Control of the technical documentation., point 4.2",
+        "Annex VII, 4. Control of the technical documentation., point 4.2(a)",
+        "Annex VII, 4. Control of the technical documentation., point 4.2(b)",
+        "Annex VII, 4. Control of the technical documentation., point 4.2(c)",
+        "Annex VII, 4. Control of the technical documentation., point 4.3",
+        "Annex VII, 4. Control of the technical documentation., point 4.4",
+        "Annex VII, 4. Control of the technical documentation., point 4.5",
+        "Annex VII, 4. Control of the technical documentation., point 4.6",
+        "Annex VII, 4. Control of the technical documentation., point 4.7",
+        "Annex VII, 5. Surveillance of the approved quality management system., point 5.1",
+        "Annex VII, 5. Surveillance of the approved quality management system., point 5.2",
+        "Annex VII, 5. Surveillance of the approved quality management system., point 5.3",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 1",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 2",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 3",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 4",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 5",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 6",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 8",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 1",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 2",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 3",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 4",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 5",
+        "Annex X, 2. Visa Information System, point a",
+        "Annex X, 2. Visa Information System, point b",
+        "Annex X, 5. European Travel Information and Authorisation System, point a",
+        "Annex X, 5. European Travel Information and Authorisation System, point b",
+        "Annex X, 7. Interoperability, point a",
+        "Annex X, 7. Interoperability, point b",
+        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 1",
+        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 2",
+        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 3"
+      ]
+    },
+    {
+      "key": "recitals",
+      "kind": "recitals",
+      "present": 180,
+      "official": 180,
+      "wording_exact": 180,
+      "missing": []
+    }
+  ],
+  "paragraph_hashes": {
+    "count": 552,
+    "graph_list_sha256": "21d59ac3204f3cece7fbe539732566cf679b793c8473189cff98e3c5092319c1",
+    "official_list_sha256": "21d59ac3204f3cece7fbe539732566cf679b793c8473189cff98e3c5092319c1",
+    "list_digest_definition": "SHA-256 of the UTF-8 lines 'citation<TAB>sha256<LF>' in official order"
+  },
+  "grounding": {
+    "obligations": {
+      "total": 39,
+      "grounded_in_official_text": 39,
+      "grounded_in_paragraph_or_point": 19,
+      "not_grounded": [],
+      "article_level_only": [
+        "accuracy_robustness_cybersecurity",
+        "data_governance",
+        "gpai_systemic_risk",
+        "human_oversight",
+        "provider_authority_cooperation",
+        "provider_ce_marking",
+        "provider_conformity_assessment",
+        "provider_corrective_action",
+        "provider_documentation_retention",
+        "provider_eu_declaration",
+        "provider_logs_retention",
+        "provider_obligations",
+        "provider_post_market_monitoring",
+        "provider_quality_management",
+        "provider_registration",
+        "provider_serious_incidents",
+        "record_keeping",
+        "risk_management",
+        "technical_documentation",
+        "transparency_instructions"
+      ]
+    },
+    "prohibited_practices": {
+      "total": 10,
+      "grounded_in_official_text": 10,
+      "grounded_in_paragraph_or_point": 10,
+      "not_grounded": [],
+      "article_level_only": []
+    }
+  }
+}

@@ -91,7 +91,7 @@
  "comparison": "scripts.run_eval.parity_row: verdict label, exact article set, key application date",
  "retrieval_cached_per_worker": true,
  "workers": 4,
- "seconds": 165.3,
+ "seconds": 37.4,
  "mismatch_patterns": [],
  "before_fix": {
   "profiles": 17776,

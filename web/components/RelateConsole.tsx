@@ -13,6 +13,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ErrorNote, cx } from "./ui";
+import { paritySentence } from "./judge/Parity";
+import Rows from "./explore/Rows";
 
 const RELATE_WASM_VERSION = "1.5.0";
 const RELATE_WASM_URL = "/relate-wasm/relate.js";
@@ -52,12 +54,8 @@ async function sha256Hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function cell(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  return typeof value === "string" ? value : JSON.stringify(value);
-}
 
-export default function RelateConsole() {
+export default function RelateConsole({ judge = false }: { judge?: boolean }) {
   const db = useRef<WasmDb | null>(null);
   const [status, setStatus] = useState("Loading the Relate WebAssembly engine");
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -101,8 +99,8 @@ export default function RelateConsole() {
   }
 
   return (
-    <section className="max-w-4xl" aria-labelledby="console-title">
-      <h2 id="console-title" className="display text-[26px] font-semibold leading-tight">Query the decision layer in your browser</h2>
+    <section className="glass max-w-5xl rounded-[36px] p-6 sm:p-10" aria-labelledby="console-title">
+      <h2 id="console-title" className="display text-[28px] leading-tight text-ink sm:text-[36px]">Query the decision layer in your browser</h2>
       <p className="mt-2 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2">
         The Relate engine runs here as WebAssembly on a copy of the legal rules. Nothing you type is sent to a server.
       </p>
@@ -117,6 +115,9 @@ export default function RelateConsole() {
             </dd>
           </>
         )}
+        {judge && (
+          <><dt className="text-ink-3">Parity</dt><dd>Native vs WASM: {paritySentence()}</dd></>
+        )}
       </dl>
       <div className="mt-6">
         <p className="text-[14px] text-ink-3">Start from an example</p>
@@ -126,7 +127,7 @@ export default function RelateConsole() {
             return (
               <li key={example.title}>
                 <button type="button" aria-pressed={on} onClick={() => { setQuery(example.cypher); setResult(null); }}
-                  className={cx("block w-full border-l-[3px] py-1.5 pl-3 text-left text-[15px] transition-colors", on ? "border-gold font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink")}>
+                  className={cx("block min-h-11 w-full border-l-[3px] py-2 pl-3 sm:min-h-0 sm:py-1.5 text-left text-[15px] transition-colors", on ? "border-gold font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink")}>
                   {example.title}
                 </button>
               </li>
@@ -139,23 +140,14 @@ export default function RelateConsole() {
         <textarea id="cypher-input" value={query} onChange={(e) => setQuery(e.target.value)} rows={7} spellCheck={false}
           className="block w-full rounded-panel bg-code p-4 font-mono text-[12.5px] leading-relaxed text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" />
         <div className="mt-3 flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={!db.current}>Run in this tab</Button>
+          <Button type="submit" className="min-h-11" disabled={!db.current}>Run in this tab</Button>
           {result && !result.error && <span className="text-[14px] text-ink-3">{result.rows?.length ?? 0} {(result.rows?.length ?? 0) === 1 ? "row" : "rows"} in {(result.elapsed_ms ?? 0).toFixed(1)} ms</span>}
         </div>
       </form>
       {result?.error && <div className="mt-4"><ErrorNote message={result.error} /></div>}
       {result && !result.error && (result.columns?.length ?? 0) > 0 && (
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
-            <thead className="border-b border-ink text-[12.5px] text-ink-3"><tr>{result.columns?.map((column) => <th key={column} className="py-2 pr-4 font-mono font-medium">{column}</th>)}</tr></thead>
-            <tbody>
-              {result.rows?.map((row, index) => (
-                <tr key={index} className="border-b border-line">
-                  {result.columns?.map((column) => <td key={column} className="py-2 pr-4 align-top font-mono text-[12.5px]">{cell(row[column])}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-5">
+          <Rows columns={result.columns ?? []} rows={(result.rows ?? []) as Record<string, unknown>[]} limit={200} mono />
         </div>
       )}
       <p className="mt-6 text-[13.5px] text-ink-3">

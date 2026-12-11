@@ -1,0 +1,21 @@
+{
+  "summary": "863/863 queries identical",
+  "identical": 863,
+  "total": 863,
+  "graph_version": "2026-12-10-official-act-text-v24",
+  "engines": {
+    "native": "relate-db 1.5.0 (Python 3.13.18)",
+    "wasm": "@relate/relate-wasm 1.5.0 (Node v22.23.5)"
+  },
+  "timings": {
+    "native_median_ms": 0.133,
+    "wasm_median_ms": 0.295
+  },
+  "mismatches": 0,
+  "ai_act_rl": {
+    "identical": 726,
+    "total": 726,
+    "mismatches": 0
+  },
+  "source": "submission/parity_wasm.json"
+}

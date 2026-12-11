@@ -3,6 +3,8 @@
 Use this to continue in a new session that has push access to `maxprojects08-sys/actpath`.
 Section A is the original brief, kept whole. Section B is the current state. Section C is how to continue.
 
+This is a snapshot from Friday morning. Numbers and features have changed since; the README and `submission/DEVPOST_FINAL.md` have the current ones (for example, the held-out score before questions is now 5/30, and `submission/llm_baseline.md` now exists).
+
 ---
 
 ## A. Original brief (unchanged)
