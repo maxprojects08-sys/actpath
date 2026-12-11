@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, CalendarClock, ChevronDown, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, ChevronDown, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { countdownLabel, daysBetween, formatDate, todayIso } from "@/lib/format";
@@ -302,16 +302,16 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     <div className="mx-auto max-w-6xl space-y-8 px-5 pt-8 sm:px-8">
       {/* Verdict */}
       <section aria-labelledby="verdict-title">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[13px] text-ink-3">Screening result</div>
             <h1 id="verdict-title" className="display mt-1 text-[30px] font-semibold leading-tight sm:text-[36px]">{name}</h1>
             {description && <p className="mt-1 line-clamp-1 max-w-2xl text-[15px] text-ink-2" title={description}>{description}</p>}
           </div>
           <div className="no-print flex gap-2">
-            <Button variant="secondary" onClick={downloadChecklist} disabled={!verdict || checklistBusy}><Download className="size-4" aria-hidden /> Checklist</Button>
-            <Button variant="secondary" onClick={() => window.print()} disabled={!verdict}><Printer className="size-4" aria-hidden /> PDF</Button>
-            <Button variant="ghost" onClick={onRestart}><RotateCcw className="size-4" aria-hidden /> New</Button>
+            <Button variant="secondary" onClick={downloadChecklist} disabled={!verdict || checklistBusy} aria-label="Download checklist"><Download className="size-4" aria-hidden /><span className="hidden sm:inline">Checklist</span></Button>
+            <Button variant="secondary" onClick={() => window.print()} disabled={!verdict} aria-label="Save as PDF"><Printer className="size-4" aria-hidden /><span className="hidden sm:inline">PDF</span></Button>
+            <Button variant="ghost" onClick={onRestart} aria-label="Check another AI"><RotateCcw className="size-4" aria-hidden /><span className="hidden sm:inline">New</span></Button>
           </div>
         </div>
 
@@ -322,8 +322,14 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           <div className="mt-6 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
             <div className="text-[13px] text-ink-3">Needs one more fact</div>
             <div className="display mt-1 text-[26px] font-semibold">{screen.needs_more_fact.question}</div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {screen.needs_more_fact.options.map((o) => <Button key={o} variant="secondary" onClick={() => void answer(o)}>{OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}</Button>)}
+            <div className="mt-6 grid max-w-xl grid-cols-1 gap-3">
+              {screen.needs_more_fact.options.map((o) => (
+                <button key={o} onClick={() => void answer(o)}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-paper px-5 py-4 text-left text-[16.5px] font-medium ring-1 ring-line transition-all hover:ring-2 hover:ring-ink">
+                  {OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}
+                  <ArrowRight className="size-4 shrink-0 text-ink-3" aria-hidden />
+                </button>
+              ))}
             </div>
           </div>
         )}
