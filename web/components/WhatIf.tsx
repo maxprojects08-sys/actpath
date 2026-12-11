@@ -15,6 +15,7 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
   const [data, setData] = useState<WhatIfResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => { setOn(currentlyProfiles); setData(null); }, [currentlyProfiles, input]);
 
@@ -93,13 +94,20 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
 
             {(data.delta.added_duties.length > 0 || data.delta.removed_duties.length > 0) && (
               <ul className="mt-4 space-y-1.5">
-                {data.delta.added_duties.map((id, i) => (
+                {(showAll ? data.delta.added_duties : data.delta.added_duties.slice(0, 6)).map((id, i) => (
                   <motion.li key={id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.05 }} className="flex items-center gap-3 rounded-xl bg-risk-ok-soft px-3.5 py-2 text-[14px]">
                     <span className="font-semibold text-risk-ok">+</span>
                     <span className="flex-1">{titles.get(id)?.plain_title ?? id}</span>
                     <span className="font-mono text-[12px] text-ink-3">{titles.get(id)?.article}</span>
                   </motion.li>
                 ))}
+                {!showAll && data.delta.added_duties.length > 6 && (
+                  <li>
+                    <button onClick={() => setShowAll(true)} className="w-full rounded-xl bg-risk-ok-soft/60 px-3.5 py-2 text-left text-[13.5px] font-medium text-risk-ok hover:bg-risk-ok-soft">
+                      Show {data.delta.added_duties.length - 6} more added duties
+                    </button>
+                  </li>
+                )}
                 {data.delta.removed_duties.map((id) => (
                   <motion.li key={id} initial={{ opacity: 1 }} animate={{ opacity: 0.75 }} transition={{ delay: 0.4 }} className="flex items-center gap-3 rounded-xl bg-risk-banned-soft px-3.5 py-2 text-[14px]">
                     <span className="font-semibold text-risk-banned">−</span>
