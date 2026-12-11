@@ -52,8 +52,74 @@ OUTCOME = ("verdict", "articles", "date")
 CHUNK = 60
 ENGINE_ERROR = "ENGINE ERROR"
 
-# Written after the single run, from the failures it published (see the report).
-ANALYSIS: dict[str, str] = {}
+# Written after the single run, from the failures it published. No engine, intake or legal logic was changed.
+ANALYSIS: dict[str, str] = {
+    "Run history": (
+        "The first run attempt stopped before producing any result: the Relate engine raised `ValueError` "
+        "(\"No legal schedule is recorded for annex_iii as of 2024-07-12\") on a decisive date variant. The runner "
+        "was changed to record such a refusal as an `ENGINE ERROR` outcome (commit dca35d2); the variant set and "
+        "its pinned SHA-256 did not change. The numbers above come from the single complete run that followed."
+    ),
+    "Profile invariance holds everywhere": (
+        "No documented irrelevant change (sector, size, Member State in the free-text fields; same-period dates; "
+        "deployer-only facts for a provider; Annex III facts under an Article 5 practice) moved the verdict, "
+        "an article or the key date. Two documented rules (`deployer_facts_outside_high_risk`, "
+        "`deployer_facts_under_article_5`) generated no variant: no source case is a deployer outside the high-risk "
+        "branch or a deployer with an Article 5 practice."
+    ),
+    "Text invariance: one intake bug explains every failure": (
+        "Every text-level failure contains the marketing sentence \"The product launched three years ago.\" "
+        "(alone, or inside the combined sentences). `actpath/extraction.py` computes "
+        "`employment = stems(WORKPLACE_STEMS) or contains((\"hr\",))`, and `contains` is a substring test, so "
+        "\"t-hr-ee\" sets the employment signal (the comment above it says \"hr\" must not match \"three\"). With "
+        "\"monitor\", \"rank\", \"score\" or similar anywhere in the text, the intake then adds Annex III 4(b) (and, for "
+        "\"Emotion monitoring at work\", 1(c) and the Article 5 workplace-emotion practice). The verdict changes when "
+        "4(b) is the only point; otherwise only the suggested facts change. Not fixed here (no intake or legal-logic "
+        "changes in this task); a whole-word match for \"hr\" would remove the whole group."
+    ),
+    "Decisive dates before the AI Act was recorded": (
+        "Every as-of-date failure is an `ENGINE ERROR` on 2024-07-11 or 2024-07-12, before the first legal "
+        "version the graph records as valid (valid from 2024-08-01). The Relate engine refuses to screen a "
+        "high-risk profile on those dates, while the reference engine still returns a HIGH-RISK label with no key "
+        "date. The refusal is the more cautious behaviour, but the two engines disagree and the API surfaces it as "
+        "an error. Every as-of date from 2024-08-01 on matched."
+    ),
+    "Transparency label for a role that has no Article 50 duty": (
+        "Role flipped to deployer for a chatbot or synthetic-content generator, or an emotion-recognition provider "
+        "without the Article 5 practice: Article 50(1) and 50(2) bind providers and Article 50(3) binds deployers, "
+        "so neither engine lists an Article 50 duty and the article sets agree. The labels differ: the reference "
+        "engine says TRANSPARENCY with date 2026-08-02 because a transparency fact is selected, and the Relate "
+        "engine says MINIMAL because no transparency duty binds the role. The run_eval parity cases and the "
+        "exhaustive parity sweep never combine these facts. The Relate label follows the duties actually listed; "
+        "the reference rule would need a role filter to agree."
+    ),
+    "Article 6(3) exception with an Article 50 duty": (
+        "A hiring assistant that chats with candidates and claims the Article 6(3) exception: both engines say "
+        "NOT HIGH-RISK with the same articles, but the Relate engine shows the Article 50(1) date (2026-08-02) as "
+        "the key date and the reference engine shows none (it only dates a TRANSPARENCY verdict). A "
+        "key-date convention gap, not a classification difference."
+    ),
+    "Key date taken from a retrieval hit": (
+        "\"Cross-context social scoring\" mutated to the Article 5(1)(ba) or (bb) practices: same verdict and "
+        "articles, but the Relate result shows 2025-02-02 instead of the practice's 2026-12-02. "
+        "`actpath.presentation.key_application_date` takes the earliest date of every ProhibitedPractice in "
+        "`related_sources`, and hybrid retrieval on the description adds the social-scoring practice node (dated "
+        "2025-02-02) there, although its docstring says it never uses a retrieval hit. The same practice "
+        "mutation on other descriptions shows 2026-12-02."
+    ),
+    "Paraphrase: a keyword intake is sensitive to wording": (
+        "Filler, reordering and (mostly) voice changes keep every suggested fact. Typos and synonyms are the weak "
+        "spot: a misspelt or replaced keyword (\"creditwrothiness\", \"credit standing\", \"deduces\" for "
+        "\"infers\", \"external\" for \"third-party\", \"artificial\" for \"synthetic\", \"public body\" for "
+        "\"public authority\") drops the Annex III point, the practice or the fact, and the vector fallback "
+        "(threshold 0.72) does not recover it on these short descriptions. When the intake misses a fact it "
+        "suggests less. The only paraphrases that ADD an Annex III point are typos that create the letters \"hr\" "
+        "(\"hriing\", \"shrotlists\", \"thrid-party\", \"thrd-party\"): the same substring bug as above, giving 4(b). "
+        "The three voice failures lose a fact carried by the active wording: the narrow-procedural task "
+        "(\"is only checked by\"), profiling (\"are profiled by\") and the deployer role (\"AI is used by\" "
+        "instead of \"uses AI\"). The user still confirms every fact before screening."
+    ),
+}
 
 
 # --- worker -----------------------------------------------------------------------------------------
