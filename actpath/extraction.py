@@ -125,6 +125,70 @@ SUBLIMINAL_RES = (r"\b(too fast|too quickly|too briefly)\b.{0,40}\b(notice|perce
 MACHINE_STOP_RE = r"\b(stops?|stopping|halts?|shuts? (?:it |the \w+ )?down|cuts? the power|emergency stop)\b"
 
 
+def _sub(terms: tuple[str, ...]) -> list[str]:
+    return [re.escape(term) for term in terms]
+
+
+def _stem(terms: tuple[str, ...]) -> list[str]:
+    return [rf"\b{re.escape(term.strip())}" for term in terms]
+
+
+def _first_phrase(text: str, patterns: list[str]) -> str | None:
+    """The words of the first pattern (in priority order) that matches, widened to whole words."""
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match and match.group(0).strip():
+            start, end = match.start(), match.end()
+            while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+                start -= 1
+            while end < len(text) and (text[end].isalnum() or text[end] == "_"):
+                end += 1
+            phrase = text[start:end].strip(" ,.;:!?()\"")
+            if phrase:
+                return phrase
+    return None
+
+
+def _source_phrase(description: str, phrase: str) -> str | None:
+    """The same words as they stand in the user's own text (lowercased), so the wizard can underline them."""
+    pattern = r"\s+".join(re.escape(part).replace("'", "['’]") for part in phrase.split())
+    match = re.search(pattern, description, flags=re.IGNORECASE)
+    return match.group(0).lower() if match else None
+
+
+# Words that make the composite rules fire, per Annex III point and Article 5 practice (used to explain a match).
+POINT_TRIGGERS: dict[str, list[str]] = {
+    "1(a)": _stem(("facial", "face", "faces", "biometric", "fingerprint")),
+    "1(b)": _stem(SENSITIVE_TRAIT_STEMS),
+    "1(c)": _stem(EMOTION_STEMS),
+    "2": _stem(("electricity", "power", "gas", "water", "traffic", "grid")),
+    "3(a)": _stem(("admission", "admit")),
+    "4(a)": _sub(("candidate", "applicant", "job seeker", "résumé", "resume", "cv", "recruit", "hiring", "hire")),
+    "4(b)": _stem(WORKPLACE_STEMS) + [r"\bhr\b"],
+    "5(a)": _stem(("benefit", "welfare", "social assistance", "public aid", "public support", "housing support", "housing assistance", "housing benefit")),
+    "5(b)": _sub(("consumer loan", "approve loans", "approve a loan", "loan application", "credit applicants", "credit data", "credit scoring", "credit history",
+                  "lenders", "mortgage", "home loan", "home-loan")),
+    "5(c)": _sub(("life cover", "insurance", "insurer")),
+    "5(d)": _sub(("emergency call", "ambulance", "first responder", "triage", "emergency")),
+    "6(d)": _sub(("reoffend", "re-offend", "offend", "criminal", "crime")),
+    "7(a)": _sub(("polygraph", "lie detector", "detects lies", "detect lies", "not telling the truth", "lying", "deception")),
+    "8(a)": _sub(("case law", "precedent", "judge", "judicial", "court")),
+    "8(b)": _sub(("political campaign", "voters", "voter", "electoral", "election")),
+}
+PRACTICE_TRIGGERS: dict[str, list[str]] = {
+    "emotion_workplace_or_school": _stem(EMOTION_STEMS),
+    "untargeted_facial_scraping": _sub(("scrape", "scraping", "crawl", "harvest")),
+    "nonconsensual_intimate_material": _sub(("nudify", "undress", "naked", "nude")),
+    "sensitive_biometric_inference": _stem(SENSITIVE_TRAIT_STEMS),
+    "predictive_crime_risk": _sub(("personality", "profiling", "profile", "traits")),
+    "real_time_remote_biometric": _sub(("real-time", "real time", "live")),
+    "manipulation_or_deception": _stem(("subliminal", "dark pattern", "psychological weak", "fake countdown", "fake scarcity", "fake urgency")) + list(SUBLIMINAL_RES),
+    "exploitation_of_vulnerability": _stem(("in debt", "desperate", "poverty", "low-income", "low income", "addict", "gambling problem", "problem gambler",
+                                            "dementia", "lonely elderly", "dares", "dare", "risky stunt", "dangerous challenge", "dangerous stunt", "self-harm")),
+    "social_scoring": _stem(("trust score", "citizen score", "social credit", "score", "rating", "rates", "rated", "ranks", "ranking")),
+}
+
+
 def suggest_from_description(description: str) -> dict[str, Any]:
     """Suggest form values from local keywords; never classify from text alone."""
     text = re.sub(r"\s+", " ", description.casefold()).strip()
@@ -358,26 +422,72 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         # Annex III 6(a)-(e) and Article 5(1)(d) concern natural persons, not place-only forecasts.
         facts["annex_iii_points"] = [point for point in facts["annex_iii_points"] if point not in {"6(a)", "6(d)"}]
         facts["possible_prohibited_practices"] = [code for code in facts["possible_prohibited_practices"] if code != "predictive_crime_risk"]
-    reason_terms = {
-        "role": ("i built", "we built", "i use", "we use", "chatgpt", "copilot", "we provide", "the town hall uses", "the council uses", "police use"),
-        "direct_human_interaction": ("bot on our website", "chatbot", "answers customer questions", "virtual assistant"),
-        "generates_synthetic_content": ("write marketing emails", "synthetic video", "generated text", "deepfake"),
+    # Every reason names words that literally occur in the user's text, so the wizard can underline them.
+    gpai_names = [r"\bgpt[\w.-]*", r"\bchat ?gpt\b", r"\bllama[\w.-]*", r"\bcopilot\b", r"\bmidjourney\b", r"\bclaude\b", r"\bgemini\b", r"\bmistral\b"]
+    ai_writing_patterns = [AI_WRITTEN_RE, AI_WRITES_RE] + _sub(("written by ai", "generated by ai", "ai-generated", "ai generated", "ai-written", "ai writing"))
+    deepfake_patterns = _stem(("deepfake", "deep fake", "deep-fake", "face swap", "faceswap", "swap faces", "never said", "never did", "impersonat")) + [CLONE_LIKENESS_RE]
+    workplace_terms = _sub(("at work", "at the workplace", "employee", "worker", "our hr team", "staff", "workforce tool", "people analytics"))
+    if role == "provider":
+        role_patterns = _sub(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is",
+                              "our system is built", "my own automation", "my own ai", "i created the tool", "we designed", "we created", "we sell", "our product"))
+        role_patterns += [PROVIDER_VERB_RE] + _stem(PROVIDER_FOREIGN)
+    else:
+        role_patterns = [DEPLOYER_VERB_RE] + _stem(DEPLOYER_EXTRA) + _sub(("we deploy", "we use", "i use", "i bought", "we bought", "uses", "use", "deploys", "deploy"))
+        role_patterns += gpai_names + _sub(("town hall", "municipality", "municipal", "council", "public authority", "benefits office", "social services department"))
+    annex_i_patterns = _sub(("safety component", "medical device", "toy safety", "vehicle type approval", "ce-marked", "ce marked", "ce marking", "notified body", "safety function"))
+    if medical_device:
+        annex_i_patterns += _stem(("medical device", "class ii", "class iii", "mdr", "ivdr", "mammogra", "ultrasound", "ecg", "ekg", "electrocardiogram", "pacemaker",
+                                   "insulin pump", "infusion pump", "ventilator", "defibrillator", "hearing aid", "glucose monitor", "dermatoscop", "x-ray", "mri",
+                                   "ct scan", "radiolog", "medical imaging", "cancer", "tumour", "tumor", "melanoma", "stroke", "arrhythmia", "atrial fibrillation",
+                                   "sepsis", "diabetic retinopathy", "pneumonia", "insulin", "chemotherap", "dose", "dosing", "dosage"))
+    if vehicle_safety:
+        annex_i_patterns += _stem(("emergency braking", "lane keeping", "lane-keeping", "autopilot", "self-driving", "autonomous driving", "driver assist", "adas",
+                                   "collision avoidance", "flight control", "automated driving"))
+    if machine_safety:
+        annex_i_patterns += _stem(("machinery", "press brake", "hydraulic press", "power press", "chainsaw", "circular saw", "table saw", "bandsaw", "conveyor",
+                                   "crane", "forklift", "mower", "robot", "elevator", "escalator", "lift", "machine", "blade")) + [MACHINE_STOP_RE]
+    annex_i_patterns += _sub(("x-ray", "mri", "ct scan", "radiolog", "medical imaging", "machinery", "industrial robot", "robot arm", "robots"))
+    reason_patterns: dict[str, list[str]] = {
+        "role": role_patterns,
+        "direct_human_interaction": _sub(("chatbot", "chat bot", "bot on our website", "customer-service bot", "virtual assistant", "talks to users", "conversational",
+                                          "visitors chat with it", "answers users", "answers customer questions", "answers customers", "customer support chat"))
+        + _stem(("virtual agent", "voice assistant", "digital assistant", "ai assistant", "ai companion", "ai tutor", "voicebot", "voice bot")) + [CHAT_WITH_RE],
+        "generates_synthetic_content": _sub(("deepfake", "generative", "synthetic", "voice clon", "text-to-image", "text-to-video", "text-to-speech",
+                                             "people who do not exist", "people who don't exist", "fake presenter", "fake person", "fake video",
+                                             "generate text", "generates text", "generated text", "generates replies", "drafts responses", "drafts a news bulletin",
+                                             "drafts answers", "write marketing emails", "writes marketing emails", "use chatgpt to write"))
+        + deepfake_patterns + [GENERATE_MEDIA_RE] + ai_writing_patterns,
+        "emotion_recognition": _sub(("emotion recognition", "emotion detection", "student mood", "students' mood", "webcam mood scores", "pupil mood"))
+        + _stem(EMOTION_STEMS),
+        "used_at_workplace": workplace_terms,
+        "deployer_is_employer": workplace_terms,
+        "uses_gpai_model": gpai_names + _sub(("foundation model", "general-purpose model", "general purpose model", "general purpose ai model",
+                                              "large language model", "language model", "llm", "multimodal model")) + _stem(("model",)),
+        "provides_gpai_model": _sub(("general-purpose model", "general-purpose ai model", "gpai model", "general purpose foundation model", "foundation model",
+                                     "large language model", "language model", "llm", "multimodal model", "general purpose model")) + _stem(("model",)),
+        "annex_i_product": annex_i_patterns,
+        "public_interest_text": (deepfake_patterns if deepfake else []) + _sub(("public interest", "public news", "inform the public")) + ai_writing_patterns,
+        "deployer_is_public_body": _sub(("town hall", "municipality", "municipal", "council", "public authority", "benefits office", "social services department",
+                                         "government", "ministry", "police")),
+        "profiles_natural_persons": _sub(("profiles natural persons", "profiles people", "profiles applicants", "profiling people")),
+        "human_final_decision": _sub(("no human makes the final decision", "no human decision", "without human review", "fully automated decision",
+                                      "human makes the final decision", "hr makes the final decision", "hr staff make the final decision",
+                                      "a person makes the final decision", "human decision")),
     }
-    facts["fact_reasons"] = {
-        key: f"Matched phrase: {matched}"
-        for key, terms in reason_terms.items()
-        if (matched := next((term for term in terms if term in text), None)) is not None
-    }
-    point_reasons = {
-        point: f"Matched phrase: {next(term for term in terms if term in text)}"
-        for point, terms in POINT_KEYWORDS.items()
-        if point in points and any(term in text for term in terms)
-    }
-    for point, reason in point_reasons.items():
-        facts["fact_reasons"][f"Annex III {point}"] = reason
+    for point in facts["annex_iii_points"]:
+        reason_patterns[f"Annex III {point}"] = _sub(POINT_KEYWORDS.get(point, ())) + POINT_TRIGGERS.get(point, [])
     for practice in facts["possible_prohibited_practices"]:
-        matched = next((term for term in PROHIBITION_KEYWORDS[practice] if term in text), practice)
-        facts["fact_reasons"][f"Article 5: {practice}"] = f"Matched phrase: {matched}"
+        reason_patterns[f"Article 5: {practice}"] = _sub(PROHIBITION_KEYWORDS.get(practice, ())) + PRACTICE_TRIGGERS.get(practice, [])
+    present = {key: facts.get(key) for key in reason_patterns if not key.startswith(("Annex III", "Article 5"))}
+    facts["fact_reasons"] = {}
+    for key, patterns in reason_patterns.items():
+        value = present.get(key, True)
+        if value is None or value is False or value == []:
+            continue
+        found = _first_phrase(text, patterns)
+        phrase = _source_phrase(description, found) if found else None
+        if phrase:
+            facts["fact_reasons"][key] = f"Matched phrase: {phrase}"
     facts["open_questions"] = []
     return facts
 

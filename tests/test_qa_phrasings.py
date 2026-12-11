@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from actpath.extraction import suggest_from_description
@@ -174,3 +177,52 @@ def test_role_from_everyday_verbs(text: str, role: str) -> None:
 
 def test_make_sure_is_not_building() -> None:
     assert facts("I make sure our invoices are sorted by an AI tool.")["role"] is None
+
+
+# fact_reasons: the wizard underlines each "Matched phrase" in the user's own sentence.
+QA_CASES = json.loads((Path(__file__).parent / "qa_user_phrasings.json").read_text(encoding="utf-8"))["cases"]
+PREFIX = "Matched phrase: "
+
+
+def matched_phrases(text: str) -> dict[str, str]:
+    reasons = facts(text)["fact_reasons"]
+    assert all(reason.startswith(PREFIX) for reason in reasons.values()), reasons
+    return {key: reason.removeprefix(PREFIX) for key, reason in reasons.items()}
+
+
+@pytest.mark.parametrize("case", QA_CASES, ids=[case["id"] for case in QA_CASES])
+def test_every_reason_phrase_occurs_in_the_text(case: dict) -> None:
+    lowered = case["text"].lower()
+    for key, phrase in matched_phrases(case["text"]).items():
+        assert phrase and phrase in lowered, (key, phrase)
+
+
+@pytest.mark.parametrize("case", QA_CASES, ids=[case["id"] for case in QA_CASES])
+def test_every_detected_flag_point_and_practice_has_a_phrase(case: dict) -> None:
+    result = facts(case["text"])
+    reasons = result["fact_reasons"]
+    keys = [f"Annex III {point}" for point in result["annex_iii_points"]]
+    keys += [f"Article 5: {practice}" for practice in result["possible_prohibited_practices"]]
+    keys += [key for key in ("direct_human_interaction", "generates_synthetic_content", "emotion_recognition", "used_at_workplace",
+                             "deployer_is_employer", "uses_gpai_model", "provides_gpai_model", "annex_i_product", "public_interest_text",
+                             "deployer_is_public_body", "profiles_natural_persons") if result[key]]
+    keys += ["role"] if result["role"] else []
+    keys += ["human_final_decision"] if result["human_final_decision"] is not None else []
+    assert [key for key in keys if key not in reasons] == []
+
+
+def test_composite_practice_names_trigger_words_not_its_code() -> None:
+    phrases = matched_phrases("Software that films employees' faces in meetings to score how stressed they are.")
+    assert phrases["Article 5: emotion_workplace_or_school"] == "stressed"
+    assert phrases["used_at_workplace"] == "employees"
+
+
+def test_reason_phrases_keep_the_users_own_spelling() -> None:
+    phrases = matched_phrases("We  use GPT-4 in our chatbot’s replies; it is an insulin pump helper that sets the dose.")
+    assert phrases["uses_gpai_model"] == "gpt-4"
+    assert phrases["annex_i_product"] == "insulin pump"
+    assert phrases["role"] == "we  use"
+
+
+def test_composite_annex_iii_point_has_a_phrase() -> None:
+    assert matched_phrases("Polygraph kiosk for travellers at the border.")["Annex III 7(a)"] == "polygraph"
