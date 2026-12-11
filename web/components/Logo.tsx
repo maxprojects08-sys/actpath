@@ -4,8 +4,8 @@
  * class) and leaves the letter at a gold node (the duty). Drawn on a 32-unit grid with
  * heavy strokes so it still reads as an A at 16px.
  */
-const INK = "#16213b";
-const GOLD = "#d99a06";
+const INK = "#14234b";
+const GOLD = "#e0a100";
 
 function LogoPaths({ fg }: { fg: string }) {
   return (
@@ -32,7 +32,7 @@ export function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${light ? "text-white" : "text-ink"}`}>
       <Logo light={light} />
-      <span className="display text-[21px] font-semibold leading-none">ActPath</span>
+      <span className="display text-[22px] font-semibold leading-none">ActPath</span>
     </span>
   );
 }
