@@ -78,8 +78,16 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     point_set = set(points)
     employment = contains(("employee", "employees", "worker", "workers", "staff", "workforce", "hr", "personnel"))
     recruiting = contains(("cv", "cvs", "resume", "resumes", "résumé", "résumés", "applicant", "applicants", "candidate", "candidates", "job seeker", "job seekers"))
-    if recruiting and contains(("screen", "filter", "rank", "ranking", "shortlist", "score", "suitability", "select", "hire", "recruit")):
+    job_context = contains(("job", "cv", "cvs", "resume", "résumé", "hire", "hiring", "recruit", "vacanc", "interview", "employer"))
+    other_applicant_context = contains(("credit", "loan", "lender", "mortgage", "insurance", "insurer", "admission", "admit", "universit", "visa", "asylum", "benefit"))
+    if recruiting and contains(("screen", "filter", "rank", "ranking", "shortlist", "score", "suitability", "select", "hire", "recruit")) and (job_context or not other_applicant_context):
         point_set.add("4(a)")
+    if not job_context and other_applicant_context and "4(a)" in point_set and not contains(POINT_KEYWORDS["4(a)"]):
+        point_set.discard("4(a)")
+    if contains(("consumer loan", "approve loans", "approve a loan", "loan application", "loan applications", "credit applicants", "credit data", "credit scoring", "credit history", "lenders")) and contains(("person", "people", "applicant", "customer", "borrower", "consumer", "individual")):
+        point_set.add("5(b)")
+    if contains(("admission", "admit")) and contains(("student", "students", "pupil", "pupils", "school", "universit", "college", "programme", "course")):
+        point_set.add("3(a)")
     if employment and contains(("rate", "rates", "score", "scores", "rank", "ranking", "monitor", "dismiss", "fire", "terminate", "lay off", "layoff", "promotion", "promote", "assign tasks", "allocate tasks", "assign shifts")):
         point_set.add("4(b)")
     if contains(("mortgage", "home loan", "home-loan")) and contains(("approve", "reject", "decide", "decision", "qualif", "eligibility", "underwriting", "repayment score", "gets a mortgage")):
@@ -90,7 +98,10 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         point_set.add("5(d)")
     if contains(("face", "faces", "facial", "biometric")) and contains(("recogn", "match", "identify", "watchlist")) and contains(("store", "shop", "retail", "mall", "supermarket", "shoplift", "theft", "suspect")):
         point_set.add("1(a)")
-    emotion_signal = contains(("emotion", "emotions", "mood", "feelings", "anxious", "bored", "facial movements"))
+    emotion_signal = contains(("emotion", "emotions", "mood", "feelings", "anxious", "bored", "stressed", "angry", "frustrat", "upset", "facial movements"))
+    workplace_emotion = emotion_signal and employment and not contains(("customer", "customers", "caller", "callers", "patient", "patients", "medical reason", "safety reason"))
+    if workplace_emotion:
+        point_set.add("1(c)")
     education_signal = contains(("school", "classroom", "class", "student", "students", "pupil", "pupils", "lesson", "education"))
     if emotion_signal and education_signal:
         point_set.add("1(c)")
@@ -112,6 +123,29 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         point_set.add("8(a)")
     points = sorted(point_set)
     prohibitions = [code for code, terms in PROHIBITION_KEYWORDS.items() if contains(terms)]
+    face_terms = ("face", "faces", "facial")
+    composite_prohibitions = {
+        "untargeted_facial_scraping": contains(("scrape", "scraping", "crawl", "harvest")) and contains(face_terms),
+        "nonconsensual_intimate_material": contains(("nudify", "undress", "naked", "nude")) and contains(("photo", "picture", "image", "video")),
+        "sensitive_biometric_inference": contains(("photo", "photos", "face", "faces", "facial", "voice", "biometric"))
+        and contains(("ethnicity", "race", "sexual orientation", "political opinion", "religio", "trade union"))
+        and contains(("guess", "infer", "predict", "determine", "detect", "analys", "analyz", "classif", "categor")),
+        "predictive_crime_risk": contains(("crime", "criminal", "offend", "offence", "offense"))
+        and contains(("predict", "forecast", "risk"))
+        and contains(("personality", "profiling", "profile", "traits"))
+        and contains(("only", "solely", "purely", "just")),
+        "real_time_remote_biometric": contains(face_terms + ("biometric",))
+        and contains(("live", "real time", "real-time"))
+        and contains(("police", "law enforcement", "law-enforcement"))
+        and contains(("station", "street", "public", "square", "airport", "stadium", "city centre", "city center", "crowd", "festival")),
+        "emotion_workplace_or_school": workplace_emotion,
+    }
+    for code, hit in composite_prohibitions.items():
+        if hit and code not in prohibitions:
+            prohibitions.append(code)
+    if composite_prohibitions["sensitive_biometric_inference"]:
+        point_set.add("1(b)")
+        points = sorted(point_set)
     provider_language = contains(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is", "our system is built", "my own automation", "my own ai", "i created the tool", "we designed", "we created", "we sell", "our product"))
     deployer_language = contains(("we deploy", "we use", "we are using", "i use", "i am using", "i bought", "we bought", "our bank deploys", "a bank deploys", "a school uses", "the school uses", "a campaign uses", "the authority uses", "an authority uses", "law-enforcement authority uses", "authority uses", "the town hall uses", "town hall uses", "our town hall uses", "the council uses", "our council uses", "the municipality uses", "municipality uses", "the hospital uses", "our hospital uses", "our supermarket", "our store uses", "retail cameras", "the retail store uses", "the police use", "police use", "police deploy"))
     role = "provider" if provider_language and not deployer_language else "deployer" if deployer_language and not provider_language else None
@@ -124,6 +158,13 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         else False if contains(("no human makes the final decision", "no human decision", "without human review", "fully automated decision"))
         else None
     )
+    news_context = contains(("news", "journalis", "newspaper", "public affairs"))
+    ai_writing = contains(("written by ai", "written entirely by ai", "written by an ai", "generated by ai", "ai-generated", "ai generated", "ai-written", "ai writes", "ai writing"))
+    trains_general_model = (
+        contains(("train", "training", "pretrain", "pre-train"))
+        and contains(("large language model", "foundation model", "language model", "llm", "general-purpose model", "general purpose model"))
+        and contains(("from scratch", "release", "open-source", "open source", "publish", "to developers", "through an api", "via an api"))
+    )
     narrow_procedural = contains(("only checks whether", "only checks if", "checks whether the application file is complete", "checks application files for completeness", "checks that a form is complete", "only verifies that a file is complete"))
     facts: dict[str, Any] = {
         "annex_iii_points": points,
@@ -135,13 +176,15 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         "exception_no_material_influence": narrow_procedural and human_final_decision is True,
         "profiles_natural_persons": contains(("profiles natural persons", "profiles people", "profiles applicants", "profiling people")),
         "deployer_is_public_body": False,
-        "annex_i_product": contains(("safety component", "medical device", "toy safety", "vehicle type approval")),
+        "annex_i_product": contains(("safety component", "medical device", "toy safety", "vehicle type approval", "ce-marked", "ce marked", "ce marking", "notified body", "safety function"))
+        or (contains(("x-ray", "x-rays", "mri", "ct scan", "radiolog", "medical imaging")) and contains(("software", "device", "tool", "system")))
+        or (contains(("machinery", "industrial robot", "robot arm", "robots")) and contains(("safety", "stops the", "stop the"))),
         "possible_prohibited_practices": prohibitions,
         "direct_human_interaction": contains(("chatbot", "chat bot", "bot on our website", "customer-service bot", "virtual assistant", "talks to users", "conversational", "visitors chat with it", "answers users", "answers customer questions", "answers customers", "customer support chat")),
         "generates_synthetic_content": contains(("generate text", "generates text", "generated text", "generates replies", "drafts responses", "drafts a news bulletin", "drafts answers", "write marketing emails", "writes marketing emails", "use chatgpt to write", "generative", "synthetic audio", "synthetic video", "synthetic footage", "synthetic image", "synthetic text", "generate image", "generates images", "creates images", "generates video", "creates video", "generates voice", "creates voice", "deepfake", "realistic fake video", "fake video")),
-        "emotion_recognition": contains(("emotion recognition", "emotion detection", "detect students' emotions", "detects students' emotions", "student mood", "students' mood", "webcam mood scores", "pupil mood", "webcam detects emotions", "camera estimates feelings", "facial movements to infer feelings", "infers whether pupils feel", "estimates children's feelings")) or (emotion_signal and education_signal),
+        "emotion_recognition": contains(("emotion recognition", "emotion detection", "detect students' emotions", "detects students' emotions", "student mood", "students' mood", "webcam mood scores", "pupil mood", "webcam detects emotions", "camera estimates feelings", "facial movements to infer feelings", "infers whether pupils feel", "estimates children's feelings")) or (emotion_signal and education_signal) or workplace_emotion,
         "biometric_categorisation": contains(("biometric categorisation", "biometric categorization")),
-        "public_interest_text": contains(("public interest", "public news", "inform the public")),
+        "public_interest_text": contains(("public interest", "public news", "inform the public")) or (news_context and ai_writing),
         "uses_gpai_model": contains(("gpt", "llama", "foundation model", "general-purpose model", "general purpose model", "general purpose ai model", "chatgpt", "copilot")),
         "provides_gpai_model": contains(("we provide a general-purpose model", "we provide a general-purpose ai model", "we provide a gpai model", "our model is a general-purpose model", "we develop and sell a general purpose foundation model", "we develop a foundation model")),
         "uses_third_party_gpai_model": contains(("third-party gpai", "third party gpai", "third-party gpt", "third party gpt", "third-party general-purpose model", "third party general-purpose model", "third-party llama model", "third-party general purpose ai model")),
@@ -162,6 +205,13 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         if "emotion_workplace_or_school" not in facts["possible_prohibited_practices"]:
             facts["possible_prohibited_practices"].append("emotion_workplace_or_school")
             facts["fact_confidence"]["possible_prohibited_practices"]["emotion_workplace_or_school"] = 0.95
+    if ai_writing and news_context:
+        facts["generates_synthetic_content"] = True
+    if trains_general_model:
+        facts["provides_gpai_model"] = True
+        facts["uses_gpai_model"] = True
+    if contains(("government", "ministry", "police")):
+        facts["deployer_is_public_body"] = True
     if contains(("town hall", "municipality", "municipal", "council", "public authority", "benefits office", "social services department")):
         facts["deployer_is_public_body"] = True
         if role is None and not provider_language:

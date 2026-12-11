@@ -398,6 +398,29 @@ def intake(request: IntakeRequest) -> IntakeResponse:
         points.append(PointSuggestion(point_code=str(item["point_code"]), title=str(item["title"]),
                                       description=str(item.get("summary", "")),
                                       confidence=max(0.0, min(1.0, confidence))))
+    if not detected:
+        # Nothing matched a keyword: list every Annex III use, so the wizard can offer the areas by name.
+        with read_connection(database) as connection:
+            all_rows = connection.execute(
+                "MATCH (p:AnnexIIIPoint) RETURN p.point_code AS code, p.title AS title, p.summary AS summary ORDER BY code"
+            ).fetchall()
+        for row in all_rows:
+            item = dict(row)
+            if any(point.point_code == str(item["code"]) for point in points):
+                continue
+            points.append(PointSuggestion(point_code=str(item["code"]), title=str(item["title"]),
+                                          description=str(item["summary"] or ""), confidence=0.0))
+    if points:
+        # The Annex III area title, read from the graph, gives each listed use a short plain heading.
+        with read_connection(database) as connection:
+            area_rows = connection.execute(
+                "MATCH (p:AnnexIIIPoint)-[:PART_OF]->(a:AnnexIIIArea) WHERE p.point_code IN $codes "
+                "RETURN p.point_code AS code, a.title AS area",
+                {"codes": [point.point_code for point in points]},
+            ).fetchall()
+        area_by_code = {str(dict(row)["code"]): str(dict(row)["area"] or "") for row in area_rows}
+        for point in points:
+            point.area = area_by_code.get(point.point_code, "")
     question = needs_one_more_fact(facts)
     if question is None:
         open_questions = facts.get("open_questions", [])

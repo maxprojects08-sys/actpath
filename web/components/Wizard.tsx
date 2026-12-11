@@ -19,10 +19,9 @@ const PROFILE_KEYS: (keyof AuditProfilePayload)[] = [
   "human_final_decision",
 ];
 
-/** A short, plain label from the graph's own summary of a listed use: the part before any legal carve-out. */
-function shortUse(summary: string): string {
-  const cut = summary.split(/;|,?\s+(?:except|excluding|including|other than|unless|where)\b/i)[0].trim();
-  return cut.length > 96 ? cut.slice(0, 94).replace(/\s+\S*$/, "") + "…" : cut;
+/** The graph's own summary of a listed use, up to its first clause break; never cut mid-sentence. */
+function clauseText(summary: string): string {
+  return summary.split(";")[0].trim();
 }
 
 function Why({ reason }: { reason: FactReason }) {
@@ -43,13 +42,13 @@ function Why({ reason }: { reason: FactReason }) {
   );
 }
 
-type QuestionId = "use" | "role" | "profiles" | "human";
-interface Choice { value: string; label: string; icon?: typeof Wrench }
+type QuestionId = "area" | "use" | "role" | "profiles" | "human";
+interface Choice { value: string; label: string; hint?: string; icon?: typeof Wrench }
 
 function Choices({ choices, value, onPick }: { choices: Choice[]; value: string | null; onPick: (v: string) => void }) {
   return (
     <div className="mt-7 grid grid-cols-1 gap-3" role="radiogroup">
-      {choices.map(({ value: v, label, icon: Icon }, i) => (
+      {choices.map(({ value: v, label, hint, icon: Icon }, i) => (
         <motion.button key={v} role="radio" aria-checked={value === v} onClick={() => onPick(v)}
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i }}
           className={cx("flex items-center gap-4 rounded-2xl bg-card px-5 py-4 text-left text-[16.5px] font-medium ring-1 transition-all",
@@ -57,7 +56,10 @@ function Choices({ choices, value, onPick }: { choices: Choice[]; value: string 
           <span className={cx("grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-semibold", value === v ? "bg-gold text-ink" : "bg-line-2 text-ink-2")}>
             {Icon ? <Icon className="size-4" aria-hidden /> : value === v ? <Check className="size-4" aria-hidden /> : String.fromCharCode(65 + i)}
           </span>
-          <span className="min-w-0 flex-1">{label}</span>
+          <span className="min-w-0 flex-1">
+            {label}
+            {hint && <span className="mt-0.5 block text-[14px] font-normal leading-snug text-ink-2">{hint}</span>}
+          </span>
         </motion.button>
       ))}
     </div>
@@ -75,6 +77,9 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   const [points, setPoints] = useState<string[]>([]);
   const [profiles, setProfiles] = useState<boolean | null>(null);
   const [humanDecides, setHumanDecides] = useState<boolean | null>(null);
+  const [guessed, setGuessed] = useState(false);
+  const [usePicked, setUsePicked] = useState(false);
+  const [area, setArea] = useState<string | null>(null);
 
   useEffect(() => { api.demos().then((d) => setExamples(d.demos.slice(1, 7))).catch(() => undefined); }, []);
   // "Why we ask" is the summary of the graph node each answer feeds, not text written in the app.
@@ -95,12 +100,15 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       const detectedPoints = (facts.annex_iii_points as string[]) ?? [];
       const detectedProfiling = facts.profiles_natural_persons === true;
       setRole(detectedRole);
-      setPoints(detectedPoints);
+      // Nothing is pre-selected: a guessed use is only kept once the person picks it.
+      setPoints([]);
       setProfiles(detectedProfiling ? true : null);
-      setHumanDecides(null);
+      setHumanDecides(null); setUsePicked(false);
       const next: QuestionId[] = [];
-      // Search hits alone score too close together to be worth a question; ask only when a keyword rule matched a listed use.
-      if (detectedPoints.length > 0) next.push("use");
+      // Always ask: a missed keyword must never hide the listed uses. Without a keyword hit the nearest uses are offered.
+      setGuessed(detectedPoints.length > 0);
+      setArea(null);
+      next.push(detectedPoints.length > 0 ? "use" : "area");
       if (!detectedRole || facts.role_unclear) next.push("role");
       if (!detectedProfiling) next.push("profiles");
       next.push("human");
@@ -143,16 +151,38 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   useEffect(() => { if (finishing) { setFinishing(false); finish(); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
   const detectedCodes = ((intake?.suggested_facts as Record<string, unknown> | undefined)?.annex_iii_points as string[] | undefined) ?? [];
-  const suggestions = (intake?.annex_iii_points ?? []).filter((p) => detectedCodes.includes(p.point_code)).slice(0, 3);
+  const allSuggestions = intake?.annex_iii_points ?? [];
+  const suggestions = guessed
+    ? allSuggestions.filter((p) => detectedCodes.includes(p.point_code)).slice(0, 3)
+    : allSuggestions.filter((p) => p.area === area);
+  // Areas in the Act's own order, named by the graph.
+  const areas = [...allSuggestions].sort((a, b) => a.point_code.localeCompare(b.point_code, "en", { numeric: true }))
+    .reduce<string[]>((list, p) => (p.area && !list.includes(p.area) ? [...list, p.area] : list), []);
+  const pickArea = (v: string) => {
+    setUsePicked(true);
+    if (v === "none") { setArea(null); setPoints([]); setQueue((q) => q.filter((id) => id !== "use")); return; }
+    const inArea = allSuggestions.filter((p) => p.area === v);
+    setArea(v);
+    if (inArea.length === 1) { setPoints([inArea[0].point_code]); setQueue((q) => q.filter((id) => id !== "use")); return; }
+    setPoints([]);
+    setQueue((q) => (q.includes("use") ? q : [...q.slice(0, at + 1), "use", ...q.slice(at + 1)]));
+  };
   const current = queue[at];
   const advance = () => setTimeout(() => { if (at + 1 < queue.length) setAt(at + 1); else setFinishing(true); }, 220);
 
   const question: { title: string; choices: Choice[]; value: string | null; pick: (v: string) => void; reason?: FactReason } | null =
-    current === "use" ? {
-      title: "What is it mainly used for?",
-      choices: [...suggestions.map((s) => ({ value: s.point_code, label: shortUse(s.description || s.title) })), { value: "none", label: "None of these" }],
-      value: points[0] ?? null,
-      pick: (v) => setPoints(v === "none" ? [] : [v]),
+    current === "area" ? {
+      title: "Is it used in any of these areas?",
+      choices: [...areas.map((a) => ({ value: a, label: a })), { value: "none", label: "None of these" }],
+      value: usePicked ? (area ?? "none") : null,
+      pick: pickArea,
+    } : current === "use" ? {
+      title: guessed ? "What is it mainly used for?" : "Which of these is closest?",
+      choices: [...suggestions.map((s) => guessed
+        ? { value: s.point_code, label: clauseText(s.description || s.title), hint: s.area }
+        : { value: s.point_code, label: clauseText(s.description || s.title) }), { value: "none", label: "None of these" }],
+      value: guessed ? (usePicked ? (points[0] ?? "none") : null) : (points[0] ?? null),
+      pick: (v) => { setUsePicked(true); setPoints(v === "none" ? [] : [v]); },
     } : current === "role" ? {
       title: "Who are you?",
       choices: [{ value: "provider", label: "We build it or sell it", icon: Wrench }, { value: "deployer", label: "We use someone else's AI", icon: Store }],

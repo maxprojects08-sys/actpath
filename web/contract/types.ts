@@ -60,7 +60,7 @@ export interface DemoItem {
 }
 export interface DemosResponse { demos: DemoItem[]; cypher_queries: number }
 export interface PointSuggestion {
-  point_code: string; title: string; description: string; confidence: number;
+  point_code: string; title: string; description: string; confidence: number; area?: string;
 }
 export interface AnnexIIIMatchCandidate {
   id: string; point_code: string; title: string; vector_score: number | null;

@@ -137,6 +137,7 @@ class PointSuggestion(BaseModel):
     title: str
     description: str
     confidence: float
+    area: str = ""
 
 
 class AnnexIIIMatchCandidate(BaseModel):

@@ -109,3 +109,18 @@ def test_intake_lists_every_detected_use_first():
     assert detected and shown[: len(detected)] == detected
     assert len(shown) == len(set(shown))
     assert all(point["description"] for point in body["annex_iii_points"])
+
+
+def test_intake_widened_phrasing_and_full_catalogue():
+    from actpath.extraction import suggest_from_description
+
+    credit = suggest_from_description("Our AI tool scores credit applicants for lenders.")
+    assert "5(b)" in credit["annex_iii_points"] and "4(a)" not in credit["annex_iii_points"]
+    workplace = suggest_from_description("Software that watches employees' faces on the webcam and detects if they are stressed.")
+    assert "emotion_workplace_or_school" in workplace["possible_prohibited_practices"]
+    support = suggest_from_description("Our support team routes angry customers to senior agents.")
+    assert support["possible_prohibited_practices"] == []
+
+    response = client.post("/api/intake", json={"description": "We built a spam filter for our email service."}).json()
+    codes = {point["point_code"] for point in response["annex_iii_points"]}
+    assert len(codes) == 25 and all(point["area"] for point in response["annex_iii_points"])

@@ -1786,6 +1786,11 @@
       },
       "PointSuggestion": {
         "properties": {
+          "area": {
+            "default": "",
+            "title": "Area",
+            "type": "string"
+          },
           "confidence": {
             "title": "Confidence",
             "type": "number"
