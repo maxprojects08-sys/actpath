@@ -100,10 +100,10 @@ export default function RelateConsole() {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-black/10 p-4">
+    <section className="space-y-4 rounded-3xl bg-card p-5 ring-1 ring-line sm:p-7">
       <header className="space-y-1">
-        <h2 className="text-lg font-semibold">Query the decision layer in your browser</h2>
-        <p className="text-sm opacity-80">
+        <h2 className="display text-[22px] font-semibold">Query the decision layer in your browser</h2>
+        <p className="text-[15px] text-ink-2">
           {error ?? status}
           {manifest && (
             <> · {manifest.nodes} nodes, {manifest.relationships} relationships · graph {manifest.graph_version} ·
@@ -113,7 +113,7 @@ export default function RelateConsole() {
       </header>
       <div className="flex flex-wrap gap-2">
         {EXAMPLES.map((example) => (
-          <button key={example.title} type="button" className="rounded-full border px-3 py-1 text-xs"
+          <button key={example.title} type="button" className="rounded-full bg-paper px-3.5 py-1.5 text-[13px] text-ink-2 ring-1 ring-line hover:ring-ink-3"
             onClick={() => { setQuery(example.cypher); setResult(null); }}>
             {example.title}
           </button>
@@ -121,15 +121,15 @@ export default function RelateConsole() {
       </div>
       <form onSubmit={run} className="space-y-2">
         <textarea value={query} onChange={(e) => setQuery(e.target.value)} rows={6} spellCheck={false}
-          aria-label="Cypher query" className="w-full rounded-lg border p-2 font-mono text-xs" />
-        <button type="submit" disabled={!db.current} className="rounded-lg border px-4 py-1.5 text-sm font-medium">
+          aria-label="Cypher query" className="w-full rounded-2xl bg-ink p-4 font-mono text-[12.5px] leading-relaxed text-white focus:outline-none focus:ring-4 focus:ring-gold/40" />
+        <button type="submit" disabled={!db.current} className="rounded-full bg-gold px-5 py-2 text-[14px] font-semibold text-ink disabled:opacity-50">
           Run locally
         </button>
       </form>
       {result?.error && <p className="text-sm text-red-700">{result.error}</p>}
       {result && !result.error && (
         <div className="overflow-x-auto">
-          <p className="text-xs opacity-70">{result.rows?.length ?? 0} row(s) in {(result.elapsed_ms ?? 0).toFixed(1)} ms</p>
+          <p className="text-[12.5px] text-ink-3">{result.rows?.length ?? 0} row(s) in {(result.elapsed_ms ?? 0).toFixed(1)} ms</p>
           <table className="w-full text-left font-mono text-xs">
             <thead><tr>{result.columns?.map((column) => <th key={column} className="p-1">{column}</th>)}</tr></thead>
             <tbody>
@@ -142,7 +142,7 @@ export default function RelateConsole() {
           </table>
         </div>
       )}
-      <p className="text-xs opacity-60">
+      <p className="text-[12.5px] text-ink-3">
         Legal information, not legal advice. This is a copy of the decision layer only; the full Act text and the
         screening engine stay on the API. Writes change only this tab&apos;s copy; reload to reset.
       </p>

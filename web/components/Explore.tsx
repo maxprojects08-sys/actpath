@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Loader2, Play, Search, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Loader2, Play, Search, Sparkles, TerminalSquare } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
@@ -9,6 +10,9 @@ import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunRespon
 import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
 import { CypherBlock, ErrorNote, Pill, Skeleton, Tabs, cx } from "./ui";
+
+// The WebAssembly engine loads only when this tab opens.
+const RelateConsole = dynamic(() => import("./RelateConsole"), { ssr: false, loading: () => <Skeleton className="h-64" /> });
 
 /** Break the official wording at its own numbered paragraphs and lettered points for reading. */
 function paragraphs(text: string): string[] {
@@ -228,14 +232,15 @@ function mark(text: string, query: string) {
 }
 
 export default function Explore({ judge }: { judge: boolean }) {
-  const [tab, setTab] = useState<"act" | "questions">("act");
+  const [tab, setTab] = useState<"act" | "questions" | "browser">("act");
   return (
     <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
       <h1 className="display text-[34px] font-semibold leading-tight sm:text-[44px]">Explore the whole Act</h1>
       <p className="mt-2 max-w-2xl text-[16px] text-ink-2">Search the official wording and see which duties each paragraph creates.</p>
       <Tabs variant="bar" className="mt-6" group="explore" label="Explore" value={tab} onChange={setTab}
-        items={[{ id: "act", label: "Search the official text", icon: Search }, { id: "questions", label: "Saved graph questions", icon: Sparkles }]} />
-      <div className="mt-6" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : <SavedQuestions />}</div>
+        items={[{ id: "act", label: "Search the official text", icon: Search }, { id: "questions", label: "Saved graph questions", icon: Sparkles },
+          { id: "browser", label: "Run it in your browser", icon: TerminalSquare }]} />
+      <div className="mt-6" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : tab === "questions" ? <SavedQuestions /> : <RelateConsole />}</div>
       {judge && (
         <section className="mt-16" aria-labelledby="store-h">
           <Pill className="bg-ink text-white">Under the hood</Pill>
