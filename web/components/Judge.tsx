@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { bytes, ms } from "@/lib/format";
 import type { BenchmarkResponse, ProvenancePayload, StoreStats } from "@/lib/types";
+import { paritySentence, parityOk } from "./judge/Parity";
 import { CypherBlock, Skeleton, cx } from "./ui";
 
 export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
@@ -20,7 +21,7 @@ export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
         {provenance.queries.map((q, i) => (
           <li key={q.name + i} className="border-b border-line">
             <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-2.5 text-left hover:bg-card sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
+              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-3 text-left hover:bg-card sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
               <span className="text-right text-[12.5px] tabular-nums text-ink-3">{i + 1}</span>
               <span className="min-w-0 truncate font-mono text-[13px]">{q.name}</span>
               <span className="hidden sm:block" aria-hidden><span className="block h-1 bg-ink-3/60" style={{ width: `${Math.max(4, (q.ms / max) * 100)}%` }} /></span>
@@ -40,16 +41,17 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
   return (
     <div className="grid grid-cols-[minmax(0,10rem)_1fr_3.5rem] items-center gap-3 text-[13px]">
       <span className="truncate font-mono text-[12.5px] text-ink-2">{label}</span>
-      <span className="h-1 bg-line-2"><span className="block h-1 bg-ink" style={{ width: `${(value / max) * 100}%` }} /></span>
+      <span className="h-1 bg-line-2"><span className="block h-1 bg-gold" style={{ width: `${(value / max) * 100}%` }} /></span>
       <span className="text-right tabular-nums">{value.toLocaleString("en")}</span>
     </div>
   );
 }
 
-export function StorePanel() {
+/** The store that answered. `compact` keeps only the facts list, for the home page. */
+export function StorePanel({ compact = false }: { compact?: boolean }) {
   const [stats, setStats] = useState<StoreStats | null>(null);
   useEffect(() => { api.stats().then(setStats).catch(() => setStats(null)); }, []);
-  if (!stats) return <Skeleton className="h-72" />;
+  if (!stats) return <Skeleton className={compact ? "h-48" : "h-72"} />;
   const layer = (title: string, data: StoreStats["decision_layer"], note: string) => {
     const entries = Object.entries(data.by_label).sort((a, b) => b[1] - a[1]).slice(0, 7);
     const max = Math.max(...entries.map((e) => e[1]));
@@ -79,9 +81,11 @@ export function StorePanel() {
           <div className={row}><dt className="text-ink-3">Integrity</dt><dd className={stats.store.ok ? "text-risk-ok" : "text-risk-banned"}>{stats.store.ok ? "Matches the committed source" : "Does not match the committed source"}</dd></div>
           <div className={row}><dt className="text-ink-3">SHA-256</dt><dd className="truncate font-mono text-[12.5px]" title={stats.store.store_sha256}>{stats.store.store_sha256}</dd></div>
           <div className={row}><dt className="text-ink-3">Graph</dt><dd className="truncate font-mono text-[12.5px]">{stats.store.graph_version}</dd></div>
+          <div className={row}><dt className="text-ink-3">WASM parity</dt><dd className={parityOk ? "text-ink" : "text-risk-banned"}>Native vs WASM: {paritySentence()}</dd></div>
           <div className={row}><dt className="text-ink-3">Check it</dt><dd className="font-mono text-[12.5px]">python scripts/verify_store.py</dd></div>
         </dl>
       </div>
+      {!compact && <>
       <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
         {layer("Decision layer", stats.decision_layer, "Hand-checked legal rules: every node carries its exact citation.")}
         {layer("Official text layer", stats.text_layer, "The full AI Act wording, imported from EUR-Lex snapshots.")}
@@ -103,6 +107,7 @@ export function StorePanel() {
           </ul>
         </div>
       </div>
+      </>}
     </div>
   );
 }
@@ -188,7 +193,7 @@ export function AgentPanel() {
           <li>Check the tools: <code className="font-mono text-[12.5px]">python scripts/check_mcp.py</code></li>
           <li>Add the server to your agent, for example Claude Code.</li>
         </ol>
-        <a className="mt-4 inline-block text-[14.5px] font-medium underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink" href="https://github.com/maxprojects08-sys/actpath/blob/main/docs/AGENT_DEMO.md" target="_blank" rel="noreferrer">Full walkthrough and transcript</a>
+        <a className="mt-4 inline-flex min-h-11 items-center text-[14.5px] font-medium underline sm:min-h-0 decoration-gold decoration-2 underline-offset-4 hover:decoration-ink" href="https://github.com/maxprojects08-sys/actpath/blob/main/docs/AGENT_DEMO.md" target="_blank" rel="noreferrer">Full walkthrough and transcript</a>
       </div>
       <CypherBlock meta="terminal" cypher={"relate serve --mcp stdio --database ./data/ai_act.rl --read-only\n\nclaude mcp add --scope project --transport stdio actpath-relate -- \\\n  relate serve --mcp stdio --database ./data/ai_act.rl --read-only"} />
     </div>
