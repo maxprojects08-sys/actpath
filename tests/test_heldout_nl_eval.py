@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from scripts.run_heldout_nl_eval import CASES_PATH
-from scripts.score_llm_baseline import score
+from scripts.score_heldout_llm_answers import score
 
 ROOT = Path(__file__).resolve().parents[1]
 
