@@ -142,8 +142,12 @@ def test_readme_prose_numbers() -> None:
     truth = _eval_truth()
     claims = "{}/{}".format(*truth["claims"])
     parity = "{}/{}".format(*truth["parity"])
-    assert f"**Graph evidence:** {claims} claims have graph paths, and independent rule-engine parity is {parity}" in README
-    assert "**Commission draft examples:** {}/{} broad readings reproduced".format(*_commission_truth()) in README
+    from actpath.stats import with_ci
+
+    claims_ci, parity_ci = with_ci(*truth["claims"]), with_ci(*truth["parity"])
+    assert claims.startswith(claims_ci.split(" ")[0]) and parity_ci.startswith(parity)
+    assert f"**Graph evidence:** {claims_ci} claims have graph paths, and independent rule-engine parity is {parity_ci}" in README
+    assert "**Commission draft examples:** {} broad readings reproduced".format(with_ci(*_commission_truth())) in README
     assert "{}/{}".format(*_eval_truth()["traps"]) == "0/17"
 
 
@@ -291,6 +295,86 @@ def test_official_text_coverage_numbers() -> None:
         assert f"- {value['present']} of {value['official']} {value['kind']} present." in report
     assert coverage["paragraph_hashes"]["graph_list_sha256"] in report
 
+# --- Wilson intervals and exhaustive parity ---------------------------------------------------
+
+EXHAUSTIVE: dict[str, Any] = json.loads((SUBMISSION / "exhaustive_parity.json").read_text(encoding="utf-8"))
+_CI = re.compile(r"(\d+)/(\d+)(?: [^\n|/()]{0,60}?)?\)?,? \(?95% CI ([\d.]+)–([\d.]+)%")
+
+
+def test_wilson_interval_values() -> None:
+    from actpath.stats import format_ci, wilson_interval, with_ci
+
+    assert with_ci(30, 30) == "30/30 (95% CI 88.6–100%)"
+    assert format_ci(0, 17) == "95% CI 0–18.4%"
+    assert format_ci(22, 30) == "95% CI 55.6–85.8%"  # Wilson (0.5558, 0.8582)
+    assert format_ci(9, 10) == "95% CI 59.6–98.2%"
+    low, high = wilson_interval(5, 30)
+    assert 0 < low < 5 / 30 < high < 1
+
+
+@pytest.mark.parametrize("name", ["README.md", "submission/eval_results.md", "submission/DEVPOST_FINAL.md"])
+def test_published_intervals_match_helper(name: str) -> None:
+    from actpath.stats import format_ci
+
+    text = (ROOT / name).read_text(encoding="utf-8")
+    found = list(_CI.finditer(text))
+    assert found, name
+    # Every published interval sits next to its k/n (the explanatory note is the only other mention).
+    assert len(found) == text.count("95% CI "), name
+    for match in found:
+        k, n = int(match.group(1)), int(match.group(2))
+        expected = format_ci(k, n)
+        assert f"95% CI {match.group(3)}–{match.group(4)}%" == expected, (name, match.group(0), expected)
+
+
+def test_readme_result_tables_carry_intervals() -> None:
+    from actpath.stats import INTERVAL_NOTE, format_ci
+
+    labels = ["Verdicts correct (authored set)", "Claims backed by a re-checked graph path", "Legal traps fallen into",
+              "Parity with an independent Python engine", "Commission guidance examples",
+              "Held-out descriptions written by another model", "Same 30 descriptions, measured as the app is used",
+              "Blind Commission prohibited-practice examples", "Same Cypher, native Relate vs Relate WASM",
+              "ActPath 30-case evaluation", "ActPath graph-backed claims", "Qwen held-out verdicts",
+              "Qwen held-out Annex III point sets", "Qwen held-out Article 5 practice sets",
+              "Keyword JSON baseline verdicts", "Independent JSON rule engine parity", "Natural-language descriptions",
+              "Held-out point and prohibited-practice suggestions"]
+    for label in labels:
+        cell = _row(README, label)[1]
+        for k, n in re.findall(r"(?<![\d/])(\d+)/(\d+)(?![\d/])", cell):
+            assert format_ci(int(k), int(n)) in cell, (label, cell)
+    assert INTERVAL_NOTE in README and INTERVAL_NOTE in EVAL_REPORT and INTERVAL_NOTE in DEVPOST
+    truth = _eval_truth()
+    assert "Parity: 100.0% ({}/{}), {}".format(*truth["parity"], format_ci(*truth["parity"])) in EVAL_REPORT
+
+
+def test_exhaustive_parity_numbers_match_json() -> None:
+    """README, eval_results.md, Devpost, the report and judge-mode JSON all quote submission/exhaustive_parity.json."""
+    total, matching = EXHAUSTIVE["profiles"], EXHAUSTIVE["matching"]
+    fraction = f"{matching}/{total}"
+    assert matching == total - len(EXHAUSTIVE["mismatches"])
+    assert total == EXHAUSTIVE["all_combinations"] - EXHAUSTIVE["excluded_invalid"]
+    assert _fraction(_row(README, "Exhaustive engine parity: every valid combination")[1]) == (matching, total)
+    assert _fraction(_row(README, "Exhaustive engine parity (every valid input combination")[1]) == (matching, total)
+    assert f"exhaustive parity over every valid input combination is {fraction}" in README
+    assert f"Exhaustive parity: {fraction} profiles matching" in EVAL_REPORT
+    assert _fraction(_row(DEVPOST, "Same parity over every valid combination")[1]) == (matching, total)
+    report = (SUBMISSION / "exhaustive_parity.md").read_text(encoding="utf-8")
+    assert f"**{fraction} profiles matching**" in report
+    assert f"All combinations: {EXHAUSTIVE['all_combinations']}. Excluded as invalid: {EXHAUSTIVE['excluded_invalid']}." in report
+    for field in ("verdict", "articles", "date"):
+        assert f"| {field.capitalize()} | {EXHAUSTIVE['field_matching'][field]}/{total} |" in report
+    # Before/after the reference-engine fix.
+    before = json.loads((SUBMISSION / "exhaustive_parity_before_fix.json").read_text(encoding="utf-8"))
+    assert before["profiles"] == total and before["matching"] < total
+    assert f"**{before['matching']}/{before['profiles']}** profiles matching" in report
+    assert f"({before['matching']}/{before['profiles']} before, {fraction} after" in README
+    assert sum(pattern["profiles"] for pattern in before["mismatch_patterns"]) == total - before["matching"]
+    web = json.loads((ROOT / "web" / "public" / "exhaustive_parity.json").read_text(encoding="utf-8"))
+    for key in ("profiles", "matching", "field_matching", "all_combinations", "excluded_invalid", "graph_verdicts"):
+        assert web[key] == EXHAUSTIVE[key], key
+    assert web["before_fix"]["matching"] == before["matching"]
+
+
 # --- slow: rerun the evaluators and compare with the committed outputs ------------------------
 
 @pytest.mark.slow
@@ -326,7 +410,7 @@ def test_heldout_nl_eval_output_matches_committed_report() -> None:
     asked = sum(row["actual_verdict"] == "NEEDS MORE FACTS" for row in before)
     wrong = len(before) - summary["verdict_match_before_questions"] - asked
     headline = _row(README, "Held-out descriptions written by another model")[1]
-    assert f"({asked} ask a question instead, {wrong} wrong)" in headline
+    assert f"; {asked} ask a question instead, {wrong} wrong)" in headline
 
 
 @pytest.mark.slow

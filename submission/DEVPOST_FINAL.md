@@ -61,15 +61,18 @@ Every number links to a generated file in the repo and is re-checked in CI.
 
 | Measure | Result | Source |
 |---|---|---|
-| Verdicts correct, 30-case authored set | 30/30 | `submission/eval_results.md` |
-| Legal traps fallen into | 0/17 | `submission/eval_results.md` |
-| Conclusion claims backed by a re-checked graph path | 808/808 | `submission/eval_results.md` |
-| Parity with an independent pure-Python engine that never touches Relate | 45/45 | `submission/eval_results.md` |
-| European Commission guidance examples | 9/10 | `submission/commission_examples.md` |
+| Verdicts correct, 30-case authored set | 30/30 (95% CI 88.6–100%) | `submission/eval_results.md` |
+| Legal traps fallen into | 0/17 (95% CI 0–18.4%) | `submission/eval_results.md` |
+| Conclusion claims backed by a re-checked graph path | 808/808 (95% CI 99.5–100%) | `submission/eval_results.md` |
+| Parity with an independent pure-Python engine that never touches Relate | 45/45 (95% CI 92.1–100%) | `submission/eval_results.md` |
+| Same parity over every valid combination of Annex III point, Article 5 practice, role, public body, profiling, Article 6(3) exception and four dates | 17776/17776 profiles | `submission/exhaustive_parity.md` |
+| European Commission guidance examples | 9/10 (95% CI 59.6–98.2%) | `submission/commission_examples.md` |
 | Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 on the structured screen (17/17 expected prohibitions caught); 25/41 from the raw text | `submission/commission_extra.md` |
-| Held-out descriptions written by another model (Qwen): right verdict before any question | 5/30 (24 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
-| Same 30, answering the questions only from each case's own text | 22/30 (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
-| Same Cypher, native Relate vs Relate WASM in the browser | 863/863 identical | `submission/parity_wasm.md` |
+| Held-out descriptions written by another model (Qwen): right verdict before any question | 5/30 (95% CI 7.3–33.6%) (24 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
+| Same 30, answering the questions only from each case's own text | 22/30 (95% CI 55.6–85.8%) (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
+| Same Cypher, native Relate vs Relate WASM in the browser | 863/863 (95% CI 99.6–100%) identical | `submission/parity_wasm.md` |
+
+95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The case sets are small and were chosen by us (most were written by us), so an interval describes uncertainty on cases like these only, not accuracy on real-world systems.
 
 **AI alone vs ActPath.** We gave the same 30 cases to frontier models with no tools and scored their answers with the same script (`scripts/score_llm_baseline.py`). All three must be right: verdict, required articles, and the key date.
 

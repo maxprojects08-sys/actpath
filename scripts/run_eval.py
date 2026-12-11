@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -13,11 +14,13 @@ from actpath.audit_types import AuditProfile
 from actpath.eval.baseline import load_legal_nodes, predict
 from actpath.eval.reference_rules import evaluate as evaluate_reference
 from actpath.presentation import key_application_date, verdict_for_result
+from actpath.stats import INTERVAL_NOTE, format_ci, with_ci
 from scripts.build_graph import DEFAULT_DATABASE, DEFAULT_SOURCE, create_database
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "tests" / "eval_traps.json"
 REPORT_PATH = ROOT / "submission" / "eval_results.md"
+EXHAUSTIVE_PATH = ROOT / "submission" / "exhaustive_parity.json"
 
 
 def _article_number(value: str) -> tuple[int, tuple[int, ...]]:
@@ -47,13 +50,20 @@ def _actual_articles(result: Any) -> set[str]:
     return {str(item.get("article", "")) for item in items if item.get("article")}
 
 
+@lru_cache(maxsize=4)
+def _prohibition_codes(source: Path, stamp: tuple[int, int]) -> dict[str, str]:
+    """ProhibitedPractice id -> intake code, read once per source file version."""
+    legal_data = json.loads(source.read_text(encoding="utf-8"))
+    return {node["id"]: node.get("intake_code") for node in legal_data["nodes"]
+            if node.get("label") == "ProhibitedPractice"}
+
+
 def _all_conclusion_articles(result: Any, profile: AuditProfile) -> set[str]:
     articles = _actual_articles(result)
-    legal_data = json.loads(DEFAULT_SOURCE.read_text(encoding="utf-8"))
+    stat = DEFAULT_SOURCE.stat()
+    practices = _prohibition_codes(DEFAULT_SOURCE, (stat.st_mtime_ns, stat.st_size))
     expected_prohibition_ids = {
-        node["id"] for node in legal_data["nodes"]
-        if node.get("label") == "ProhibitedPractice"
-        and node.get("intake_code") in profile.possible_prohibited_practices
+        node_id for node_id, code in practices.items() if code in profile.possible_prohibited_practices
     }
     selected_prohibitions = {
         item["id"] for item in result.related_sources
@@ -124,22 +134,39 @@ def _proof_claims(result: Any, expected_date: str | None) -> tuple[int, int, lis
     return len(claims) - len(failed), len(claims), failed
 
 
+def graph_key_date(result: Any) -> str | None:
+    """ISO form of the key application date shown for the main conclusion."""
+    key_date = key_application_date(result, today=date(2026, 7, 28))
+    match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", key_date or "")
+    if not match:
+        return None
+    return datetime.strptime(f"{match.group(1)} {match.group(2)} {match.group(3)}", "%d %B %Y").date().isoformat()
+
+
+def parity_row(name: str, profile: AuditProfile, result: Any) -> dict[str, Any]:
+    """Compare one graph (Cypher) result with the independent Python reference engine."""
+    graph_verdict = _verdict(result)
+    graph_articles = _all_conclusion_articles(result, profile)
+    graph_date = graph_key_date(result)
+    reference = evaluate_reference(profile, DEFAULT_SOURCE)
+    return {
+        "case": name, "verdict_ok": graph_verdict == reference.verdict,
+        "articles_ok": graph_articles == set(reference.articles), "date_ok": graph_date == reference.key_date,
+        "graph_verdict": graph_verdict, "reference_verdict": reference.verdict,
+        "graph_articles": sorted(graph_articles), "reference_articles": sorted(reference.articles),
+        "graph_date": graph_date, "reference_date": reference.key_date,
+    }
+
+
 def _case_result(case: dict[str, Any], database: Path) -> tuple[dict[str, Any], Any]:
     result = run_audit(_profile(case), database)
-    verdict = _verdict(result)
-    key_date = key_application_date(result, today=date(2026, 7, 28))
-    found_date = None
-    if key_date:
-        match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", key_date)
-        if match:
-            found_date = datetime.strptime(
-                f"{match.group(1)} {match.group(2)} {match.group(3)}", "%d %B %Y"
-            ).date().isoformat()
-    return {"verdict": verdict, "date": found_date, "articles_ok": _article_assertions(case, result)}, result
+    return {"verdict": _verdict(result), "date": graph_key_date(result),
+            "articles_ok": _article_assertions(case, result)}, result
 
 
 def _rate(correct: int, total: int) -> str:
-    return f"{(100 * correct / total if total else 0):.1f}% ({correct}/{total})"
+    rate = f"{(100 * correct / total if total else 0):.1f}% ({correct}/{total})"
+    return f"{rate}, {format_ci(correct, total)}" if total else rate
 
 
 def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[str, Any]]:
@@ -153,15 +180,7 @@ def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[st
         actual, result = _case_result(case, database)
         expected_verdict = case["expected_verdict"]
         expected_date = case.get("expected_date")
-        reference = evaluate_reference(_profile(case), DEFAULT_SOURCE)
-        graph_articles = _all_conclusion_articles(result, _profile(case))
-        reference_articles_ok = graph_articles == set(reference.articles)
-        reference_verdict_ok = actual["verdict"] == reference.verdict
-        reference_date_ok = actual["date"] == reference.key_date
-        parity_rows.append({"case": case["name"], "verdict_ok": reference_verdict_ok,
-                            "articles_ok": reference_articles_ok, "date_ok": reference_date_ok,
-                            "graph_articles": sorted(graph_articles), "reference_articles": sorted(reference.articles),
-                            "graph_date": actual["date"], "reference_date": reference.key_date})
+        parity_rows.append(parity_row(case["name"], _profile(case), result))
         proof_count, proof_total, failures = _proof_claims(result, expected_date)
         graph_proofs += proof_count
         graph_claims += proof_total
@@ -177,21 +196,7 @@ def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[st
     for golden in golden_cases:
         case = dict(golden)
         case["description"] = golden.get("description", golden["name"])
-        result = run_audit(_profile(case), database)
-        graph_verdict = _verdict(result)
-        graph_articles = _all_conclusion_articles(result, _profile(case))
-        graph_date_text = key_application_date(result, today=date(2026, 7, 28))
-        date_match = re.search(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", graph_date_text or "")
-        graph_date = datetime.strptime(
-            f"{date_match.group(1)} {date_match.group(2)} {date_match.group(3)}", "%d %B %Y"
-        ).date().isoformat() if date_match else None
-        reference = evaluate_reference(_profile(case), DEFAULT_SOURCE)
-        parity_rows.append({
-            "case": case["name"], "verdict_ok": graph_verdict == reference.verdict,
-            "articles_ok": graph_articles == set(reference.articles), "date_ok": graph_date == reference.key_date,
-            "graph_articles": sorted(graph_articles), "reference_articles": sorted(reference.articles),
-            "graph_date": graph_date, "reference_date": reference.key_date,
-        })
+        parity_rows.append(parity_row(case["name"], _profile(case), run_audit(_profile(case), database)))
     actpath_correct = sum(row["verdict_ok"] and row["articles_ok"] and row["date_ok"] for row in rows)
 
     baseline_verdict = baseline_articles = 0
@@ -210,6 +215,19 @@ def _evaluate(cases: list[dict[str, Any]], database: Path) -> tuple[str, dict[st
     return _render_report(metrics), metrics
 
 
+def _exhaustive_lines() -> list[str]:
+    """Quote the committed output of scripts.exhaustive_parity (it takes minutes, so it is not rerun here)."""
+    if not EXHAUSTIVE_PATH.exists():
+        return []
+    data = json.loads(EXHAUSTIVE_PATH.read_text(encoding="utf-8"))
+    return [
+        f"Exhaustive parity: {data['matching']}/{data['profiles']} profiles matching (every valid combination of "
+        "Annex III point, Article 5 practice, role, public body, profiling, Article 6(3) exception and four as-of "
+        "dates; no interval, because this enumerates the whole defined input space rather than sampling it). "
+        "Generated by `python -m scripts.exhaustive_parity`; details in `submission/exhaustive_parity.md`.", "",
+    ]
+
+
 def _render_report(metrics: dict[str, Any]) -> str:
     cases = metrics["cases"]
     return "\n".join([
@@ -218,11 +236,13 @@ def _render_report(metrics: dict[str, Any]) -> str:
         "This script runs no LLM. Answers collected by hand from general-purpose models (tools off) are scored separately in `submission/llm_baseline.md`.", "",
         "| System | Verdict correctness | Article assertions | Exact application date | Traps fallen | Claims with graph proof |",
         "|---|---:|---:|---:|---:|---:|",
-        f"| ActPath (Relate) | {_rate(metrics['actpath_correct'], cases)} | {_rate(sum(r['articles_ok'] for r in metrics['rows']), cases)} | {_rate(sum(r['date_ok'] for r in metrics['rows']), cases)} | {metrics['traps_fallen']}/{metrics['traps']} | {metrics['graph_proof_percent']:.1f}% ({metrics['graph_proofs']}/{metrics['graph_claims']}) |",
-        f"| Keyword JSON baseline | {_rate(metrics['baseline_verdict_correct'], cases)} | {_rate(metrics['baseline_article_assertions_correct'], cases)} | 0.0% (0/{cases}) | n/a | 0.0% (0/{cases}) |", "",
+        f"| ActPath (Relate) | {_rate(metrics['actpath_correct'], cases)} | {_rate(sum(r['articles_ok'] for r in metrics['rows']), cases)} | {_rate(sum(r['date_ok'] for r in metrics['rows']), cases)} | {with_ci(metrics['traps_fallen'], metrics['traps'])} | {_rate(metrics['graph_proofs'], metrics['graph_claims'])} |",
+        f"| Keyword JSON baseline | {_rate(metrics['baseline_verdict_correct'], cases)} | {_rate(metrics['baseline_article_assertions_correct'], cases)} | {_rate(0, cases)} | n/a | {_rate(0, cases)} |", "",
+        INTERVAL_NOTE, "",
         "## Independent rule-engine parity", "",
         "The pure-Python reference engine reads `data/ai_act.json` directly and does not import Relate or execute Cypher. It is compared with graph outputs on the 30 evaluation profiles and the 15 golden profiles.", "",
         f"Parity: {_rate(sum(r['verdict_ok'] and r['articles_ok'] and r['date_ok'] for r in metrics['parity_rows']), len(metrics['parity_rows']))} across all verdict, article-set, and date comparisons.", "",
+        *_exhaustive_lines(),
         "| Case | Verdict | Exact articles | Exact date | Discrepancy details |", "|---|---:|---:|---:|---|",
         *[f"| {r['case']} | {'pass' if r['verdict_ok'] else 'FAIL'} | {'pass' if r['articles_ok'] else 'FAIL'} | {'pass' if r['date_ok'] else 'FAIL'} | {('articles: graph=' + ', '.join(r['graph_articles']) + '; rules=' + ', '.join(r['reference_articles']) if not r['articles_ok'] else '') + ('; dates: graph=' + str(r['graph_date']) + '; rules=' + str(r['reference_date']) if not r['date_ok'] else '') or 'none'} |" for r in metrics["parity_rows"]], "",
         "## Per-case ActPath checks", "", "| Case | Verdict | Article assertions | Date | Graph proof gaps | Trap |",
