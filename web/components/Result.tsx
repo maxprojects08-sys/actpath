@@ -13,6 +13,10 @@ import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judg
 import WhatIf from "./WhatIf";
 import { Button, CypherBlock, ErrorNote, Pill, Skeleton, cx, verdictStyle } from "./ui";
 
+const OPTION_LABEL: Record<string, string> = {
+  provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
+};
+
 function VerifiedBadge({ verified, onClick, label = "Verified" }: { verified: boolean; onClick: () => void; label?: string }) {
   return (
     <button onClick={onClick} disabled={!verified} className="inline-flex items-center gap-1 rounded-full bg-risk-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-risk-ok ring-1 ring-risk-ok/20 hover:ring-risk-ok/60 disabled:opacity-50" title="Re-run the Cypher that proves this">
@@ -206,7 +210,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     const fact = screen.needs_more_fact.missing_fact;
     const patch: Partial<AuditProfilePayload> = fact === "role" ? { role: value as "provider" | "deployer", role_unclear: false } : fact === "human_final_decision" ? { human_final_decision: value === "yes" } : {};
     if (fact === "annex_iii_area") { onRestart(); return; }
-    onSubject({ ...subject, input: { profile: { ...base, ...patch } }, demoId: undefined, name: subject.name || demo?.title || "" });
+    onSubject({ ...subject, input: { profile: { ...base, ...patch } }, demoId: undefined, name: subject.name || demo?.title || "", description: subject.description || demo?.description || "" });
   };
 
   const downloadChecklist = async () => {
@@ -262,7 +266,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             <div className="display mt-1 text-[26px] font-semibold">{screen.needs_more_fact.question}</div>
             <p className="mt-2 max-w-2xl text-[14.5px] text-ink-2">ActPath does not guess facts that change the legal answer. Pick one and the graph will finish the screening.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {screen.needs_more_fact.options.map((o) => <Button key={o} variant="secondary" onClick={() => void answer(o)}>{o.charAt(0).toUpperCase() + o.slice(1)}</Button>)}
+              {screen.needs_more_fact.options.map((o) => <Button key={o} variant="secondary" onClick={() => void answer(o)}>{OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}</Button>)}
             </div>
           </div>
         )}
