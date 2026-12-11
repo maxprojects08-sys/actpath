@@ -7,11 +7,8 @@ import type { AuditProfilePayload, DemoItem, ScreenResponse, TimelineResponse } 
 import type { Subject } from "./App";
 import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
-import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
-import Coverage from "./judge/Coverage";
-import ExhaustiveParity from "./judge/ExhaustiveParity";
-import LlmBaseline from "./judge/LlmBaseline";
+import HoodPanel from "./judge/HoodPanel";
 import WhatIfTransaction from "./judge/WhatIfTransaction";
 import Overview from "./result/Overview";
 import DutyDetail from "./result/DutyDetail";
@@ -31,21 +28,6 @@ function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButto
     <button {...props} className="inline-flex min-h-11 items-center rounded-md px-2 py-1 font-medium sm:min-h-0 text-ink-2 hover:bg-line-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
       {children}
     </button>
-  );
-}
-
-function Section({ id, title, lead, children, aside }: { id: string; title: string; lead?: string; children: React.ReactNode; aside?: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="print-break glass min-w-0 rounded-[36px] p-6 sm:p-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl">
-          <h2 id={id} className="display text-[28px] leading-tight text-ink sm:text-[36px]">{title}</h2>
-          {lead && <p className="mt-2 text-[16px] text-ink-2">{lead}</p>}
-        </div>
-        {aside}
-      </div>
-      <div className="mt-5">{children}</div>
-    </section>
   );
 }
 
@@ -192,7 +174,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     ...(omnibus.length > 0 ? [{ id: "law" as Tab, label: "Law change" }] : []),
     { id: "whatif", label: "What if" },
     { id: "graph", label: "Graph" },
-    ...(judge ? [{ id: "hood" as Tab, label: "Under the hood" }] : []),
+    ...(judge ? [{ id: "hood" as Tab, label: "Evidence" }] : []),
   ];
 
   const pathPart = useMemo(() => {
@@ -374,18 +356,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
           )}
 
           {judge && tab === "hood" && (
-            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-8">
-              <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
-                <QueryList provenance={screen.provenance} />
-              </Section>
-              <Section id="store-title" title="The Relate store"><StorePanel /></Section>
-              <div className="py-10"><Coverage /></div>
-              <div className="py-10"><ExhaustiveParity /></div>
-              <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
-              <Section id="res-title" title="Measured results"><Results /></Section>
-              <div className="py-10"><LlmBaseline /></div>
-              <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
-            </div>
+            <div id="panel-hood" role="tabpanel" className="mt-8"><HoodPanel screen={screen} asOf={asOf} /></div>
           )}
         </>
       )}

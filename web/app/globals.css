@@ -220,3 +220,60 @@ body::before {
 @keyframes dash { to { stroke-dashoffset: 0; } }
 .edge-draw { stroke-dasharray: 400; stroke-dashoffset: 400; animation: dash 0.9s ease-out forwards; }
 @keyframes thread { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
+
+/* r3-fe2 */
+/* Evidence mode ("Show the evidence", the `judge` flag): a violet frame, a cool top glow and a cooler
+ * light floor, so it is obvious the app is showing its workings. Set by components/judge/EvidenceFrame. */
+.evidence-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  border: 2px solid rgba(157, 145, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(25, 195, 176, 0.18), inset 0 0 80px -20px rgba(124, 108, 255, 0.55);
+}
+@media (min-width: 640px) { .evidence-frame { inset: 6px; border-radius: 22px; } }
+.evidence-aurora {
+  position: fixed;
+  inset: -20vh -10vw auto -10vw;
+  height: 46vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 30% 0%, rgba(124, 108, 255, 0.42), transparent 72%),
+    radial-gradient(34% 60% at 72% 0%, rgba(25, 195, 176, 0.26), transparent 72%);
+  filter: blur(40px);
+}
+html[data-evidence] body::before {
+  background:
+    radial-gradient(42% 80% at 10% 100%, rgba(124, 108, 255, 0.7), transparent 72%),
+    radial-gradient(36% 70% at 40% 100%, rgba(25, 195, 176, 0.45), transparent 72%),
+    radial-gradient(36% 70% at 68% 100%, rgba(124, 108, 255, 0.55), transparent 72%),
+    radial-gradient(30% 60% at 96% 100%, rgba(245, 185, 21, 0.35), transparent 72%);
+  transition: background 600ms var(--ease-out-path);
+}
+html[data-evidence] body { padding-bottom: 72px; }
+.evidence-bar {
+  background: rgba(14, 14, 32, 0.88);
+  border: 1px solid rgba(157, 145, 255, 0.5);
+  box-shadow: 0 18px 50px -18px rgba(124, 108, 255, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(14px);
+}
+.evidence-dot {
+  width: 9px; height: 9px; border-radius: 9999px; flex-shrink: 0;
+  background: #9d91ff; box-shadow: 0 0 0 4px rgba(124, 108, 255, 0.22), 0 0 14px #7c6cff;
+  animation: evidence-pulse 2.4s ease-in-out infinite;
+}
+@keyframes evidence-pulse { 50% { box-shadow: 0 0 0 7px rgba(124, 108, 255, 0.08), 0 0 18px #7c6cff; } }
+/* Folded detail panels in Explore and the evidence views: a quiet row that opens in place. */
+.fold > summary { list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold[open] > summary .fold-chevron { transform: rotate(180deg); }
+/* The stage behind the big graph: a soft glow so the constellation reads as the centre of the page. */
+.graph-stage {
+  background:
+    radial-gradient(60% 55% at 50% 50%, rgba(124, 108, 255, 0.10), transparent 70%),
+    radial-gradient(40% 40% at 50% 50%, rgba(245, 185, 21, 0.06), transparent 70%);
+}
+html[data-evidence] .graph-stage { box-shadow: inset 0 0 0 1px rgba(157, 145, 255, 0.28); }
+/* end r3-fe2 */

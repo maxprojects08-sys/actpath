@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Header from "./Header";
 import Landing from "./Landing";
 import Wizard from "./Wizard";
+import EvidenceFrame from "./judge/EvidenceFrame";
 import dynamic from "next/dynamic";
 
 // The result and the explorer carry the graph renderer; load them when first needed, not on the home page.
@@ -47,14 +48,13 @@ export default function App() {
   }, [params]);
 
   const toggleJudge = useCallback(() => {
-    setJudge((value) => {
-      const next = !value;
-      const url = new URL(window.location.href);
-      if (next) url.searchParams.set("mode", "judge"); else url.searchParams.delete("mode");
-      window.history.replaceState(null, "", url.toString());
-      return next;
-    });
-  }, []);
+    // The address is written outside the state updater: updating the router while React renders is an error.
+    const next = !judge;
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("mode", "judge"); else url.searchParams.delete("mode");
+    window.history.replaceState(null, "", url.toString());
+    setJudge(next);
+  }, [judge]);
 
   // After the first screen, each new view takes focus so keyboard and screen-reader users start at its top.
   const moved = useRef(false);
@@ -94,6 +94,7 @@ export default function App() {
     <div className="min-h-screen">
       <a href="#main" className="sr-only z-50 rounded-full bg-gold px-4 py-2 font-semibold text-[#120d00] focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
       <Header judge={judge} onToggleJudge={toggleJudge} view={view} onNavigate={go} />
+      {judge && <EvidenceFrame onTurnOff={toggleJudge} />}
       <AnimatePresence mode="wait">
         <motion.main
           id="main"
