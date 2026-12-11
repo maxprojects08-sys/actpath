@@ -1,5 +1,6 @@
 """App-level checks for minimal-intake question flows and direct demo results."""
 
+import pytest
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -70,6 +71,7 @@ def test_chatbot_role_question_changes_provider_transparency_path():
     assert not app.exception
 
 
+@pytest.mark.slow
 def test_every_demo_opens_directly_on_its_result():
     app = _app()
     demo_picker = next(item for item in app.selectbox if item.label == "Choose a demo scenario")

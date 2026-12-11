@@ -1,5 +1,6 @@
 """Verify that conclusion evidence IDs resolve to reproducible current Relate paths."""
 
+import pytest
 from pathlib import Path
 
 from actpath.audit import run_audit
@@ -16,6 +17,7 @@ def _database(tmp_path: Path) -> Path:
     return database
 
 
+@pytest.mark.slow
 def test_verdict_obligation_article_and_date_claims_have_verified_evidence(tmp_path: Path) -> None:
     database = _database(tmp_path)
     result = run_audit(
@@ -32,6 +34,7 @@ def test_verdict_obligation_article_and_date_claims_have_verified_evidence(tmp_p
     assert key_date["evidence_id"] and key_date["certain"]
 
 
+@pytest.mark.slow
 def test_verifier_rejects_a_fabricated_legal_node_citation(tmp_path: Path) -> None:
     database = _database(tmp_path)
     result = run_audit(
@@ -49,6 +52,7 @@ def test_verifier_rejects_a_fabricated_legal_node_citation(tmp_path: Path) -> No
     assert category["certain"] is False
 
 
+@pytest.mark.slow
 def test_saved_pre_omnibus_audit_is_marked_changed_and_has_current_paths(tmp_path: Path) -> None:
     database = _database(tmp_path)
     profile = AuditProfile(

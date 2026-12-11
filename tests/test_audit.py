@@ -530,6 +530,7 @@ def test_what_if_reports_changed_obligations(legal_database):
     assert set(delta["added_obligations"]) == {"ai_interaction_notice", "synthetic_content_marking"}
 
 
+@pytest.mark.slow
 def test_saved_audits_use_separate_database_files(legal_database, tmp_path):
     profile = AuditProfile("System A", "A public chatbot", "Support", direct_human_interaction=True)
     result = run_audit(profile, legal_database)

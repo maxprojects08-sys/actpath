@@ -247,10 +247,13 @@ python -m scripts.check_cloud_readiness
 python scripts/build_graph.py
 python -m ruff check actpath scripts tests app.py
 python -m mypy --ignore-missing-imports actpath
-python -m pytest -q
+python -m pytest -q            # fast tests, about a minute and a half
+python -m pytest -q -m slow    # graph builds, all-tab AppTest, evaluation sweeps (about four minutes)
 python -m scripts.run_eval
-python -m pytest -q tests/test_judge_smoke.py
+python -m actpath.judge
 ```
+
+`pytest -q` deselects tests marked `slow` (configured in `pyproject.toml`); CI runs both selections.
 
 ## Deploy to Streamlit Community Cloud
 
@@ -390,7 +393,7 @@ From a clean Python 3.11 environment, follow the setup above, then build the gra
 
 ```powershell
 python scripts/build_graph.py
-python -m pytest -q
+python -m pytest -q && python -m pytest -q -m slow
 ```
 
 The default audit rebuilds `data/ai_act.rl` automatically when it is missing or does not match `data/ai_act.json`. `PLAN.md` records the clean-install test result and the exact Python version used.
