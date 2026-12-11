@@ -1,0 +1,130 @@
+{
+  "overall": {
+    "understood": 230,
+    "total": 300,
+    "pct": 76.7
+  },
+  "by_category": {
+    "art5": {
+      "understood": 23,
+      "total": 40,
+      "pct": 57.5
+    },
+    "annex_iii": {
+      "understood": 98,
+      "total": 122,
+      "pct": 80.3
+    },
+    "annex_i": {
+      "understood": 11,
+      "total": 20,
+      "pct": 55.0
+    },
+    "gpai": {
+      "understood": 13,
+      "total": 15,
+      "pct": 86.7
+    },
+    "art50": {
+      "understood": 20,
+      "total": 22,
+      "pct": 90.9
+    },
+    "minimal": {
+      "understood": 65,
+      "total": 81,
+      "pct": 80.2
+    }
+  },
+  "by_language": {
+    "en": {
+      "understood": 230,
+      "total": 300,
+      "pct": 76.7
+    }
+  },
+  "lookalikes": {
+    "understood": 19,
+    "total": 30,
+    "pct": 63.3
+  },
+  "lookalike_false_prohibited": 0,
+  "wrong_confident": {
+    "false_prohibited": 2,
+    "false_high_risk": 4,
+    "wrong_point": 4
+  },
+  "cases_file": "intake_stress_300.json",
+  "failure_ids": [
+    "s001",
+    "s003",
+    "s010",
+    "s015",
+    "s017",
+    "s023",
+    "s030",
+    "s032",
+    "s042",
+    "s044",
+    "s045",
+    "s054",
+    "s055",
+    "s056",
+    "s059",
+    "s064",
+    "s065",
+    "s070",
+    "s079",
+    "s086",
+    "s088",
+    "s099",
+    "s103",
+    "s119",
+    "s120",
+    "s122",
+    "s124",
+    "s126",
+    "s128",
+    "s131",
+    "s134",
+    "s137",
+    "s138",
+    "s139",
+    "s146",
+    "s149",
+    "s151",
+    "s152",
+    "s157",
+    "s158",
+    "s162",
+    "s170",
+    "s173",
+    "s191",
+    "s194",
+    "s201",
+    "s202",
+    "s204",
+    "s209",
+    "s214",
+    "s215",
+    "s216",
+    "s217",
+    "s218",
+    "s222",
+    "s226",
+    "s237",
+    "s241",
+    "s262",
+    "s272",
+    "s274",
+    "s275",
+    "s277",
+    "s283",
+    "s286",
+    "s288",
+    "s291",
+    "s293",
+    "s295",
+    "s299"
+  ]
+}
