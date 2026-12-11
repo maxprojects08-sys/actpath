@@ -135,6 +135,7 @@ def test_failed_agent_tool_call_is_recorded_as_rolled_back(monkeypatch, tmp_path
         assert connection.execute("MATCH (:LegalRef) RETURN count(*) AS n").single()["n"] == 0
 
 
+@pytest.mark.slow
 def test_ask_actpath_tab_runs_a_legal_date_question_and_renders_saved_trajectory():
     app = AppTest.from_file(APP_FILE, default_timeout=60).run(timeout=60)
     agent_tab = next(tab for tab in app.tabs if tab.label == "Ask ActPath")

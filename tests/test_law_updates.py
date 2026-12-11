@@ -1,8 +1,10 @@
+import pytest
 from copy import deepcopy
 
 from actpath.law_updates import detect_unplanned_losses, rehearse_digital_omnibus
 
 
+@pytest.mark.slow
 def test_digital_omnibus_rehearsal_changes_only_declared_graph_entities(tmp_path):
     report = rehearse_digital_omnibus(audit_directory=tmp_path / "audits")
 

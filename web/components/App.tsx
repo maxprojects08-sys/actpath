@@ -1,0 +1,82 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Header from "./Header";
+import Landing from "./Landing";
+import Wizard from "./Wizard";
+import Result from "./Result";
+import Explore from "./Explore";
+import type { ScreenInput } from "@/lib/api";
+
+export type View = "home" | "wizard" | "result" | "explore";
+export interface Subject { input: ScreenInput; name: string; description: string; demoId?: string }
+
+export default function App() {
+  const params = useSearchParams();
+  const [judge, setJudge] = useState(false);
+  const [view, setView] = useState<View>("home");
+  const [subject, setSubject] = useState<Subject | null>(null);
+  const [draft, setDraft] = useState("");
+
+  useEffect(() => {
+    setJudge(params.get("mode") === "judge");
+    const initial = params.get("view");
+    if (initial === "explore") setView("explore");
+    const demo = params.get("demo");
+    if (demo) {
+      setSubject({ input: { demo_id: demo }, name: "", description: "", demoId: demo });
+      setView("result");
+    }
+  }, [params]);
+
+  const toggleJudge = useCallback(() => {
+    setJudge((value) => {
+      const next = !value;
+      const url = new URL(window.location.href);
+      if (next) url.searchParams.set("mode", "judge"); else url.searchParams.delete("mode");
+      window.history.replaceState(null, "", url.toString());
+      return next;
+    });
+  }, []);
+
+  const go = useCallback((next: View) => {
+    setView(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const openResult = useCallback((next: Subject) => {
+    setSubject(next);
+    go("result");
+  }, [go]);
+
+  return (
+    <div className="min-h-screen">
+      <Header judge={judge} onToggleJudge={toggleJudge} view={view} onNavigate={go} />
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={view + (subject?.demoId ?? subject?.name ?? "")}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
+        >
+          {view === "home" && <Landing judge={judge} onAsk={(text) => { setDraft(text); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
+          {view === "wizard" && <Wizard judge={judge} initialText={draft} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
+          {view === "result" && subject && <Result judge={judge} subject={subject} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} />}
+          {view === "explore" && <Explore judge={judge} />}
+        </motion.main>
+      </AnimatePresence>
+      <footer className="no-print mx-auto max-w-6xl px-5 pb-12 pt-20 text-[13px] text-ink-3 sm:px-8">
+        <div className="flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:justify-between">
+          <p>Legal information, not legal advice. Every answer links to the official text on EUR-Lex.</p>
+          <p>
+            <a className="underline-offset-2 hover:underline" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
+            {" "}· Built on one embedded Relate file
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}

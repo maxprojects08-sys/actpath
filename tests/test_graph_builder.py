@@ -161,6 +161,7 @@ def test_expanded_statutory_graph_has_all_annex_iii_points_and_exception_paths()
     assert duties["provider_authority_cooperation"]["article"] == "Article 21"
 
 
+@pytest.mark.slow
 def test_builder_creates_queryable_graph(tmp_path):
     database = tmp_path / "ai_act.rl"
     node_count, edge_count = create_database(DATA_FILE, database)
@@ -189,6 +190,7 @@ def test_builder_creates_queryable_graph(tmp_path):
     assert database_matches_source(DATA_FILE, database)
 
 
+@pytest.mark.slow
 def test_documented_builder_command_runs_from_project_root(tmp_path):
     database = tmp_path / "cli.rl"
     script = Path(__file__).resolve().parents[1] / "scripts" / "build_graph.py"
@@ -226,6 +228,7 @@ def test_validation_rejects_dangling_edges(tmp_path):
         load_graph_data(invalid_file)
 
 
+@pytest.mark.slow
 def test_uniqueness_constraints_reject_duplicate_legal_ids(tmp_path):
     database = tmp_path / "unique.rl"
     create_database(DATA_FILE, database)
@@ -236,6 +239,7 @@ def test_uniqueness_constraints_reject_duplicate_legal_ids(tmp_path):
             connection.execute("CREATE (:ApplicationDate:LegalNode {id: 'date_annex_iii', title: 'Duplicate'})")
 
 
+@pytest.mark.slow
 def test_database_is_stale_when_source_json_changes_without_version_bump(tmp_path):
     source = tmp_path / "ai_act.json"
     source.write_text(DATA_FILE.read_text(encoding="utf-8"), encoding="utf-8")

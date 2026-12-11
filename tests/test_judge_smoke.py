@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import os
 import shutil
 import subprocess
@@ -24,6 +26,7 @@ def _ignore_generated_and_local_state(directory: str, names: list[str]) -> set[s
     return ignored
 
 
+@pytest.mark.slow
 def test_clean_checkout_judge_walkthrough_has_demo_data_and_law_impact(tmp_path: Path) -> None:
     clean_project = tmp_path / "ActPath"
     shutil.copytree(PROJECT_ROOT, clean_project, ignore=_ignore_generated_and_local_state)

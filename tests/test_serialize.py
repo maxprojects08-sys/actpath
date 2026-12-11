@@ -2,19 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
 
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 from actpath.serialize import serialize_audit
-from scripts.build_graph import DEFAULT_SOURCE, create_database
-
-
-@pytest.fixture(scope="module")
-def legal_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    database = tmp_path_factory.mktemp("serialize") / "ai_act.rl"
-    create_database(DEFAULT_SOURCE, database)
-    return database
 
 
 def _serialized(profile: AuditProfile, database: Path) -> dict:

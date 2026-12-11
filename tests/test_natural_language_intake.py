@@ -11,14 +11,6 @@ from actpath.audit_types import AuditProfile
 from actpath.intake import suggest_analysis_facts
 from actpath.presentation import verdict_for_result
 from actpath.question_engine import apply_answer, next_question
-from scripts.build_graph import create_database
-
-
-@pytest.fixture(scope="module")
-def legal_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    database = tmp_path_factory.mktemp("natural-intake") / "ai_act.rl"
-    create_database(Path(__file__).resolve().parents[1] / "data" / "ai_act.json", database)
-    return database
 
 
 @pytest.fixture(scope="module")
@@ -50,6 +42,7 @@ def _answer_case(description: str, answers: list[dict], database: Path) -> tuple
     return facts, asked
 
 
+@pytest.mark.slow
 def test_forty_four_natural_language_cases_reach_expected_result(monkeypatch, legal_database, natural_cases):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     profile_fields = {item.name for item in fields(AuditProfile)}

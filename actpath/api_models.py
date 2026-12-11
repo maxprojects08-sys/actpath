@@ -137,6 +137,7 @@ class PointSuggestion(BaseModel):
     title: str
     description: str
     confidence: float
+    area: str = ""
 
 
 class AnnexIIIMatchCandidate(BaseModel):
@@ -257,6 +258,21 @@ class ProvenancePayload(BaseModel):
     query_count: int
     total_ms: float
     queries: list[QueryProvenance]
+    cached: bool = False
+    # Integrity seal: the Relate store this answer was read from.
+    store_sha256: str | None = None
+    graph_version: str | None = None
+
+
+class IntegritySeal(BaseModel):
+    """Which Relate store answered, and whether it matches the committed legal graph source."""
+
+    store_sha256: str
+    graph_version: str
+    source_sha256: str
+    committed_source_sha256: str
+    committed_graph_version: str
+    sealed: bool
 
 
 class MetaPayload(BaseModel):
@@ -293,6 +309,7 @@ class TimelineResponse(BaseModel):
 class VerifyResponse(BaseModel):
     evidence: EvidencePayload
     path: EvidenceGraphPart
+    provenance: IntegritySeal | None = None
     cypher_queries: int
 
 

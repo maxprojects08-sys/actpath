@@ -1,0 +1,8 @@
+{
+  "file": "decision.cypher",
+  "sha256": "5a363104b8fd149d0479decc8ba18bbbc6429474b1f7220ff94e6fda55526c7a",
+  "bytes": 171377,
+  "graph_version": "2026-12-10-official-act-text-v24",
+  "nodes": 168,
+  "relationships": 498
+}

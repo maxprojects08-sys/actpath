@@ -2,23 +2,61 @@
 
 [![Tests](https://github.com/maxprojects08-sys/actpath/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/maxprojects08-sys/actpath/actions/workflows/tests.yml)
 
-![ActPath evidence graph](submission/screenshots/01-recruitment-evidence-path.png)
+![ActPath: Is your AI legal in the EU?](submission/screenshots/web-01-landing.png)
 
-**ActPath follows graph paths from an AI use case to EU AI Act risks, role-specific duties, articles, and dates.**
+**Is your AI legal in the EU? ActPath answers with a path you can check: verdict, duties, dates and the exact paragraph of the AI Act, computed from one embedded Relate graph file.**
 
-ActPath is a local-first screening demo built with Python, Streamlit, and Relate. It returns an inspectable evidence graph and the Cypher that produced each conclusion. This is a curated legal-information prototype, not legal advice or a conformity assessment.
+**Live, zero install, no login:** https://actpath-eu.vercel.app — judge view with every Cypher query: https://actpath-eu.vercel.app/?mode=judge
 
-## Try it in under 30 seconds of reading
+Under Article 2(1)(c) the AI Act also reaches providers and deployers outside the EU, US companies included, when their AI system's output is used in the EU. ActPath is legal information, not legal advice.
 
-1. Install Python 3.11 or newer (tested on 3.11.9; Python 3.13 is supported by the pinned packages, including Relate's stable-ABI wheel).
-2. From the project folder run `./run.sh` on macOS/Linux, or `powershell -ExecutionPolicy Bypass -File .\run.ps1` on Windows. The script creates `.venv`, installs the pinned dependencies when needed, and starts the app.
-3. Open [localhost:8501](http://localhost:8501), choose **Recruitment screening**, and follow the evidence graph.
+| Measured result | Value | Reproduce |
+|---|---|---|
+| Verdicts correct (authored set) | 30/30 | `python -m scripts.run_eval` |
+| Claims backed by a re-checked graph path | 808/808 | `python -m scripts.run_eval` |
+| Legal traps fallen into | 0/17 | `python -m scripts.run_eval` |
+| Parity with an independent Python engine | 45/45 | `python -m scripts.run_eval` |
+| Commission guidance examples | 9/10 | `python -m scripts.run_commission_examples` |
+| Held-out descriptions written by another model: exact verdict before any follow-up answer | 3/30 (26 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 after 36 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
 
-The legal Relate file `data/ai_act.rl` is included, so the first run does not rebuild the graph. The optional OpenAI extraction is not needed to use the app.
+Sources: `submission/eval_results.md`, `submission/commission_examples.md`. Per-case held-out results: `submission/heldout_eval.md`.
+
+## Run locally in 30 seconds
+
+```bash
+# 1. API (Python 3.11+): the legal graph data/ai_act.rl is already in the repo
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-api.txt
+uvicorn api.index:app --port 8000
+
+# 2. Web app (Node 20+), in a second terminal
+cd web && npm install
+ACTPATH_API_ORIGIN=http://localhost:8000 npm run build && npm start   # Windows PowerShell: $env:ACTPATH_API_ORIGIN="http://localhost:8000"
+# open http://localhost:3000/?mode=judge
+```
+
+## Architecture
+
+```
+Next.js app (web/, Vercel)  --/api/*-->  FastAPI (api/index.py, Vercel Python)  --read-only Cypher-->  data/ai_act.rl (Relate, single file)
+```
+
+The web app never contains legal text, articles or dates: everything on screen comes from the API, and every API answer comes from Cypher on the Relate file. The older Streamlit interface is kept as a legacy local UI (see "Legacy local UI (Streamlit) and full local setup" below).
 
 ## Inspect the graph in 10 seconds
 
-Run `python -m actpath.verify`. It checks the shipped store against the JSON source and prints its SHA-256, Relate version, decision/text layer counts, relationship types, indexes, and five timed read-only queries. It exits non-zero if the store is stale, incomplete, missing required indexes, or any headline query fails. The equivalent script command is `python scripts/verify_store.py`; the same report is available at `GET /api/graph/stats`.
+```bash
+make judge        # or: python -m actpath.judge (no make on Windows)
+```
+
+It opens `data/ai_act.rl` read-only and prints the store path, SHA-256, Relate version, decision-layer and official-text-layer counts, then runs three named Cypher queries (the recruitment-screening verdict path, the cv-formatting-tool what-if flip when profiling is switched on, and a whole-Act full-text search for "human oversight") with their rows and timings. It finishes in about a second and exits non-zero if any check fails.
+
+Every `/api/screen` and `/api/what-if` answer carries the same seal in its `provenance` block (`store_sha256`, `graph_version`). `/api/verify` also returns the seal and refuses with HTTP 409 if the served store's sealed source SHA-256 or `graph_version` differs from the committed `data/ai_act.json` (Relate builds are not byte-for-byte reproducible, so the committed reference is the source hash sealed into the store; a deployment can also pin the exact file with `ACTPATH_EXPECTED_STORE_SHA256`).
+
+For the full integrity report, run `python -m actpath.verify`. It checks the shipped store against the JSON source and prints its SHA-256, Relate version, decision/text layer counts, relationship types, indexes, and five timed read-only queries. It exits non-zero if the store is stale, incomplete, missing required indexes, or any headline query fails. The equivalent script command is `python scripts/verify_store.py`; the same report is available at `GET /api/graph/stats`.
+
+In the browser, `web/components/RelateConsole.tsx` runs Relate itself, compiled to WebAssembly (`@relate/relate-wasm` 1.5.0, vendored unchanged in `web/public/relate-wasm/`), over the decision layer: it checks the SHA-256 of `web/public/decision.cypher` (168 nodes, 498 relationships, 171 KB, generated by `python scripts/export_decision_layer.py`) against `decision.cypher.json`, loads it into an in-memory store and runs Cypher locally. The WebAssembly build opens in-memory or OPFS stores only and cannot open an `.rl` file, so the decision layer ships as a Cypher script rather than a `.rl` file.
 
 ## Relate at a glance
 
@@ -80,7 +118,7 @@ The FastAPI Recruitment screen was measured locally through `TestClient` with a 
 | `PROFILE` query plans | [`actpath/explorer.py`](actpath/explorer.py) (`profile_read_only_query`), [`actpath/ui/explorer.py`](actpath/ui/explorer.py) | The Explorer can show a bounded query's execution plan with the local Relate CLI. PROFILE plans are disabled on the hosted demo; ordinary read-only queries remain available. |
 | Relate `clone` and `info` for auditor exports | [`actpath/auditor_package.py`](actpath/auditor_package.py), [`actpath/ui/saved_audits.py`](actpath/ui/saved_audits.py) | The Saved audits tab exports a ZIP containing a cloned `.rl` audit and a manifest with SHA-256 hashes, legal graph version, profile, and replay queries. The optional CLI supplies `clone` and `info`; without the CLI, the audit file is copied and its manifest still contains the integrity metadata. |
 | Parameterized Cypher queries | [`actpath/graph_audit.py`](actpath/graph_audit.py), [`actpath/explorer.py`](actpath/explorer.py) (`EXPLAIN_CONCLUSION_QUERY`) | Passes user facts (`$point_ids`, `$role_id`, `$confirmed_ids`, `$code`) as bound parameters so user inputs never mutate or inject Cypher into the legal database. |
-| Single-query hybrid vector + full-text search | [`actpath/retrieval.py`](actpath/retrieval.py) (`HYBRID_RETRIEVAL_QUERY`, `retrieve_legal_nodes`), [`scripts/build_graph.py`](scripts/build_graph.py) | Combines `VECTOR INDEX legal_node_embedding` and `FULLTEXT INDEX legal_node_text` via `CALL { ... UNION ALL ... }`, computes Reciprocal Rank Fusion in Cypher, and follows `SUPERSEDED_BY` to current provisions. |
+| Native hybrid fusion: `SEARCH ... COMBINE (VECTOR INDEX ..., FULLTEXT INDEX ...) USING WRRF` | [`actpath/retrieval.py`](actpath/retrieval.py) (`NATIVE_HYBRID_RETRIEVAL_QUERY`, `retrieve_legal_nodes`), [`actpath/db.py`](actpath/db.py) (`preview=`), [`tests/test_retrieval_fusion.py`](tests/test_retrieval_fusion.py) | Relate fuses `VECTOR INDEX legal_node_embedding` and `FULLTEXT INDEX legal_node_text` itself with weighted reciprocal rank fusion (k = 60, equal weights) in one `SEARCH`, then the query follows `SUPERSEDED_BY` to current provisions. In relate-db 1.5.0 this is a preview feature, opted into once for every read connection in `actpath/db.py` with `relate.connect(..., preview="hybrid-search")` (or `RELATE_PREVIEW=hybrid-search` for the CLI). The earlier hand-written Cypher RRF (`HAND_WRITTEN_RRF_QUERY`) is kept as a test oracle and as the fallback when the preview is unavailable: on 140+ natural-language descriptions both select the same sources; the only difference is that when two candidates have exactly equal per-index scores the engine, not node id, orders them, which can shift a fused score slightly. Two single-index subqueries still report each source's per-index rank and score for display, so a retrieval runs the full-text search twice (about 80 ms extra). |
 | Uniqueness constraints per legal label | [`scripts/build_graph.py`](scripts/build_graph.py) (`create_database`) | Enforces `CREATE CONSTRAINT ... REQUIRE n.id IS UNIQUE` on `LegalNode` and every legal node label so duplicate legal IDs fail at the database boundary. |
 | Explicit transactions (`commit` / `rollback`) | [`actpath/storage.py`](actpath/storage.py) (`save_audit`), [`actpath/law_updates.py`](actpath/law_updates.py) (`_apply_migration`) | Writes each audit snapshot and migration atomically with `autocommit = False`, rolling back and cleaning up if any step fails so partial `.rl` files are never left behind. |
 | Bitemporal legal time | [`actpath/graph_audit.py`](actpath/graph_audit.py) (`APPLICATION_VERSION_QUERY`, `OMNIBUS_DATE_IMPACT_QUERY`), [`data/ai_act.json`](data/ai_act.json) | ActPath's own modelling pattern separates `recorded_from` (publication) from `valid_from` (effective date) and links original deadlines via `SUPERSEDED_BY`; it is not a built-in Relate engine feature. |
@@ -93,7 +131,7 @@ The FastAPI Recruitment screen was measured locally through `TestClient` with a 
 flowchart LR
   UI["Streamlit UI (app.py)"] --> INTAKE["Intake & Fact Extraction (actpath/intake.py, extraction.py)"]
   INTAKE --> AUDIT["run_audit (actpath/audit.py, graph_audit.py, retrieval.py, query_log.py)"]
-  AUDIT -->|"read_only=True Cypher + hybrid SEARCH"| AIACT["data/ai_act.rl (Canonical legal graph)"]
+  AUDIT -->|"read_only=True Cypher + SEARCH COMBINE USING WRRF"| AIACT["data/ai_act.rl (Canonical legal graph)"]
   UI -->|"read_only=True Explorer & Law updates"| AIACT
   AUDIT -->|"save_audit (explicit commit/rollback + QueryRun)"| AUDITS["data/audits/*.rl (Isolated audit graphs)"]
   UI -->|"Saved audits & Article X scan (read_only=True)"| AUDITS
@@ -116,7 +154,7 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | ActPath graph-backed claims | 808/808 | 100% | `python -m scripts.run_eval` |
 | Qwen held-out verdicts (no answers; unresolved counts as a miss) | 3/30 | 10.0% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Annex III point sets (non-low-confidence) | 22/29 | 75.9% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Article 5 practice sets (non-low-confidence) | 25/29 | 86.2% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 
 The 30 Qwen-written descriptions are kept separate in `tests/heldout_nl_cases.json`; none were used to tune extraction rules. This held-out run has no scripted answers, so the evaluator reports a question instead of guessing when a decisive fact is missing. Per-case misses and point/practice detections are recorded in [`submission/heldout_eval.md`](submission/heldout_eval.md). No plain-text LLM answer files were supplied, so there is no LLM baseline score yet; when available, score saved runs with `python -m scripts.score_llm_baseline --cases tests/heldout_nl_cases.json --answers-dir PATH` (one subfolder per run, containing `<case-id>.txt`).
 | Keyword JSON baseline verdicts | 13/30 | 43.3% | `python -m scripts.run_eval` |
@@ -159,7 +197,7 @@ The **Ask ActPath** tab routes common questions offline to screening, legal-grap
 
 For eligible deployers that are public authorities (and the other public bodies and persons acting on their behalf named in the provision), the graph includes the Article 49(3) duty to register the deployer, select the Annex III system, and register its use in the EU database before use. Annex III point 2 is excluded from that duty. This is a screening path, not a connection to the EU database.
 
-## Run locally
+## Legacy local UI (Streamlit) and full local setup
 
 Use the one-command launcher for your operating system:
 
@@ -214,10 +252,13 @@ python -m scripts.check_cloud_readiness
 python scripts/build_graph.py
 python -m ruff check actpath scripts tests app.py
 python -m mypy --ignore-missing-imports actpath
-python -m pytest -q
+python -m pytest -q            # fast tests, about a minute and a half
+python -m pytest -q -m slow    # graph builds, all-tab AppTest, evaluation sweeps (about four minutes)
 python -m scripts.run_eval
-python -m pytest -q tests/test_judge_smoke.py
+python -m actpath.judge
 ```
+
+`pytest -q` deselects tests marked `slow` (configured in `pyproject.toml`); CI runs both selections.
 
 ## Deploy to Streamlit Community Cloud
 
@@ -357,7 +398,7 @@ From a clean Python 3.11 environment, follow the setup above, then build the gra
 
 ```powershell
 python scripts/build_graph.py
-python -m pytest -q
+python -m pytest -q && python -m pytest -q -m slow
 ```
 
 The default audit rebuilds `data/ai_act.rl` automatically when it is missing or does not match `data/ai_act.json`. `PLAN.md` records the clean-install test result and the exact Python version used.

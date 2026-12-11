@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 import hashlib
 import io
 import json
@@ -18,6 +20,7 @@ from scripts.build_graph import create_database
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
 
 
+@pytest.mark.slow
 def test_export_contains_cloned_audit_and_replay_manifest(tmp_path: Path) -> None:
     legal = tmp_path / "legal.rl"
     create_database(SOURCE, legal)
