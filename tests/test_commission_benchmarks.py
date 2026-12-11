@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from scripts.run_commission_examples import SCENARIOS, run
 
 
+@pytest.mark.slow
 def test_commission_report_counts_live_results_and_shows_graph_paths(tmp_path):
     report = run(tmp_path / "commission_examples.md")
     match = re.search(r"^Reproduced:\s*(\d+)\s*/\s*(\d+)\s*$", report, re.MULTILINE)

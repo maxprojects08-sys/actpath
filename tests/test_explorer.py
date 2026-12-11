@@ -63,11 +63,8 @@ def test_explain_conclusion_traverses_variable_length_paths_to_dates(legal_datab
     assert {"2026-08-02", "2027-12-02"} <= {row["effective_date"] for row in result["rows"]}
 
 
-def test_explorer_runs_variable_length_dependency_query_on_portfolio_read_only(legal_database, tmp_path):
-    from actpath.demo_workspace import seed_demo_workspace
-
-    portfolio_db = tmp_path / "portfolio.rl"
-    seed_demo_workspace(tmp_path / "audits", portfolio_db, legal_database)
+def test_explorer_runs_variable_length_dependency_query_on_portfolio_read_only(demo_workspace):
+    portfolio_db = demo_workspace["portfolio"]
     result = portfolio_dependency_chains(portfolio_db)
     assert result["rows"]
     assert result["paths"]
@@ -78,11 +75,8 @@ def test_explorer_runs_variable_length_dependency_query_on_portfolio_read_only(l
     )
 
 
-def test_shortest_path_and_quantified_patterns_run_on_the_portfolio_graph(legal_database, tmp_path):
-    from actpath.demo_workspace import seed_demo_workspace
-
-    portfolio_db = tmp_path / "portfolio.rl"
-    seed_demo_workspace(tmp_path / "audits", portfolio_db, legal_database)
+def test_shortest_path_and_quantified_patterns_run_on_the_portfolio_graph(demo_workspace):
+    portfolio_db = demo_workspace["portfolio"]
     shortest = run_read_only_query(SHORTEST_SYSTEM_OBLIGATION_QUERY, portfolio_db)
     assert shortest["rows"] and shortest["paths"]
     assert all(
