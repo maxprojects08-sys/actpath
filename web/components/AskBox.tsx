@@ -21,7 +21,13 @@ export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = 
   const length = text.trim().length;
   const ready = length >= MIN;
   const progress = Math.min(1, length / FULL);
-  const submit = () => { if (ready && !busy) onAsk(text.trim()); };
+  const [nudge, setNudge] = useState(false);
+  // The button is always shown as the action; pressed too early it points back to the lines instead.
+  const submit = () => {
+    if (busy) return;
+    if (!ready) { setNudge(true); ref.current?.focus(); return; }
+    onAsk(text.trim());
+  };
 
   return (
     <form
@@ -56,11 +62,13 @@ export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = 
         />
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <span id={`${id}-hint`} className="text-[14px] text-ink-3">
-          {ready ? <span className="hidden sm:inline">Press Enter to check</span> : <><span className="sm:hidden">A sentence or two</span><span className="hidden sm:inline">One or two sentences is enough</span></>}
+        <span id={`${id}-hint`} aria-live="polite" className={nudge && !ready ? "text-[14px] font-medium text-ink" : "text-[14px] text-ink-3"}>
+          {ready ? <span className="hidden sm:inline">Press Enter to check</span>
+            : nudge ? "Write a sentence about what it does first"
+              : <><span className="sm:hidden">A sentence or two</span><span className="hidden sm:inline">One or two sentences is enough</span></>}
         </span>
-        <button type="submit" disabled={!ready || busy}
-          className="inline-flex min-h-11 items-center rounded-control bg-ink px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1d3166] disabled:cursor-not-allowed disabled:bg-line-2 disabled:text-ink-3">
+        <button type="submit" aria-disabled={!ready || busy}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-ink px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1d3166] aria-disabled:hover:bg-ink">
           {busy ? "Reading" : submitLabel}
         </button>
       </div>

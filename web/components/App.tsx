@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "./Header";
 import Landing from "./Landing";
@@ -11,8 +11,9 @@ import Explore from "./Explore";
 import type { ScreenInput } from "@/lib/api";
 
 export type View = "home" | "wizard" | "result" | "explore";
-/** A fact the wizard read from the person's own description, and the words it came from. */
-export interface Understood { key: string; label: string; phrase?: string; cite?: string; detail?: string; edit?: string }
+/** A fact the wizard read from the person's own description, and the words it came from. `kind: "topic"`
+ * is the everyday subject ("Email spam filtering"), listed first; the rest are facts the Act looks at. */
+export interface Understood { key: string; label: string; phrase?: string; cite?: string; detail?: string; edit?: string; kind?: "topic" | "fact" }
 export interface Subject { input: ScreenInput; name: string; description: string; demoId?: string; understood?: Understood[] }
 
 export default function App() {
@@ -43,12 +44,21 @@ export default function App() {
     });
   }, []);
 
+  // After the first screen, each new view takes focus so keyboard and screen-reader users start at its top.
+  const moved = useRef(false);
+  const mainRef = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    if (moved.current) el.focus({ preventScroll: true });
+  }, []);
+
   const go = useCallback((next: View) => {
+    moved.current = true;
     setView(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const openResult = useCallback((next: Subject) => {
+    moved.current = true;
     setSubject(next);
     go("result");
   }, [go]);
@@ -60,6 +70,7 @@ export default function App() {
       <AnimatePresence mode="wait">
         <motion.main
           id="main"
+          ref={mainRef}
           tabIndex={-1}
           className="focus:outline-none"
           key={view + (subject?.demoId ?? subject?.name ?? "")}
