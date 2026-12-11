@@ -19,6 +19,9 @@ dependencies = [
 [tool.setuptools.packages.find]
 include = ["actpath", "actpath.*"]
 
+[tool.setuptools.package-data]
+actpath = ["*.json"]
+
 [tool.ruff]
 target-version = "py311"
 

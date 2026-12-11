@@ -33,7 +33,7 @@ You describe your AI system in plain words. ActPath reads it back under **What w
 - **AI alone vs ActPath**: the same 30 questions answered by frontier models with no tools, scored the same way (see below);
 - **under the hood** (judge view): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
 - **Relate in your browser**: the decision layer runs in Relate compiled to WebAssembly, so you can type Cypher against it with no server;
-- **a plain answer for everyday AI**: ActPath names 81 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
+- **a plain answer for everyday AI**: ActPath names 88 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
 
 **Worked example you can check in 30 seconds:** open the what-if link above. The CV formatting tool starts at *not high-risk*. Toggle profiling: the verdict flips to *high-risk*, and the diff graph shows why: profiling overrides the Article 6(3) exception, so the Annex III risk class and its 19 duties apply.
 

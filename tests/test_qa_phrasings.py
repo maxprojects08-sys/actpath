@@ -290,6 +290,9 @@ TOPIC_CASES = [
     ("cooking", "Suggests recipes from what is in my fridge.", "Cooks the books in our ledger? No."),
     ("travel", "Helps me plan my holidays.", "Travelling salesman puzzle solver."),
     ("volunteering", "Matches volunteers to local charities.", "Matches singles on our dating app."),
+    ("food", "App that rates how healthy your lunch looks.", "Lunar calendar widget."),
+    ("nature", "Bird song identifier for hikers.", "Birthday reminder app."),
+    ("parental_controls", "Turns off the tablet when screen time is up.", "Screenshot tool for designers."),
     ("parking", "Checks if parking spaces are free from a camera.", "Park opening hours chatbot."),
     ("sensor_monitoring", "Monitors the temperature of our cold storage rooms.", "Monitors employees' screens all day."),
     ("photo_editing", "Removes the background from photos.", "Runs background checks on tenants."),
@@ -354,3 +357,18 @@ def test_topic_phrases_occur_in_the_text(case: dict) -> None:
 def test_most_qa_descriptions_get_a_topic() -> None:
     covered = sum(bool(facts(case["text"])["topics"]) for case in QA_CASES)
     assert covered / len(QA_CASES) >= 0.9
+
+
+def test_everyday_tool_reading_only_when_nothing_concerns_people() -> None:
+    assert topic_ids("Bird song identifier") == ["nature"]
+    assert topic_ids("Detects leaks in our office plumbing.") == ["sensor_monitoring"]
+    assert topic_ids("Converts old floppy disk archives into modern formats.") == ["everyday_tool"]
+    # A person or a regulated area in the text: no everyday reading, the wizard asks instead.
+    assert "everyday_tool" not in topic_ids("Software that sorts out who gets the flats in our building.")
+    assert "everyday_tool" not in topic_ids("Tool for teachers to give marks to the end of term projects.")
+
+
+def test_max_sentence_reads_as_exam_proctoring() -> None:
+    result = facts("an AI that watches kids don't copy")
+    assert result["annex_iii_points"] == ["3(d)"]
+    assert result["possible_prohibited_practices"] == []

@@ -459,7 +459,7 @@ def detect_topics(text: str, description: str, facts: dict[str, Any]) -> list[di
 
 # Words that mean a text may concern people, their data or an area the Act names: no everyday-tool reading then.
 EVERYDAY_BLOCK_RE = (
-    r"\b(people|persons?|someone|somebody|individuals?|users?|customers?|clients?|students?|pupils?|kids?|child|children|teens?|teenagers?|minors?|employees?|staff"
+    r"\b(who|whom|whose|people|persons?|someone|somebody|individuals?|users?|customers?|clients?|students?|pupils?|kids?|child|children|teens?|teenagers?|minors?|employees?|staff"
     r"|workers?|colleagues?|team|applicants?|candidates?|patients?|citizens?|residents?|voters?|suspects?|migrants?|refugees?|travell?ers?|passengers?|tenants?|borrowers?"
     r"|drivers?|members?|players?|visitors?|shoppers?|guests?|viewers?|listeners?|men|women|girls?|boys?|elderly|him|her|them|they|faces?|facial|voices?|humans?|public"
     r"|crowds?|famil(?:y|ies)|households?|claimants?|offenders?|prisoners?|ex|classmates|everyone|anyone|nobody|police|cops?|borders?|courts?|judges?|schools?|exams?"
