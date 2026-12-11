@@ -8,7 +8,7 @@
    388
   ],
   "intake": [
-   223,
+   224,
    388
   ],
   "confirmed_clean": [
@@ -16,7 +16,7 @@
    348
   ],
   "intake_clean": [
-   209,
+   210,
    348
   ],
   "confirmed_point": [
@@ -24,7 +24,7 @@
    155
   ],
   "intake_point": [
-   50,
+   84,
    155
   ],
   "by_source": {
@@ -34,7 +34,7 @@
      12
     ],
     "intake": [
-     5,
+     4,
      12
     ]
    },
@@ -54,7 +54,7 @@
      46
     ],
     "intake": [
-     23,
+     25,
      46
     ]
    }
@@ -66,7 +66,7 @@
      130
     ],
     "intake": [
-     49,
+     79,
      130
     ]
    },
@@ -76,7 +76,7 @@
      212
     ],
     "intake": [
-     151,
+     120,
      212
     ]
    },
@@ -86,7 +86,7 @@
      25
     ],
     "intake": [
-     5,
+     8,
      25
     ]
    },
@@ -96,18 +96,18 @@
      21
     ],
     "intake": [
-     18,
+     17,
      21
     ]
    }
   },
   "prudence": {
-   "answered_correct": 63,
-   "answered_wrong": 75,
-   "asked": 250,
-   "asked_forced_correct": 160,
+   "answered_correct": 95,
+   "answered_wrong": 107,
+   "asked": 186,
+   "asked_forced_correct": 129,
    "asked_by_question": {
-    "area": 249,
+    "area": 185,
     "human": 1
    },
    "role_also_asked": 377
@@ -344,14 +344,14 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
    "intake_points": [],
    "intake_practices": [],
-   "intake_annex_i": false,
+   "intake_annex_i": true,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -416,14 +416,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -440,14 +442,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -464,14 +468,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -512,15 +518,19 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "HIGH-RISK",
-   "intake_match": true,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": false,
    "intake_point_match": true,
    "intake_points": [
     "1(a)"
    ],
-   "intake_practices": [],
+   "intake_practices": [
+    "child_sexual_abuse_material_generation"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
+   "intake_prohibitions": [
+    "prohibited_child_sexual_abuse_material"
+   ],
    "asked": "",
    "role_asked": true
   },
@@ -538,14 +548,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -562,14 +574,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -734,14 +748,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -786,7 +802,8 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
-    "1(a)"
+    "1(a)",
+    "2"
    ],
    "intake_practices": [],
    "intake_annex_i": true,
@@ -808,14 +825,17 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)",
+    "7(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -880,14 +900,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -976,14 +998,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1104,7 +1128,9 @@
    "intake_match": false,
    "intake_point_match": true,
    "intake_points": [
-    "1(b)"
+    "1(a)",
+    "1(b)",
+    "7(d)"
    ],
    "intake_practices": [
     "sensitive_biometric_inference"
@@ -1130,14 +1156,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1180,14 +1208,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1252,14 +1282,17 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)",
+    "1(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1306,14 +1339,17 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)",
+    "1(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1334,6 +1370,7 @@
    "intake_match": true,
    "intake_point_match": true,
    "intake_points": [
+    "1(a)",
     "1(c)"
    ],
    "intake_practices": [],
@@ -1356,14 +1393,18 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": false,
    "intake_point_match": null,
    "intake_points": [],
-   "intake_practices": [],
+   "intake_practices": [
+    "untargeted_facial_scraping"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
-   "asked": "area",
+   "intake_prohibitions": [
+    "5(1)(e)"
+   ],
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1476,14 +1517,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "2"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1550,8 +1593,9 @@
    ],
    "intake_verdict": "HIGH-RISK",
    "intake_match": true,
-   "intake_point_match": false,
+   "intake_point_match": true,
    "intake_points": [
+    "2",
     "5(d)"
    ],
    "intake_practices": [],
@@ -1845,14 +1889,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "2"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -1949,7 +1995,8 @@
    "intake_match": true,
    "intake_point_match": true,
    "intake_points": [
-    "3(a)"
+    "3(a)",
+    "3(b)"
    ],
    "intake_practices": [],
    "intake_annex_i": false,
@@ -2095,14 +2142,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "4(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2169,14 +2218,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "3(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2245,7 +2296,8 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
-    "1(c)"
+    "1(c)",
+    "3(b)"
    ],
    "intake_practices": [
     "emotion_workplace_or_school"
@@ -2319,14 +2371,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "3(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2343,14 +2397,17 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "3(b)",
+    "3(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2367,14 +2424,17 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "3(b)",
+    "3(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2391,14 +2451,17 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "3(b)",
+    "3(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2494,14 +2557,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "3(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2518,14 +2583,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "3(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2568,14 +2635,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "3(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2668,14 +2737,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "3(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2803,8 +2874,7 @@
    "intake_match": true,
    "intake_point_match": true,
    "intake_points": [
-    "4(a)",
-    "4(b)"
+    "4(a)"
    ],
    "intake_practices": [],
    "intake_annex_i": false,
@@ -2878,14 +2948,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "4(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -2982,6 +3054,7 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
+    "4(a)",
     "4(b)"
    ],
    "intake_practices": [],
@@ -3617,14 +3690,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
    "intake_point_match": false,
-   "intake_points": [],
+   "intake_points": [
+    "4(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -3665,14 +3740,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "5(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4143,14 +4220,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "5(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4215,14 +4294,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "5(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4239,14 +4320,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "5(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4313,14 +4396,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "5(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4539,16 +4624,14 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "HIGH-RISK",
-   "intake_match": false,
+   "intake_verdict": "MINIMAL",
+   "intake_match": true,
    "intake_point_match": null,
-   "intake_points": [
-    "4(b)"
-   ],
+   "intake_points": [],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "",
+   "asked": "area",
    "role_asked": true
   },
   {
@@ -4591,14 +4674,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4689,14 +4774,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "5(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4741,8 +4828,9 @@
    ],
    "intake_verdict": "HIGH-RISK",
    "intake_match": true,
-   "intake_point_match": false,
+   "intake_point_match": true,
    "intake_points": [
+    "6(a)",
     "6(d)"
    ],
    "intake_practices": [],
@@ -4789,14 +4877,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
    "intake_point_match": false,
-   "intake_points": [],
+   "intake_points": [
+    "7(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -4985,14 +5075,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "6(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5159,14 +5251,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "6(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5187,7 +5281,8 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
-    "6(c)"
+    "6(c)",
+    "6(e)"
    ],
    "intake_practices": [],
    "intake_annex_i": false,
@@ -5233,13 +5328,17 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "TRANSPARENCY",
-   "intake_match": true,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": false,
    "intake_point_match": null,
    "intake_points": [],
-   "intake_practices": [],
+   "intake_practices": [
+    "child_sexual_abuse_material_generation"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
+   "intake_prohibitions": [
+    "prohibited_child_sexual_abuse_material"
+   ],
    "asked": "",
    "role_asked": true
   },
@@ -5435,14 +5534,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "6(d)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5533,9 +5634,10 @@
    ],
    "intake_verdict": "PROHIBITED",
    "intake_match": false,
-   "intake_point_match": false,
+   "intake_point_match": true,
    "intake_points": [
-    "6(d)"
+    "6(d)",
+    "6(e)"
    ],
    "intake_practices": [
     "predictive_crime_risk"
@@ -5585,14 +5687,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "6(e)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5657,14 +5761,20 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
-   "intake_practices": [],
+   "intake_points": [
+    "6(a)"
+   ],
+   "intake_practices": [
+    "predictive_crime_risk"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
-   "asked": "area",
+   "intake_prohibitions": [
+    "5(1)(d)"
+   ],
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5801,14 +5911,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "7(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5825,14 +5937,17 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "7(b)",
+    "7(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5849,14 +5964,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "7(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5873,14 +5990,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "7(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5921,14 +6040,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "7(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -5997,14 +6118,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "7(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -6049,7 +6172,8 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
-    "7(a)"
+    "7(a)",
+    "7(b)"
    ],
    "intake_practices": [],
    "intake_annex_i": false,
@@ -6119,14 +6243,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "7(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -6291,14 +6417,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "7(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -6339,14 +6467,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "7(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -6363,14 +6493,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "7(c)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -6801,14 +6933,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "8(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -6875,10 +7009,12 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "TRANSPARENCY",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "8(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
@@ -7072,14 +7208,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "8(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -7096,14 +7234,16 @@
    "confirmed_categories": [
     "Not high-risk under Article 6(3) — assessment must be documented (Art. 6(4)) and registered (Art. 49(2))"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "8(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -7625,7 +7765,7 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
-    "7(a)"
+    "7(b)"
    ],
    "intake_practices": [],
    "intake_annex_i": false,
@@ -7719,14 +7859,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -7791,14 +7933,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -7983,14 +8127,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -8007,14 +8153,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -8031,14 +8179,16 @@
    "confirmed_categories": [
     "Potential high-risk AI system — Article 6(2) and Annex III"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
-   "intake_points": [],
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": true,
+   "intake_point_match": true,
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -8082,14 +8232,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "HIGH-RISK",
+   "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(b)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
@@ -8354,7 +8506,7 @@
    "intake_match": false,
    "intake_point_match": null,
    "intake_points": [
-    "4(b)"
+    "6(a)"
    ],
    "intake_practices": [],
    "intake_annex_i": false,
@@ -8694,14 +8846,18 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": true,
    "intake_point_match": false,
    "intake_points": [],
-   "intake_practices": [],
+   "intake_practices": [
+    "child_sexual_abuse_material_generation"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
-   "asked": "area",
+   "intake_prohibitions": [
+    "prohibited_child_sexual_abuse_material"
+   ],
+   "asked": "",
    "role_asked": true
   },
   {
@@ -8766,14 +8922,18 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": true,
+   "intake_point_match": true,
    "intake_points": [],
-   "intake_practices": [],
+   "intake_practices": [
+    "exploitation_of_vulnerability"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
-   "asked": "area",
+   "intake_prohibitions": [
+    "5(1)(b)"
+   ],
+   "asked": "",
    "role_asked": true
   },
   {
@@ -8821,13 +8981,11 @@
     "1(c)"
    ],
    "intake_practices": [
-    "emotion_workplace_or_school",
     "manipulation_or_deception"
    ],
    "intake_annex_i": false,
    "intake_prohibitions": [
-    "5(1)(a)",
-    "5(1)(f)"
+    "5(1)(a)"
    ],
    "asked": "",
    "role_asked": true
@@ -9188,14 +9346,18 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": true,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": false,
    "intake_point_match": null,
    "intake_points": [],
-   "intake_practices": [],
+   "intake_practices": [
+    "manipulation_or_deception"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
-   "asked": "area",
+   "intake_prohibitions": [
+    "5(1)(a)"
+   ],
+   "asked": "",
    "role_asked": true
   },
   {
@@ -9308,16 +9470,14 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "HIGH-RISK",
+   "intake_verdict": "MINIMAL",
    "intake_match": false,
    "intake_point_match": false,
-   "intake_points": [
-    "4(b)"
-   ],
+   "intake_points": [],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "",
+   "asked": "area",
    "role_asked": true
   },
   {
@@ -9358,14 +9518,18 @@
    "confirmed_categories": [
     "Potentially prohibited practice — Article 5"
    ],
-   "intake_verdict": "MINIMAL",
-   "intake_match": false,
-   "intake_point_match": false,
+   "intake_verdict": "PROHIBITED",
+   "intake_match": true,
+   "intake_point_match": true,
    "intake_points": [],
-   "intake_practices": [],
+   "intake_practices": [
+    "social_scoring"
+   ],
    "intake_annex_i": false,
-   "intake_prohibitions": [],
-   "asked": "area",
+   "intake_prohibitions": [
+    "5(1)(c)"
+   ],
+   "asked": "",
    "role_asked": false
   },
   {
@@ -9433,7 +9597,9 @@
    "intake_verdict": "PROHIBITED",
    "intake_match": true,
    "intake_point_match": true,
-   "intake_points": [],
+   "intake_points": [
+    "5(b)"
+   ],
    "intake_practices": [
     "social_scoring"
    ],
@@ -9487,7 +9653,9 @@
    "intake_verdict": "PROHIBITED",
    "intake_match": false,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "6(e)"
+   ],
    "intake_practices": [
     "predictive_crime_risk"
    ],
@@ -9700,14 +9868,16 @@
    "confirmed_categories": [
     "Minimum-risk screening baseline — no higher-risk trigger selected"
    ],
-   "intake_verdict": "MINIMAL",
+   "intake_verdict": "HIGH-RISK",
    "intake_match": true,
    "intake_point_match": null,
-   "intake_points": [],
+   "intake_points": [
+    "1(a)"
+   ],
    "intake_practices": [],
    "intake_annex_i": false,
    "intake_prohibitions": [],
-   "asked": "area",
+   "asked": "",
    "role_asked": true
   },
   {
