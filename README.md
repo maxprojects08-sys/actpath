@@ -38,7 +38,18 @@ ACTPATH_API_ORIGIN=http://localhost:8000 npm run build && npm start   # Windows 
 # open http://localhost:3000/?mode=judge
 ```
 
-## Architecture
+## One command
+
+```bash
+./setup.sh                               # macOS / Linux
+API_PORT=8120 WEB_PORT=8121 ./setup.sh   # other ports
+./setup.sh --no-start                    # install and verify only
+```
+
+`setup.sh` checks for Python 3.12 (3.11+ accepted, with a note) and Node 20+, creates `.venv`, installs `requirements.txt` and `requirements-api.txt`, checks the SHA-256 of `data/ai_act.rl` against the published value in `data/ai_act.rl.sha256` and runs the read-only judge smoke (`python -m actpath.judge`, integrity seal included), runs `npm ci` in `web/`, builds the web app with `ACTPATH_API_ORIGIN` pointing at the local API, then starts `uvicorn api.index:app` and `next start` on 127.0.0.1 and prints the judge-mode URL (`http://127.0.0.1:8101/?mode=judge` with the default ports 8100 for the API and 8101 for the web app). Ctrl-C stops both servers. A second run skips pip, `npm ci` and `next build` when their inputs have not changed. The API is started with `ACTPATH_EXPECTED_STORE_SHA256` set, so `/api/verify` also pins the store hash.
+
+Windows: `powershell -ExecutionPolicy Bypass -File .\setup.ps1` (same steps; `$env:API_PORT` / `$env:WEB_PORT`, `-NoStart`). **`setup.ps1` is untested:** it parses under PowerShell 7.4, but it has not been run on Windows.
+
 
 ```
 Next.js app (web/, Vercel)  --/api/*-->  FastAPI (api/index.py, Vercel Python)  --read-only Cypher-->  data/ai_act.rl (Relate, single file)
@@ -328,6 +339,97 @@ claude mcp add actpath -- relate serve --mcp stdio --database ./data/ai_act.rl -
 The MCP server exposes only `get_schema` and `read_cypher`. `python scripts/check_mcp.py` checks the local CLI and read-only server setup.
 
 For ready-to-paste Claude Code and Codex configs, example agent questions, and a transcript of actual read-only Cypher calls and graph results, see [`docs/AGENT_DEMO.md`](docs/AGENT_DEMO.md).
+
+## Connect with Neo4j tools
+
+The `relate` CLI (1.5.0, not the `relate-db` pip package) can serve `data/ai_act.rl` over Bolt and the Neo4j HTTP Query API v2, so cypher-shell, Neo4j Browser and the official Neo4j drivers can query the legal graph read-only. Everything below was run with the v1.5.0 release binary `relate-linux-amd64` (SHA-256 checked against the release's `SHA256SUMS`), cypher-shell 5.26.35 from the `neo4j:5` Docker image and the `neo4j` Python driver 6.4.1.
+
+```bash
+DO_NOT_TRACK=1 relate serve --database data/ai_act.rl --read-only \
+  --bolt 8187 --http 8174 --auth relate:actpath --bolt-identity Neo4j/5.26.0
+```
+
+```text
+serve: opened the store read-only — no writer lease and never creates the store; every write fails
+auth: basic (from --auth)
+HTTP enabled on 127.0.0.1:8174.
+Bolt enabled on 127.0.0.1:8187.
+```
+
+(It also prints one `hint:` line about agent feedback.)
+
+- `relate serve` has no positional store argument: the store goes in `--database`, and at least one surface (`--bolt`, `--http`, `--mcp`) is required. It binds 127.0.0.1 only and has no TLS.
+- `--bolt-identity Neo4j/5.26.0` is needed for cypher-shell, which otherwise refuses with `Server does not identify as a genuine Neo4j instance: 'Relate/1.5.0'`. The Python driver connects either way.
+- Pass `--auth`. Without it the server generates a token and writes it to `data/ai_act.rl.auth-token` beside the store (now ignored by `.gitignore`). With `--auth` and `--read-only` it creates no file; the store's SHA-256 was unchanged after every run.
+- `DO_NOT_TRACK=1` turns off the CLI's anonymous usage metrics.
+
+**cypher-shell** (here from the Neo4j image: `docker run --rm --network host neo4j:5 cypher-shell ...`):
+
+```text
+$ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "MATCH (n) RETURN count(n) AS nodes;"
+nodes
+1838
+
+$ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "MATCH p=(:RiskCategory {id: 'prohibited_practices'})-[:INCLUDES]->(practice:ProhibitedPractice {id: 'prohibited_article5_f'})-[:APPLIES_FROM]->(date:ApplicationDate) RETURN [n IN nodes(p) | n.id] AS path, practice.article AS article, date.effective_date AS applies_from;"
+path, article, applies_from
+["prohibited_practices", "prohibited_article5_f", "date_article5_general"], "Article 5(1)(f)", "2025-02-02"
+
+$ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "CREATE (:Probe {id: 'write-test'});"
+semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.
+(exit code 1; a follow-up MATCH (n:Probe) RETURN count(n) returns 0)
+```
+
+**Neo4j Python driver** (`pip install neo4j`):
+
+```python
+import neo4j
+from neo4j import GraphDatabase
+
+with GraphDatabase.driver("bolt://127.0.0.1:8187", auth=("relate", "actpath")) as driver:
+    print(driver.get_server_info().agent)                                    # Neo4j/5.26.0
+    with driver.session() as session:
+        print(session.run("MATCH (n) RETURN count(n) AS nodes").single()["nodes"])  # 1838
+        try:
+            session.run("CREATE (:Probe {id: 'write-test'})").consume()
+        except neo4j.exceptions.Neo4jError as error:
+            print(type(error).__name__, error.code)  # ClientError Neo.ClientError.Statement.SemanticError
+```
+
+**HTTP Query API v2** (curl):
+
+```text
+$ curl -s -u relate:actpath -H 'Content-Type: application/json' \
+    -d '{"statement":"MATCH (n) RETURN count(n) AS nodes"}' http://127.0.0.1:8174/db/neo4j/query/v2
+{"data":{"fields":["nodes"],"values":[[1838]]},"bookmarks":[],"timings":{...},"planCache":"miss"}
+```
+
+A `CREATE` over HTTP returns HTTP 400 with code `42N18` and the same read-only message.
+
+**Neo4j Browser.** Open https://browser.neo4j.io (or a local Neo4j Browser), choose the `bolt://` scheme, connect URL `127.0.0.1:8187`, user `relate`, password `actpath`. The browser connects with Bolt over WebSocket on the same port; Relate admits the origins `https://browser.neo4j.io`, `https://console.neo4j.io` and loopback by default (add others with `--ws-allow-origin`). We checked the WebSocket handshake only: the upgrade from origin `https://browser.neo4j.io` answers `101`, from an unknown origin `403`. We have not clicked through Neo4j Browser itself.
+
+**Copy the graph into Neo4j (`relate push`).** Push writes through the Neo4j HTTP Query API v2 with typed values. Tested against a local `neo4j:2026-community` container (Neo4j 2026.11.0): every node and relationship arrived, and the Article 5(1)(f) query above returns the same row. Against `neo4j:5` (5.26.35) push fails with `HTTP 415 Unsupported Media Type`, because 5.26 does not accept the typed request format push sends.
+
+```bash
+docker run -d --name actpath-neo4j -p 127.0.0.1:8176:7474 -p 127.0.0.1:8177:7687 \
+  -e NEO4J_AUTH=neo4j/actpath-push neo4j:2026-community
+printf 'NEO4J_URI=http://127.0.0.1:8176\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=actpath-push\n' > .env.neo4j
+chmod 600 .env.neo4j     # push warns about group/world-readable credential files
+relate push --to .env.neo4j --database data/ai_act.rl --dry-run     # plan only
+DO_NOT_TRACK=1 relate push --to .env.neo4j --database data/ai_act.rl --rel-mode create
+```
+
+Push prints a per-label and per-type table, then a `pushed ... rows` summary, and exits 0. Checked in the Neo4j container afterwards:
+
+```text
+$ cypher-shell -a bolt://127.0.0.1:8177 -u neo4j -p actpath-push "MATCH (n) RETURN count(n) AS nodes;"
+nodes
+1838
+$ cypher-shell -a bolt://127.0.0.1:8177 -u neo4j -p actpath-push "MATCH ()-[r]->() RETURN count(r) AS relationships;"
+relationships
+4199
+```
+
+`--rel-mode create` is for an empty target database: it copies every relationship but is not idempotent. The default keyed mode is safe to re-run but merges parallel relationships of one type between the same two nodes, which the official-text layer has (for example two `REFERS_TO` edges with different source phrases), so it ends with fewer relationships than the store. Push only reads the store; the `.env.neo4j` file is ignored by git.
 
 ## Use ActPath from an AI agent
 
