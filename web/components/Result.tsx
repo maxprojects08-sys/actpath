@@ -10,6 +10,8 @@ import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
 import VerdictPath from "./result/VerdictPath";
+import YourWords from "./result/YourWords";
+import { linkUnderstood } from "./result/understood";
 import { DutyLedger, TimeRail } from "./result/Duties";
 import LawChange from "./result/LawChange";
 import { Button, ErrorNote, Skeleton, Tabs, cx, verdictStyle, type TabItem } from "./ui";
@@ -144,19 +146,29 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] ?? "";
     return `${duties.length} ${duties.length === 1 ? "duty" : "duties"} for you${list ? `: ${list}` : ""}.`;
   })();
-  const pathPart = (() => {
+  const pathPart = useMemo(() => {
     if (!screen || !verdict?.evidence) return null;
     const ids = new Set(verdict.evidence.path_node_ids);
     const full = screen.evidence_graph.full;
     return { nodes: full.nodes.filter((n) => ids.has(n.id)), edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) };
-  })();
+  }, [screen, verdict]);
+
+  // How the typed description drove the answer: its phrases, tied to the stations they produced.
+  const sources = useMemo(
+    () => (pathPart && subject.understood?.length && subject.description ? linkUnderstood(subject.description, subject.understood, pathPart.nodes) : []),
+    [pathPart, subject.understood, subject.description],
+  );
+  const showWords = sources.some((s) => s.at || s.nodeId);
+  const [hot, setHot] = useState<number | null>(null);
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 max-w-2xl">
-            {titled || !description ? (
+            {showWords && verdict ? (
+              <p className="text-[15px] font-medium text-ink">{name}</p>
+            ) : titled || !description ? (
               <>
                 <p className="text-[15px] font-medium text-ink">{name}</p>
                 {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
@@ -223,7 +235,9 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                     </button>
                   </p>
                 </div>
-                <VerdictPath nodes={pathPart.nodes} edges={pathPart.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge} />
+                {showWords && <YourWords text={subject.description} sources={sources} hot={hot} onHot={setHot} />}
+                <VerdictPath nodes={pathPart.nodes} edges={pathPart.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge}
+                  sources={sources} hot={hot} onHot={setHot} />
               </div>
             )}
           </>

@@ -7,6 +7,7 @@ import type { EvidenceEdge, EvidenceNode } from "@/lib/types";
 import { cx } from "../ui";
 import { kindOf } from "./labels";
 import { buildPath, relWords, type Station } from "./path";
+import type { Source } from "./understood";
 
 /** Matches a media query on the client; false during the server render. */
 export function useMedia(query: string) {
@@ -39,7 +40,7 @@ function Citation({ node, className }: { node: EvidenceNode; className?: string 
   ) : <span className={className}>{node.article}</span>;
 }
 
-function StationBody({ station, judge, added }: { station: Station; judge: boolean; added?: boolean }) {
+function StationBody({ station, judge, added, source, lit }: { station: Station; judge: boolean; added?: boolean; source?: Source; lit?: boolean }) {
   const { node } = station;
   return (
     <div className="min-w-0">
@@ -56,6 +57,12 @@ function StationBody({ station, judge, added }: { station: Station; judge: boole
         </div>
       ))}
       <Citation node={node} className="cite mt-1 block text-[13.5px] leading-snug text-ink-2" />
+      {source && (
+        <p className={cx("-mx-1.5 mt-2 w-fit rounded-[2px] px-1.5 text-[13px] leading-snug text-ink-2 transition-colors duration-150", lit && "bg-gold-soft")}>
+          <sup className="tnum mr-1 text-[11px] font-semibold text-gold-ink">{source.n}</sup>
+          {source.fact.phrase && source.at ? <>From your words &ldquo;<span className="text-ink">{source.fact.phrase}</span>&rdquo;</> : "From your description"}
+        </p>
+      )}
       {station.branches.length > 0 && (
         <ul className="mt-3 space-y-1.5 border-l border-line pl-3">
           {station.branches.map((b) => (
@@ -83,12 +90,14 @@ function StationBody({ station, judge, added }: { station: Station; judge: boole
  * first fact to the date the duties apply, each station carrying its citation. This is the one
  * orchestrated motion on the page: the thread draws itself once when the verdict arrives.
  */
-export default function VerdictPath({ nodes, edges, order, label, judge, vertical = false, ariaLabel = "How the Act leads to this verdict", added }: {
+export default function VerdictPath({ nodes, edges, order, label, judge, vertical = false, ariaLabel = "How the Act leads to this verdict", added, sources, hot, onHot }: {
   nodes: EvidenceNode[]; edges: EvidenceEdge[]; order?: string[]; label?: string; judge: boolean;
   /** Node ids to mark as new, when comparing two paths. */
   added?: string[];
   /** Always stack the stations, for narrow containers such as the drawer. */
   vertical?: boolean; ariaLabel?: string;
+  /** Facts from the person's description that produced stations, and the one currently pointed at. */
+  sources?: Source[]; hot?: number | null; onHot?: (n: number | null) => void;
 }) {
   const stations = useMemo(() => buildPath(nodes, edges, order), [nodes, edges, order]);
   const reduce = useReducedMotion();
@@ -120,6 +129,12 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
             aria-hidden
           />
         );
+        const source = sources?.find((s) => s.nodeId === station.node.id);
+        const lit = source !== undefined && hot === source.n;
+        const linkProps = source ? {
+          id: `station-${station.node.id}`, tabIndex: -1,
+          onMouseEnter: () => onHot?.(source.n), onMouseLeave: () => onHot?.(null),
+        } : {};
         const rel = next?.relIn && (
           <span className={cx("bg-paper px-1.5 text-[12px] leading-none text-ink-3 print:bg-white", judge && "font-mono text-[11px]")}>
             {judge ? next.relIn : relWords(next.relIn)}
@@ -127,7 +142,7 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
         );
         if (wide) {
           return (
-            <li key={station.node.id} className="relative min-w-0 pt-1">
+            <li key={station.node.id} {...linkProps} className="relative min-w-0 scroll-mt-32 pt-1 outline-none">
               <div className="relative flex h-[14px] items-center">
                 {dot}
                 {!last && (
@@ -140,13 +155,13 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
                 )}
               </div>
               <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={pop(i)} className="mt-4 pr-2">
-                <StationBody station={station} judge={judge} added={added?.includes(station.node.id)} />
+                <StationBody station={station} judge={judge} added={added?.includes(station.node.id)} source={source} lit={lit} />
               </motion.div>
             </li>
           );
         }
         return (
-          <li key={station.node.id} className="relative flex gap-4">
+          <li key={station.node.id} {...linkProps} className="relative flex scroll-mt-32 gap-4 outline-none">
             <div className="relative flex w-[14px] shrink-0 flex-col items-center pt-[4px]">
               {dot}
               {!last && (
@@ -155,7 +170,7 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
               )}
             </div>
             <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={pop(i)} className="min-w-0 flex-1 pb-2">
-              <StationBody station={station} judge={judge} added={added?.includes(station.node.id)} />
+              <StationBody station={station} judge={judge} added={added?.includes(station.node.id)} source={source} lit={lit} />
               {rel && <div className="-ml-1.5 mt-3 mb-1">{rel}</div>}
             </motion.div>
           </li>
