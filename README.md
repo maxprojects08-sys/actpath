@@ -348,6 +348,8 @@ codex mcp list
 
 Replace `.venv311` with the virtual environment used for installation. The detailed agent setup and tool-use guidance is in [`skills/actpath/SKILL.md`](skills/actpath/SKILL.md). Example questions: “Which deployer duties apply to Annex III point 4(a)?” and “What changed in high-risk application dates?” Ask agents to distinguish screening results from legal advice and to label proposals as pending until a reviewer decides them.
 
+**Agent demo transcript:** [`submission/agent_demo.md`](submission/agent_demo.md) shows every call, in order, that a scripted agent sends to this server through a real MCP client session over stdio, for three cases (an employer deploying an AI that ranks job applicants, a CV tool that profiles candidates, a customer chatbot), with parameters and trimmed results; full results are in [`submission/agent_demo.json`](submission/agent_demo.json). It is a demo of tool use, not an A/B test or an evaluation, and no LLM is involved: the call sequence is scripted in `scripts/agent_demo.py`. Regenerate it with `python -m scripts.agent_demo`; `python -m scripts.agent_demo --check` (and `pytest -m slow tests/test_agent_demo.py`) confirms the committed transcript matches a fresh run. `screen_system` takes optional facts (`profiles_natural_persons`, `direct_human_interaction`, `generates_synthetic_content`, `deployer_is_employer`, all false by default).
+
 ## Use the ActPath graph from an AI agent (MCP)
 
 The following questions were sent through the Relate CLI's MCP `read_cypher` tool against `data/ai_act.rl`; answers below are the rows returned by the database, not hand-written sample output.
