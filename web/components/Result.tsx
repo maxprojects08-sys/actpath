@@ -48,6 +48,15 @@ function TimeTravel({ dates, value, onChange, total, active, loading }: {
   const stops = dates.length ? dates : [today];
   const index = Math.max(0, stops.indexOf(value));
   const custom = !stops.includes(value);
+  // Remember the previous count so a date change can say how many duties switched on or off.
+  const [previous, setPrevious] = useState(active);
+  const [delta, setDelta] = useState(0);
+  useEffect(() => {
+    if (loading) return;
+    setDelta(active - previous);
+    setPrevious(active);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, loading]);
   return (
     <div className="rounded-3xl bg-ink p-6 text-white sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -55,6 +64,14 @@ function TimeTravel({ dates, value, onChange, total, active, loading }: {
           <div className="flex items-center gap-2 text-[13px] text-white/60"><History className="size-4" aria-hidden /> Time travel</div>
           <div className="display mt-1 text-[28px] font-semibold leading-tight sm:text-[34px]" aria-live="polite">
             <span className="tabular-nums text-gold">{active}</span> of {total} duties apply on {formatDate(value, true)}
+            <AnimatePresence>
+              {delta !== 0 && (
+                <motion.span key={`${value}-${delta}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  className={cx("ml-3 inline-block rounded-full px-2.5 py-0.5 align-middle font-sans text-[14px] font-semibold", delta > 0 ? "bg-gold text-ink" : "bg-white/15 text-white")}>
+                  {delta > 0 ? `+${delta} switch on` : `${delta} switch off`}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
         </div>
         <label className="flex items-center gap-2 text-[13px] text-white/70">
