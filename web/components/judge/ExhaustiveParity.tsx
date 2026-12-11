@@ -94,7 +94,7 @@ function Body({ data }: { data: Summary }) {
           <strong className="font-medium text-ink">Valid combinations.</strong> {data.validity_rule} {data.all_combinations} combinations in all, {data.excluded_invalid} excluded as invalid, {data.profiles} screened.
         </p>
         <p className="mt-3 text-[13px] text-ink-3">
-          Run with {data.workers} worker processes in {data.seconds} s. Verdicts from the Cypher engine: {Object.entries(data.graph_verdicts).map(([k, v]) => `${k} ${v}`).join(", ")}.
+          Recorded run, <span className="font-mono">public/exhaustive_parity.json</span> from <span className="font-mono">python -m scripts.exhaustive_parity</span>: {data.workers} worker processes, {data.seconds} s. Verdicts from the Cypher engine: {Object.entries(data.graph_verdicts).map(([k, v]) => `${k} ${v}`).join(", ")}.
         </p>
       </div>
 
@@ -158,7 +158,7 @@ function Body({ data }: { data: Summary }) {
 }
 
 /* /temporal_eval.json, written by `python -m scripts.temporal_eval`. Only the fields shown here. */
-interface Temporal { pairs: number; pairs_matching: number; cases: number; as_of_dates: string[] }
+interface Temporal { pairs: number; pairs_matching: number; cases: number; as_of_dates: string[]; generated_by: string }
 
 /** One line: the duties active on each date, Relate engine vs reference engine. Hidden until loaded. */
 function TemporalLine() {
@@ -172,7 +172,7 @@ function TemporalLine() {
   if (!data) return null;
   return (
     <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink-2">
-      <span className="tnum font-semibold text-ink">{data.pairs_matching}/{data.pairs}</span> case-date pairs with the same active duties ({data.cases} cases, {data.as_of_dates.length} dates, law as known before and after the Digital Omnibus)
+      <span className="tnum font-semibold text-ink">{data.pairs_matching}/{data.pairs}</span> case-date pairs with the same active duties ({data.cases} cases, {data.as_of_dates.length} dates, law as known before and after the Digital Omnibus). <span className="text-[13px] text-ink-3">Recorded run: <span className="font-mono">{data.generated_by}</span>.</span>
     </p>
   );
 }

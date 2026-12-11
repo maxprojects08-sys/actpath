@@ -14,6 +14,7 @@ function NoScriptSummary() {
           graph file. This page needs JavaScript for the interactive check; the key measured results are below.
         </p>
         <h2 className="display mt-8 text-[24px]">Measured results</h2>
+        <p className="mt-2 text-[14px] text-ink-3">Recorded runs, copied from the reports in submission/ by {summary.generated_by}.</p>
         <table className="mt-3 w-full text-left text-[15px]">
           <tbody>
             {summary.rows.map((row) => (
