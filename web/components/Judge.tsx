@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { bytes, ms } from "@/lib/format";
 import type { BenchmarkResponse, ProvenancePayload, StoreStats } from "@/lib/types";
+import { paritySentence, parityOk } from "./judge/Parity";
 import { CypherBlock, Skeleton, cx } from "./ui";
 
 export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
@@ -79,6 +80,7 @@ export function StorePanel() {
           <div className={row}><dt className="text-ink-3">Integrity</dt><dd className={stats.store.ok ? "text-risk-ok" : "text-risk-banned"}>{stats.store.ok ? "Matches the committed source" : "Does not match the committed source"}</dd></div>
           <div className={row}><dt className="text-ink-3">SHA-256</dt><dd className="truncate font-mono text-[12.5px]" title={stats.store.store_sha256}>{stats.store.store_sha256}</dd></div>
           <div className={row}><dt className="text-ink-3">Graph</dt><dd className="truncate font-mono text-[12.5px]">{stats.store.graph_version}</dd></div>
+          <div className={row}><dt className="text-ink-3">WASM parity</dt><dd className={parityOk ? "text-ink" : "text-risk-banned"}>Native vs WASM: {paritySentence()}</dd></div>
           <div className={row}><dt className="text-ink-3">Check it</dt><dd className="font-mono text-[12.5px]">python scripts/verify_store.py</dd></div>
         </dl>
       </div>

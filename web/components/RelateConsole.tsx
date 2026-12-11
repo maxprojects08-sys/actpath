@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ErrorNote, cx } from "./ui";
+import { paritySentence } from "./judge/Parity";
 
 const RELATE_WASM_VERSION = "1.5.0";
 const RELATE_WASM_URL = "/relate-wasm/relate.js";
@@ -57,7 +58,7 @@ function cell(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-export default function RelateConsole() {
+export default function RelateConsole({ judge = false }: { judge?: boolean }) {
   const db = useRef<WasmDb | null>(null);
   const [status, setStatus] = useState("Loading the Relate WebAssembly engine");
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -116,6 +117,9 @@ export default function RelateConsole() {
               SHA-256 <span className="font-mono text-[12.5px]">{manifest.sha256.slice(0, 12)}</span> {verified ? "matches the published manifest" : "does not match the manifest"}
             </dd>
           </>
+        )}
+        {judge && (
+          <><dt className="text-ink-3">Parity</dt><dd>Native vs WASM: {paritySentence()}</dd></>
         )}
       </dl>
       <div className="mt-6">

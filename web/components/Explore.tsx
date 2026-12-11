@@ -287,7 +287,7 @@ export default function Explore({ judge }: { judge: boolean }) {
       <p className="mt-3 max-w-[62ch] text-[18px] leading-normal text-ink-2">Search the official wording, see which duties each paragraph creates, and ask the graph your own questions.</p>
       <Tabs variant="bar" className="mt-8" group="explore" label="Explore" value={tab} onChange={setTab}
         items={[{ id: "act", label: "Search the text" }, { id: "questions", label: "Saved questions" }, { id: "browser", label: "Run in your browser" }]} />
-      <div className="mt-8" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : tab === "questions" ? <SavedQuestions judge={judge} /> : <RelateConsole />}</div>
+      <div className="mt-8" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : tab === "questions" ? <SavedQuestions judge={judge} /> : <RelateConsole judge={judge} />}</div>
       {judge && (
         <section className="mt-20 border-t border-ink pt-8" aria-labelledby="store-h">
           <h2 id="store-h" className="display text-[26px] font-semibold">The Relate store</h2>

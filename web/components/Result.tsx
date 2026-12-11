@@ -301,6 +301,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
+              {/* Slot for the "AI alone vs ActPath" comparison (components/judge/LlmBaseline.tsx) once it lands. */}
               <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
             </div>
           )}
