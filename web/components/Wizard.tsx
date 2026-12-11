@@ -57,10 +57,24 @@ function Choices({ choices, value, onPick, labelledBy }: { choices: Choice[]; va
     e.preventDefault();
     refs.current[(i + d + choices.length) % choices.length]?.focus();
   };
+  // Two to four answers are big rows you can't miss; a longer list is a ruled list, like a table of contents.
+  const list = choices.length > 4;
   return (
-    <div className="mt-8 grid grid-cols-1 gap-2.5 lg:mt-1" role="radiogroup" aria-labelledby={labelledBy}>
+    <div className={cx("mt-8 grid grid-cols-1 lg:mt-1", list ? "border-t border-line" : "gap-2.5")} role="radiogroup" aria-labelledby={labelledBy}>
       {choices.map(({ value: v, label, hint }, i) => {
         const on = value === v;
+        if (list) return (
+          <button key={v} ref={(el) => { refs.current[i] = el; }} role="radio" aria-checked={on}
+            tabIndex={i === current ? 0 : -1} onKeyDown={(e) => onKey(e, i)} onClick={() => onPick(v)}
+            className={cx("flex items-start gap-4 border-b border-line px-3 py-3.5 text-left transition-colors duration-150 hover:bg-card",
+              on && "bg-card")}>
+            <span aria-hidden className={cx("mt-[3px] grid size-[18px] shrink-0 place-items-center rounded-full border-2 transition-colors duration-150",
+              on ? "border-ink bg-ink" : "border-ink-3/70 bg-card")}>
+              <span className={cx("size-2 rounded-full bg-gold transition-transform duration-150", on ? "scale-100" : "scale-0")} />
+            </span>
+            <span className={cx("min-w-0 flex-1 text-[16.5px] leading-snug", on ? "font-semibold" : "font-medium")}>{label}</span>
+          </button>
+        );
         return (
           <button key={v} ref={(el) => { refs.current[i] = el; }} role="radio" aria-checked={on}
             tabIndex={i === current ? 0 : -1} onKeyDown={(e) => onKey(e, i)} onClick={() => onPick(v)}
@@ -288,7 +302,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
 
           {step === 1 && question && (
             <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
-              <div className="lg:col-span-5">
+              <div className="self-start lg:sticky lg:top-24 lg:col-span-5">
                 <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[32px] font-semibold leading-[1.06] tracking-[-0.015em] focus-visible:outline-none sm:text-[46px]">{question.title}</h1>
                 {text && (
                   <blockquote className="display mt-6 hidden max-w-[40ch] border-l-2 border-gold pl-4 text-[17px] leading-relaxed text-ink-2 lg:block">
