@@ -32,7 +32,7 @@ You describe your AI system in plain words. ActPath reads it back under **What w
 - **explore the whole Act**: full-text search over the official wording and navigation through the paragraphs and their cross-references;
 - **AI alone vs ActPath**: the same 30 questions answered by frontier models with no tools, scored the same way (see below);
 - **under the hood** (judge view): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
-- **Relate in your browser**: the decision layer runs in Relate compiled to WebAssembly, so you can type Cypher against it with no server;
+- **Relate compiled to WebAssembly**: the decision layer also runs in the browser build of Relate; it is verified by parity (863/863 queries identical to native Relate) and is not shown in the app;
 - **a plain answer for everyday AI**: ActPath names 92 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
 
 **Worked example you can check in 30 seconds:** open the what-if link above. The CV formatting tool starts at *not high-risk*. Toggle profiling: the verdict flips to *high-risk*, and the diff graph shows why: profiling overrides the Article 6(3) exception, so the Annex III risk class and its 19 duties apply.
@@ -48,7 +48,7 @@ The legal graph is **one embedded file**, `data/ai_act.rl` (2,938 nodes, 5,350 r
 | Quantified path patterns, ANY SHORTEST, COUNT { }, EXISTS { } | Ready-made questions in Explore | Explore |
 | Full-text + vector indexes, hybrid retrieval (one native `SEARCH ... COMBINE ... USING WRRF`) | Suggesting the Annex III point from a plain description; search over the official text | `actpath/retrieval.py` |
 | Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | Duties → Pick any date |
-| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | Explore → Relate in your browser |
+| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | `submission/parity_wasm.md` (not shown in the app) |
 | MCP | Relate's read-only MCP server plus `scripts/actpath_mcp.py`, so an agent queries the same file | README → MCP |
 
 **Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it. Coverage, checked by `python -m scripts.coverage_report`, is two separate measures. Full text, identical to the official text: 14/14 annexes, 119/119 articles, 552/552 numbered paragraphs and 180/180 recitals. Annex points as their own nodes: 187/187; the wording of all 187 is inside the full annex text, and each point node matches the official wording.
@@ -95,7 +95,7 @@ The models mostly get the *verdict* right. Where they differ from ActPath is the
 | Functionality and completeness (25) | Live app, 10 demos | Open the what-if link and toggle profiling |
 | Usefulness (20) | Duties by date, linked to EUR-Lex | Duties → Pick any date |
 | Documentation and reproducibility (15) | README "Run locally in 30 seconds" | `python -m scripts.run_eval` |
-| Creativity (10) | Bitemporal law, what-if diff graph, Relate in the browser | Explore → Relate in your browser |
+| Creativity (10) | Bitemporal law, what-if diff graph, Relate WASM parity (863/863) | What-if; `submission/parity_wasm.md` |
 
 Run locally: clone, `pip install -r requirements-api.txt`, start the API and the web app as in the README (two commands each). The graph file is already in the repo, so there is no import step and no API key.
 
@@ -140,7 +140,7 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 ## Devpost form fields
 
 - **Built with:** relate, cypher, relate-wasm, mcp, python, fastapi, nextjs, react, typescript, react-flow, vercel, remotion
-- **Relate mode:** Single file (plus WebAssembly in the browser)
+- **Relate mode:** Single file (WebAssembly build verified by parity, not shown in the app)
 - **Store path:** `data/ai_act.rl`
 
 ## Gallery captions (upload in this order)
