@@ -54,6 +54,29 @@ def with_ci(successes: int, total: int) -> str:
     return f"{successes}/{total} ({format_ci(successes, total)})"
 
 
+def prudence(correct: int, wrong: int, asked: int) -> dict[str, int | float]:
+    """Answers given without asking, split into correct and wrong, plus how often a question came instead.
+
+    ``precision`` is correct / (correct + wrong): of the answers given without asking a question, the
+    share that is right. ``asked`` cases are not counted as wrong: the tool says it cannot decide yet.
+    """
+    answered = correct + wrong
+    if answered <= 0:
+        raise ValueError("no answers given without asking")
+    low, high = wilson_interval(correct, answered)
+    return {"answered_without_asking": answered, "correct": correct, "wrong": wrong, "asked": asked,
+            "precision": correct / answered, "ci_low": low, "ci_high": high}
+
+
+def format_prudence(correct: int, wrong: int, asked: int, answered_label: str = "without asking",
+                    asked_label: str = "asked") -> str:
+    """``answered 6 without asking, 5/6 correct, precision 83.3% (95% CI 43.6–97.0%); asked 24 times; wrong 1``."""
+    answered = correct + wrong
+    precision = _percent(correct / answered) if answered else "n/a"
+    return (f"answered {answered} {answered_label}, {correct}/{answered} correct, precision {precision}% "
+            f"({format_ci(correct, answered)}); {asked_label} {asked} times; wrong {wrong}")
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)

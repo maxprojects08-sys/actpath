@@ -132,3 +132,10 @@ Examples:
 - **nl_27**: expected MINIMAL, got TRANSPARENCY. Intake facts after answers led to TRANSPARENCY; detected Annex III none, Article 5 none, role provider.
 - **nl_28**: expected MINIMAL, got NEEDS MORE FACTS. The description does not state the answer to: Who built or provides the AI?
 - **nl_30**: expected MINIMAL, got HIGH-RISK. Intake facts after answers led to HIGH-RISK; detected Annex III ['5(b)'], Article 5 none, role provider.
+
+## ActPath asks instead of guessing
+
+Of the verdicts given without a pending question, how many are right (precision), how often the intake asks a question instead, and how many are wrong. A question is not counted as a wrong answer: the tool says which fact it still needs instead of guessing a verdict.
+
+- Before any question is answered: answered 6 without asking, 5/6 correct, precision 83.3% (95% CI 43.6–97.0%); asked 24 times; wrong 1.
+- After its questions are answered from each case's own text: answered 26 of 30, 22/26 correct, precision 84.6% (95% CI 66.5–93.8%); still asks 4 times; wrong 4.

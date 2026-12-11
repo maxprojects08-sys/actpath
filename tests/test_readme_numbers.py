@@ -393,6 +393,37 @@ def test_temporal_eval_numbers_match_json() -> None:
     assert (web["pairs_matching"], web["pairs"]) == pairs and web["mismatch_count"] == len(temporal["mismatches"])
 
 
+def test_prudence_numbers_match_outputs() -> None:
+    """'ActPath asks instead of guessing' lines equal the counts in heldout_eval.json and commission_extra.md."""
+    from actpath.stats import format_prudence, prudence
+
+    before, after = HELDOUT_JSON["prudence_before_questions"], HELDOUT_JSON["prudence_after_answers"]
+    assert (before["correct"], before["wrong"], before["asked"]) == (5, 1, 24)
+    assert (after["correct"], after["wrong"], after["asked"]) == (22, 4, 4)
+    cases = HELDOUT_JSON["cases"]
+    # The same counts as the older headline numbers.
+    assert before["correct"] == HELDOUT_JSON["verdict_match_before_questions"]
+    assert before["asked"] == HELDOUT_JSON["cases_with_questions"]
+    assert sum(before.values()) == sum(after.values()) == cases
+    assert (after["correct"], after["asked"]) == (HELDOUT_JSON["verdict_match_after_questions"],
+                                                  HELDOUT_JSON["unresolved_after_questions"])
+    line_before = format_prudence(before["correct"], before["wrong"], before["asked"])
+    line_after = format_prudence(after["correct"], after["wrong"], after["asked"], answered_label=f"of {cases}",
+                                 asked_label="still asks")
+    assert line_before == ("answered 6 without asking, 5/6 correct, precision 83.3% (95% CI 43.6–97.0%); "
+                           "asked 24 times; wrong 1")
+    assert round(float(prudence(5, 1, 24)["precision"]), 3) == 0.833
+    for text in (HELDOUT_REPORT, README):
+        assert line_before in text and line_after in text
+    assert _row(README, "ActPath asks instead of guessing")[1] == line_before
+    extra = _commission_extra_truth()
+    for track, label in (("screen", "Screen track"), ("intake", "Intake track")):
+        k, n = extra[track]
+        line = format_prudence(k, n - k, 0)
+        assert f"- {label}: {line}." in COMMISSION_EXTRA_REPORT, track
+    assert format_prudence(extra["screen"][0], extra["screen"][1] - extra["screen"][0], 0) in README
+
+
 # --- slow: rerun the evaluators and compare with the committed outputs ------------------------
 
 @pytest.mark.slow

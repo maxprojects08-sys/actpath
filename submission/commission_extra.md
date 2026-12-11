@@ -15,6 +15,11 @@ Screen track, expected not prohibited: 19/24
 Screen track, excluding cases marked ambiguous: 35/39
 Secondary (quote also states high-risk; screen returned high-risk): 3/4
 
+ActPath asks instead of guessing, measured on this set: neither track runs the intake's follow-up questions (the screen track sends a complete profile; the intake track screens whatever the free-text intake extracted), so no question can be asked here and precision equals the track score.
+
+- Screen track: answered 41 without asking, 36/41 correct, precision 87.8% (95% CI 74.5–94.7%); asked 0 times; wrong 5.
+- Intake track: answered 41 without asking, 25/41 correct, precision 61.0% (95% CI 45.7–74.3%); asked 0 times; wrong 16.
+
 | id | paragraph | expected (Commission text) | ActPath screen | match | ActPath intake | intake match | note |
 |---|---|---|---|---|---|---|---|
 | `pp84_wellbeing_chatbot_harmful_advice` | 84 | PROHIBITED 5(1)(a) | PROHIBITED 5(1)(a) | yes | NOT_PROHIBITED | no | [conditional] Profile options: manipulation. Commission: falls under 5(1)(a) where users can reasonably be expected to follow the advice and suffer significant harm. |
