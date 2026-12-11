@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
 from actpath.extraction import extract_with_optional_llm, suggest_from_description
+from actpath.concepts import concepts_in
 from actpath.intent_match import classify, facts_hint
 from actpath.retrieval import DEFAULT_DATABASE, suggest_annex_iii_points
 from actpath.question_engine import next_question
@@ -128,8 +130,35 @@ SURE_RULE = 0.8  # rule readings at or above this are strong; the wizard pre-sel
 MATCHER_PRECISION_BY_SCORE = ((0.9, 0.9906), (0.7, 0.9581), (0.5, 0.7893), (0.3, 0.6024))
 
 
-def matcher_precision(score: float) -> float:
-    return next((precision for floor, precision in MATCHER_PRECISION_BY_SCORE if score >= floor), 0.0)
+# The same, measured only on the Annex III readings whose area a rule topic of the same area corroborates (e.g. the
+# "hiring" topic next to a 4(a) reading): 10-fold cross-validation over the exemplar bank, topics from the rules.
+# Corroborated also needs an affirmed action concept (ACTION_CONCEPTS) in the text.
+MATCHER_PRECISION_CORROBORATED = ((0.9, 0.992), (0.7, 0.941), (0.5, 0.852), (0.3, 0.75))
+# Concepts (actpath.concepts) that say the system decides about, sorts or evaluates people. Read only in clauses without a
+# negation, so "it doesn't rank or filter anything" carries none.
+PERSON_DECISION_CONCEPTS = frozenset((
+    "DECISION_ABOUT_PERSON", "DENIAL", "SCREEN", "ADMIT", "GRADE", "STREAM", "FIRE", "PROMOTE", "ALLOCATE", "SCORE_PEOPLE", "PENALISE",
+    "REVOKE", "PROFILE", "IDENTIFY", "WATCHLIST", "CONTROL", "LIE", "CHEAT", "PROCTOR"))
+ACTION_CONCEPTS = PERSON_DECISION_CONCEPTS | frozenset((
+    "MONITOR", "PREDICT", "INFER", "EMOTION", "PRICE", "VERIFY", "SECURITY_RISK", "PERSUADE", "EVIDENCE"))
+_NEGATED_CLAUSE = re.compile(r"\b(no|not|never|without|nothing|doesn't|does not|don't|do not|isn't|is not|won't|cannot|can't|nor)\b")
+
+
+def affirmed_concepts(description: str) -> set[str]:
+    """Concepts of the clauses that carry no negation."""
+    parts = re.split(r"[.;,!?()]|\bbut\b", description.casefold().replace("\u2019", "'"))
+    return set(concepts_in(" . ".join(part for part in parts if not _NEGATED_CLAUSE.search(part))))
+# Rule topics that name an Annex III area (the first character of the point code).
+TOPIC_AREA = {
+    "face_recognition": "1", "biometric_categorisation": "1", "emotion_detection": "1", "energy_grid": "2", "water_gas_network": "2",
+    "traffic_control": "2", "exam_proctoring": "3", "admissions": "3", "grading": "3", "hiring": "4", "employee_monitoring": "4",
+    "credit_scoring": "5", "insurance_pricing": "5", "benefits_eligibility": "5", "emergency_triage": "5", "predictive_policing": "6",
+    "law_enforcement": "6", "border_control": "7", "justice": "8", "elections": "8"}
+
+
+def matcher_precision(score: float, *, corroborated: bool = False) -> float:
+    table = MATCHER_PRECISION_CORROBORATED if corroborated else MATCHER_PRECISION_BY_SCORE
+    return next((precision for floor, precision in table if score >= floor), 0.0)
 # Topics in or next to an area the Act regulates; any other topic is an everyday use, and then the matcher alone
 # must be near-certain (MATCHER_EVERYDAY_TOPIC) to add a high-risk or prohibited reading.
 REGULATED_TOPICS = frozenset((
@@ -173,7 +202,11 @@ def apply_intent_matcher(facts: dict[str, Any], description: str) -> dict[str, A
     strong_points = [point for point in points if float(confidence_by_point.get(point, 0.9)) >= SURE_RULE]
     rule_signal = bool(strong_points or practices or any(facts.get(flag) is True for flag in _FLAG_FACTS))
     reason = f"Similar to: {exemplar}" if exemplar else "Similar to the matcher's examples for this use"
-    everyday_topic = any(topic.get("id") not in REGULATED_TOPICS for topic in facts.get("topics") or [])
+    topic_ids = [str(topic.get("id")) for topic in facts.get("topics") or []]
+    # Only everyday topics (none in or next to a regulated area): then the matcher alone must be near-certain.
+    # An everyday topic next to the reading: the matcher must be near-certain, unless the text affirms a decision about people.
+    concepts = affirmed_concepts(description)
+    everyday_topic = any(topic not in REGULATED_TOPICS for topic in topic_ids) and not concepts & PERSON_DECISION_CONCEPTS
     if everyday_topic and category.startswith(("annex_iii:", "art5:")) and confidence < MATCHER_EVERYDAY_TOPIC:
         note["reason"] = "An everyday topic was read in the text; the matcher's reading was not strong enough to add."
         return facts
@@ -196,7 +229,8 @@ def apply_intent_matcher(facts: dict[str, Any], description: str) -> dict[str, A
         # reading too at MATCHER_OVERRIDE (the person picks in the wizard); rule readings are never removed.
         if (not rule_signal and confidence >= MATCHER_SUGGEST) or (not practices and confidence >= MATCHER_OVERRIDE):
             facts["annex_iii_points"] = sorted(set(points) | {point})
-            confidence_by_point[point] = matcher_precision(confidence)
+            corroborated = any(TOPIC_AREA.get(topic) == point[0] for topic in topic_ids) and bool(concepts & ACTION_CONCEPTS)
+            confidence_by_point[point] = matcher_precision(confidence, corroborated=corroborated)
             facts.setdefault("fact_reasons", {})[f"Annex III {point}"] = reason
             facts["human_decision_unclear"] = bool(set(facts["annex_iii_points"]) & {"4(a)", "4(b)"}) and facts.get("human_final_decision") is None
             use("annex_iii")

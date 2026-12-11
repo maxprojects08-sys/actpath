@@ -150,6 +150,8 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "crime", "criminal", "offend", "offender", "reoffend", "re-offend", "recidivism", "felon", "felony",
         "burglary", "theft", "robbery", "suspect", "perpetrator", "wrongdoer", "break the law", "commit crime",
         "convict", "convicted", "parole", "probation", "inmate", "prisoner", "gang", "terrorist", "terrorism",
+        "criminality", "lawbreaker", "lawbreaking", "offence", "offense", "delinquent", "delinquency", "shoplifter",
+        "shoplift", "thief", "thieves", "commit a crime", "future crime", "crook",
     ),
     "VICTIM": ("victim", "become a victim", "victimisation", "victimization", "at risk of being targeted"),
     "LIE": (
@@ -231,6 +233,8 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "race", "racial", "ethnic", "ethnicity", "religion", "religious", "faith", "muslim", "jewish", "christian",
         "sexual orientation", "gay", "lesbian", "straight", "queer", "lgbt", "political opinion", "political views",
         "trade union", "union member", "sex life", "skin colour", "skin color", "origin", "caste",
+        "politics", "left or right", "beliefs", "belief", "philosophical beliefs", "bisexual", "homosexual", "sexuality",
+        "ethnic origin", "racial origin", "hindu", "buddhist", "atheist",
     ),
     "INFER": ("infer", "inference", "guess", "deduce", "classify", "categorise", "categorize", "label", "tell if", "work out", "determine", "reveal"),
     "EMOTION": (
@@ -240,6 +244,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "facial expression", "tone of voice", "enthusiasm", "motivated", "burnout", "morale", "satisfied",
         "satisfaction", "excited", "calm", "tired",
         "thrilled", "interested", "irritated", "irritation", "delight", "reaction", "reactions", "sound upset", "sounds angry",
+        "enthusiastic", "unhappy", "depressed", "miserable", "furious", "scared", "stressed out",
         "vibe", "vibes", "feel", "feels", "grumpy", "cheerful", "bored stiff", "fed up", "distracted", "focus", "concentration", "wellbeing",
     ),
     # --- critical infrastructure ---
@@ -280,7 +285,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "safety", "collision", "avoid hitting", "obstacle", "hazard", "injury", "injure", "hurt",
     ),
     # --- children / vulnerable people ---
-    "MINOR": ("kid", "child", "children", "minor", "teen", "teenager", "toddler", "baby", "young people", "youngster", "boy", "girl"),
+    "MINOR": ("child sexual abuse", "child abuse material", "underage", "under age", "csam", "year old", "schoolchildren", "schoolkid", "kid", "child", "children", "minor", "teen", "teenager", "toddler", "baby", "young people", "youngster", "boy", "girl"),
     "VULNERABLE": (
         "elderly", "granny", "grandma", "grandpa", "nan", "old folk", "old people", "older people", "pensioner", "senior", "grandparent", "dementia", "disabled",
         "disability", "lonely", "loneliness", "vulnerable", "poor", "poverty", "debt", "in debt", "broke",
@@ -311,6 +316,8 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "good citizen", "reputation score", "points for behaviour", "points for behavior", "rate citizens",
         "rate residents", "rate neighbours", "rate people", "rank citizens", "blacklist citizens",
         "trustworthiness", "social credit", "civic score", "loyalty to the state",
+        "bad citizen", "good or bad citizen", "score citizens", "score residents", "score every citizen", "score tenants",
+        "rate tenants", "lifestyle score", "behaviour points", "behavior points", "rank residents",
     ),
     "BEHAVIOUR": (
         "behaviour", "behavior", "conduct", "social media posts", "online activity", "lifestyle", "habits",
@@ -327,6 +334,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "explicit", "porn", "pornographic", "sexual", "intimate", "sexually explicit", "lingerie", "topless",
         "onlyfans", "x-rated", "nsfw", "erotic",
         "nudity", "without clothes", "bare", "sexualised", "sexualized", "deepnude",
+        "remove clothes", "removes clothing", "remove clothing", "without clothing", "csam", "child abuse material", "child sexual abuse", "abuse material", "abuse imagery", "indecent images",
     ),
     "NONCONSENT": (
         "without consent", "without their consent", "without permission", "without asking", "anyone",
@@ -385,6 +393,27 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "pre-trained", "pretrained", "weights", "checkpoint", "model card", "model hub", "inference api", "developer platform",
     ),
     "LLM_BRAND": ("gpt", "chatgpt", "openai", "llama", "mistral", "claude", "gemini", "copilot", "midjourney", "anthropic", "deepseek", "qwen"),
+    # --- decisions about people (who is affected, what the system decides) ---
+    "DECISION_ABOUT_PERSON": (
+        "decide", "decides", "decision", "decided", "approve", "approval", "reject", "rejection", "accept or reject",
+        "pick", "pick who", "choose who", "select who", "who gets", "who get", "whether i get", "whether they get",
+        "eligible", "eligibility", "qualify", "qualifies", "allowed to", "entitled to", "pass or fail", "yes or no",
+        "green light", "sign off", "rubber stamp", "verdict", "rule on", "final say", "computer said", "computer says",
+        "the system said", "algorithm decided", "computer decided", "app decided", "machine decided", "auto decide",
+        "automatic decision", "automated decision", "automatically decide", "decides on", "decide on", "determine whether",
+        "gatekeep", "gatekeeper", "approve or deny", "approve or reject", "accept or decline",
+    ),
+    "ACCESS_TO_SERVICE": (
+        "access to", "get help", "get support", "get a place", "get a flat", "get housing", "get the money",
+        "get treatment", "get care", "get a loan", "get the job", "get in", "get into", "receive", "apply for",
+        "application for", "waiting list", "waitlist", "queue for", "priority for", "be seen", "be treated",
+        "be admitted",
+    ),
+    "DENIAL": (
+        "deny", "denied", "denial", "refuse", "refused", "refusal", "turned down", "rejected", "say no", "said no",
+        "knocked back", "cut off", "cut me off", "stopped my", "taken away", "lost my", "not eligible", "ineligible",
+        "disqualify", "disqualified", "blocked", "excluded", "kicked out", "flagged me", "marked me", "black mark",
+    ),
     # --- everyday / minimal-risk domains ---
     "DEMOGRAPHIC": (
         "gender", "sex", "man or woman", "male", "female", "men", "women", "age", "age group", "age bracket",
@@ -426,6 +455,50 @@ ai artificial intelligence system systems tool tools app apps software platform 
 model algorithm thingy one ones based using use uses used via within whether against
 """.split())
 
+# Phone typing, SMS shorthand and common misspellings, expanded before stemming (token -> words).
+ABBREVIATIONS: dict[str, str] = {
+    "govt": "government", "gov": "government", "gvt": "government", "goverment": "government", "gouvernment": "government",
+    "dept": "department", "depts": "departments", "min": "ministry", "admin": "administration",
+    "ur": "your", "u": "you", "r": "are", "y": "why", "pls": "please", "plz": "please", "pl": "please", "thx": "thanks",
+    "bc": "because", "cuz": "because", "coz": "because", "b4": "before", "w": "with", "wo": "without", "w/o": "without",
+    "ppl": "people", "ppls": "people", "peeps": "people", "ppl's": "people", "sb": "somebody", "smb": "somebody",
+    "sth": "something", "smth": "something", "abt": "about", "info": "information", "msg": "message", "msgs": "messages",
+    "pic": "picture", "pics": "pictures", "vid": "video", "vids": "videos", "cam": "camera", "cams": "cameras",
+    "emp": "employee", "emps": "employees", "empl": "employee", "mgr": "manager", "mgmt": "management",
+    "hr's": "hr", "cv's": "cvs", "uni": "university", "dr": "doctor", "drs": "doctors", "doc": "doctor", "docs": "doctors",
+    "hosp": "hospital", "pt": "patient", "pts": "patients", "meds": "medication", "med": "medical", "appt": "appointment",
+    "kid's": "kid", "kidz": "kids", "skool": "school", "teachr": "teacher", "studs": "students", "stud": "student",
+    "exm": "exam", "exms": "exams", "tst": "test", "cred": "credit", "ins": "insurance", "insur": "insurance",
+    "acct": "account", "acc": "account", "bank's": "bank", "cop": "police", "cops": "police", "polis": "police",
+    "imm": "immigration", "immig": "immigration", "visa's": "visas", "approx": "approximately", "asap": "soon",
+    "tbh": "", "imo": "", "idk": "", "lol": "", "btw": "", "fyi": "", "omg": "", "pls.": "please",
+    "dunno": "do not know", "gonna": "going to", "wanna": "want to", "gotta": "have to", "kinda": "kind of",
+    "aplication": "application", "aplicant": "applicant", "aplicants": "applicants", "recruting": "recruiting",
+    "goverments": "governments", "benifit": "benefit", "benifits": "benefits", "welfair": "welfare",
+    "polise": "police", "poilce": "police", "survelance": "surveillance", "surveilance": "surveillance",
+    "biometic": "biometric", "facial-recog": "facial recognition", "face-rec": "face recognition", "facerec": "face recognition",
+    "fr": "face recognition", "lpr": "number plate recognition", "anpr": "number plate recognition",
+}
+
+# Marketing buzzwords that carry no domain meaning: rewritten to a neutral word before matching
+# ("leverage next-gen vision AI to surface VIPs" -> "use vision to find VIPs").
+BUZZWORDS: dict[str, str] = {
+    "leverage": "use", "leverages": "use", "leveraging": "use", "harness": "use", "harnesses": "use", "harnessing": "use",
+    "utilise": "use", "utilize": "use", "utilising": "use", "utilizing": "use", "deploy": "use", "deploys": "use",
+    "empower": "", "empowers": "", "empowering": "", "enable": "", "enables": "", "enabling": "",
+    "unlock": "", "unlocks": "", "supercharge": "", "supercharges": "", "streamline": "",
+    "streamlines": "", "optimise": "improve", "optimize": "improve", "optimises": "improve", "optimizes": "improve",
+    "surface": "find", "surfaces": "find", "surfacing": "find", "uncover": "find", "uncovers": "find",
+    "next-gen": "", "nextgen": "", "cutting-edge": "", "state-of-the-art": "", "best-in-class": "", "world-class": "",
+    "revolutionary": "", "disruptive": "", "innovative": "", "seamless": "", "seamlessly": "", "frictionless": "",
+    "holistic": "", "synergy": "", "synergies": "", "game-changing": "", "groundbreaking": "", "smart": "",
+    "intelligent": "", "ai-powered": "", "ai-driven": "", "ai-based": "", "ai-enabled": "", "data-driven": "",
+    "end-to-end": "", "turnkey": "", "scalable": "", "robust": "", "proprietary": "", "advanced": "", "powerful": "",
+    "magic": "", "magical": "", "insights": "information", "insight": "information", "actionable": "",
+    "solutions": "", "ecosystem": "", "journey": "", "stakeholders": "people", "stakeholder": "people", "next-generation": "",
+    "deep-learning": "", "machine-learning": "", "ml": "", "neural": "", "genai-powered": "", "360": "", "real-world": "",
+}
+
 _CONTRACTIONS = (
     (re.compile(r"\b(\w+)n['’]t\b"), r"\1 not"),
     (re.compile(r"['’](s|re|ve|ll|d|m)\b"), " "),
@@ -463,7 +536,16 @@ def raw_tokens(text: str) -> list[str]:
     lowered = text.casefold().replace("’", "'")
     for pattern, repl in _CONTRACTIONS:
         lowered = pattern.sub(repl, lowered)
-    return _TOKEN_RE.findall(lowered)
+    out: list[str] = []
+    for tok in _TOKEN_RE.findall(lowered):
+        repl = ABBREVIATIONS.get(tok)
+        if repl is None:
+            repl = BUZZWORDS.get(tok)
+        if repl is None:
+            out.append(tok)
+        elif repl:
+            out.extend(repl.split())
+    return out
 
 
 def _phrase_key(surface: str) -> tuple[str, ...]:
