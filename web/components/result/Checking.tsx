@@ -14,11 +14,11 @@ export default function Checking({ subject, description }: { subject?: string; d
   const stations = [0, 1, 2, 3];
   return (
     <div className="mt-10 max-w-3xl sm:mt-12" role="status" aria-live="polite">
-      <p className="display text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">
+      <p className="display text-[22px] font-semibold leading-tight text-ink sm:text-[26px]">
         Checking {subject ? midSentence(subject) : "your description"} against the Act
       </p>
       {description && (
-        <p className="display mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-2 sm:text-[18px]">&ldquo;{description}&rdquo;</p>
+        <p className="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-2">&ldquo;{description}&rdquo;</p>
       )}
       <div className="relative mt-10 h-[14px] w-full max-w-md" aria-hidden>
         <span className="absolute inset-x-[6px] top-1/2 h-[2px] -translate-y-1/2 bg-line" />

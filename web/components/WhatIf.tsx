@@ -6,7 +6,7 @@ import { api, type ScreenInput } from "@/lib/api";
 import type { ScreenResponse, WhatIfResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
 import { shortArticle } from "./result/Overview";
-import { EASE, GOLD, Orb, Ring, TEAL, displayType, glass, toneFor, useRise } from "./result/look";
+import { EASE, GOLD, RED, Ring, TEAL, displayType, glass, toneFor, useRise } from "./result/look";
 import { ErrorNote, cx, verdictStyle } from "./ui";
 
 /** The facts a person can flip. Labels name the fact in plain words; the engine decides what each one does. */
@@ -20,56 +20,185 @@ const FACTS: [string, string][] = [
 function Switch({ on }: { on: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <span aria-hidden className={cx("relative inline-flex h-[34px] w-[60px] shrink-0 items-center rounded-full transition-colors duration-300",
+    <span aria-hidden className={cx("relative inline-flex h-[26px] w-[46px] shrink-0 items-center rounded-full transition-colors duration-300",
       on ? "bg-[#f5b915]" : "bg-white/15")}>
-      <motion.span className="absolute left-[3px] size-[28px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-        animate={{ x: on ? 26 : 0 }} transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE }} />
+      <motion.span className="absolute left-[3px] size-[20px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        animate={{ x: on ? 20 : 0 }} transition={reduce ? { duration: 0 } : { duration: 0.35, ease: EASE }} />
     </span>
   );
 }
 
-/** The verdict as an orb that changes colour when the answer changes. */
-function VerdictOrb({ screen, size, label }: { screen: ScreenResponse; size: number; label: string }) {
+/** The engine at work: a small graph whose path lights up node by node, over and over, while the request runs. */
+function Engine({ colour }: { colour: string }) {
   const reduce = useReducedMotion();
-  const tone = toneFor(screen.verdict?.label);
-  const word = verdictStyle(screen.verdict?.label).word;
+  const nodes: [number, number][] = [[20, 60], [80, 24], [80, 96], [150, 60], [220, 30], [220, 90]];
+  const path = [0, 1, 3, 4];
+  const links: [number, number][] = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5]];
+  const STEP = 0.32;
+  const cycle = STEP * path.length + 0.6;
   return (
-    <div className="flex flex-col items-center">
-      <motion.div key={tone} initial={reduce ? false : { scale: 0.85, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5, ease: EASE }}>
-        <Orb tone={tone} size={size} />
-      </motion.div>
-      <p className="sr-only">{label}:</p>
-      <p className={cx(displayType, "mt-6 text-center text-[26px] leading-tight sm:text-[34px]")}
-        style={{ color: tone === "teal" ? TEAL : tone === "red" ? "#fff" : GOLD }}>{word}</p>
-    </div>
+    <svg aria-hidden viewBox="0 0 240 120" className="h-auto w-[220px] sm:w-[260px]">
+      {links.map(([x, y], i) => (
+        <line key={i} x1={nodes[x][0]} y1={nodes[x][1]} x2={nodes[y][0]} y2={nodes[y][1]} stroke="rgba(255,255,255,0.14)" strokeWidth="2" />
+      ))}
+      {path.slice(1).map((n, i) => {
+        const from = nodes[path[i]];
+        const to = nodes[n];
+        return (
+          <motion.line key={`p${i}`} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={GOLD} strokeWidth="3" strokeLinecap="round"
+            initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 0.8 : 0 }}
+            animate={reduce ? undefined : { pathLength: [0, 1, 1, 1], opacity: [1, 1, 1, 0] }}
+            transition={reduce ? undefined : { duration: cycle, times: [0, STEP / cycle, 0.85, 1], delay: i * STEP, repeat: Infinity, repeatDelay: 0, ease: "easeInOut" }} />
+        );
+      })}
+      {nodes.map(([x, y], i) => {
+        const at = path.indexOf(i);
+        const last = at === path.length - 1;
+        return (
+          <motion.circle key={i} cx={x} cy={y} r={last ? 9 : 7} fill={at >= 0 ? (last ? colour : GOLD) : "#2a3042"}
+            stroke={at >= 0 ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.18)"} strokeWidth="1.5"
+            animate={reduce || at < 0 ? undefined : { opacity: [0.35, 1, 1, 0.35], scale: [0.85, 1.2, 1, 0.85] }}
+            style={{ transformOrigin: `${x}px ${y}px` }}
+            transition={reduce || at < 0 ? undefined : { duration: cycle, times: [0, 0.12, 0.8, 1], delay: at * STEP, repeat: Infinity }} />
+        );
+      })}
+    </svg>
   );
 }
 
-/** Added duties drawn as small gold orbs in a ring around the new verdict; they pop in one by one. */
-function DutyRing({ count, children }: { count: number; children: React.ReactNode }) {
-  const reduce = useReducedMotion();
-  const shown = Math.min(count, 24);
-  const r = 46; // percent of the box
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[440px]">
-      {Array.from({ length: shown }, (_, i) => {
-        const a = (i / shown) * Math.PI * 2 - Math.PI / 2;
-        return (
-          <motion.span key={i} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + r * Math.cos(a)}%`, top: `${50 + r * Math.sin(a)}%` }}
-            initial={reduce ? false : { scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 16, delay: 0.25 + i * 0.03 }}>
-            <Orb tone="gold" size={22} />
-          </motion.span>
-        );
-      })}
-      <div className="absolute inset-0 grid place-items-center">{children}</div>
-    </div>
-  );
+const colourOf = (label?: string | null) => {
+  const tone = toneFor(label);
+  return tone === "red" ? RED : tone === "teal" ? TEAL : GOLD;
+};
+
+/** A verdict word in its colour. */
+function Word({ label, className, style }: { label?: string | null; className?: string; style?: React.CSSProperties }) {
+  return <span className={cx(displayType, className)} style={{ color: colourOf(label), ...style }}>{verdictStyle(label ?? undefined).word}</span>;
 }
 
 /**
- * Change one fact: the engine walks the graph again and the panel shows the verdict before and after,
- * the duties the change adds as orbs, and the counts from the API's delta.
+ * The centre of the What-if page. Idle: the current verdict. Thinking: the engine walks the graph under
+ * the current verdict. Done: the verdict before moves aside and the verdict after arrives, or is shown as
+ * unchanged; then the duties the change added and removed. Every value comes from the API's answer.
+ */
+function Stage({ current, shown, thinking, run, titles }: {
+  current: ScreenResponse; shown: WhatIfResponse | null; thinking: boolean; run: number;
+  titles: Map<string, { plain_title: string; article: string }>;
+}) {
+  const reduce = useReducedMotion();
+  const fromLabel = (shown?.before ?? current).verdict?.label;
+  const toLabel = shown?.after.verdict?.label;
+  const changed = shown ? shown.delta.verdict_changed || fromLabel !== toLabel : false;
+  const added = shown?.delta.added_duties ?? [];
+  const removed = shown?.delta.removed_duties ?? [];
+  const big = "text-[34px] leading-[1.05] sm:text-[48px]";
+  // A long list of added duties starts short; the rest are one click away.
+  const [all, setAll] = useState(false);
+  useEffect(() => setAll(false), [run]);
+  const FEW = 6;
+  const fade = (delay: number) => (reduce ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, ease: EASE, delay } });
+
+  return (
+    <div className="flex min-h-[340px] flex-col items-center justify-center text-center sm:min-h-[380px]">
+      <AnimatePresence mode="wait" initial={false}>
+        {thinking ? (
+          <motion.div key="thinking" className="flex flex-col items-center" role="status"
+            initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}>
+            <p className="text-[13px] font-medium text-white/55">Now</p>
+            <Word label={fromLabel} className={cx(big, "mt-1")} />
+            <div className="mt-8"><Engine colour={colourOf(fromLabel)} /></div>
+            <p className="mt-5 text-[15px] font-medium text-white/80">Walking the graph<span aria-hidden className={reduce ? "" : "animate-pulse"}>…</span></p>
+            <p className="mt-1 text-[13px] text-white/50">The engine re-runs the rules with the fact changed.</p>
+          </motion.div>
+        ) : shown ? (
+          <motion.div key={`done-${run}`} className="flex w-full flex-col items-center" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <p className="sr-only">{changed ? `The verdict changes from ${verdictStyle(fromLabel ?? undefined).word} to ${verdictStyle(toLabel ?? undefined).word}.` : `The verdict stays ${verdictStyle(toLabel ?? undefined).word}.`}</p>
+            {changed ? (
+              <div aria-hidden className="flex flex-col items-center">
+                {/* The old verdict shrinks into place above; the line draws; the new one lands. */}
+                <motion.span initial={reduce ? false : { scale: 1.6, y: 30, opacity: 1 }} animate={{ scale: 1, y: 0, opacity: 0.6 }} transition={{ duration: 0.55, ease: EASE }}>
+                  <Word label={fromLabel} className="text-[20px] leading-tight line-through decoration-2 sm:text-[24px]" />
+                </motion.span>
+                <motion.span className="my-3 block h-10 w-[2px] origin-top rounded-full" style={{ background: `linear-gradient(${colourOf(fromLabel)}, ${colourOf(toLabel)})` }}
+                  initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.35, ease: EASE, delay: 0.35 }} />
+                <motion.span className="relative" initial={reduce ? false : { opacity: 0, scale: 0.85, filter: "blur(8px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                  transition={{ duration: 0.6, ease: EASE, delay: 0.6 }}>
+                  {!reduce && (
+                    <motion.span className="pointer-events-none absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
+                      style={{ borderColor: colourOf(toLabel) }} initial={{ opacity: 0.8, scale: 0.4 }} animate={{ opacity: 0, scale: 3 }} transition={{ duration: 1, ease: EASE, delay: 0.65 }} />
+                  )}
+                  <Word label={toLabel} className={big} style={{ textShadow: `0 0 40px ${colourOf(toLabel)}55` }} />
+                </motion.span>
+              </div>
+            ) : (
+              <div aria-hidden className="flex flex-col items-center">
+                <motion.span initial={reduce ? false : { scale: 0.96, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, ease: EASE }}>
+                  <Word label={toLabel} className={big} />
+                </motion.span>
+                <motion.span {...fade(0.2)} className="mt-3 inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-[13px] font-medium text-white/70">No change to the verdict</motion.span>
+              </div>
+            )}
+
+            <motion.div {...fade(changed ? 1.0 : 0.35)} className="mt-10 w-full max-w-[560px] text-left">
+              {added.length === 0 && removed.length === 0 ? (
+                <p className="text-center text-[15px] text-white/65">No duty is added or removed.</p>
+              ) : (
+                <div className="space-y-6">
+                  {added.length > 0 && (
+                    <div>
+                      <h3 className="text-[14px] font-semibold text-[#f5b915]">Added ({added.length})</h3>
+                      <ul className="mt-2 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                        {(all ? added : added.slice(0, FEW)).map((id) => (
+                          <li key={id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-[15px] text-white">
+                            <span className="font-semibold text-[#f5b915]" aria-label="Added">+</span>
+                            <span>{titles.get(id)?.plain_title ?? id}</span>
+                            <span className="font-mono text-[12.5px] text-white/50">{shortArticle(titles.get(id)?.article ?? "")}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {added.length > FEW && (
+                        <button onClick={() => setAll(!all)} aria-expanded={all} className="mt-2 min-h-11 text-[14px] font-medium text-white/75 underline decoration-white/30 underline-offset-4 hover:text-white">
+                          {all ? "Show fewer" : `Show all ${added.length} added duties`}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {removed.length > 0 && (
+                    <div>
+                      <h3 className="text-[14px] font-semibold text-white/70">Removed ({removed.length})</h3>
+                      <ul className="mt-2 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                        {removed.map((id) => (
+                          <li key={id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-[15px] text-white/60">
+                            <span className="font-semibold" aria-label="Removed">&minus;</span>
+                            <s className="decoration-white/40">{titles.get(id)?.plain_title ?? id}</s>
+                            <span className="font-mono text-[12.5px] text-white/45">{shortArticle(titles.get(id)?.article ?? "")}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        ) : (
+          <motion.div key="idle" className="flex flex-col items-center" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <p className="text-[13px] font-medium text-white/55">Now</p>
+            <Word label={fromLabel} className={cx(big, "mt-1")} />
+            <p className="mt-6 max-w-[36ch] text-[15px] text-white/60">Flip a fact to see whether the verdict and the duties change.</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** The engine's thinking is shown for at least this long, so a fast answer still reads as a step. */
+const THINK_MS = 1000;
+
+/**
+ * Change one fact: the engine walks the graph again. The stage shows the engine at work, then the
+ * verdict before and after (or that it stays), then the duties the change added and removed.
  */
 export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, judge, page = false }: {
   input: ScreenInput; current: ScreenResponse; baseFacts: Record<string, boolean>; subjectLine?: string; asOf?: string; judge: boolean;
@@ -77,13 +206,16 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
   page?: boolean;
 }) {
   const rise = useRise();
+  const reduce = useReducedMotion();
   const Title = page ? motion.h1 : motion.h2;
   const [facts, setFacts] = useState<Record<string, boolean>>(baseFacts);
+  // The answer on screen, and whether the engine is still thinking. A new answer is shown once both
+  // the API has answered and the short thinking moment has passed.
   const [data, setData] = useState<WhatIfResponse | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [run, setRun] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [lastFlip, setLastFlip] = useState<string | null>(null);
-  const [showList, setShowList] = useState(false);
   const [showGraph, setShowGraph] = useState(false);
   const ticket = useRef(0);
 
@@ -95,14 +227,23 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
   const changed = Object.keys(changes).length > 0;
 
   useEffect(() => {
-    if (!changed) { setData(null); setError(null); return; }
     const t = ++ticket.current;
-    setLoading(true); setError(null);
+    if (!changed) { setData(null); setError(null); setThinking(false); return; }
+    setThinking(true); setError(null); setShowGraph(false);
+    const started = performance.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     api.whatIf(input, changes, asOf)
-      .then((d) => { if (t === ticket.current) setData(d); })
-      .catch((e: Error) => { if (t === ticket.current) setError(e.message); })
-      .finally(() => { if (t === ticket.current) setLoading(false); });
-  }, [changes, changed, input, asOf]);
+      .then((d) => {
+        if (t !== ticket.current) return;
+        const wait = reduce ? 0 : Math.max(0, THINK_MS - (performance.now() - started));
+        timer = setTimeout(() => {
+          if (t !== ticket.current) return;
+          setData(d); setThinking(false); setRun((r) => r + 1);
+        }, wait);
+      })
+      .catch((e: Error) => { if (t === ticket.current) { setError(e.message); setThinking(false); } });
+    return () => { if (timer) clearTimeout(timer); };
+  }, [changes, changed, input, asOf, reduce]);
 
   const flip = (key: string) => { setFacts((f) => ({ ...f, [key]: !f[key] })); setLastFlip(key); };
 
@@ -115,106 +256,62 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
     return { nodes: data.diff_graph.nodes.filter((n) => keep.has(n.id)), edges };
   }, [data]);
   const titles = new Map([...(data?.before.duties ?? []), ...(data?.after.duties ?? [])].map((d) => [d.id, d]));
-  const added = data?.delta.added_duties ?? [];
-  const removed = data?.delta.removed_duties ?? [];
-  const before = data?.before ?? current;
+  const shown = thinking ? null : data;
 
   return (
-    <section aria-labelledby="whatif-title" className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+    <section aria-labelledby="whatif-title" className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
       <div className="min-w-0">
-        <Title {...rise(0)} id="whatif-title" className={cx(displayType, "text-[44px] leading-[1.02] text-white sm:text-[64px]", page && "2xl:text-[80px]")}>
-          Change <span className="text-[#f5b915]">one fact.</span>
+        <Title {...rise(0)} id="whatif-title" className={cx(displayType, "text-[32px] leading-[1.05] text-white sm:text-[40px]")}>
+          Change one fact
         </Title>
-        {subjectLine && <motion.p {...rise(1)} className="mt-4 text-[18px] text-white/65 sm:text-[20px]">{subjectLine}</motion.p>}
-        <ul className="mt-8 space-y-3">
+        {subjectLine && <motion.p {...rise(1)} className="mt-2 text-[16px] text-white/65">{subjectLine}</motion.p>}
+        <ul className="mt-6 space-y-2">
           {FACTS.map(([key, label], i) => {
             const on = Boolean(facts[key]);
             const row = (
               <button role="switch" aria-checked={on} onClick={() => flip(key)}
-                className="flex min-h-[80px] w-full items-center justify-between gap-4 rounded-[22px] px-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b915] sm:px-7">
-                <span className="text-[18px] font-semibold text-white sm:text-[21px]">{label}</span>
+                className="flex min-h-[56px] w-full items-center justify-between gap-4 rounded-[14px] px-4 text-left transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b915] sm:px-5">
+                <span className="text-[15.5px] font-semibold text-white sm:text-[16px]">{label}</span>
                 <Switch on={on} />
               </button>
             );
             return (
               <motion.li key={key} {...rise(2 + i)}>
-                {lastFlip === key && on !== Boolean(baseFacts[key]) ? <Ring radius={24} width={2}>{row}</Ring> : <div className={cx(glass, "rounded-[24px]")}>{row}</div>}
+                {lastFlip === key && on !== Boolean(baseFacts[key]) ? <Ring radius={16} width={2}>{row}</Ring> : <div className={cx(glass, "rounded-[16px]")}>{row}</div>}
               </motion.li>
             );
           })}
         </ul>
-        {loading && <p className="mt-4 text-[14px] text-white/55" aria-live="polite">Walking the graph again</p>}
+        {changed && (
+          <button onClick={() => { setFacts(baseFacts); setLastFlip(null); }} className="mt-3 inline-flex min-h-11 items-center text-[14px] font-medium text-white/70 underline decoration-white/25 underline-offset-4 hover:text-white">
+            Reset to the facts as checked
+          </button>
+        )}
         {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       </div>
 
-      <motion.div {...rise(2)} className={cx(glass, "min-w-0 rounded-[36px] px-6 py-10 sm:px-12 sm:py-14")} aria-live="polite">
-        <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1.5fr]">
-          <VerdictOrb screen={before} size={110} label="Before" />
-          {data ? (
-            <>
-              <span aria-hidden className="justify-self-center text-[40px] leading-none text-white/50 max-md:rotate-90">&rarr;</span>
-              <div>
-                <DutyRing count={added.length}>
-                  <VerdictOrb screen={data.after} size={120} label="After" />
-                </DutyRing>
-              </div>
-            </>
-          ) : (
-            <p className="text-center text-[17px] text-white/60 md:col-span-2">Flip a fact to see the verdict and the duties change.</p>
-          )}
-        </div>
-        <AnimatePresence>
-          {data && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}
-              className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-[24px] border border-[#f5b915]/45 bg-[#f5b915]/[0.06] px-7 py-6">
-                <p className={cx(displayType, "text-[56px] leading-none text-[#f5b915] sm:text-[72px]")}>+{added.length}</p>
-                <p className="mt-3 text-[18px] text-white/70">{added.length === 1 ? "duty" : "duties"} added</p>
-              </div>
-              <div className="rounded-[24px] border border-white/10 bg-white/[0.04] px-7 py-6">
-                <p className={cx(displayType, "text-[56px] leading-none text-white/60 sm:text-[72px]")}>&minus;{removed.length}</p>
-                <p className="mt-3 text-[18px] text-white/70">{removed.length === 1 ? "duty" : "duties"} removed</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {data?.after.verdict && <p className="mt-8 max-w-[65ch] text-[16px] leading-relaxed text-white/70">{data.after.verdict.why}</p>}
-        {/* Reported by the API for this very request: the change never touches the served graph. */}
-        {data?.execution?.transaction === "rolled_back" && data.execution.store === "disposable copy" && (
-          <p className="mt-4 inline-flex items-center gap-2 font-mono text-[13px] text-[#3fe0cc]">
-            <span aria-hidden>&#10003;</span> Ran in a rolled-back transaction on a disposable copy
-          </p>
+      <motion.div {...rise(2)} className={cx(glass, "min-w-0 rounded-[24px] px-5 py-8 sm:px-10 sm:py-10")} aria-live="polite">
+        <Stage current={current} shown={shown} thinking={thinking} run={run} titles={titles} />
+        {shown?.after.verdict && (
+          <p className="mx-auto mt-8 max-w-[60ch] text-center text-[15px] leading-relaxed text-white/65">{shown.after.verdict.why}</p>
         )}
-        {data && (added.length > 0 || removed.length > 0) && (
-          <div className="no-print mt-6 flex flex-wrap gap-x-6 gap-y-2">
-            <button onClick={() => setShowList(!showList)} aria-expanded={showList} className="min-h-11 text-[15px] font-medium text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
-              {showList ? "Hide" : "List"} the duties that changed
-            </button>
-            <button onClick={() => setShowGraph(!showGraph)} aria-expanded={showGraph} className="min-h-11 text-[15px] font-medium text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
-              {showGraph ? "Hide" : "Show"} every relationship the change touched ({focus.edges.length})
-            </button>
+        {/* Reported by the API for this very request: the change never touches the served graph. */}
+        {shown && (
+          <div className="no-print mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            {shown.execution?.transaction === "rolled_back" && shown.execution.store === "disposable copy" && (
+              <p className="inline-flex items-center gap-2 font-mono text-[12.5px] text-[#3fe0cc]">
+                <span aria-hidden>&#10003;</span> Ran in a rolled-back transaction on a disposable copy
+              </p>
+            )}
+            {focus.edges.length > 0 && (
+              <button onClick={() => setShowGraph(!showGraph)} aria-expanded={showGraph} className="min-h-11 text-[14px] font-medium text-white/75 underline decoration-white/30 underline-offset-4 hover:text-white">
+                {showGraph ? "Hide" : "Show"} every relationship the change touched ({focus.edges.length})
+              </button>
+            )}
           </div>
         )}
-        {showList && data && (
-          <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
-            {added.map((id) => (
-              <li key={id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-3 text-[16px] text-white">
-                <span className="font-semibold text-[#f5b915]" aria-label="Added">+</span>
-                <span>{titles.get(id)?.plain_title ?? id}</span>
-                <span className="font-mono text-[14px] text-[#f5b915]">{shortArticle(titles.get(id)?.article ?? "")}</span>
-              </li>
-            ))}
-            {removed.map((id) => (
-              <li key={id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-3 text-[16px] text-white/60">
-                <span className="font-semibold" aria-label="Removed">&minus;</span>
-                <s className="decoration-white/40">{titles.get(id)?.plain_title ?? id}</s>
-                <span className="font-mono text-[14px]">{shortArticle(titles.get(id)?.article ?? "")}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {showGraph && data && (
-          <div className="mt-6 overflow-hidden rounded-[20px]">
+        {showGraph && shown && (
+          <div className="mt-6 overflow-hidden rounded-[16px]">
             <EvidenceGraph nodes={focus.nodes} edges={focus.edges} height={judge ? 560 : 460} label="Evidence graph comparing before and after" />
           </div>
         )}
