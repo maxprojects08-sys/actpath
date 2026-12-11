@@ -174,7 +174,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     ...(omnibus.length > 0 ? [{ id: "law" as Tab, label: "Law change" }] : []),
     { id: "whatif", label: "What if" },
     { id: "graph", label: "Graph" },
-    ...(judge ? [{ id: "hood" as Tab, label: "Evidence" }] : []),
+    ...(judge ? [{ id: "hood" as Tab, label: "Expert mode" }] : []),
   ];
 
   const pathPart = useMemo(() => {

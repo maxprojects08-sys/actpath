@@ -39,7 +39,7 @@ export default function WhatIfTransaction() {
   return (
     <section className="glass rounded-[36px] p-6 sm:p-10" aria-labelledby="what-if-transaction">
       <div>
-        <p className="label">Under the hood</p>
+        <p className="label">Expert mode</p>
         <h2 id="what-if-transaction" className="display mt-3 text-[28px] leading-tight text-ink sm:text-[36px]">
           {data && !rolledBack ? "What-if did not report a rollback" : "What-if ran in a rolled-back transaction"}
         </h2>

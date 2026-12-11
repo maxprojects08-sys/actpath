@@ -222,7 +222,7 @@ body::before {
 @keyframes thread { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
 
 /* r3-fe2 */
-/* Evidence mode ("Show the evidence", the `judge` flag): a violet frame, a cool top glow and a cooler
+/* Expert mode (the `judge` flag): a violet frame, a cool top glow and a cooler
  * light floor, so it is obvious the app is showing its workings. Set by components/judge/EvidenceFrame. */
 .evidence-frame {
   position: fixed;
