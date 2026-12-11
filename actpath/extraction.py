@@ -189,6 +189,229 @@ PRACTICE_TRIGGERS: dict[str, list[str]] = {
 }
 
 
+# Everyday AI uses, most specific first. A pattern is a word-start stem, "=word" for a whole word, or "~regex".
+# "not" patterns mark look-alike spans that must not count (e.g. "tennis court"); "gate" names a fact or Article 5
+# practice that must also be present, for topics only the composite rules can recognise.
+TOPICS: tuple[dict[str, Any], ...] = (
+    {"id": "gpai_training", "label": "Training a general-purpose AI model", "gate": "provides_gpai_model",
+     "terms": ("language model", "foundation model", "=llm", "=llms", "multimodal", "open-weight", "the weights", "~\\bmodels?\\b")},
+    {"id": "social_scoring", "label": "Scoring people across their life", "gate": "social_scoring",
+     "terms": ("trust score", "citizen score", "social credit", "score", "rating", "rates", "rated", "ranks", "ranking")},
+    {"id": "manipulation", "label": "Manipulative or exploitative design", "gate": "manipulation_or_deception|exploitation_of_vulnerability",
+     "terms": ("subliminal", "dark pattern", "psychological weak", "fake countdown", "in debt", "desperate", "addict", "dares", "dare ", "exploit",
+               "~\\b(too fast|too quickly|too briefly)\\b.{0,40}\\b(notice|perceive|see)\\b", "~\\bwithout\\b.{0,20}\\b(noticing|realising|realizing)\\b")},
+    {"id": "biometric_categorisation", "label": "Inferring sensitive traits from faces or voices", "gate": "sensitive_biometric_inference",
+     "terms": ("ethnic", "race", "racial", "sexual orientation", "=gay", "lesbian", "religio", "political opinion", "political view", "trade union")},
+    {"id": "emotion_detection", "label": "Emotion detection", "terms": (
+        "emotion recogn", "emotion detect", "facial expression",
+        "~\\b(guess\\w*|detect\\w*|reads?|infer\\w*|recogni[sz]\\w*|analy[sz]\\w*|measur\\w*|notic\\w*|tells?|estimat\\w*|scans?)\\b.{0,60}?\\b(moods?|emotions?|emocion\\w*|feelings?|stress\\w*|bored|angry|happy|sad|upset|frustrat\\w*|nervous\\w*|annoyed)\\b",
+        "~\\b(moods?|emotions?|feelings?|stress\\w*|bored|angry|happy|sad|upset|frustrat\\w*|nervous\\w*|annoyed)\\b.{0,40}?\\b(faces?|facial|voices?|cameras?|webcam)\\b")},
+    {"id": "face_recognition", "label": "Face recognition", "terms": (
+        "face recognition", "facial recognition", "face recogniser", "face matching", "face search", "face id", "faceid", "mugshot", "face photos", "upload a face", "~\\b(photos?|images?|pictures?)\\s+of\\s+faces\\b",
+        "~\\b(recogni[sz]\\w*|identif\\w*|match\\w*|compar\\w*|scan\\w*)\\b(?:\\W+\\w+){0,6}?\\W+(faces?|facial)\\b",
+        "~\\b(faces?|facial)\\b(?:\\W+\\w+){0,4}?\\W+(recogni[sz]\\w*|identif\\w*|match\\w*|watchlist)")},
+    {"id": "deepfake", "label": "Deepfakes and face swaps", "terms": (
+        "deepfake", "deep fake", "deep-fake", "face swap", "faceswap", "swap faces", "never said", "never did",
+        "~\\bclon(?:e|es|ed|ing)\\s+(?:[\\w']+\\s+){0,3}(face|likeness)", "~\\bput\\w*\\s+(?:a\\s+|an\\s+|the\\s+)?(?:[\\w']+\\s+){0,3}face\\s+on\\b")},
+    {"id": "voice_cloning", "label": "Voice cloning", "terms": ("voice clon", "clone voices", "~\\bclon(?:e|es|ed|ing)\\s+(?:[\\w']+\\s+){0,3}voices?\\b")},
+    {"id": "exam_proctoring", "label": "Exam proctoring", "terms": (
+        "proctor", "invigilat", "exam monitoring", "online tests", "online exams", "cheating", "~\\bexams?\\b.{0,60}\\b(webcam|camera|cheat\\w*|flags?|watch\\w*|monitor\\w*)\\b",
+        "~\\b(webcam|camera)\\b.{0,60}\\bexams?\\b")},
+    {"id": "admissions", "label": "Admissions and student placement", "terms": (
+        "placement test", "~\\badmi(?:t|ts|tted|ssions?)\\b.{0,50}\\b(school|universit\\w*|college|degree|programme|program|course|students?|pupils?)\\b",
+        "~\\b(get|gets|getting)\\s+into\\s+the\\b", "~\\b(places?|seats?)\\s+in\\s+the\\b.{0,30}\\b(degree|programme|course|school)\\b",
+        "~\\b(advanced|basic|higher|lower)\\s+or\\s+(?:the\\s+)?(advanced|basic|higher|lower)\\b", "~\\bwhich\\s+(level|group|class|track|stream)\\b",
+        "entrance exam", "entrance essay", "university entrance")},
+    {"id": "grading", "label": "Grading students' work", "terms": (
+        "~\\b(grad(?:e|es|ed|ing)|mark(?:s|ed|ing)?|scor(?:e|es|ed|ing)|assess\\w*)\\b(?:\\W+\\w+){0,4}?\\W+(essays?|exams?|homework|assignments?|students?|pupils?|tests?)\\b",
+        "end-of-year grade", "final grade")},
+    {"id": "hiring", "label": "Hiring and CV screening", "terms": (
+        "=cv", "=cvs", "cv's", "=resume", "=resumes", "résumé", "recruit", "shortlist", "job applicant", "job candidate", "job ad", "job posting", "job board",
+        "vacanc", "candidatos", "seleccionar candidatos", "aplicant",
+        "~\\b(rank|screen|sort|filter|shortlist|scor)\\w*\\s+(?:\\w+\\s+){0,2}?(applicants|candidates)\\b",
+        "~\\b(candidates?|applicants?)\\b.{0,60}\\b(job|interview\\w*|recruit\\w*|hire|hiring|vacanc\\w*|position|linkedin)\\b",
+        "~\\b(job|interview\\w*|recruit\\w*|hire|hiring|vacanc\\w*|position)\\b.{0,60}\\b(candidates?|applicants?)\\b"),
+     "unless": ("~\\b(loans?|credit|mortgages?|insur\\w*|visas?|asylum|admissions?|universit\\w*|elections?)\\b",),
+     "not": ("~\\bhir(?:e|ing)\\s+(?:\\w+\\s+)?(equipment|cars?|vans?|tools?|machines?|scaffold\\w*)", "recruitment into", "patient recruitment")},
+    {"id": "employee_monitoring", "label": "Managing and monitoring workers", "terms": (
+        "employee monitoring", "productivity score", "keystroke", "~\\bmonitor\\w*\\s+(?:\\w+\\s+){0,2}(employees?|staff|workers?|agents?)\\b",
+        "~\\btrack\\w*\\s+(?:\\w+\\s+){0,2}(employee|worker|picker|driver|rider|agent)'?s?\\b",
+        "~\\b(assign|allocat|decid|choos|pick|suggest)\\w*\\b.{0,50}\\b(shifts?|routes?|tasks?|bonus\\w*|promot\\w*|night shifts?)\\b.{0,60}\\b(workers?|staff|riders?|drivers?|nurses?|employees?|pickers?)\\b",
+        "~\\b(workers?|staff|riders?|drivers?|nurses?|employees?|pickers?)\\b.{0,60}\\b(shifts?|bonus\\w*|promot\\w*|dismiss\\w*|fire|warning|rating|score)\\b",
+        "~\\b(promot\\w*|dismiss\\w*|fire|lay off|terminat\\w*)\\s+(?:\\w+\\s+){0,2}(employees?|staff|workers?)\\b"),
+     "not": ("volunteer",)},
+    {"id": "fraud_detection", "label": "Fraud detection", "terms": (
+        "fraud", "money laundering", "=aml", "suspicious transaction", "fake reviews", "fake product reviews", "chargeback")},
+    {"id": "credit_scoring", "label": "Credit scoring and lending", "terms": (
+        "credit scor", "scoring de crédito", "creditworth", "buy now pay later", "=bnpl", "pay in instal", "pay back the money", "repay",
+        "préstec", "préstamo", "~\\bloans?\\b.{0,30}\\b(decision|approv\\w*|applications?|eligib\\w*|refus\\w*)\\b",
+        "~\\b(approv\\w*|decid\\w*|reject\\w*|refus\\w*|says yes or no|give|gives|gets?)\\b.{0,40}\\b(loans?|credit|mortgages?|financing)\\b"),
+     "unless": ("fraud",)},
+    {"id": "insurance_pricing", "label": "Insurance pricing", "terms": (
+        "life cover", "~\\binsur\\w*\\b.{0,60}\\b(premiums?|pricing|price|underwrit\\w*)\\b", "~\\b(premiums?|pricing|underwrit\\w*)\\b.{0,60}\\binsur\\w*")},
+    {"id": "benefits_eligibility", "label": "Public benefits decisions", "terms": (
+        "~\\b(benefits?|welfare|allowance|social assistance|unemployment payments?|unemployment benefits?|housing support|public housing|pension)\\b.{0,60}\\b(eligib\\w*|entitle\\w*|qualif\\w*|grant\\w*|lose|revok\\w*|cut|decid\\w*|who gets)",
+        "~\\b(eligib\\w*|entitle\\w*|qualif\\w*|decid\\w*|who gets|lose|loses|losing|cut|stop)\\b.{0,60}\\b(benefits?|welfare|allowance|social assistance|unemployment payments?|public housing|pension)\\b")},
+    {"id": "emergency_triage", "label": "Emergency triage and dispatch", "terms": (
+        "ambulance", "emergency call", "=112", "=911", "first responder", "~\\btriag\\w*\\b.{0,60}\\b(patients?|emergency|calls?)\\b",
+        "~\\b(patients?|emergency)\\b.{0,60}\\btriag\\w*", "~\\b(patients?)\\b.{0,40}\\bseen first\\b"),
+     "not": ("~\\b(dogs?|cats?|pets?|animals?|vet)\\b",)},
+    {"id": "medical_imaging", "label": "Medical imaging", "terms": (
+        "x-ray", "xray", "=mri", "ct scan", "mammogra", "radiolog", "radiograf", "ultrasound", "dermatoscop", "~\\b(photo|picture|image)s?\\s+of\\s+(?:a\\s+)?(mole|skin)")},
+    {"id": "medical_diagnosis", "label": "Medical diagnosis and devices", "terms": (
+        "medical device", "symptom checker", "=ecg", "=ekg", "atrial fibrillation", "insulin", "pacemaker", "hearing aid", "chemotherap",
+        "~\\bdiagnos\\w*\\b.{0,40}\\b(patients?|diseases?|illness\\w*|conditions?|cancer|infections?)\\b",
+        "~\\b(cancer|tumou?rs?|strokes?|sepsis|pneumonia|neumon[ií]a|melanoma|diabetes|arrhythmia)\\b")},
+    {"id": "predictive_policing", "label": "Crime prediction", "terms": (
+        "predictive policing", "recidivism", "reoffend", "re-offend", "crime hotspot",
+        "~\\b(predict\\w*|forecast\\w*|risk|chance|probability)\\b.{0,60}\\b(crimes?|criminals?|offen[cs]es?|offend\\w*|burglar\\w*|attacked)\\b",
+        "~\\b(crimes?|criminals?)\\b.{0,40}\\b(predict\\w*|forecast\\w*|risk)\\b"),
+     "unless": ("novel", "fiction", "~\\bbooks?\\b", "story", "stories", "~\\bgames?\\b")},
+    {"id": "border_control", "label": "Border control and migration", "terms": (
+        "asylum", "immigra", "migrant", "migration", "refugee", "residence permit", "passport control", "~\\bvisa\\s+(applications?|applicants?|requests?)\\b",
+        "border guard", "border control", "border crossing", "=border", "=borders"),
+     "not": ("~\\bborders?\\s+(around|colou?rs?|of the (image|photo|picture|page|table))\\b", "~\\b(image|photo|picture|page|table)\\s+borders?\\b")},
+    {"id": "law_enforcement", "label": "Police and investigations", "terms": (
+        "=police", "detective", "investigator", "law enforcement", "evidence", "interrogat", "lie detector", "polygraph", "probation", "prisoner", "mugshot"),
+     "unless": ("novel", "fiction", "~\\bbooks?\\b", "story", "stories", "~\\bgames?\\b")},
+    {"id": "justice", "label": "Courts and dispute resolution", "terms": (
+        "=judge", "=judges", "judicial", "sentencing", "case law", "dispute resolution", "~\\bcourts?\\b", "ruling"),
+     "not": ("~\\b(tennis|food|basketball|squash|badminton)\\s+courts?\\b",)},
+    {"id": "elections", "label": "Elections and political ads", "terms": (
+        "election", "=voter", "=voters", "voting", "referendum", "political ad", "political campaign", "political party", "~\\ba\\s+party's\\b")},
+    {"id": "news_generation", "label": "AI-written news", "terms": ("=news", "newspaper", "newsroom", "journalis", "radio station", "news site")},
+    {"id": "image_generation", "label": "Image and video generation", "terms": (
+        "text-to-image", "text-to-video", "image generat", "midjourney", "stable diffusion", "dall-e", "people who do not exist", "people who don't exist",
+        "fake presenter", "influencer video", "~\\b(generat\\w*|creat(?:e|es|ing)|mak(?:e|es|ing)|turns?|render\\w*)\\b(?:\\W+\\w+){0,5}?\\W+(images?|photos?|pictures?|videos?|portraits?|avatars?)\\b")},
+    {"id": "music_generation", "label": "Music generation", "terms": ("~\\b(compos\\w*|generat\\w*|creat\\w*|mak\\w*)\\b(?:\\W+\\w+){0,4}?\\W+(songs?|music|melod\\w*)\\b", "song generator")},
+    {"id": "speech_synthesis", "label": "Text to speech", "terms": ("text-to-speech", "text to speech", "=tts")},
+    {"id": "transcription", "label": "Transcription (speech to text)", "terms": ("transcri", "speech-to-text", "speech to text", "dictation", "subtitl")},
+    {"id": "translation", "label": "Translation", "terms": ("translat", "traduc", "tradueix")},
+    {"id": "energy_grid", "label": "Power grid and energy", "terms": (
+        "electricity", "power grid", "power operator", "power lines", "transmission lines", "load balancing", "=grid", "solar", "energy use", "energy demand", "power plant"),
+     "not": ("photo grid", "grid layout", "grid view")},
+    {"id": "water_gas_network", "label": "Water and gas networks", "terms": (
+        "water supply", "drinking water", "water network", "water company", "wastewater", "sewage", "gas network", "gas distribution", "pipeline", "valves", "pumps")},
+    {"id": "traffic_control", "label": "Traffic control", "terms": ("traffic light", "traffic signal", "semàfor", "semáforo", "semafor", "road traffic", "traffic flow", "junction")},
+    {"id": "driving_assist", "label": "Driver assistance and self-driving", "terms": (
+        "self-driving", "autonomous driving", "autopilot", "lane keep", "lane-keep", "emergency braking", "=adas", "driver assist", "collision avoidance", "drowsiness",
+        "~\\bbrakes?\\s+automatically\\b")},
+    {"id": "machine_safety", "label": "Machines, robots and lifts", "terms": (
+        "robot", "cobot", "machinery", "press brake", "forklift", "lawn mower", "mower", "elevator", "=lift", "conveyor", "escalator", "crane", "chainsaw"),
+     "not": ("robots.txt",)},
+    {"id": "predictive_maintenance", "label": "Predictive maintenance", "terms": (
+        "predictive maintenance", "~\\bpredict\\w*\\b.{0,40}\\b(faults?|failures?|breakdowns?|wear)\\b", "maintenance")},
+    {"id": "quality_inspection", "label": "Quality inspection", "terms": (
+        "defect", "quality control", "quality inspection", "quality check", "soldering", "~\\bcracks?\\b", "inspection", "mildew", "~\\bby quality\\b",
+        "~\\bgrad\\w*\\s+(?:\\w+\\s+){0,2}(beans|fruit|produce|eggs|timber|wood|diamonds)\\b")},
+    {"id": "demand_forecasting", "label": "Demand and sales forecasting", "terms": (
+        "demand planning", "~\\b(forecast\\w*|predict\\w*)\\b.{0,50}\\b(demand|sales|orders|bookings|covers|occupancy|energy|power|consumption|stock|how many)\\b",
+        "~\\bhow many\\b.{0,30}\\b(pairs|covers|customers|orders)\\b")},
+    {"id": "inventory", "label": "Inventory and stock", "terms": ("inventory", "stock level", "=stock", "reorder", "~\\bhow many\\s+\\w+\\s+to order\\b"),
+     "not": ("stock market", "stock exchange", "stock photo")},
+    {"id": "route_planning", "label": "Route planning and logistics", "terms": ("=route", "=routes", "=routing", "logistics", "delivery vans", "fleet", "fastest roads", "shipping")},
+    {"id": "content_moderation", "label": "Content moderation", "terms": (
+        "content moderation", "moderators", "hate speech", "toxic comment", "~\\bmoderat\\w*\\s+(?:\\w+\\s+)?(posts|comments|content|videos)\\b")},
+    {"id": "dating", "label": "Dating and matchmaking", "terms": ("=dating", "matchmak", "~\\bmatch\\w*\\s+(singles|couples|partners)\\b")},
+    {"id": "gambling", "label": "Gambling and betting", "terms": ("casino", "gambl", "=betting", "=bets", "slot machine", "free spins", "poker")},
+    {"id": "ad_targeting", "label": "Advertising and ad targeting", "terms": (
+        "advertis", "=ad", "=ads", "=adverts", "ad targeting", "targeted ad", "anuncios", "~\\b(target|targets|targeting)\\b")},
+    {"id": "cybersecurity", "label": "Cybersecurity and intrusion detection", "terms": ("intrusion", "malware", "cyber", "ransomware", "security alert", "ddos", "phishing")},
+    {"id": "spam_filtering", "label": "Email spam filtering", "terms": ("=spam", "junk mail", "junk email")},
+    {"id": "sentiment_analysis", "label": "Sentiment analysis of text", "terms": (
+        "sentiment", "~\\b(analy[sz]\\w*|summari[sz]\\w*|classif\\w*)\\b.{0,40}\\b(reviews?|feedback|surveys?|comments|open answers)\\b",
+        "~\\bhow (?:people|customers|staff|employees) feel about\\b")},
+    {"id": "customer_chatbot", "label": "Chatbot or virtual assistant", "terms": (
+        "chatbot", "chat bot", "virtual agent", "virtual assistant", "voice assistant", "digital assistant", "ai assistant", "assistant bubble", "live chat",
+        "ai tutor", "avatar", "streamer", "=bot", "~" + CHAT_WITH_RE)},
+    {"id": "tutoring", "label": "Tutoring and learning help", "terms": ("=tutor", "=tutors", "=tutoring", "homework", "e-learning", "learning platform", "quiz", "lessons", "courses")},
+    {"id": "code_assistant", "label": "Coding assistant", "terms": (
+        "coding", "code review", "github copilot", "=devs", "programmers", "~\\b(write|writes|writing|generat\\w*|review\\w*|complet\\w*)\\b.{0,30}\\bcode\\b")},
+    {"id": "content_writing", "label": "Marketing copy and content writing", "terms": (
+        "marketing", "copywrit", "blog", "newsletter", "product description", "slide deck", "bedtime story", "alt text",
+        "~\\b(write|writes|writing|draft|drafts|drafting)\\b.{0,40}\\b(emails?|posts?|articles?|copy|captions?|stories|story|ads?|adverts?|descriptions?|contracts?)\\b")},
+    {"id": "email_assistant", "label": "Email writing and replies", "terms": ("~\\b(answer\\w*|repl\\w*|writ\\w*|draft\\w*|translat\\w*)\\b.{0,20}\\bemails?\\b", "inbox")},
+    {"id": "summarisation", "label": "Document summarisation", "terms": ("summari", "=summary", "summaries", "meeting notes")},
+    {"id": "search", "label": "Search", "terms": ("search engine", "semantic search", "~\\bsearch\\w*\\b.{0,30}\\b(documents?|products?|catalog\\w*|database|web|knowledge)\\b")},
+    {"id": "recommendation", "label": "Recommendations", "terms": (
+        "recommend", "playlist", "netflix-style", "personalised feed", "personalized feed", "~\\bsuggest\\w*\\b.{0,40}\\b(songs?|products?|courses?|movies?|films?|cards?|items?|playlists?)\\b"),
+     "not": ("recommendation letter",)},
+    {"id": "photo_editing", "label": "Photo and image editing", "terms": (
+        "background remov", "~\\bremov\\w*\\s+(?:the\\s+)?background", "photo editor", "image editing", "retouch", "face filter", "filter app", "upscal", "funny hats",
+        "~\\bcrops?\\s+(?:\\w+\\s+)?(photos?|images?|pictures?)\\b")},
+    {"id": "image_recognition", "label": "Image tagging and recognition", "terms": (
+        "image classification", "image recognition", "object detection",
+        "~\\b(tag\\w*|classif\\w*|label\\w*|recogni[sz]\\w*|identif\\w*)\\b.{0,30}\\b(photos?|images?|pictures?|species|objects|plants|birds)\\b")},
+    {"id": "people_counting", "label": "People counting", "terms": ("footfall", "~\\bcount\\w*\\s+(?:how many\\s+)?(people|visitors|customers)\\b")},
+    {"id": "agriculture", "label": "Agriculture and farming", "terms": ("=crop", "=crops", "=farm", "farms", "farming", "vineyard", "=vines", "livestock", "=cows", "barn", "irrigation"),
+     "not": ("~\\bcrops?\\s+(?:\\w+\\s+)?(photos?|images?|pictures?)\\b",)},
+    {"id": "weather", "label": "Weather", "terms": ("=weather", "rainfall", "meteorolog")},
+    {"id": "smart_home", "label": "Smart home", "terms": ("thermostat", "smart home", "smart speaker", "home automation", "~\\bheat\\w*\\s+the\\s+(flat|house|home)\\b")},
+    {"id": "games", "label": "Games and chess", "terms": ("chess", "=game", "=games", "gaming", "=npc", "=npcs", "video game", "twitch")},
+    {"id": "ocr_extraction", "label": "Document scanning and data extraction", "terms": ("=ocr", "scanned", "extract data", "data extraction", "digitis", "digitiz")},
+    {"id": "accounting", "label": "Accounting and bookkeeping", "terms": ("accounting", "bookkeeping", "ledger", "invoic", "tax return", "payroll", "expenses")},
+    {"id": "pricing", "label": "Pricing and offers", "terms": ("dynamic pricing", "price optim", "discount", "exchange rate", "=fees", "cashback", "rewards")},
+    {"id": "churn", "label": "Customer retention", "terms": ("=churn", "cancel their subscription", "retention", "likely to leave")},
+    {"id": "customer_support", "label": "Customer support and tickets", "terms": (
+        "support ticket", "helpdesk", "help desk", "it support", "customer service", "claims handler", "=claims", "reset password", "bookings", "booking questions", "book appointments")},
+    {"id": "legal_documents", "label": "Contracts and legal documents", "terms": ("=contract", "=contracts", "lawyer", "law firm", "legal document", "legal research")},
+    {"id": "hr_admin", "label": "HR and workplace admin", "terms": ("=hr", "holiday request", "onboarding", "employee survey", "meeting rooms", "calendar", "clock in")},
+    {"id": "animal_care", "label": "Animal health and welfare", "terms": ("=vet", "veterinar", "animal welfare", "=pets", "=dogs", "=cats")},
+    {"id": "healthcare_operations", "label": "Hospital and clinical operations", "terms": (
+        "bed occupancy", "clinical trial", "hospital", "=clinic", "nurses", "patients", "appointments")},
+    {"id": "writing_help", "label": "Writing and grammar help", "terms": ("grammar", "spelling", "proofread", "writing assistant", "=plot", "novel", "=story", "stories")},
+    {"id": "toys", "label": "Toys and children's products", "terms": ("=toy", "=toys", "=doll", "=dolls", "teddy", "toddler")},
+    {"id": "wellbeing", "label": "Wellbeing and mood journaling", "terms": ("mood diary", "mood journal", "wellbeing", "well-being", "journaling", "meditation",
+                                                                         "~\\bmood\\b.{0,30}\\b(diary|journal)\\b")},
+    {"id": "personal_finance", "label": "Personal finance tools", "terms": ("calculator", "budgeting", "budget app", "savings", "monthly payment")},
+    {"id": "scheduling", "label": "Scheduling and planning", "terms": ("schedul", "=rota", "=rotas", "timetabl", "=shifts", "~\\bplan\\w*\\s+which\\b")},
+    {"id": "analytics", "label": "Analytics and dashboards", "terms": ("dashboard", "analytics", "=kpi", "=kpis", "business intelligence", "=reports", "forecast", "=predict", "predicts")},
+    {"id": "general_ai_tools", "label": "Using ChatGPT-style AI tools", "terms": (
+        "chatgpt", "chat gpt", "~\\bgpt[\\w.-]*", "=claude", "=gemini", "copilot", "=llama", "=mistral", "language model", "=llm")},
+)
+MAX_TOPICS = 3
+
+
+def _topic_regex(term: str) -> str:
+    if term.startswith("~"):
+        return term[1:]
+    if term.startswith("="):
+        return rf"\b{re.escape(term[1:])}\b"
+    return rf"\b{re.escape(term)}"
+
+
+def _topic_phrase(text: str, terms: tuple[str, ...], excluded: list[tuple[int, int]]) -> str | None:
+    """First pattern (in order) with a match outside every look-alike span, widened to whole words."""
+    for term in terms:
+        for match in re.finditer(_topic_regex(term), text):
+            if not match.group(0).strip() or any(match.start() < end and start < match.end() for start, end in excluded):
+                continue
+            phrase = _first_phrase(text[match.start():], [re.escape(match.group(0))])
+            if phrase:
+                return phrase
+    return None
+
+
+def detect_topics(text: str, description: str, facts: dict[str, Any]) -> list[dict[str, str]]:
+    """Everyday AI uses named in the text, most specific first, each with the user's own words."""
+    topics: list[dict[str, str]] = []
+    practices = set(facts.get("possible_prohibited_practices") or [])
+    for topic in TOPICS:
+        gate = topic.get("gate")
+        if gate and not any(facts.get(name) is True or name in practices for name in gate.split("|")):
+            continue
+        if any(re.search(_topic_regex(term), text) for term in topic.get("unless", ())):
+            continue
+        excluded = [match.span() for term in topic.get("not", ()) for match in re.finditer(_topic_regex(term), text)]
+        found = _topic_phrase(text, topic["terms"], excluded)
+        phrase = _source_phrase(description, found) if found else None
+        if phrase:
+            topics.append({"id": topic["id"], "label": topic["label"], "phrase": phrase})
+        if len(topics) == MAX_TOPICS:
+            break
+    return topics
+
+
 def suggest_from_description(description: str) -> dict[str, Any]:
     """Suggest form values from local keywords; never classify from text alone."""
     text = re.sub(r"\s+", " ", description.casefold()).strip()
@@ -488,6 +711,9 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         phrase = _source_phrase(description, found) if found else None
         if phrase:
             facts["fact_reasons"][key] = f"Matched phrase: {phrase}"
+    facts["topics"] = detect_topics(text, description, facts)
+    for topic in facts["topics"]:
+        facts["fact_reasons"][f"topic:{topic['id']}"] = f"Matched phrase: {topic['phrase']}"
     facts["open_questions"] = []
     return facts
 

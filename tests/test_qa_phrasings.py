@@ -226,3 +226,125 @@ def test_reason_phrases_keep_the_users_own_spelling() -> None:
 
 def test_composite_annex_iii_point_has_a_phrase() -> None:
     assert matched_phrases("Polygraph kiosk for travellers at the border.")["Annex III 7(a)"] == "polygraph"
+
+
+# Topics: what the person is describing, in plain words, with the phrase to underline.
+TOPIC_CASES = [
+    ("gpai_training", "We pretrain a large language model and release the weights to developers.", "We fine-tuned a small model on our product manuals."),
+    ("social_scoring", "The city rates residents on their social media posts and parking fines to decide who gets housing.", "Dashboard that rates employees at work on sales."),
+    ("manipulation", "Our app shows images too fast to consciously notice so users buy more.", "Our app shows a progress bar so users notice their savings."),
+    ("biometric_categorisation", "Tool that analyses a person's face to guess their ethnicity.", "Directory of ethnic restaurants in our city."),
+    ("emotion_detection", "Camera that detects whether shoppers look happy or sad.", "Playlist generator: pick happy or sad songs yourself."),
+    ("face_recognition", "Door camera that recognises the faces of residents.", "We redesigned the user interface of our app."),
+    ("deepfake", "App to swap faces in videos with celebrities.", "App to swap the colour theme of the interface."),
+    ("voice_cloning", "Service that clones your voice from a short recording.", "Survey tool that collects the voice of the customer."),
+    ("exam_proctoring", "Software that watches students through the webcam during online exams.", "CI tool that flags failing unit tests."),
+    ("admissions", "Algorithm that decides admission to our university's law degree.", "Predicts hospital admissions for next week."),
+    ("grading", "AI that grades pupils' homework.", "AI that grades coffee beans."),
+    ("hiring", "Tool that screens CVs for our open vacancies.", "AI picks which excavators to hire for each site."),
+    ("employee_monitoring", "Software that monitors employees' screens all day.", "Software that monitors server uptime."),
+    ("fraud_detection", "Flags fraudulent card payments.", "Flags late card payments for reminders."),
+    ("credit_scoring", "Model that decides who gets a loan at our bank.", "We detect fraud in loan applications."),
+    ("insurance_pricing", "Health insurer sets premiums with machine learning.", "Sorts insurance claims by type."),
+    ("benefits_eligibility", "Checks who is eligible for welfare benefits.", "The benefit of our app is speed."),
+    ("emergency_triage", "Ranks emergency calls by urgency for the ambulance service.", "Triages IT tickets by urgency."),
+    ("medical_imaging", "Reads chest X-rays for the radiologist.", "Superhero comic about X-men fans."),
+    ("medical_diagnosis", "Symptom checker that diagnoses infections in patients.", "Diagnoses slow database queries."),
+    ("predictive_policing", "Predicts which people will commit a crime next year.", "Plot organiser for crime novels that predicts twists."),
+    ("border_control", "Checks visa applications at the border.", "Adds a border around product images."),
+    ("law_enforcement", "Tool for police detectives to sort evidence.", "Board game where you play police detectives."),
+    ("justice", "Assistant that helps judges find case law.", "Booking app for tennis courts."),
+    ("elections", "Targets voters with tailored messages before the election.", "Schedules elective surgery."),
+    ("news_generation", "AI writes the news for our newspaper.", "AI writes our company newsletter."),
+    ("image_generation", "Generates realistic images from a text prompt.", "Image classification of bird species."),
+    ("music_generation", "Composes new songs from a prompt.", "Music player with a shuffle button."),
+    ("speech_synthesis", "Text-to-speech narration for audiobooks.", "Speech-to-text notes for doctors."),
+    ("transcription", "Transcribes meeting recordings.", "Transport planning for our trucks."),
+    ("translation", "Translates manuals into German.", "Monitors card transactions."),
+    ("energy_grid", "Balances the electricity grid at peak times.", "Shows photos in a photo grid layout."),
+    ("water_gas_network", "Controls pumps in the drinking water network.", "Schedules refills of the office water cooler."),
+    ("traffic_control", "Sets the timing of traffic lights at junctions.", "Website traffic analytics for our shop."),
+    ("driving_assist", "Lane keeping for the cars we build.", "Fuel cost tracker for our cars."),
+    ("machine_safety", "Stops the forklift when a person walks in front.", "Uplifting playlist for the gym."),
+    ("predictive_maintenance", "Predicts motor failures before they happen.", "Predicts customer churn."),
+    ("quality_inspection", "Finds defects on circuit boards.", "Sleep quality tracker."),
+    ("demand_forecasting", "Forecasts sales for next month.", "Shows the weather forecast."),
+    ("inventory", "Keeps our inventory up to date.", "News about the stock market."),
+    ("route_planning", "Plans delivery routes for our vans.", "Configures the wifi router."),
+    ("content_moderation", "Hate speech detection for our forum.", "Keeps the greenhouse at moderate temperatures."),
+    ("dating", "Dating app that suggests matches.", "Updating app that installs patches."),
+    ("gambling", "Online casino bonus engine.", "Alphabet learning game for kids."),
+    ("ad_targeting", "Shows targeted ads to shoppers.", "Admin panel for our shop."),
+    ("cybersecurity", "Detects malware on laptops.", "Detects mould on bread."),
+    ("spam_filtering", "Spam filter for email.", "Booking system for our spa."),
+    ("sentiment_analysis", "Analyses customer reviews for sentiment.", "Stores customer reviews in a database."),
+    ("customer_chatbot", "Chatbot for our web shop.", "Robotics kit for schools."),
+    ("tutoring", "AI tutor for maths homework.", "Video tutorial editor."),
+    ("code_assistant", "Helps developers write code faster.", "Scans QR codes on tickets."),
+    ("content_writing", "Writes marketing emails for our bakery.", "Writes off bad debts in the ledger."),
+    ("email_assistant", "Drafts replies to customer emails.", "Spam filter for email."),
+    ("summarisation", "Summarises long reports.", "Summer camp booking site."),
+    ("search", "Semantic search over our documents.", "Research grant tracker."),
+    ("recommendation", "Recommends products to shoppers.", "Template for recommendation letters."),
+    ("photo_editing", "Removes the background from photos.", "Runs background checks on tenants."),
+    ("image_recognition", "Tags photos by the objects in them.", "Tags support emails by topic."),
+    ("people_counting", "Counts how many people enter the shop.", "Counts how many orders we shipped."),
+    ("agriculture", "Detects disease in crops from drone images.", "Crops profile photos to a square."),
+    ("weather", "Predicts tomorrow's weather.", "Shop for weatherproof jackets."),
+    ("smart_home", "Smart thermostat for the flat.", "Smartphone repair shop."),
+    ("games", "Chess engine.", "Endgame planning for sales teams."),
+    ("ocr_extraction", "OCR for scanned letters.", "Occupancy sensor for meeting rooms."),
+    ("accounting", "Bookkeeping for freelancers.", "Takes accountability for errors."),
+    ("pricing", "Dynamic pricing for hotel rooms.", "Priceless memories photo book."),
+    ("churn", "Predicts customer churn.", "Butter recipes from our dairy."),
+    ("customer_support", "Routes support tickets to the right agent.", "Ticket sales for concerts."),
+    ("legal_documents", "Drafts contracts for lawyers.", "Scheduling for contractors."),
+    ("hr_admin", "Handles holiday requests for HR.", "Three-day weather forecast."),
+    ("animal_care", "Reminds pet owners of vet visits.", "Veteran car museum guide."),
+    ("healthcare_operations", "Plans bed occupancy in the hospital.", "Plans bed deliveries for a furniture shop."),
+    ("writing_help", "Grammar checker for essays.", "Gramophone record shop."),
+    ("toys", "Talking teddy for toddlers.", "Tools for carpenters."),
+    ("wellbeing", "Mood journal app for teenagers.", "Moodle plugin for course files."),
+    ("personal_finance", "Mortgage calculator for home buyers.", "Calendar sync for teams."),
+    ("scheduling", "Schedules nurses' shifts.", "Shiftwork poems anthology."),
+    ("analytics", "Dashboard with sales KPIs.", "Dash cam for cyclists."),
+    ("general_ai_tools", "We use ChatGPT for drafts.", "We use a chat app for the team."),
+]
+
+
+def topic_ids(text: str) -> list[str]:
+    return [topic["id"] for topic in facts(text)["topics"]]
+
+
+def test_every_topic_has_a_test() -> None:
+    from actpath.extraction import TOPICS
+
+    assert sorted(topic["id"] for topic in TOPICS) == sorted(case[0] for case in TOPIC_CASES)
+
+
+@pytest.mark.parametrize(("topic", "positive", "negative"), TOPIC_CASES, ids=[case[0] for case in TOPIC_CASES])
+def test_topic_positive_and_look_alike(topic: str, positive: str, negative: str) -> None:
+    assert topic in topic_ids(positive)
+    assert topic not in topic_ids(negative)
+
+
+def test_topics_carry_a_label_and_the_users_words() -> None:
+    result = facts("Spam filter for our company email.")
+    assert result["topics"][0] == {"id": "spam_filtering", "label": "Email spam filtering", "phrase": "spam"}
+    assert result["fact_reasons"]["topic:spam_filtering"] == "Matched phrase: spam"
+
+
+def test_at_most_three_topics_most_specific_first() -> None:
+    ids = topic_ids("Chatbot that predicts sales, summarises reports, translates emails and grades pupils' homework.")
+    assert len(ids) == 3 and ids[0] == "grading"
+
+
+@pytest.mark.parametrize("case", QA_CASES, ids=[case["id"] for case in QA_CASES])
+def test_topic_phrases_occur_in_the_text(case: dict) -> None:
+    for topic in facts(case["text"])["topics"]:
+        assert topic["phrase"] and topic["phrase"] in case["text"].lower(), topic
+
+
+def test_most_qa_descriptions_get_a_topic() -> None:
+    covered = sum(bool(facts(case["text"])["topics"]) for case in QA_CASES)
+    assert covered / len(QA_CASES) >= 0.9
