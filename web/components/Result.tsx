@@ -239,7 +239,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
             {/* The calendar only matters when some duty starts later; otherwise the ledger says it all. */}
             {duties.some((d) => d.applies_from && d.applies_from > todayIso()) && (
-              <TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} />
+              <div className="no-print"><TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} /></div>
             )}
             <div className="mt-10 first:mt-0">
               <DutyLedger groups={groups} duties={duties} asOf={asOf}
@@ -291,6 +291,11 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             </div>
           )}
         </>
+      )}
+      {verdict && (
+        <p className="mt-12 hidden border-t border-line pt-4 text-[12px] text-ink-2 print:block">
+          Screened with ActPath on {formatDate(todayIso(), true)} against graph {screen?.meta.graph_version}. Legal information, not legal advice.
+        </p>
       )}
       <Drawer request={drawer} judge={judge} onClose={() => setDrawer(null)} />
     </div>

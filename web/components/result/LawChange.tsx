@@ -74,7 +74,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
           ))}
         </ul>
         {mine.length > 0 && others.length > 0 && (
-          <div className="mt-4">
+          <div className="no-print mt-4">
             <button onClick={() => setAll(!all)} aria-expanded={all} className="text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">
               {all ? "Hide" : "Show"} the {others.length} other duties in the Act that moved
             </button>

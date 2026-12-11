@@ -115,13 +115,13 @@ export default function VerdictPath({ nodes, edges, order, label, judge, vertica
             initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={pop(i)}
             className={cx(
               "relative z-10 block shrink-0 rounded-full",
-              last ? "size-[14px] bg-gold ring-4 ring-paper" : risk ? cx("size-[12px] ring-4 ring-paper", risk) : "size-[12px] border-2 border-ink bg-paper ring-4 ring-paper",
+              last ? "size-[14px] bg-gold ring-4 ring-paper" : risk ? cx("size-[12px] ring-4 ring-paper", risk) : "size-[12px] border-2 border-ink bg-paper ring-4 ring-paper print:bg-white print:ring-white",
             )}
             aria-hidden
           />
         );
         const rel = next?.relIn && (
-          <span className={cx("bg-paper px-1.5 text-[12px] leading-none text-ink-3", judge && "font-mono text-[11px]")}>
+          <span className={cx("bg-paper px-1.5 text-[12px] leading-none text-ink-3 print:bg-white", judge && "font-mono text-[11px]")}>
             {judge ? next.relIn : relWords(next.relIn)}
           </span>
         );
