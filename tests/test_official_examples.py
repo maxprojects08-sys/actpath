@@ -7,6 +7,7 @@ markdown page prints exactly those numbers. The slow test rebuilds the page.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -85,6 +86,8 @@ def test_published_totals_match_the_json() -> None:
 
 
 @pytest.mark.slow
+@pytest.mark.skipif(shutil.which("pdftotext") is None,
+                    reason="paragraph anchors in the published report are read with pdftotext")
 def test_rebuild_matches_published(tmp_path: Path) -> None:
     from scripts.run_official_examples import build
 
