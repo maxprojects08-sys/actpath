@@ -129,7 +129,7 @@ function ActSearch({ judge }: { judge: boolean }) {
                       <span className="font-mono text-[12.5px] font-medium">{hit.reference}</span>
                       {judge && <span className="font-mono text-[11px] text-ink-3">score {hit.score.toFixed(2)}</span>}
                     </div>
-                    <p className="mt-1 line-clamp-3 text-[13.5px] leading-snug text-ink-2">{hit.snippet}</p>
+                    <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-ink-2">{hit.snippet}</p>
                   </button>
                 </li>
               ))}
@@ -215,8 +215,8 @@ export default function Explore({ judge }: { judge: boolean }) {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
       <h1 className="display text-[34px] font-semibold leading-tight sm:text-[44px]">Explore the whole Act</h1>
-      <p className="mt-2 max-w-2xl text-[16px] text-ink-2">The full official wording lives in the same graph as the rules. Search it, read any paragraph in context, follow its references, and see which duties it creates.</p>
-      <div className="mt-8 inline-flex rounded-full bg-line-2 p-1" role="tablist">
+      <p className="mt-2 max-w-2xl text-[16px] text-ink-2">Search the official wording and see which duties each paragraph creates.</p>
+      <div className="mt-6 inline-flex rounded-full bg-line-2 p-1" role="tablist">
         {([["act", "Search the official text"], ["questions", "Saved graph questions"]] as const).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cx("rounded-full px-4 py-1.5 text-[14px] transition-colors", tab === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
         ))}

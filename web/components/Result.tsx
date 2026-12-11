@@ -183,20 +183,23 @@ function LawChangePanel({ dutyIds, currentDate, judge }: { dutyIds: string[]; cu
               <div className="font-semibold">{formatDate(data.current_date)}</div>
             </div>
           </div>
-          <p className="mt-4 text-[14px] leading-relaxed text-ink-2">
-            The amendment replaced one date node with a newer one. Both stay in the graph, linked by SUPERSEDED_BY, so ActPath can answer for either version of the law. {data.affected_duties.length} duties hang off that date{mine.length ? `, ${mine.length} of them in your result` : ""}.
-          </p>
+          <p className="mt-4 text-[15px] font-medium">{mine.length ? `${mine.length} of your duties moved` : `${data.affected_duties.length} duties moved`}</p>
+          {judge && (
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">
+              Both date nodes stay in the graph, linked by SUPERSEDED_BY, so ActPath answers for either version of the law. {data.affected_duties.length} duties hang off that date.
+            </p>
+          )}
           <p className="mt-3 text-[12px] text-ink-3">{data.current_source}</p>
         </div>
         <ul className="space-y-1.5">
-          {data.affected_duties.slice(0, 9).map((d) => (
+          {(mine.length ? mine : data.affected_duties).slice(0, 9).map((d) => (
             <li key={d.id} className={cx("flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px]", d.in_your_result ? "bg-gold-soft ring-1 ring-gold/40" : "bg-paper")}>
               <span className={cx("size-1.5 rounded-full", d.in_your_result ? "bg-gold" : "bg-line")} aria-hidden />
               <span className="flex-1">{d.plain_title}</span>
               <span className="font-mono text-[11.5px] text-ink-3">{d.article}</span>
             </li>
           ))}
-          {data.affected_duties.length > 9 && <li className="px-3 text-[12.5px] text-ink-3">and {data.affected_duties.length - 9} more</li>}
+          {(mine.length ? mine : data.affected_duties).length > 9 && <li className="px-3 text-[12.5px] text-ink-3">and {(mine.length ? mine : data.affected_duties).length - 9} more</li>}
         </ul>
       </div>
       {judge && <CypherBlock className="mt-6" cypher={data.path_cypher} params={data.steps[0]?.params} meta={`law change · ${data.steps[0]?.rows} row · ${data.steps[0]?.ms.toFixed(1)} ms`} />}

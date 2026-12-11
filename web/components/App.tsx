@@ -18,6 +18,7 @@ export default function App() {
   const [judge, setJudge] = useState(false);
   const [view, setView] = useState<View>("home");
   const [subject, setSubject] = useState<Subject | null>(null);
+  const [draft, setDraft] = useState("");
 
   useEffect(() => {
     setJudge(params.get("mode") === "judge");
@@ -61,8 +62,8 @@ export default function App() {
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
         >
-          {view === "home" && <Landing judge={judge} onStart={() => go("wizard")} onDemo={openResult} onExplore={() => go("explore")} />}
-          {view === "wizard" && <Wizard judge={judge} onDone={openResult} onCancel={() => go("home")} />}
+          {view === "home" && <Landing judge={judge} onAsk={(text) => { setDraft(text); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
+          {view === "wizard" && <Wizard judge={judge} initialText={draft} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
           {view === "result" && subject && <Result judge={judge} subject={subject} onRestart={() => go("wizard")} onSubject={openResult} />}
           {view === "explore" && <Explore judge={judge} />}
         </motion.main>

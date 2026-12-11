@@ -36,7 +36,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
         </button>
         <nav className="flex items-center gap-1" aria-label="Main">
           <span className="hidden sm:contents">
-            {link("wizard", "Screen a system")}
+            {link("home", "Check an AI")}
             {link("explore", "Explore the Act")}
           </span>
           <button onClick={() => onNavigate("explore")} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-line-2 sm:hidden" aria-label="Explore the Act">

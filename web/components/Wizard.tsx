@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, HelpCircle, Loader2, Store, Wrench } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { AuditProfilePayload, DemoItem, FactReason, IntakeResponse, Role } from "@/lib/types";
 import type { Subject } from "./App";
@@ -22,7 +22,7 @@ const PROFILE_KEYS: (keyof AuditProfilePayload)[] = [
 /** A short, plain label from the graph's own summary of a listed use: the part before any legal carve-out. */
 function shortUse(summary: string): string {
   const cut = summary.split(/;|,?\s+(?:except|excluding|including|other than|unless|where)\b/i)[0].trim();
-  return cut.length > 72 ? cut.slice(0, 70).replace(/\s+\S*$/, "") + "…" : cut;
+  return cut.length > 96 ? cut.slice(0, 94).replace(/\s+\S*$/, "") + "…" : cut;
 }
 
 function Why({ reason }: { reason: FactReason }) {
@@ -64,9 +64,9 @@ function Choices({ choices, value, onPick }: { choices: Choice[]; value: string 
   );
 }
 
-export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; onDone: (s: Subject) => void; onCancel: () => void }) {
+export default function Wizard({ judge, initialText = "", onDone, onCancel }: { judge: boolean; initialText?: string; onDone: (s: Subject) => void; onCancel: () => void }) {
   const [step, setStep] = useState(0);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [examples, setExamples] = useState<DemoItem[]>([]);
   const [intake, setIntake] = useState<IntakeResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,10 +85,10 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
   const [queue, setQueue] = useState<QuestionId[]>([]);
   const [at, setAt] = useState(0);
 
-  const analyse = async () => {
+  const analyse = async (input = text) => {
     setLoading(true); setError(null);
     try {
-      const result = await api.intake(text.trim());
+      const result = await api.intake(input.trim());
       setIntake(result);
       const facts = result.suggested_facts as Record<string, unknown>;
       const detectedRole = (facts.role as Role | null) ?? null;
@@ -99,7 +99,8 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
       setProfiles(detectedProfiling ? true : null);
       setHumanDecides(null);
       const next: QuestionId[] = [];
-      if (result.annex_iii_points.length > 0) next.push("use");
+      // Search hits alone score too close together to be worth a question; ask only when a keyword rule matched a listed use.
+      if (detectedPoints.length > 0) next.push("use");
       if (!detectedRole || facts.role_unclear) next.push("role");
       if (!detectedProfiling) next.push("profiles");
       next.push("human");
@@ -110,6 +111,14 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally { setLoading(false); }
   };
+
+  // Text typed on the home page goes straight to the first question.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || initialText.trim().length < 12) return;
+    started.current = true;
+    void analyse(initialText);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const profile = useMemo<AuditProfilePayload>(() => {
     const facts = (intake?.suggested_facts ?? {}) as Record<string, unknown>;
@@ -133,7 +142,8 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
   const [finishing, setFinishing] = useState(false);
   useEffect(() => { if (finishing) { setFinishing(false); finish(); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const suggestions = (intake?.annex_iii_points ?? []).slice(0, 3);
+  const detectedCodes = ((intake?.suggested_facts as Record<string, unknown> | undefined)?.annex_iii_points as string[] | undefined) ?? [];
+  const suggestions = (intake?.annex_iii_points ?? []).filter((p) => detectedCodes.includes(p.point_code)).slice(0, 3);
   const current = queue[at];
   const advance = () => setTimeout(() => { if (at + 1 < queue.length) setAt(at + 1); else setFinishing(true); }, 220);
 
@@ -176,7 +186,13 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
 
       <AnimatePresence mode="wait">
         <motion.div key={step === 0 ? "describe" : current} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="mt-10">
-          {step === 0 && (
+          {step === 0 && loading && initialText && (
+            <section className="grid place-items-center py-24 text-ink-2" aria-live="polite">
+              <Loader2 className="size-7 animate-spin text-gold" aria-hidden />
+              <p className="mt-4 text-[16px]">Reading your description…</p>
+            </section>
+          )}
+          {step === 0 && !(loading && initialText) && (
             <section>
               <h1 className="display text-[34px] font-semibold leading-tight sm:text-[40px]">What does your AI do?</h1>
               <label htmlFor="describe" className="sr-only">Describe your AI system</label>
@@ -196,9 +212,9 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
                   </button>
                 ))}
               </div>
-              {error && <div className="mt-4"><ErrorNote message={error} onRetry={analyse} /></div>}
+              {error && <div className="mt-4"><ErrorNote message={error} onRetry={() => void analyse()} /></div>}
               <div className="mt-8 flex justify-end">
-                <Button onClick={analyse} disabled={text.trim().length < 12 || loading}>
+                <Button onClick={() => void analyse()} disabled={text.trim().length < 12 || loading}>
                   {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null} Continue <ArrowRight className="size-4" aria-hidden />
                 </Button>
               </div>

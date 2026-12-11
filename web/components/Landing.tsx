@@ -26,12 +26,12 @@ function Counter({ value, suffix, label, detail }: { value: number; suffix: stri
     return () => controls.stop();
   }, [inView, value, reduce]);
   return (
-    <div className="border-l-2 border-gold pl-4">
-      <div className="display text-[40px] font-semibold leading-none tabular-nums">
+    <div className="border-l-2 border-gold pl-3 sm:pl-4">
+      <div className="display text-[21px] font-semibold leading-none tabular-nums sm:text-[40px]">
         <span ref={ref}>0</span><span className="text-ink-3">{suffix}</span>
       </div>
-      <div className="mt-2 text-[14.5px] font-medium">{label}</div>
-      <div className="mt-0.5 text-[13px] text-ink-3">{detail}</div>
+      <div className="mt-2 text-[13px] font-medium leading-snug sm:text-[14.5px]">{label}</div>
+      <div className="mt-0.5 hidden text-[13px] text-ink-3 sm:block">{detail}</div>
     </div>
   );
 }
@@ -98,9 +98,13 @@ function HeroPath({ screen }: { screen: ScreenResponse | null }) {
   );
 }
 
-export default function Landing({ judge, onStart, onDemo, onExplore }: {
-  judge: boolean; onStart: () => void; onDemo: (s: Subject) => void; onExplore: () => void;
+const QUICK = ["recruitment-screening", "credit-scoring", "customer-support-chatbot", "cv-formatting-tool"];
+
+export default function Landing({ judge, onAsk, onDemo, onExplore }: {
+  judge: boolean; onAsk: (text: string) => void; onDemo: (s: Subject) => void; onExplore: () => void;
 }) {
+  const [text, setText] = useState("");
+  const ready = text.trim().length >= 12;
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
   const [hero, setHero] = useState<ScreenResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
@@ -111,43 +115,49 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
     api.demos().then((d) => setDemos(d.demos)).catch(() => setDemos([]));
   }, []);
 
-  const hiring = demos.find((d) => d.id === "recruitment-screening");
-  const startHiring = () => onDemo({ input: { demo_id: "recruitment-screening" }, name: hiring?.title ?? "Recruitment screening", description: hiring?.description ?? "", demoId: "recruitment-screening" });
   const ev = bench?.evaluation;
 
   return (
     <div>
       <section className="relative overflow-hidden">
         <Backdrop />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:pt-20">
-          <div>
-            <h1 className="display text-[44px] font-semibold leading-[1.02] sm:text-[64px] lg:text-[72px]">
-              Is your AI legal in the&nbsp;EU?
-            </h1>
-            <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ink-2">
-              Describe it in a sentence. Get its risk class, your duties and their dates, each proved by a path through the law.
-            </p>
-            <p className="mt-4 flex max-w-xl items-start gap-2 text-[15px] text-ink-2">
-              <Globe2 className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              <span>US companies too, if the output is used in the EU (Art. 2(1)(c)).</span>
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button onClick={startHiring}>Try the hiring demo <ArrowRight className="size-4" aria-hidden /></Button>
-              <Button variant="secondary" onClick={onStart}>Screen my AI system</Button>
+        <div className="relative mx-auto max-w-3xl px-5 pb-16 pt-16 text-center sm:px-8 sm:pt-24">
+          <h1 className="display text-[40px] font-semibold leading-[1.04] sm:text-[60px]">
+            Is your AI legal in the&nbsp;EU?
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-[17px] text-ink-2">Tell us what it does. Get the answer, with the law behind it.</p>
+          <form onSubmit={(e) => { e.preventDefault(); if (ready) onAsk(text.trim()); }}
+            className="mt-9 rounded-[28px] bg-card p-2 text-left shadow-[0_30px_80px_-40px_rgba(22,33,59,0.45)] ring-1 ring-line focus-within:ring-2 focus-within:ring-gold">
+            <label htmlFor="ask" className="sr-only">What does your AI do?</label>
+            <textarea id="ask" value={text} onChange={(e) => setText(e.target.value)} rows={3} autoFocus
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && ready) { e.preventDefault(); onAsk(text.trim()); } }}
+              placeholder="What does your AI do? e.g. It ranks job applicants for interview."
+              className="block w-full resize-none bg-transparent px-4 pt-3 focus-visible:outline-none text-[18px] leading-relaxed placeholder:text-ink-3 focus:outline-none sm:text-[20px]" />
+            <div className="flex justify-end p-1">
+              <Button type="submit" disabled={!ready} className="px-6 py-3 text-[16px]">Check <ArrowRight className="size-4" aria-hidden /></Button>
             </div>
-            {judge && <p className="mt-6 text-[13.5px] text-ink-3">One embedded Relate file. No API key. Every answer is a graph path.</p>}
+          </form>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {demos.filter((d) => QUICK.includes(d.id)).map((demo) => (
+              <button key={demo.id} onClick={() => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id })}
+                className="inline-flex items-center gap-2 rounded-full bg-card/80 py-1.5 pl-2.5 pr-3.5 text-[13.5px] text-ink-2 ring-1 ring-line hover:text-ink hover:ring-ink-3">
+                <DemoIcon id={demo.id} className="size-3.5 text-ink-3" />{demo.title}
+              </button>
+            ))}
           </div>
-          <HeroPath screen={hero} />
+          <p className="mt-6 inline-flex items-center gap-2 text-[13.5px] text-ink-3">
+            <Globe2 className="size-3.5 shrink-0 text-gold" aria-hidden /> US companies too, if the output is used in the EU (Art. 2(1)(c)).
+          </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 sm:px-8" aria-label="Measured results">
-        <div className="grid grid-cols-1 gap-8 rounded-3xl bg-card px-6 py-8 ring-1 ring-line sm:grid-cols-3 sm:px-10">
+        <div className="grid grid-cols-3 gap-3 rounded-3xl bg-card px-4 py-6 ring-1 ring-line sm:gap-8 sm:px-10 sm:py-8">
           {ev ? (
             <>
               <Counter value={ev.verdict_correctness.count} suffix={`/${ev.verdict_correctness.total}`} label="Correct verdicts" detail="on the authored evaluation set" />
-              <Counter value={ev.graph_backed_claims.count} suffix={`/${ev.graph_backed_claims.total}`} label="Claims backed by a graph path" detail="every claim re-checked by Cypher" />
-              <Counter value={bench.commission_examples.count} suffix={`/${bench.commission_examples.total}`} label="Commission guidance examples" detail="official examples reproduced" />
+              <Counter value={ev.graph_backed_claims.count} suffix={`/${ev.graph_backed_claims.total}`} label="Claims with a graph path" detail="every claim re-checked by Cypher" />
+              <Counter value={bench.commission_examples.count} suffix={`/${bench.commission_examples.total}`} label="Commission examples" detail="official examples reproduced" />
             </>
           ) : (
             [0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)
@@ -178,12 +188,12 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
         </ol>
       </section>}
 
-      <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
+      {judge && <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-[26px] font-semibold">Or try an example</h2>
+          <h2 className="display text-[26px] font-semibold">All examples</h2>
           <Button variant="ghost" onClick={onExplore}><Search className="size-4" aria-hidden /> Search the whole Act</Button>
         </div>
-        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
           {demos.length === 0
             ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-16" />)
             : demos.filter((d) => d.id !== "ambiguous-hiring-role").slice(0, 9).map((demo) => (
@@ -195,11 +205,13 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-line-2 text-ink group-hover:bg-gold-soft group-hover:text-gold-ink">
                   <DemoIcon id={demo.id} />
                 </span>
-                <span className="min-w-0 truncate text-[15px] font-medium" title={demo.description}>{demo.title}</span>
+                <span className="min-w-0 truncate text-[14px] font-medium sm:text-[15px]" title={demo.description}>{demo.title}</span>
               </button>
             ))}
         </div>
-      </section>
+      </section>}
+
+      {judge && <section className="mx-auto max-w-xl px-5 pt-14 sm:px-8"><HeroPath screen={hero} /></section>}
     </div>
   );
 }
