@@ -1,34 +1,34 @@
 "use client";
 
-import { ChevronDown, Database, Terminal } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { bytes, ms } from "@/lib/format";
 import type { BenchmarkResponse, ProvenancePayload, StoreStats } from "@/lib/types";
-import { CypherBlock, Pill, Skeleton, cx } from "./ui";
+import { CypherBlock, Skeleton, cx } from "./ui";
 
 export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
   const [open, setOpen] = useState<number | null>(0);
   const max = Math.max(...provenance.queries.map((q) => q.ms), 1);
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
-        <Pill className="bg-ink text-white">{provenance.query_count} parameterised Cypher queries</Pill>
-        <Pill className="bg-line-2">{ms(provenance.total_ms)} total in the engine</Pill>
-        {provenance.cached && <Pill className="bg-gold-soft text-gold-ink">Served from the demo cache: original queries and timings shown</Pill>}
-      </div>
-      <ol className="mt-4 divide-y divide-line-2 rounded-2xl bg-card ring-1 ring-line">
+      <p className="text-[15px] text-ink-2">
+        <span className="font-semibold text-ink">{provenance.query_count} parameterised Cypher queries</span>, {ms(provenance.total_ms)} in the engine.
+        {provenance.cached && " Served from the demo cache: the original queries and timings are shown."}
+      </p>
+      <ol className="mt-4 border-t border-ink">
         {provenance.queries.map((q, i) => (
-          <li key={q.name + i}>
-            <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-paper">
-              <span className="w-5 text-right font-mono text-[12px] text-ink-3">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{q.name}</span>
-              <span className="hidden w-28 sm:block" aria-hidden><span className="block h-1.5 rounded-full bg-gold" style={{ width: `${Math.max(4, (q.ms / max) * 100)}%` }} /></span>
-              <span className="w-16 text-right font-mono text-[12px] text-ink-3">{q.rows} rows</span>
-              <span className="w-16 text-right font-mono text-[12px]">{ms(q.ms)}</span>
+          <li key={q.name + i} className="border-b border-line">
+            <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
+              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-2.5 text-left hover:bg-card sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
+              <span className="text-right text-[12.5px] tabular-nums text-ink-3">{i + 1}</span>
+              <span className="min-w-0 truncate font-mono text-[13px]">{q.name}</span>
+              <span className="hidden sm:block" aria-hidden><span className="block h-1 bg-ink-3/60" style={{ width: `${Math.max(4, (q.ms / max) * 100)}%` }} /></span>
+              <span className="hidden text-right text-[13px] tabular-nums text-ink-3 sm:block">{q.rows} {q.rows === 1 ? "row" : "rows"}</span>
+              <span className="text-right text-[13px] tabular-nums">{ms(q.ms)}</span>
               <ChevronDown className={cx("size-4 text-ink-3 transition-transform", open === i && "rotate-180")} aria-hidden />
             </button>
-            {open === i && <div className="px-4 pb-4"><CypherBlock cypher={q.cypher} meta={`${q.name} · ${q.rows} rows · ${ms(q.ms)}`} /></div>}
+            {open === i && <div className="pb-4"><CypherBlock cypher={q.cypher} meta={`${q.name}, ${q.rows} ${q.rows === 1 ? "row" : "rows"} in ${ms(q.ms)}`} /></div>}
           </li>
         ))}
       </ol>
@@ -38,10 +38,10 @@ export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
 
 function Bar({ label, value, max }: { label: string; value: number; max: number }) {
   return (
-    <div className="grid grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-3 text-[12.5px]">
-      <span className="truncate font-mono text-ink-2">{label}</span>
-      <span className="h-1.5 rounded-full bg-line-2"><span className="block h-1.5 rounded-full bg-ink" style={{ width: `${(value / max) * 100}%` }} /></span>
-      <span className="text-right font-mono tabular-nums">{value.toLocaleString("en")}</span>
+    <div className="grid grid-cols-[minmax(0,10rem)_1fr_3.5rem] items-center gap-3 text-[13px]">
+      <span className="truncate font-mono text-[12.5px] text-ink-2">{label}</span>
+      <span className="h-1 bg-line-2"><span className="block h-1 bg-ink" style={{ width: `${(value / max) * 100}%` }} /></span>
+      <span className="text-right tabular-nums">{value.toLocaleString("en")}</span>
     </div>
   );
 }
@@ -54,12 +54,12 @@ export function StorePanel() {
     const entries = Object.entries(data.by_label).sort((a, b) => b[1] - a[1]).slice(0, 7);
     const max = Math.max(...entries.map((e) => e[1]));
     return (
-      <div className="rounded-2xl bg-card p-5 ring-1 ring-line">
+      <div className="border-t border-line pt-4">
         <div className="flex items-baseline justify-between gap-2">
-          <div className="text-[14.5px] font-medium">{title}</div>
-          <div className="font-mono text-[12.5px] text-ink-3">{data.nodes.toLocaleString("en")} nodes</div>
+          <h3 className="text-[15px] font-semibold">{title}</h3>
+          <div className="text-[13.5px] tabular-nums text-ink-3">{data.nodes.toLocaleString("en")} nodes</div>
         </div>
-        <p className="mt-0.5 text-[12.5px] text-ink-3">{note}</p>
+        <p className="mt-0.5 text-[13.5px] text-ink-3">{note}</p>
         <div className="mt-3 space-y-1.5">{entries.map(([label, value]) => <Bar key={label} label={label} value={value} max={max} />)}</div>
       </div>
     );
@@ -67,36 +67,40 @@ export function StorePanel() {
   const special = stats.indexes.filter((i) => i.type === "VECTOR" || i.type === "FULLTEXT");
   const range = stats.indexes.filter((i) => i.type === "RANGE").length;
   const totalNodes = stats.decision_layer.nodes + stats.text_layer.nodes;
+  const row = "grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 border-b border-line py-2";
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl bg-ink p-5 text-white">
-        <div className="flex items-center gap-2 text-[13px] text-white/70"><Database className="size-4" aria-hidden /> The whole store is one file, opened read-only</div>
-        <div className="mt-2 font-mono text-[15px]">data/ai_act.rl</div>
-        <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 font-mono text-[12px] sm:grid-cols-2">
-          <div className="flex justify-between gap-2"><dt className="text-white/60">size</dt><dd>{bytes(stats.store.store_bytes)}</dd></div>
-          <div className="flex justify-between gap-2"><dt className="text-white/60">Relate</dt><dd>{stats.store.relate_version}</dd></div>
-          <div className="flex justify-between gap-2"><dt className="text-white/60">nodes</dt><dd>{totalNodes.toLocaleString("en")}</dd></div>
-          <div className="flex justify-between gap-2"><dt className="text-white/60">integrity</dt><dd className={stats.store.ok ? "text-emerald-300" : "text-rose-300"}>{stats.store.ok ? "matches source" : "mismatch"}</dd></div>
-          <div className="col-span-full flex justify-between gap-2"><dt className="text-white/60">sha256</dt><dd className="truncate pl-4">{stats.store.store_sha256}</dd></div>
-          <div className="col-span-full flex justify-between gap-2"><dt className="text-white/60">graph</dt><dd className="truncate pl-4">{stats.store.graph_version}</dd></div>
+    <div className="space-y-10">
+      <div>
+        <p className="text-[15px] text-ink-2">The whole store is one file, opened read-only.</p>
+        <dl className="mt-3 border-t border-ink text-[14px]">
+          <div className={row}><dt className="text-ink-3">File</dt><dd className="font-mono text-[13px]">data/ai_act.rl, {bytes(stats.store.store_bytes)}</dd></div>
+          <div className={row}><dt className="text-ink-3">Engine</dt><dd>Relate {stats.store.relate_version}</dd></div>
+          <div className={row}><dt className="text-ink-3">Nodes</dt><dd className="tabular-nums">{totalNodes.toLocaleString("en")}</dd></div>
+          <div className={row}><dt className="text-ink-3">Integrity</dt><dd className={stats.store.ok ? "text-risk-ok" : "text-risk-banned"}>{stats.store.ok ? "Matches the committed source" : "Does not match the committed source"}</dd></div>
+          <div className={row}><dt className="text-ink-3">SHA-256</dt><dd className="truncate font-mono text-[12.5px]" title={stats.store.store_sha256}>{stats.store.store_sha256}</dd></div>
+          <div className={row}><dt className="text-ink-3">Graph</dt><dd className="truncate font-mono text-[12.5px]">{stats.store.graph_version}</dd></div>
+          <div className={row}><dt className="text-ink-3">Check it</dt><dd className="font-mono text-[12.5px]">python scripts/verify_store.py</dd></div>
         </dl>
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 font-mono text-[12px]"><Terminal className="size-3.5 shrink-0" aria-hidden /> python scripts/verify_store.py</div>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
         {layer("Decision layer", stats.decision_layer, "Hand-checked legal rules: every node carries its exact citation.")}
         {layer("Official text layer", stats.text_layer, "The full AI Act wording, imported from EUR-Lex snapshots.")}
       </div>
-      <div className="rounded-2xl bg-card p-5 ring-1 ring-line">
-        <div className="text-[14.5px] font-medium">Bridges between the two layers</div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {Object.entries(stats.cross_layer_relationships.by_type).map(([type, n]) => (
-            <Pill key={type} className="bg-line-2 font-mono">{type} {n}</Pill>
-          ))}
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
+        <div className="border-t border-line pt-4">
+          <h3 className="text-[15px] font-semibold">Bridges between the two layers</h3>
+          <ul className="mt-3 space-y-1 text-[13.5px]">
+            {Object.entries(stats.cross_layer_relationships.by_type).map(([type, n]) => (
+              <li key={type} className="flex justify-between gap-4"><span className="font-mono text-[12.5px]">{type}</span><span className="tabular-nums">{n}</span></li>
+            ))}
+          </ul>
         </div>
-        <div className="mt-4 text-[14.5px] font-medium">Indexes</div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {special.map((i) => <Pill key={i.name} className="bg-gold-soft font-mono text-gold-ink">{i.type} {i.name}</Pill>)}
-          <Pill className="bg-line-2 font-mono">{range} uniqueness constraints</Pill>
+        <div className="border-t border-line pt-4">
+          <h3 className="text-[15px] font-semibold">Indexes</h3>
+          <ul className="mt-3 space-y-1 text-[13.5px]">
+            {special.map((i) => <li key={i.name} className="flex justify-between gap-4"><span className="font-mono text-[12.5px]">{i.name}</span><span className="text-ink-3">{i.type.toLowerCase().replace("fulltext", "full-text")}</span></li>)}
+            <li className="flex justify-between gap-4"><span>Uniqueness constraints</span><span className="tabular-nums">{range}</span></li>
+          </ul>
         </div>
       </div>
     </div>
@@ -117,14 +121,14 @@ const CAPABILITIES: [string, string][] = [
 
 export function Capabilities() {
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
       {CAPABILITIES.map(([title, body]) => (
-        <li key={title} className="rounded-2xl bg-card p-4 ring-1 ring-line">
-          <div className="text-[14px] font-medium">{title}</div>
-          <div className="mt-1 text-[13px] leading-snug text-ink-3">{body}</div>
-        </li>
+        <div key={title} className="border-t border-line py-3">
+          <dt className="text-[15px] font-medium">{title}</dt>
+          <dd className="mt-0.5 text-[14px] leading-snug text-ink-2">{body}</dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 }
 
@@ -146,25 +150,25 @@ export function Results() {
     ["Commission guidance examples", `${bench.commission_examples.count}/${bench.commission_examples.total}`, "python -m scripts.run_commission_examples"],
   ];
   return (
-    <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-line">
-      <table className="w-full text-left text-[13.5px]">
+    <div>
+      <table className="w-full text-left text-[14px]">
         <caption className="sr-only">Measured results with reproduce commands</caption>
-        <thead className="bg-paper text-[12px] text-ink-3"><tr><th className="px-4 py-2 font-medium">Measure</th><th className="px-4 py-2 font-medium">Result</th><th className="hidden px-4 py-2 font-medium md:table-cell">Reproduce</th></tr></thead>
-        <tbody className="divide-y divide-line-2">
+        <thead className="border-b border-ink text-[13px] text-ink-3"><tr><th className="py-2 pr-4 font-medium">Measure</th><th className="py-2 pr-4 font-medium">Result</th><th className="hidden py-2 font-medium md:table-cell">Reproduce</th></tr></thead>
+        <tbody>
           {rows.map(([label, value, cmd]) => (
-            <tr key={label}><td className="px-4 py-2.5">{label}</td><td className="px-4 py-2.5 font-mono font-semibold">{value}</td><td className="hidden px-4 py-2.5 font-mono text-[12px] text-ink-3 md:table-cell">{cmd}</td></tr>
+            <tr key={label} className="border-b border-line"><td className="py-2.5 pr-4">{label}</td><td className="py-2.5 pr-4 font-semibold tabular-nums">{value}</td><td className="hidden py-2.5 font-mono text-[12.5px] text-ink-3 md:table-cell">{cmd}</td></tr>
           ))}
         </tbody>
       </table>
-      <p className="border-t border-line-2 px-4 py-3 text-[12.5px] text-ink-3">Read live from the generated reports in <code className="font-mono">submission/</code> through <code className="font-mono">/api/benchmark</code>.</p>
+      <p className="py-3 text-[13.5px] text-ink-3">Read live from the generated reports in <code className="font-mono">submission/</code> through <code className="font-mono">/api/benchmark</code>.</p>
       {heldout && heldout.metrics.length > 0 && (
-        <div className="border-t border-line bg-paper/60 px-4 py-4">
-          <div className="text-[13.5px] font-medium">Held-out descriptions written by another model (offline intake, no API key)</div>
-          <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-ink-3">The plain-language intake often stops to ask one more fact instead of guessing, so exact verdicts without answering are low; the use it detects is usually right. Source: <code className="font-mono">{heldout.source}</code>.</p>
-          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="mt-6 border-t border-line pt-4">
+          <div className="text-[15px] font-semibold">Held-out descriptions written by another model (offline intake, no API key)</div>
+          <p className="mt-1 max-w-[62ch] text-[14px] leading-relaxed text-ink-2">The plain-language intake often stops to ask one more fact instead of guessing, so exact verdicts without answering are low; the use it detects is usually right. Source: <code className="font-mono">{heldout.source}</code>.</p>
+          <ul className="mt-3 grid grid-cols-1 gap-x-12 sm:grid-cols-2">
             {heldout.metrics.map((m) => (
-              <li key={m.label} className="flex items-baseline justify-between gap-3 rounded-lg bg-card px-3 py-2 text-[13px] ring-1 ring-line-2">
-                <span className="text-ink-2">{m.label}</span><span className="font-mono font-semibold">{m.count}/{m.total}</span>
+              <li key={m.label} className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-[14px]">
+                <span className="text-ink-2">{m.label}</span><span className="font-semibold tabular-nums">{m.count}/{m.total}</span>
               </li>
             ))}
           </ul>
@@ -176,16 +180,15 @@ export function Results() {
 
 export function AgentPanel() {
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <div className="rounded-2xl bg-card p-5 ring-1 ring-line">
-        <div className="text-[14.5px] font-medium">Ask the graph with an agent</div>
-        <p className="mt-1 text-[13.5px] text-ink-3">Relate serves the same file over MCP with two read-only tools: get_schema and read_cypher. Any MCP client can then answer questions with checkable Cypher.</p>
-        <ol className="mt-3 list-decimal space-y-1 pl-5 text-[13.5px] text-ink-2">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-6 lg:grid-cols-2">
+      <div>
+        <p className="max-w-[62ch] text-[15px] leading-relaxed text-ink-2">Relate serves the same file over MCP with two read-only tools: get_schema and read_cypher. Any MCP client can then answer questions with checkable Cypher.</p>
+        <ol className="mt-3 list-decimal space-y-1 pl-5 text-[14.5px] text-ink-2">
           <li>Install the Relate CLI and clone the repository.</li>
           <li>Check the tools: <code className="font-mono text-[12.5px]">python scripts/check_mcp.py</code></li>
           <li>Add the server to your agent, for example Claude Code.</li>
         </ol>
-        <a className="mt-3 inline-block text-[13.5px] font-medium underline underline-offset-2" href="https://github.com/maxprojects08-sys/actpath/blob/main/docs/AGENT_DEMO.md" target="_blank" rel="noreferrer">Full walkthrough and transcript</a>
+        <a className="mt-4 inline-block text-[14.5px] font-medium underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink" href="https://github.com/maxprojects08-sys/actpath/blob/main/docs/AGENT_DEMO.md" target="_blank" rel="noreferrer">Full walkthrough and transcript</a>
       </div>
       <CypherBlock meta="terminal" cypher={"relate serve --mcp stdio --database ./data/ai_act.rl --read-only\n\nclaude mcp add --scope project --transport stdio actpath-relate -- \\\n  relate serve --mcp stdio --database ./data/ai_act.rl --read-only"} />
     </div>

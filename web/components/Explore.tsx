@@ -1,15 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Loader2, Play, Search, Sparkles, TerminalSquare } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
 import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
-import { CypherBlock, ErrorNote, Pill, Skeleton, Tabs, cx } from "./ui";
+import VerdictPath, { useMedia } from "./result/VerdictPath";
+import { CypherBlock, ErrorNote, Skeleton, Tabs, cx } from "./ui";
 
 // The WebAssembly engine loads only when this tab opens.
 const RelateConsole = dynamic(() => import("./RelateConsole"), { ssr: false, loading: () => <Skeleton className="h-64" /> });
@@ -24,6 +24,27 @@ function paragraphs(text: string): string[] {
 
 const SUGGESTIONS = ["human oversight", "emotion recognition", "deployers inform workers", "fines", "general-purpose AI model"];
 
+const linkStyle = "underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink";
+
+function RefList({ title, refs, onOpen, limit = 40 }: { title: string; refs: { id: string; reference: string; title: string }[]; onOpen: (id: string) => void; limit?: number }) {
+  if (!refs.length) return null;
+  return (
+    <div className="grid grid-cols-1 gap-x-6 gap-y-1 border-t border-line py-3 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+      <div className="text-[13.5px] text-ink-3">{title}</div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {refs.slice(0, limit).map((ref) => (
+          <li key={ref.id}>
+            <button onClick={() => onOpen(ref.id)} className={cx("cite text-left text-[14.5px] text-ink-2", linkStyle)} title={ref.title && ref.title !== ref.reference ? ref.title : undefined}>
+              {ref.reference || ref.id}
+            </button>
+          </li>
+        ))}
+        {refs.length > limit && <li className="text-[13.5px] text-ink-3">and {refs.length - limit} more</li>}
+      </ul>
+    </div>
+  );
+}
+
 function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: (id: string) => void }) {
   const [node, setNode] = useState<ActNodeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,56 +55,56 @@ function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: 
     return () => { live = false; };
   }, [id]);
   if (error) return <ErrorNote message={error} />;
-  if (!node) return <div className="space-y-3"><Skeleton className="h-8 w-1/2" /><Skeleton className="h-40" /></div>;
-  const link = (ref: { id: string; reference: string; title: string }) => (
-    <button key={ref.id} onClick={() => onOpen(ref.id)} className="inline-flex max-w-full items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-left text-[12.5px] ring-1 ring-line hover:ring-ink-3">
-      <span className="font-mono">{ref.reference || ref.id}</span>
-      {ref.title && ref.title !== ref.reference && <span className="truncate text-ink-3">{ref.title}</span>}
-    </button>
-  );
+  if (!node) return <div className="space-y-3"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-8 w-2/3" /><Skeleton className="h-40" /></div>;
+  const heading = node.title && node.title !== node.reference ? node.title : null;
+  // The stored wording often repeats the reference and heading already shown above it.
+  const lead = heading ? `${node.reference} ${heading}` : node.reference;
+  const body = node.text.startsWith(lead) ? node.text.slice(lead.length).trim() || node.text : node.text;
   return (
-    <motion.article key={node.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
-      <nav aria-label="Where this sits in the Act" className="flex flex-wrap items-center gap-1 text-[12.5px] text-ink-3">
+    <article aria-labelledby="reader-title">
+      <nav aria-label="Where this sits in the Act" className="flex flex-wrap items-center gap-x-1 gap-y-1 text-[13.5px] text-ink-3">
         {node.ancestors.map((a) => (
           <span key={a.id} className="inline-flex items-center gap-1">
-            <button onClick={() => onOpen(a.id)} className="hover:text-ink hover:underline">{a.reference}</button>
-            <ChevronRight className="size-3" aria-hidden />
+            <button onClick={() => onOpen(a.id)} className={cx("cite", linkStyle)} title={a.title}>{a.reference}</button>
+            <ChevronRight className="size-3.5" aria-hidden />
           </span>
         ))}
-        <span className="text-ink">{node.reference}</span>
+        <span className="cite text-ink" aria-current="page">{node.reference}</span>
       </nav>
-      <h2 className="display mt-3 text-[26px] font-semibold leading-tight">{node.title && node.title !== node.reference ? node.title : node.reference}</h2>
-      <div className="mt-4 max-w-[68ch] space-y-3 text-[16px] leading-[1.7]">
-        {paragraphs(node.text).map((p, i) => <p key={i} className={/^\([a-z]+\)/.test(p) ? "pl-6" : undefined}>{p}</p>)}
+      <h2 id="reader-title" className="display mt-3 text-[26px] font-semibold leading-tight">
+        {heading ? <><span className="cite">{node.reference}</span><span className="block text-[20px] font-normal text-ink-2">{heading}</span></> : node.reference}
+      </h2>
+      <div className="display mt-5 max-w-[68ch] space-y-3 text-[17px] font-normal leading-[1.65] text-ink">
+        {paragraphs(body).map((p, i) => <p key={i} className={/^\([a-z]+\)/.test(p) ? "pl-6" : undefined}>{p}</p>)}
       </div>
       {node.source_url && (
-        <a href={node.source_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-medium underline underline-offset-2">
-          Official text on EUR-Lex <ExternalLink className="size-3.5" aria-hidden />
-        </a>
+        <a href={node.source_url} target="_blank" rel="noreferrer" className={cx("mt-4 inline-block text-[14px] text-ink-2", linkStyle)}>Official text on EUR-Lex</a>
       )}
       {node.grounds_duties.length > 0 && (
-        <div className="mt-6 rounded-2xl bg-gold-soft p-4 ring-1 ring-gold/30">
-          <div className="text-[13.5px] font-medium text-gold-ink">This wording creates {node.grounds_duties.length === 1 ? "a duty" : `${node.grounds_duties.length} duties`} in ActPath</div>
-          <ul className="mt-2 space-y-1 text-[14px]">
-            {node.grounds_duties.map((d) => <li key={d.id} className="flex justify-between gap-3"><span>{d.plain_title}</span><span className="font-mono text-[12px] text-ink-3">{d.article}</span></li>)}
+        <div className="mt-8 border-l-[3px] border-gold pl-4">
+          <p className="text-[14.5px] font-semibold text-ink">
+            This wording creates {node.grounds_duties.length === 1 ? "a duty" : `${node.grounds_duties.length} duties`} in ActPath
+          </p>
+          <ul className="mt-2 space-y-1">
+            {node.grounds_duties.map((d) => (
+              <li key={d.id} className="flex items-baseline justify-between gap-4 text-[15px]">
+                <span>{d.plain_title}</span><span className="cite shrink-0 text-[14px] text-ink-2">{d.article}</span>
+              </li>
+            ))}
           </ul>
         </div>
       )}
-      {node.children.length > 0 && (
-        <div className="mt-6"><div className="text-[13px] font-medium text-ink-2">Contains</div><div className="mt-2 flex flex-wrap gap-1.5">{node.children.slice(0, 30).map(link)}</div></div>
-      )}
-      {node.refers_to.length > 0 && (
-        <div className="mt-5"><div className="text-[13px] font-medium text-ink-2">Refers to</div><div className="mt-2 flex flex-wrap gap-1.5">{node.refers_to.map(link)}</div></div>
-      )}
-      {node.referred_by.length > 0 && (
-        <div className="mt-5"><div className="text-[13px] font-medium text-ink-2">Referred to by</div><div className="mt-2 flex flex-wrap gap-1.5">{node.referred_by.map(link)}</div></div>
-      )}
+      <div className="mt-8">
+        <RefList title="Contains" refs={node.children} onOpen={onOpen} limit={30} />
+        <RefList title="Refers to" refs={node.refers_to} onOpen={onOpen} />
+        <RefList title="Referred to by" refs={node.referred_by} onOpen={onOpen} />
+      </div>
       {judge && (
         <div className="mt-6 space-y-3">
-          {node.steps.map((s, i) => <CypherBlock key={i} cypher={s.cypher} params={s.params} meta={`${s.rows} rows · ${ms(s.ms)}`} />)}
+          {node.steps.map((s, i) => <CypherBlock key={i} cypher={s.cypher} params={s.params} meta={`${s.rows} ${s.rows === 1 ? "row" : "rows"} in ${ms(s.ms)}`} />)}
         </div>
       )}
-    </motion.article>
+    </article>
   );
 }
 
@@ -93,10 +114,18 @@ function ActSearch({ judge }: { judge: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trail, setTrail] = useState<string[]>([]);
+  const wide = useMedia("(min-width: 1024px)");
+  const wideRef = useRef(wide);
+  wideRef.current = wide;
 
   const run = async (text: string) => {
     setQ(text); setLoading(true); setError(null); setTrail([]);
-    try { setResult(await api.actSearch(text)); } catch (e) { setError(e instanceof Error ? e.message : "Search failed."); }
+    try {
+      const found = await api.actSearch(text);
+      setResult(found);
+      // On a wide screen the reader opens on the best match, so the page is never half empty.
+      if (wideRef.current && found.hits[0]) setTrail([found.hits[0].id]);
+    } catch (e) { setError(e instanceof Error ? e.message : "The search failed."); }
     finally { setLoading(false); }
   };
   // Open on a real search so the page shows the text layer at once.
@@ -107,52 +136,59 @@ function ActSearch({ judge }: { judge: boolean }) {
 
   return (
     <div>
-      <form onSubmit={submit} role="search"
-        className="group relative flex items-center gap-2 rounded-[22px] bg-card p-2 pl-5 shadow-[0_24px_60px_-34px_rgba(22,33,59,0.55)] ring-1 ring-line transition-shadow focus-within:ring-4 focus-within:ring-gold/60">
+      <form onSubmit={submit} role="search" className="flex max-w-3xl items-stretch gap-2">
         <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
-        <Search className="size-5 shrink-0 text-gold" aria-hidden />
-        <input id="act-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official wording"
-          className="min-w-0 flex-1 bg-transparent py-3 text-[17px] placeholder:text-ink-3 focus-visible:outline-none sm:text-[18px]" />
-        {q && <button type="button" onClick={() => setQ("")} className="hidden rounded-full px-2 py-1 text-[13px] text-ink-3 hover:text-ink sm:block" aria-label="Clear search">Clear</button>}
+        <input id="act-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official wording"
+          className="min-w-0 flex-1 rounded-control border border-line bg-card px-4 py-2.5 text-[17px] placeholder:text-ink-3 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink" />
         <button type="submit" disabled={q.trim().length < 2 || loading}
-          className="inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#22305a] disabled:bg-line-2 disabled:text-ink-3">
-          {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <><span className="hidden sm:inline">Search</span><ArrowRight className="size-4 sm:hidden" aria-hidden /></>}
+          className="shrink-0 rounded-control bg-ink px-5 text-[15px] font-semibold text-white transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:opacity-50">
+          {loading ? "Searching" : "Search"}
         </button>
       </form>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {SUGGESTIONS.map((s) => {
-          const on = result?.query === s;
-          return (
-            <button key={s} onClick={() => { setQ(s); void run(s); }}
-              className={cx("rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors", on ? "bg-ink text-white" : "bg-card text-ink-2 ring-1 ring-line hover:text-ink hover:ring-ink-3")}>{s}</button>
-          );
-        })}
-      </div>
+      <p className="mt-3 text-[14px] text-ink-3">
+        Try{" "}
+        {SUGGESTIONS.map((s, i) => (
+          <span key={s}>
+            <button onClick={() => void run(s)} aria-pressed={result?.query === s}
+              className={cx("text-ink-2", linkStyle, result?.query === s && "font-medium text-ink decoration-gold decoration-2")}>{s}</button>
+            {i < SUGGESTIONS.length - 1 ? ", " : ""}
+          </span>
+        ))}
+      </p>
       {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       {result && (
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div>
-            <div className="text-[13px] text-ink-3">{result.hits.length} passages{judge && ` · ${ms(result.steps[0].ms)} full-text index`}</div>
-            <ul className="mt-2 space-y-2">
-              {result.hits.map((hit) => (
-                <li key={hit.id}>
-                  <button onClick={() => { setTrail([hit.id]); if (window.innerWidth < 1024) setTimeout(() => document.getElementById("act-reader")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }} aria-current={trail[0] === hit.id}
-                    className={cx("w-full rounded-2xl bg-card p-4 text-left ring-1 transition-shadow", trail[0] === hit.id ? "ring-2 ring-ink" : "ring-line hover:ring-ink-3")}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[14.5px] font-semibold">{hit.reference}</span>
-                      {judge && <span className="font-mono text-[11px] text-ink-3">score {hit.score.toFixed(2)}</span>}
-                    </div>
-                    <p className="mt-1.5 line-clamp-2 text-[14px] leading-snug text-ink-2">{mark(hit.snippet, result.query)}</p>
-                  </button>
-                </li>
-              ))}
+            <p className="text-[13.5px] text-ink-3" aria-live="polite">
+              {result.hits.length} {result.hits.length === 1 ? "passage" : "passages"} for &ldquo;{result.query}&rdquo;
+              {judge && result.steps[0] && `, ${ms(result.steps[0].ms)} in the full-text index`}
+            </p>
+            <ul className="mt-2 border-t border-ink">
+              {result.hits.map((hit) => {
+                const on = trail[0] === hit.id;
+                return (
+                  <li key={hit.id} className="border-b border-line">
+                    <button aria-current={on}
+                      onClick={() => { setTrail([hit.id]); if (!wide) setTimeout(() => document.getElementById("act-reader")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}
+                      className={cx("block w-full border-l-[3px] py-3 pl-3 pr-1 text-left transition-colors", on ? "border-gold bg-card" : "border-transparent hover:bg-card")}>
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="cite text-[15.5px] font-semibold">{hit.reference}</span>
+                        {judge && <span className="font-mono text-[11.5px] text-ink-3">score {hit.score.toFixed(2)}</span>}
+                      </span>
+                      <span className="mt-1 line-clamp-2 text-[14px] leading-snug text-ink-2">{mark(hit.snippet, result.query)}</span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
-            {judge && <CypherBlock className="mt-4" cypher={result.steps[0].cypher} params={result.steps[0].params} meta={`full-text · ${result.steps[0].rows} rows · ${ms(result.steps[0].ms)}`} />}
+            {judge && result.steps[0] && <CypherBlock className="mt-6" cypher={result.steps[0].cypher} params={result.steps[0].params} meta={`Full-text search, ${result.steps[0].rows} rows in ${ms(result.steps[0].ms)}`} />}
           </div>
-          <div id="act-reader" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
-            {trail.length > 1 && <button onClick={() => setTrail(trail.slice(0, -1))} className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink"><ArrowLeft className="size-3.5" aria-hidden /> Back</button>}
+          <div id="act-reader" className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
+            {trail.length > 1 && (
+              <button onClick={() => setTrail(trail.slice(0, -1))} className={cx("mb-4 text-[14px] text-ink-2", linkStyle)}>Back to the previous passage</button>
+            )}
             {current ? <ActReader id={current} judge={judge} onOpen={open} /> : (
-              <div className="grid h-full min-h-48 place-items-center rounded-3xl border border-dashed border-line p-8 text-center text-[14px] text-ink-3">Pick a passage to read it in context and follow its references.</div>
+              <p className="border-t border-line pt-4 text-[15px] text-ink-3">Pick a passage to read it in context and follow its references.</p>
             )}
           </div>
         </div>
@@ -165,20 +201,23 @@ function rowsTable(rows: Record<string, unknown>[]) {
   const columns = Object.keys(rows[0] ?? {}).filter((c) => !["p", "q"].includes(c));
   if (!columns.length) return null;
   return (
-    <div className="overflow-x-auto rounded-2xl bg-card ring-1 ring-line">
-      <table className="w-full text-left text-[13px]">
-        <thead className="bg-paper text-[12px] text-ink-3"><tr>{columns.map((c) => <th key={c} className="px-3 py-2 font-mono font-medium">{c}</th>)}</tr></thead>
-        <tbody className="divide-y divide-line-2">
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-[13.5px]">
+        <thead className="border-b border-ink text-[12.5px] text-ink-3"><tr>{columns.map((c) => <th key={c} className="py-2 pr-4 font-mono font-medium">{c}</th>)}</tr></thead>
+        <tbody>
           {rows.slice(0, 20).map((row, i) => (
-            <tr key={i}>{columns.map((c) => <td key={c} className="max-w-[28rem] px-3 py-2 align-top">{typeof row[c] === "object" ? JSON.stringify(row[c]) : String(row[c] ?? "")}</td>)}</tr>
+            <tr key={i} className="border-b border-line">
+              {columns.map((c) => <td key={c} className="max-w-[28rem] py-2 pr-4 align-top">{typeof row[c] === "object" ? JSON.stringify(row[c]) : String(row[c] ?? "")}</td>)}
+            </tr>
           ))}
         </tbody>
       </table>
+      {rows.length > 20 && <p className="mt-2 text-[13px] text-ink-3">First 20 of {rows.length} rows.</p>}
     </div>
   );
 }
 
-function SavedQuestions() {
+function SavedQuestions({ judge }: { judge: boolean }) {
   const [queries, setQueries] = useState<ExploreQuery[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [run, setRun] = useState<ExploreRunResponse | null>(null);
@@ -192,29 +231,38 @@ function SavedQuestions() {
     finally { setLoading(false); }
   };
   const query = queries?.find((q) => q.id === selected);
+  // One short path reads best as a thread; anything larger needs the graph canvas.
+  const small = run && run.graph.nodes.length > 0 && run.graph.nodes.length <= 8;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-      <ul className="space-y-2">
-        {!queries && [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}
-        {queries?.map((q) => (
-          <li key={q.id}>
-            <button onClick={() => void execute(q.id)} aria-current={selected === q.id}
-              className={cx("flex w-full items-start gap-3 rounded-2xl bg-card p-4 text-left ring-1 transition-shadow", selected === q.id ? "ring-2 ring-ink" : "ring-line hover:ring-ink-3")}>
-              <span className={cx("mt-0.5 grid size-7 shrink-0 place-items-center rounded-full", selected === q.id ? "bg-gold text-ink" : "bg-line-2 text-ink-2")}><Play className="size-3.5" aria-hidden /></span>
-              <span><span className="block text-[14.5px] font-medium">{q.title}</span><span className="mt-0.5 block text-[13px] text-ink-3">{q.description}</span></span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className="min-w-0 space-y-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div>
+        <p className="text-[13.5px] text-ink-3">Each question is a saved Cypher query. Running it walks the graph live.</p>
+        <ul className="mt-2 border-t border-ink">
+          {!queries && !error && [0, 1, 2, 3].map((i) => <li key={i} className="border-b border-line py-3"><Skeleton className="h-10" /></li>)}
+          {queries?.map((q) => {
+            const on = selected === q.id;
+            return (
+              <li key={q.id} className="border-b border-line">
+                <button onClick={() => void execute(q.id)} aria-current={on}
+                  className={cx("block w-full border-l-[3px] py-3 pl-3 pr-1 text-left transition-colors", on ? "border-gold bg-card" : "border-transparent hover:bg-card")}>
+                  <span className="block text-[15.5px] font-medium leading-snug">{q.title}</span>
+                  <span className="mt-1 block text-[13.5px] leading-snug text-ink-3">{q.description}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
         {error && <ErrorNote message={error} />}
-        {!selected && <div className="grid min-h-48 place-items-center rounded-3xl border border-dashed border-line p-8 text-center text-[14px] text-ink-3">Run a saved question to see its Cypher, the rows it returns, the paths it walked and how long it took.</div>}
-        {query && <CypherBlock cypher={run?.cypher ?? query.cypher} params={query.params} meta={run ? `${run.rows.length} rows · ${ms(run.elapsed_ms)}` : "running…"} />}
+        {!selected && !error && <p className="border-t border-line pt-4 text-[15px] text-ink-3">Run a question to see its Cypher, the paths it walked, the rows it returned and how long it took.</p>}
+        {query && <CypherBlock cypher={run?.cypher ?? query.cypher} params={query.params} meta={run ? `${run.rows.length} ${run.rows.length === 1 ? "row" : "rows"} in ${ms(run.elapsed_ms)}` : "Running"} />}
         {loading && <Skeleton className="h-40" />}
         {run && (
           <>
-            {run.graph.nodes.length > 0 && <EvidenceGraph nodes={run.graph.nodes} edges={run.graph.edges} height={380} label="Paths returned by the query" />}
+            {small && <div className="border-t border-line pt-6"><VerdictPath vertical nodes={run.graph.nodes} edges={run.graph.edges} judge={judge} ariaLabel="Path returned by the query" /></div>}
+            {run.graph.nodes.length > 8 && <EvidenceGraph nodes={run.graph.nodes} edges={run.graph.edges} height={420} label="Paths returned by the query" />}
             {rowsTable(run.rows)}
           </>
         )}
@@ -228,24 +276,23 @@ function mark(text: string, query: string) {
   const words = query.split(/\s+/).filter((w) => w.length >= 3).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   if (!words.length) return text;
   return text.split(new RegExp(`(${words.join("|")})`, "gi")).map((part, i) =>
-    i % 2 ? <mark key={i} className="rounded bg-gold-soft px-0.5 text-ink">{part}</mark> : part);
+    i % 2 ? <mark key={i} className="bg-gold-soft text-ink">{part}</mark> : part);
 }
 
 export default function Explore({ judge }: { judge: boolean }) {
   const [tab, setTab] = useState<"act" | "questions" | "browser">("act");
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
-      <h1 className="display text-[34px] font-semibold leading-tight sm:text-[44px]">Explore the whole Act</h1>
-      <p className="mt-2 max-w-2xl text-[16px] text-ink-2">Search the official wording and see which duties each paragraph creates.</p>
-      <Tabs variant="bar" className="mt-6" group="explore" label="Explore" value={tab} onChange={setTab}
-        items={[{ id: "act", label: "Search the official text", icon: Search }, { id: "questions", label: "Saved graph questions", icon: Sparkles },
-          { id: "browser", label: "Run it in your browser", icon: TerminalSquare }]} />
-      <div className="mt-6" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : tab === "questions" ? <SavedQuestions /> : <RelateConsole />}</div>
+    <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-12">
+      <h1 className="display text-[36px] font-semibold leading-[1.08] sm:text-[44px]">Explore the Act</h1>
+      <p className="mt-3 max-w-[62ch] text-[18px] leading-normal text-ink-2">Search the official wording, see which duties each paragraph creates, and ask the graph your own questions.</p>
+      <Tabs variant="bar" className="mt-8" group="explore" label="Explore" value={tab} onChange={setTab}
+        items={[{ id: "act", label: "Search the text" }, { id: "questions", label: "Saved questions" }, { id: "browser", label: "Run in your browser" }]} />
+      <div className="mt-8" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : tab === "questions" ? <SavedQuestions judge={judge} /> : <RelateConsole />}</div>
       {judge && (
-        <section className="mt-16" aria-labelledby="store-h">
-          <Pill className="bg-ink text-white">Under the hood</Pill>
-          <h2 id="store-h" className="display mt-3 text-[26px] font-semibold">The Relate store</h2>
-          <div className="mt-5"><StorePanel /></div>
+        <section className="mt-20 border-t border-ink pt-8" aria-labelledby="store-h">
+          <h2 id="store-h" className="display text-[26px] font-semibold">The Relate store</h2>
+          <p className="mt-1 text-[15px] text-ink-2">Shown because Under the hood is on.</p>
+          <div className="mt-6"><StorePanel /></div>
         </section>
       )}
     </div>

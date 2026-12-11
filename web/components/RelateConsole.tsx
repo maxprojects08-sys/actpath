@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Button, ErrorNote, cx } from "./ui";
 
 const RELATE_WASM_VERSION = "1.5.0";
 const RELATE_WASM_URL = "/relate-wasm/relate.js";
@@ -58,7 +59,7 @@ function cell(value: unknown): string {
 
 export default function RelateConsole() {
   const db = useRef<WasmDb | null>(null);
-  const [status, setStatus] = useState("Loading the Relate WebAssembly engine…");
+  const [status, setStatus] = useState("Loading the Relate WebAssembly engine");
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [verified, setVerified] = useState<boolean | null>(null);
   const [query, setQuery] = useState(EXAMPLES[0].cypher);
@@ -100,51 +101,66 @@ export default function RelateConsole() {
   }
 
   return (
-    <section className="space-y-4 rounded-3xl bg-card p-5 ring-1 ring-line sm:p-7">
-      <header className="space-y-1">
-        <h2 className="display text-[22px] font-semibold">Query the decision layer in your browser</h2>
-        <p className="text-[15px] text-ink-2">
-          {error ?? status}
-          {manifest && (
-            <> · {manifest.nodes} nodes, {manifest.relationships} relationships · graph {manifest.graph_version} ·
-              SHA-256 {manifest.sha256.slice(0, 12)}… {verified ? "verified" : "does not match the manifest"}</>
-          )}
-        </p>
-      </header>
-      <div className="flex flex-wrap gap-2">
-        {EXAMPLES.map((example) => (
-          <button key={example.title} type="button" className="rounded-full bg-paper px-3.5 py-1.5 text-[13px] text-ink-2 ring-1 ring-line hover:ring-ink-3"
-            onClick={() => { setQuery(example.cypher); setResult(null); }}>
-            {example.title}
-          </button>
-        ))}
+    <section className="max-w-4xl" aria-labelledby="console-title">
+      <h2 id="console-title" className="display text-[26px] font-semibold leading-tight">Query the decision layer in your browser</h2>
+      <p className="mt-2 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2">
+        The Relate engine runs here as WebAssembly on a copy of the legal rules. Nothing you type is sent to a server.
+      </p>
+      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 border-y border-line py-3 text-[13.5px]" aria-live="polite">
+        <dt className="text-ink-3">Engine</dt><dd className={error ? "text-risk-banned" : "text-ink"}>{error ?? status}</dd>
+        {manifest && (
+          <>
+            <dt className="text-ink-3">Graph</dt><dd>{manifest.nodes} nodes and {manifest.relationships} relationships, version {manifest.graph_version}</dd>
+            <dt className="text-ink-3">Integrity</dt>
+            <dd className={verified ? "text-risk-ok" : "text-risk-banned"}>
+              SHA-256 <span className="font-mono text-[12.5px]">{manifest.sha256.slice(0, 12)}</span> {verified ? "matches the published manifest" : "does not match the manifest"}
+            </dd>
+          </>
+        )}
+      </dl>
+      <div className="mt-6">
+        <p className="text-[14px] text-ink-3">Start from an example</p>
+        <ul className="mt-1">
+          {EXAMPLES.map((example) => {
+            const on = query === example.cypher;
+            return (
+              <li key={example.title}>
+                <button type="button" aria-pressed={on} onClick={() => { setQuery(example.cypher); setResult(null); }}
+                  className={cx("block w-full border-l-[3px] py-1.5 pl-3 text-left text-[15px] transition-colors", on ? "border-gold font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink")}>
+                  {example.title}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      <form onSubmit={run} className="space-y-2">
-        <textarea value={query} onChange={(e) => setQuery(e.target.value)} rows={6} spellCheck={false}
-          aria-label="Cypher query" className="w-full rounded-2xl bg-ink p-4 font-mono text-[12.5px] leading-relaxed text-white focus:outline-none focus:ring-4 focus:ring-gold/40" />
-        <button type="submit" disabled={!db.current} className="rounded-full bg-gold px-5 py-2 text-[14px] font-semibold text-ink disabled:opacity-50">
-          Run locally
-        </button>
+      <form onSubmit={run} className="mt-5">
+        <label htmlFor="cypher-input" className="sr-only">Cypher query</label>
+        <textarea id="cypher-input" value={query} onChange={(e) => setQuery(e.target.value)} rows={7} spellCheck={false}
+          className="block w-full rounded-panel bg-code p-4 font-mono text-[12.5px] leading-relaxed text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" />
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <Button type="submit" disabled={!db.current}>Run in this tab</Button>
+          {result && !result.error && <span className="text-[14px] text-ink-3">{result.rows?.length ?? 0} {(result.rows?.length ?? 0) === 1 ? "row" : "rows"} in {(result.elapsed_ms ?? 0).toFixed(1)} ms</span>}
+        </div>
       </form>
-      {result?.error && <p className="text-sm text-red-700">{result.error}</p>}
-      {result && !result.error && (
-        <div className="overflow-x-auto">
-          <p className="text-[12.5px] text-ink-3">{result.rows?.length ?? 0} row(s) in {(result.elapsed_ms ?? 0).toFixed(1)} ms</p>
-          <table className="w-full text-left font-mono text-xs">
-            <thead><tr>{result.columns?.map((column) => <th key={column} className="p-1">{column}</th>)}</tr></thead>
+      {result?.error && <div className="mt-4"><ErrorNote message={result.error} /></div>}
+      {result && !result.error && (result.columns?.length ?? 0) > 0 && (
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full text-left text-[13px]">
+            <thead className="border-b border-ink text-[12.5px] text-ink-3"><tr>{result.columns?.map((column) => <th key={column} className="py-2 pr-4 font-mono font-medium">{column}</th>)}</tr></thead>
             <tbody>
               {result.rows?.map((row, index) => (
-                <tr key={index} className="border-t">
-                  {result.columns?.map((column) => <td key={column} className="p-1 align-top">{cell(row[column])}</td>)}
+                <tr key={index} className="border-b border-line">
+                  {result.columns?.map((column) => <td key={column} className="py-2 pr-4 align-top font-mono text-[12.5px]">{cell(row[column])}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <p className="text-[12.5px] text-ink-3">
-        Legal information, not legal advice. This is a copy of the decision layer only; the full Act text and the
-        screening engine stay on the API. Writes change only this tab&apos;s copy; reload to reset.
+      <p className="mt-6 text-[13.5px] text-ink-3">
+        This copy holds the decision layer only; the full Act text and the screening engine stay on the API. Writes change only
+        this tab&apos;s copy: reload the page to reset it.
       </p>
     </section>
   );
