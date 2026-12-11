@@ -48,7 +48,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
     "PROCTOR": ("proctor", "proctoring", "invigilate", "invigilator", "invigilation", "exam supervision"),
     "ADMIT": (
         "admission", "admit", "admissions", "enrol", "enroll", "enrolment", "enrollment", "place at", "school place",
-        "intake", "acceptance", "accept", "offer a place", "get in", "selection", "shortlist", "waitlist",
+        "intake", "acceptance", "accept", "offer a place", "get a place", "be admitted", "get in", "selection", "shortlist", "waitlist",
     ),
     "GRADE": (
         "grade", "grading", "mark", "marking", "score essay", "evaluate learning", "learning outcome",
@@ -61,7 +61,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "group", "advanced", "basic", "fast group", "slow group", "top set", "bottom set", "beginner",
     ),
     # --- employment ---
-    "JOB": ("job", "vacancy", "position", "role", "opening", "posting", "job ad", "job advert", "gig", "shift", "career", "employment", "work opportunity", "internship", "traineeship"),
+    "JOB": ("get the job", "job", "vacancy", "position", "role", "opening", "posting", "job ad", "job advert", "gig", "shift", "career", "employment", "work opportunity", "internship", "traineeship"),
     "APPLICANT": (
         "applicant", "candidate", "jobseeker", "job seeker", "application",
         "talent", "recruit", "recruiting", "recruitment", "hiring", "hire", "headhunt",
@@ -109,7 +109,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "credit score", "credit scoring", "buy now pay later", "bnpl", "overdraft", "credit card", "financing",
         "instalment", "installment", "microloan", "payday", "credit limit", "affordability",
         "pay back", "repay", "repayment", "default", "creditworthy", "credit history",
-        "credit check", "lend money", "borrowing", "credit rating", "credit report", "loan application", "financing decision", "pay later", "rent to own",
+        "credit check", "lend money", "get a loan", "credit standing", "credit worthiness", "borrowing", "credit rating", "credit report", "loan application", "financing decision", "pay later", "rent to own",
     ),
     "INSURANCE": (
         "insurance", "insurer", "premium", "policy", "underwrite", "underwriting", "coverage",

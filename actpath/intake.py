@@ -124,6 +124,8 @@ MATCHER_SUGGEST = 0.5  # a matcher reading fills a gap the rules left only at or
 MATCHER_OVERRIDE = 0.7  # ... and adds a second reading next to weak rules only at or above this
 MATCHER_PROHIBITED = 0.7  # an Article 5 practice from the matcher alone needs this (and its legal elements)
 MATCHER_MINIMAL = 0.7  # an everyday reading from the matcher alone needs this
+# ... or this when the text affirms no decision about people (10-fold CV: precision 0.88 in 0.5-0.7 then, 0.90 at 0.7-0.8 overall)
+MATCHER_MINIMAL_NO_DECISION = 0.5
 SURE_RULE = 0.8  # rule readings at or above this are strong; the wizard pre-selects them
 # A matcher reading's fact confidence is the precision the matcher measured in 10-fold cross-validation for its
 # score band (python -m scripts.eval_intent_match, "precision_by_confidence"), so 0.7+ reads as sure as a rule.
@@ -216,7 +218,8 @@ def apply_intent_matcher(facts: dict[str, Any], description: str) -> dict[str, A
         note.update(used=True, reason=reason, applied=kind)
 
     if category == "minimal":
-        if not rule_signal and not points and not facts.get("topics") and confidence >= MATCHER_MINIMAL:
+        floor = MATCHER_MINIMAL if concepts & PERSON_DECISION_CONCEPTS else MATCHER_MINIMAL_NO_DECISION
+        if not rule_signal and not points and not facts.get("topics") and confidence >= floor:
             facts["topics"] = [{"id": "everyday_tool", "label": "An everyday tool that does not decide about people", "phrase": ""}]
             use("topic")
         return facts

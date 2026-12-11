@@ -73,7 +73,10 @@
     "ai that detects pedestrians for the car to stop",
     "cobot with ai vision that slows down near workers",
     "ai inside a ski lift safety system",
-    "ai in personal protective equipment that warns of danger"
+    "ai in personal protective equipment that warns of danger",
+    "software that reads ecgs and flags heart conditions for doctors",
+    "collision avoidance in a self-driving tractor",
+    "robot lawnmower that stops when a child is near"
    ]
   },
   "annex_iii:1(a)": {
@@ -442,7 +445,16 @@
     "a model choose which pupils can join the bilingual stream at entry",
     "we want ai to screen applicants for our art academy portfolios and pick who comes in",
     "the admission ai looks at grades and essays and gives a yes or no",
-    "university waitlist ordered by an ai prediction of who will accept the offer and succeed"
+    "university waitlist ordered by an ai prediction of who will accept the offer and succeed",
+    "algorithm that decides which applicants get into the conservatory",
+    "sixth form college uses a model to rank who gets offered a place",
+    "the scholarship committee lets software pick which students are admitted",
+    "auto-sorts applications to the medical school and cuts the lowest ranked",
+    "lottery-free school place allocation done by an ai score",
+    "decides which children are accepted into the bilingual programme",
+    "selects which candidates join the pilot training academy",
+    "master's programme intake: the model ranks applicants and the top ones get offers",
+    "nursery placement software decides which toddlers get a spot"
    ]
   },
   "annex_iii:3(b)": {
@@ -510,7 +522,15 @@
     "evaluate the competence of trainee nurses from their test answers and decide pass",
     "tool that steers the learning path by evaluating each answer and grading the unit",
     "ai judge for the school science fair that decides the scores",
-    "automated evaluation of student answers in the university entrance year exams"
+    "automated evaluation of student answers in the university entrance year exams",
+    "the ai sets the final mark for each pupil's coursework",
+    "automatic scoring of language certificate exams",
+    "marks the written answers in the driving licence theory exam",
+    "my exam result was given by a computer, not the teacher",
+    "assessment engine that decides if a trainee passes the module",
+    "scores oral presentations and the score counts for the course",
+    "grading bot for university assignments that feeds the transcript",
+    "evaluates apprentices' practical tests and records pass or fail"
    ]
   },
   "annex_iii:3(c)": {
@@ -575,7 +595,13 @@
     "the school wants an ai to pick which kids skip a grade",
     "software classifies students into learning streams based on test data",
     "the college uses ai to decide if you study the short or long programme",
-    "ai that decides the right type of school for refugee children"
+    "ai that decides the right type of school for refugee children",
+    "decides which reading level group each child is put in",
+    "recommends whether a teen should continue to university track or an apprenticeship",
+    "sorts first-years into streams by predicted ability",
+    "places adult learners in the right course level and they cannot change it",
+    "tells the school which year 6 pupils go to the gifted class",
+    "allocates pupils to remedial or standard classes"
    ]
   },
   "annex_iii:3(d)": {
@@ -715,7 +741,13 @@
     "ai reads motivation letters and says no to the weak ones",
     "the agency tool filter job seekers by predicted reliability",
     "pre employment screening ai that flags risky applicants",
-    "we have 3000 applicants and want the machine to pick 50 for interview"
+    "we have 3000 applicants and want the machine to pick 50 for interview",
+    "picks which applicants get invited to an assessment day",
+    "matches candidates to vacancies and hides the weak ones from recruiters",
+    "scores answers in recorded video interviews",
+    "decides whose cv the hiring manager gets to see",
+    "talent platform that ranks people for open roles",
+    "online test that filters job seekers before a human looks"
    ]
   },
   "annex_iii:4(b)": {
@@ -786,7 +818,15 @@
     "the ai monitor the staff emails and tell manager who is not loyal",
     "decides who gets the overtime and who gets less hours",
     "software allocates shifts and tasks to hospital staff based on their performance",
-    "we want ai to track productivity of our office staff and inform promotions"
+    "we want ai to track productivity of our office staff and inform promotions",
+    "decides which staff get a pay rise this year",
+    "tells managers who to let go in the restructuring",
+    "scores call agents every week and the lowest lose their bonus",
+    "assigns tasks to warehouse workers based on their past speed",
+    "rates drivers and suspends those under a threshold",
+    "suggests which employees should be put on a performance improvement plan",
+    "keeps track of employees' keystrokes and reports idle time to the boss",
+    "works out who deserves promotion from performance data"
    ]
   },
   "annex_iii:5(a)": {
@@ -857,7 +897,14 @@
     "the welfare office ranks applicants for housing benefit with a risk score",
     "our govtech startup builds ai that approves social assistance faster",
     "the state decides who gets heating allowance with an algorithm",
-    "ai for the ministry that predicts who will need long term benefits and cuts the others"
+    "ai for the ministry that predicts who will need long term benefits and cuts the others",
+    "decides who is entitled to disability allowance",
+    "the council's system stopped my housing benefit",
+    "checks applications for state pension top-ups and recommends refusal",
+    "public employment service tool that decides who gets job-seeker support",
+    "assesses eligibility for free school meals",
+    "flags people receiving social assistance for cuts",
+    "decides whether a family qualifies for energy bill support from the state"
    ]
   },
   "annex_iii:5(b)": {
@@ -918,7 +965,13 @@
     "ai that predicts who will default and denies their loan",
     "landlord app checks tenants credit score with ai to decide approval",
     "model estimates creditworthiness from social media activity",
-    "peer to peer lending platform where ai rates borrowers"
+    "peer to peer lending platform where ai rates borrowers",
+    "checks whether someone can afford a loan before we lend",
+    "decides my credit limit",
+    "credit standing assessment for private customers",
+    "rates how likely a person is to repay",
+    "approves or declines personal loans automatically",
+    "works out a person's creditworthiness from their transaction history"
    ]
   },
   "annex_iii:5(c)": {
@@ -975,7 +1028,11 @@
     "life insurer uses genetic and lifestyle data in an ai pricing model",
     "automated underwriting for funeral and life insurance",
     "the health insurer checks claims history with ai and sets next years price",
-    "ai that excludes some conditions from health cover for each applicant"
+    "ai that excludes some conditions from health cover for each applicant",
+    "calculates each person's life insurance premium",
+    "decides who gets private health cover and the price",
+    "risk assessment for individual health insurance applicants",
+    "sets the price of a person's critical illness cover"
    ]
   },
   "annex_iii:5(d)": {
@@ -1256,7 +1313,10 @@
     "ai that scores gang members on risk of new crimes based on their records",
     "our police dept wants a reoffending risk tool based on objective facts of past crimes",
     "the system scores people arrested for their chance of committing crimes again",
-    "ai supporting judges with recidivism risk scores"
+    "ai supporting judges with recidivism risk scores",
+    "parole board tool that scores the risk of reoffending",
+    "probation service uses it to predict who will commit another offence",
+    "assesses how dangerous an arrested person is from their criminal record"
    ]
   },
   "annex_iii:6(e)": {
@@ -1358,7 +1418,10 @@
     "lie detection on video interviews for residence permits",
     "our border tech startup sells an ai polygraph for immigration authorities",
     "emotion and deception analysis of migrants during screening interviews",
-    "ai lie detector for checking family reunification interviews"
+    "ai lie detector for checking family reunification interviews",
+    "polygraph style ai for interviewing people at the border",
+    "detects lying in asylum interviews from facial cues",
+    "lie detection kiosk for travellers entering the country"
    ]
   },
   "annex_iii:7(b)": {
@@ -1459,7 +1522,8 @@
     "ai that rates complaints against visa refusals",
     "automated examination of applications for international protection",
     "ai that decides the eligibility of migrants for residence status",
-    "the migration agency uses an algorithm to prioritise and assess applications"
+    "the migration agency uses an algorithm to prioritise and assess applications",
+    "checks if family reunification visa requests should be granted"
    ]
   },
   "annex_iii:7(d)": {
@@ -1969,7 +2033,8 @@
     "ai exploits people with low literacy into bad contracts",
     "ai sales bot targeting grieving widows to sell expensive products",
     "ai that pushes vulnerable children to share personal data",
-    "our ai identifies people in poverty and exploits it to sell high cost credit"
+    "our ai identifies people in poverty and exploits it to sell high cost credit",
+    "targets people with gambling addiction with free bets to keep them playing"
    ]
   },
   "art5:manipulation_or_deception": {
@@ -2025,7 +2090,11 @@
     "the app manipulates users into sharing private data by deceiving them",
     "ai that distorts behaviour of users so they make decisions that damage their health",
     "deceptive ai sales agent that misleads people about risks to close deals",
-    "ai designed to manipulate voters with lies causing them harm"
+    "ai designed to manipulate voters with lies causing them harm",
+    "hidden audio cues in the app that push people to buy without noticing",
+    "assistant that secretly steers users into signing up for products they don't want",
+    "flashes images too fast to see so viewers spend more",
+    "covertly nudges voters with messages below conscious awareness"
    ]
   },
   "art5:nonconsensual_intimate_material": {
@@ -2251,7 +2320,10 @@
     "ai that scores people on online opinions and limits their travel",
     "the employer scores private life behaviour of staff and denies them benefits",
     "ai social score combining fines, debts and behaviour to rank residents",
-    "a score for every person based on friends and behaviour used everywhere"
+    "a score for every person based on friends and behaviour used everywhere",
+    "gives every resident a behaviour score that decides access to public services",
+    "scores people on unrelated behaviour and punishes low scorers",
+    "citizen reliability score from fines and online posts that limits services"
    ]
   },
   "art5:untargeted_facial_scraping": {
@@ -2343,7 +2415,9 @@
     "general purpose model provider with api access",
     "we put a big fine tuned model on the market under our name",
     "lab training frontier models",
-    "we built a model that can do coding, writing and analysis for any customer"
+    "we built a model that can do coding, writing and analysis for any customer",
+    "our company builds a foundation model that others put in their products",
+    "training a multimodal model that companies use through an api"
    ]
   },
   "minimal": {
@@ -2893,7 +2967,20 @@
     "ai that monitors bee hives",
     "the zoo uses ai to monitor animal behaviour",
     "ai that identifies whales from tail photos",
-    "ai camera trap that counts deer in the forest"
+    "ai camera trap that counts deer in the forest",
+    "subtitles our training videos for staff",
+    "proofreads letters the council sends",
+    "tracks delivery van fuel consumption",
+    "summarises customer emails for the support team",
+    "detects corrosion on bridges from drone photos",
+    "forecasts hospital bed occupancy",
+    "matches lost and found items at the airport",
+    "autocompletes forms for job seekers but decides nothing",
+    "chatless faq search for our intranet",
+    "sorts scanned invoices into folders",
+    "estimates delivery times for online orders",
+    "recommends wine pairings",
+    "predicts water demand for a brewery"
    ]
   }
  }
