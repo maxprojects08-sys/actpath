@@ -1315,6 +1315,60 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "HeldoutMetric": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "count",
+          "total"
+        ],
+        "title": "HeldoutMetric",
+        "type": "object"
+      },
+      "HeldoutResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/HeldoutMetric"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "summary",
+          "metrics",
+          "cypher_queries"
+        ],
+        "title": "HeldoutResponse",
+        "type": "object"
+      },
       "IntakeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2469,6 +2523,25 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/api/heldout": {
+      "get": {
+        "description": "Report the held-out natural-language evaluation exactly as written in submission/heldout_eval.md.",
+        "operationId": "heldout_api_heldout_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeldoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Heldout"
       }
     },
     "/api/intake": {

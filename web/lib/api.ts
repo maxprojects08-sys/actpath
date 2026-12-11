@@ -57,5 +57,6 @@ export const api = {
   actSearch: (q: string) => call<ActSearchResponse>(`/api/act/search?q=${encodeURIComponent(q)}`),
   actNode: (id: string) => call<ActNodeResponse>(`/api/act/node?id=${encodeURIComponent(id)}`),
   grounding: (dutyId: string) => call<DutyGroundingResponse>(`/api/duty/grounding?duty_id=${encodeURIComponent(dutyId)}`),
+  heldout: () => call<{ source: string; summary: string; metrics: { label: string; count: number; total: number }[] }>("/api/heldout"),
   lawChange: (schedule: string, dutyIds: string[]) => post<LawChangeResponse>("/api/law-change", { schedule, duty_ids: dutyIds }),
 };

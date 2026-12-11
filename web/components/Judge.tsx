@@ -130,7 +130,11 @@ export function Capabilities() {
 
 export function Results() {
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
-  useEffect(() => { api.benchmark().then(setBench).catch(() => setBench(null)); }, []);
+  const [heldout, setHeldout] = useState<Awaited<ReturnType<typeof api.heldout>> | null>(null);
+  useEffect(() => {
+    api.benchmark().then(setBench).catch(() => setBench(null));
+    api.heldout().then(setHeldout).catch(() => setHeldout(null));
+  }, []);
   if (!bench) return <Skeleton className="h-56" />;
   const e = bench.evaluation;
   const rows: [string, string, string][] = [
@@ -152,7 +156,20 @@ export function Results() {
           ))}
         </tbody>
       </table>
-      <p className="border-t border-line-2 px-4 py-3 text-[12.5px] text-ink-3">Read live from the generated reports in <code className="font-mono">submission/</code> through <code className="font-mono">/api/benchmark</code>. A separate held-out set of 30 descriptions written by another model is reported in <code className="font-mono">submission/heldout_eval.md</code>, including where the offline intake asks for one more fact instead of guessing.</p>
+      <p className="border-t border-line-2 px-4 py-3 text-[12.5px] text-ink-3">Read live from the generated reports in <code className="font-mono">submission/</code> through <code className="font-mono">/api/benchmark</code>.</p>
+      {heldout && heldout.metrics.length > 0 && (
+        <div className="border-t border-line bg-paper/60 px-4 py-4">
+          <div className="text-[13.5px] font-medium">Held-out descriptions written by another model (offline intake, no API key)</div>
+          <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-ink-3">The plain-language intake often stops to ask one more fact instead of guessing, so exact verdicts without answering are low; the use it detects is usually right. Source: <code className="font-mono">{heldout.source}</code>.</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {heldout.metrics.map((m) => (
+              <li key={m.label} className="flex items-baseline justify-between gap-3 rounded-lg bg-card px-3 py-2 text-[13px] ring-1 ring-line-2">
+                <span className="text-ink-2">{m.label}</span><span className="font-mono font-semibold">{m.count}/{m.total}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

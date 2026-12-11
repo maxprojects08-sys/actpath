@@ -367,7 +367,7 @@ MODERN_EXPLORE_QUERIES: dict[str, dict[str, Any]] = {
     },
     "exists_penalties": {
         "title": "Which duties carry a fine if you ignore them?",
-        "description": "EXISTS { } keeps duties linked to a penalty in Article 99 of the official text.",
+        "description": "EXISTS { } keeps duties linked to a penalty tier in Article 99 or 101 of the official text.",
         "cypher": "MATCH (duty:Obligation)\nWHERE EXISTS { (duty)-[:PENALISED_BY]->(:Penalty) }\nMATCH p = (duty)-[:PENALISED_BY]->(penalty:Penalty)\nRETURN p, duty.plain_title AS duty, duty.article AS article, penalty.article AS penalty\nORDER BY article LIMIT 25",
         "params": {},
         "allowed_params": {},
@@ -388,3 +388,35 @@ def register(explore_queries: dict[str, dict[str, Any]]) -> None:
     """Merge the modern-Cypher saved questions into the API's prepared query registry."""
     for query_id, query in MODERN_EXPLORE_QUERIES.items():
         explore_queries.setdefault(query_id, {key: value for key, value in query.items() if key != "features"})
+
+
+class HeldoutMetric(BaseModel):
+    label: str
+    count: int
+    total: int
+
+
+class HeldoutResponse(BaseModel):
+    source: str
+    summary: str
+    metrics: list[HeldoutMetric]
+    cypher_queries: int
+
+
+@router.get("/api/heldout", response_model=HeldoutResponse)
+def heldout() -> HeldoutResponse:
+    """Report the held-out natural-language evaluation exactly as written in submission/heldout_eval.md."""
+    import re
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "submission" / "heldout_eval.md"
+    if not path.is_file():
+        raise ValueError("The held-out evaluation report is not available in this deployment.")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    summary = next((line for line in lines if line and not line.startswith(("#", "-", "|"))), "")
+    metrics = []
+    for line in lines:
+        match = re.match(r"^- (.+?): (\d+)/(\d+)", line)
+        if match:
+            metrics.append(HeldoutMetric(label=match.group(1), count=int(match.group(2)), total=int(match.group(3))))
+    return HeldoutResponse(source="submission/heldout_eval.md", summary=summary, metrics=metrics, cypher_queries=0)
