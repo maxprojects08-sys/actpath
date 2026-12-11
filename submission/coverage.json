@@ -1,0 +1,4115 @@
+{
+  "generated_by": "python -m scripts.coverage_report",
+  "normalisation": "scripts.import_act_text._text: XHTML text nodes joined with single spaces, whitespace runs collapsed to one space, trimmed; SHA-256 over the UTF-8 bytes",
+  "sources": {
+    "consolidated": {
+      "celex": "02024R1689-20260727",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+      "file": "data/sources/ai_act_02024R1689-20260727.xhtml",
+      "sha256": "5e7719f77e8a606b257dc25958ee3222c4383300a5a34270a5b850a2ce8b8715"
+    },
+    "original": {
+      "celex": "32024R1689",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689",
+      "file": "data/sources/ai_act_32024R1689.xhtml",
+      "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+    },
+    "fetched": false,
+    "note": "Local copies checked into data/sources; EUR-Lex was not fetched by this report."
+  },
+  "graph": {
+    "store": "data/ai_act.rl",
+    "store_sha256": "f83ac7b5083f7263cf9ffd7f8feb4a6f3cb7fe78f85d1b72a9393abeee73c4cf",
+    "graph_version": "2026-12-10-official-act-text-v24",
+    "relate_version": "1.5.0"
+  },
+  "original_reference_counts": {
+    "articles": 113,
+    "numbered_paragraphs": 509,
+    "annexes": 13,
+    "recitals": 180,
+    "note": "The original 2024 text, for reference; articles, paragraphs and annexes are compared with the 2026 consolidation, recitals with the original."
+  },
+  "kinds": {
+    "articles": {
+      "kind": "articles",
+      "official": 119,
+      "present": 119,
+      "missing": [],
+      "wording_exact": 119,
+      "wording_mismatches": [],
+      "graph_only": []
+    },
+    "paragraphs": {
+      "kind": "paragraphs",
+      "official": 552,
+      "present": 552,
+      "missing": [],
+      "wording_exact": 552,
+      "wording_mismatches": [],
+      "graph_only": []
+    },
+    "annexes": {
+      "kind": "annexes",
+      "official": 14,
+      "present": 14,
+      "missing": [],
+      "wording_exact": 14,
+      "wording_mismatches": [],
+      "graph_only": []
+    },
+    "annex_points": {
+      "kind": "annex points",
+      "official": 187,
+      "present": 125,
+      "missing": [
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 2",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 3",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 4",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 5",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 6",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 7",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 8",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 9",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 10",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 11",
+        "Annex I, Section A. List of Union harmonisation legislation based on the New Legislative Framework, point 12",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 13",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 14",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 15",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 16",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 17",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 18",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 19",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 20",
+        "Annex I, Section B. List of other Union harmonisation legislation, point 21",
+        "Annex VI, point 1",
+        "Annex VI, point 2",
+        "Annex VI, point 3",
+        "Annex VI, point 4",
+        "Annex VII, 3. Quality management system, point 3.1",
+        "Annex VII, 3. Quality management system, point 3.2",
+        "Annex VII, 3. Quality management system, point 3.3",
+        "Annex VII, 3. Quality management system, point 3.4",
+        "Annex VII, 4. Control of the technical documentation., point 4.1",
+        "Annex VII, 4. Control of the technical documentation., point 4.2",
+        "Annex VII, 4. Control of the technical documentation., point 4.2(a)",
+        "Annex VII, 4. Control of the technical documentation., point 4.2(b)",
+        "Annex VII, 4. Control of the technical documentation., point 4.2(c)",
+        "Annex VII, 4. Control of the technical documentation., point 4.3",
+        "Annex VII, 4. Control of the technical documentation., point 4.4",
+        "Annex VII, 4. Control of the technical documentation., point 4.5",
+        "Annex VII, 4. Control of the technical documentation., point 4.6",
+        "Annex VII, 4. Control of the technical documentation., point 4.7",
+        "Annex VII, 5. Surveillance of the approved quality management system., point 5.1",
+        "Annex VII, 5. Surveillance of the approved quality management system., point 5.2",
+        "Annex VII, 5. Surveillance of the approved quality management system., point 5.3",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 1",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 2",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 3",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 4",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 5",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 6",
+        "Annex VIII, Section B — Information to be submitted by providers of high-risk AI systems in accordance with Article 49(2), point 8",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 1",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 2",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 3",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 4",
+        "Annex VIII, Section C — Information to be submitted by deployers of high-risk AI systems in accordance with Article 49(3), point 5",
+        "Annex X, 2. Visa Information System, point a",
+        "Annex X, 2. Visa Information System, point b",
+        "Annex X, 5. European Travel Information and Authorisation System, point a",
+        "Annex X, 5. European Travel Information and Authorisation System, point b",
+        "Annex X, 7. Interoperability, point a",
+        "Annex X, 7. Interoperability, point b",
+        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 1",
+        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 2",
+        "Annex XI, Additional information to be provided by providers of general-purpose AI models with systemic risk, point 3"
+      ],
+      "wording_exact": 125,
+      "wording_mismatches": [],
+      "graph_only": [],
+      "present_in_annex_text": 187,
+      "relabelled": [
+        {
+          "official": "Annex VII, 3. Quality management system, point 3.1(a)",
+          "graph": "Annex VII, point a",
+          "graph_id": "text_anx_vii_point_a"
+        },
+        {
+          "official": "Annex VII, 3. Quality management system, point 3.1(b)",
+          "graph": "Annex VII, point b",
+          "graph_id": "text_anx_vii_point_b"
+        },
+        {
+          "official": "Annex VII, 3. Quality management system, point 3.1(c)",
+          "graph": "Annex VII, point c",
+          "graph_id": "text_anx_vii_point_c"
+        },
+        {
+          "official": "Annex VII, 3. Quality management system, point 3.1(d)",
+          "graph": "Annex VII, point d",
+          "graph_id": "text_anx_vii_point_d"
+        },
+        {
+          "official": "Annex VII, 3. Quality management system, point 3.1(e)",
+          "graph": "Annex VII, point e",
+          "graph_id": "text_anx_vii_point_e"
+        },
+        {
+          "official": "Annex VII, 3. Quality management system, point 3.1(f)",
+          "graph": "Annex VII, point f",
+          "graph_id": "text_anx_vii_point_f"
+        }
+      ],
+      "by_annex": {
+        "I": {
+          "official": 20,
+          "present": 0
+        },
+        "III": {
+          "official": 32,
+          "present": 32
+        },
+        "IV": {
+          "official": 25,
+          "present": 25
+        },
+        "V": {
+          "official": 8,
+          "present": 8
+        },
+        "VI": {
+          "official": 4,
+          "present": 0
+        },
+        "VII": {
+          "official": 23,
+          "present": 6
+        },
+        "VIII": {
+          "official": 25,
+          "present": 13
+        },
+        "IX": {
+          "official": 5,
+          "present": 5
+        },
+        "X": {
+          "official": 9,
+          "present": 3
+        },
+        "XI": {
+          "official": 16,
+          "present": 13
+        },
+        "XII": {
+          "official": 13,
+          "present": 13
+        },
+        "XIII": {
+          "official": 7,
+          "present": 7
+        }
+      }
+    },
+    "recitals": {
+      "kind": "recitals",
+      "official": 180,
+      "present": 180,
+      "missing": [],
+      "wording_exact": 180,
+      "wording_mismatches": [],
+      "graph_only": []
+    }
+  },
+  "excluded": {
+    "quoted_paragraph_labels": [
+      {
+        "article": "Article 105",
+        "label": "‘5."
+      },
+      {
+        "article": "Article 106",
+        "label": "‘12."
+      },
+      {
+        "article": "Article 107",
+        "label": "‘4."
+      },
+      {
+        "article": "Article 108",
+        "label": "‘3."
+      },
+      {
+        "article": "Article 108",
+        "label": "‘4."
+      },
+      {
+        "article": "Article 108",
+        "label": "‘4."
+      },
+      {
+        "article": "Article 108",
+        "label": "‘3."
+      },
+      {
+        "article": "Article 108",
+        "label": "‘3."
+      },
+      {
+        "article": "Article 109",
+        "label": "‘3."
+      }
+    ],
+    "annex_unnumbered_indents": 16,
+    "annex_unnumbered_indents_in_annex_text": 16,
+    "articles_without_numbered_paragraphs": [
+      "Article 3",
+      "Article 16",
+      "Article 32",
+      "Article 39",
+      "Article 66",
+      "Article 75b",
+      "Article 85",
+      "Article 87",
+      "Article 94",
+      "Article 102",
+      "Article 103",
+      "Article 104",
+      "Article 105",
+      "Article 106",
+      "Article 107",
+      "Article 108",
+      "Article 109",
+      "Article 110",
+      "Article 113"
+    ]
+  },
+  "paragraph_hashes": {
+    "count": 552,
+    "list_digest_definition": "SHA-256 of the UTF-8 lines 'citation<TAB>sha256<LF>' in official order",
+    "graph_list_sha256": "21d59ac3204f3cece7fbe539732566cf679b793c8473189cff98e3c5092319c1",
+    "official_list_sha256": "21d59ac3204f3cece7fbe539732566cf679b793c8473189cff98e3c5092319c1",
+    "rows": [
+      {
+        "citation": "Article 1(1)",
+        "official_sha256": "b23fd2871657ea600c78f78ebe6357f0514c22e409ba221d8df02709cd1427a5",
+        "graph_sha256": "b23fd2871657ea600c78f78ebe6357f0514c22e409ba221d8df02709cd1427a5",
+        "match": true
+      },
+      {
+        "citation": "Article 1(2)",
+        "official_sha256": "49cd7d866f34127a0906b9222c1c51f7da9d2be4621853b3f52d1f8a2848c401",
+        "graph_sha256": "49cd7d866f34127a0906b9222c1c51f7da9d2be4621853b3f52d1f8a2848c401",
+        "match": true
+      },
+      {
+        "citation": "Article 2(1)",
+        "official_sha256": "5d4f045941a391703c66479fad2bf9b20c600be253a39e7a70635baa46b3db51",
+        "graph_sha256": "5d4f045941a391703c66479fad2bf9b20c600be253a39e7a70635baa46b3db51",
+        "match": true
+      },
+      {
+        "citation": "Article 2(2)",
+        "official_sha256": "e80c1939ca6ee13a4ddc32f0a5ffc4dff7f7fe78a7a481455b75d494eac1ab4a",
+        "graph_sha256": "e80c1939ca6ee13a4ddc32f0a5ffc4dff7f7fe78a7a481455b75d494eac1ab4a",
+        "match": true
+      },
+      {
+        "citation": "Article 2(3)",
+        "official_sha256": "6bc867e57a4f75d352f6f2a9cce9647e398c8476571f265da50727ccce4c427f",
+        "graph_sha256": "6bc867e57a4f75d352f6f2a9cce9647e398c8476571f265da50727ccce4c427f",
+        "match": true
+      },
+      {
+        "citation": "Article 2(4)",
+        "official_sha256": "e61f0ece80345451bad3b71b20e4b40c76cf785550f339e74ed6a1d6cfa43fb5",
+        "graph_sha256": "e61f0ece80345451bad3b71b20e4b40c76cf785550f339e74ed6a1d6cfa43fb5",
+        "match": true
+      },
+      {
+        "citation": "Article 2(5)",
+        "official_sha256": "030ab0bab706ac97518c29cfec53c75fad8fd62ba7b4b2c9468461640772a20f",
+        "graph_sha256": "030ab0bab706ac97518c29cfec53c75fad8fd62ba7b4b2c9468461640772a20f",
+        "match": true
+      },
+      {
+        "citation": "Article 2(6)",
+        "official_sha256": "d9cb3880c2bd276e3a995674b19e14eaec7897913035cc23e93e5e73260279d1",
+        "graph_sha256": "d9cb3880c2bd276e3a995674b19e14eaec7897913035cc23e93e5e73260279d1",
+        "match": true
+      },
+      {
+        "citation": "Article 2(7)",
+        "official_sha256": "a71e7c320c122919b1b311092e6e120b86025bba32a5889f693a94f248740d6a",
+        "graph_sha256": "a71e7c320c122919b1b311092e6e120b86025bba32a5889f693a94f248740d6a",
+        "match": true
+      },
+      {
+        "citation": "Article 2(8)",
+        "official_sha256": "26570fb362d8c1872e476ed529e0b21fb9da7ccbb6502805867bc9b7fa358285",
+        "graph_sha256": "26570fb362d8c1872e476ed529e0b21fb9da7ccbb6502805867bc9b7fa358285",
+        "match": true
+      },
+      {
+        "citation": "Article 2(9)",
+        "official_sha256": "3d2219768fc62854eab6375b5389d8e0c3e1918f9026fa0151c2293865a17ccd",
+        "graph_sha256": "3d2219768fc62854eab6375b5389d8e0c3e1918f9026fa0151c2293865a17ccd",
+        "match": true
+      },
+      {
+        "citation": "Article 2(10)",
+        "official_sha256": "dfe710665ca0ca4d44e64328e58136e41af455dd304fd9027acbc57c59c0bf79",
+        "graph_sha256": "dfe710665ca0ca4d44e64328e58136e41af455dd304fd9027acbc57c59c0bf79",
+        "match": true
+      },
+      {
+        "citation": "Article 2(11)",
+        "official_sha256": "49ed6fe9c5712f8bd9f245e7913703642a5d5b1057040fbc8d6e4e1b661dea39",
+        "graph_sha256": "49ed6fe9c5712f8bd9f245e7913703642a5d5b1057040fbc8d6e4e1b661dea39",
+        "match": true
+      },
+      {
+        "citation": "Article 2(12)",
+        "official_sha256": "fe7eb377617608d40b98320570dea458c20857bd6c4a7f34423956ab061dea14",
+        "graph_sha256": "fe7eb377617608d40b98320570dea458c20857bd6c4a7f34423956ab061dea14",
+        "match": true
+      },
+      {
+        "citation": "Article 2(13)",
+        "official_sha256": "2a411f61d35bf114e702a584acea581c7c79d130805395325ff086524449c387",
+        "graph_sha256": "2a411f61d35bf114e702a584acea581c7c79d130805395325ff086524449c387",
+        "match": true
+      },
+      {
+        "citation": "Article 4(1)",
+        "official_sha256": "f55b174608d689e6305efc4d75925db6fd50f1569e7cae6d2937b58ba5c0d983",
+        "graph_sha256": "f55b174608d689e6305efc4d75925db6fd50f1569e7cae6d2937b58ba5c0d983",
+        "match": true
+      },
+      {
+        "citation": "Article 4(2)",
+        "official_sha256": "73547c98de7ae9a2bb096cc6addc41b3d113ccc54aa5a2898b490a7eb29a6228",
+        "graph_sha256": "73547c98de7ae9a2bb096cc6addc41b3d113ccc54aa5a2898b490a7eb29a6228",
+        "match": true
+      },
+      {
+        "citation": "Article 4(3)",
+        "official_sha256": "00e963d9db41178dc5b0a895a3f468bdc9a7b4e1de3864180c3e417f4240771b",
+        "graph_sha256": "00e963d9db41178dc5b0a895a3f468bdc9a7b4e1de3864180c3e417f4240771b",
+        "match": true
+      },
+      {
+        "citation": "Article 4a(1)",
+        "official_sha256": "66472c28ff615698c56cea439eacd49cde82e486f879b6f670d40693863e2a12",
+        "graph_sha256": "66472c28ff615698c56cea439eacd49cde82e486f879b6f670d40693863e2a12",
+        "match": true
+      },
+      {
+        "citation": "Article 4a(2)",
+        "official_sha256": "68aa4cedaf69d853a7404c02fb6879bece0bf4dea84aed6c016b154230ceee17",
+        "graph_sha256": "68aa4cedaf69d853a7404c02fb6879bece0bf4dea84aed6c016b154230ceee17",
+        "match": true
+      },
+      {
+        "citation": "Article 5(1)",
+        "official_sha256": "7e213369b3e423a0f7556cdbe911e028bdf5d70db22a646abba65756f867aa98",
+        "graph_sha256": "7e213369b3e423a0f7556cdbe911e028bdf5d70db22a646abba65756f867aa98",
+        "match": true
+      },
+      {
+        "citation": "Article 5(1a)",
+        "official_sha256": "0adf240c97a7984b923be0a2dde03f3e99af10d88dfd4491af912a78b51ff9d5",
+        "graph_sha256": "0adf240c97a7984b923be0a2dde03f3e99af10d88dfd4491af912a78b51ff9d5",
+        "match": true
+      },
+      {
+        "citation": "Article 5(1b)",
+        "official_sha256": "d885bacc73c1553a45170ae5065a956583f16056870684435d80ddde1d3a1948",
+        "graph_sha256": "d885bacc73c1553a45170ae5065a956583f16056870684435d80ddde1d3a1948",
+        "match": true
+      },
+      {
+        "citation": "Article 5(2)",
+        "official_sha256": "eca0eaa122f64fc738ddc279c62f79003f1472539623ca628f6a65ae929337e3",
+        "graph_sha256": "eca0eaa122f64fc738ddc279c62f79003f1472539623ca628f6a65ae929337e3",
+        "match": true
+      },
+      {
+        "citation": "Article 5(3)",
+        "official_sha256": "3496c56c46385170aa05dc17ead7d3b6411bbb99c0527b6703baac1fd8e2cf42",
+        "graph_sha256": "3496c56c46385170aa05dc17ead7d3b6411bbb99c0527b6703baac1fd8e2cf42",
+        "match": true
+      },
+      {
+        "citation": "Article 5(4)",
+        "official_sha256": "213ce8cefde42b97b978b1ea11a23dfb03742861131860dc4772c9f4080eb3ea",
+        "graph_sha256": "213ce8cefde42b97b978b1ea11a23dfb03742861131860dc4772c9f4080eb3ea",
+        "match": true
+      },
+      {
+        "citation": "Article 5(5)",
+        "official_sha256": "8868fea7c96e52bd0bd7c4a86bff73533047c0efb158306e7f7677519c99ceb0",
+        "graph_sha256": "8868fea7c96e52bd0bd7c4a86bff73533047c0efb158306e7f7677519c99ceb0",
+        "match": true
+      },
+      {
+        "citation": "Article 5(6)",
+        "official_sha256": "669d631e02cec230f8cc05404be88ad35a7d2adb341d5937e8d7692620dd6894",
+        "graph_sha256": "669d631e02cec230f8cc05404be88ad35a7d2adb341d5937e8d7692620dd6894",
+        "match": true
+      },
+      {
+        "citation": "Article 5(7)",
+        "official_sha256": "69e85225f7ef95ebeee10b482c6cedc42978ce96c0a41bab797a508e761d85ed",
+        "graph_sha256": "69e85225f7ef95ebeee10b482c6cedc42978ce96c0a41bab797a508e761d85ed",
+        "match": true
+      },
+      {
+        "citation": "Article 5(8)",
+        "official_sha256": "724271d78182d5ed579c39dd550fea56c4721e3e6e83e50997d070280566d230",
+        "graph_sha256": "724271d78182d5ed579c39dd550fea56c4721e3e6e83e50997d070280566d230",
+        "match": true
+      },
+      {
+        "citation": "Article 6(1)",
+        "official_sha256": "00b56a3a4b45556fa5b2a0fdbbb4f84bf7b67b23832a67345056e61ba74b180d",
+        "graph_sha256": "00b56a3a4b45556fa5b2a0fdbbb4f84bf7b67b23832a67345056e61ba74b180d",
+        "match": true
+      },
+      {
+        "citation": "Article 6(1a)",
+        "official_sha256": "2d548f2e11ff03c4a78648a6b595fbc8ed46026114b6d33a2e27b2a083e49d43",
+        "graph_sha256": "2d548f2e11ff03c4a78648a6b595fbc8ed46026114b6d33a2e27b2a083e49d43",
+        "match": true
+      },
+      {
+        "citation": "Article 6(1b)",
+        "official_sha256": "b17387c7822cdea9f11a59120ddd79d6d7b2955ee2bd02e9854ee61a0b21a6c7",
+        "graph_sha256": "b17387c7822cdea9f11a59120ddd79d6d7b2955ee2bd02e9854ee61a0b21a6c7",
+        "match": true
+      },
+      {
+        "citation": "Article 6(1c)",
+        "official_sha256": "a7e6e44a2a481e5dd0a9df24ab82db4929293182397ee7816a7c52f052ab9997",
+        "graph_sha256": "a7e6e44a2a481e5dd0a9df24ab82db4929293182397ee7816a7c52f052ab9997",
+        "match": true
+      },
+      {
+        "citation": "Article 6(2)",
+        "official_sha256": "eeed91ee4bc59a1d5e45660ea081a5eb7886f569e2489504c8a0cddcb4e4b3d7",
+        "graph_sha256": "eeed91ee4bc59a1d5e45660ea081a5eb7886f569e2489504c8a0cddcb4e4b3d7",
+        "match": true
+      },
+      {
+        "citation": "Article 6(3)",
+        "official_sha256": "0395ad0ce595440575bec67ce172464d91592922525648264fa5cd0ab55c907b",
+        "graph_sha256": "0395ad0ce595440575bec67ce172464d91592922525648264fa5cd0ab55c907b",
+        "match": true
+      },
+      {
+        "citation": "Article 6(4)",
+        "official_sha256": "51ce6d9ffc701ea01ff899f329c19c5733c7d99097165b10bb28bb532d24e67a",
+        "graph_sha256": "51ce6d9ffc701ea01ff899f329c19c5733c7d99097165b10bb28bb532d24e67a",
+        "match": true
+      },
+      {
+        "citation": "Article 6(5)",
+        "official_sha256": "0ea6d6b47da7db207035b4326932f034864282743e4d2deccfdccd940d151774",
+        "graph_sha256": "0ea6d6b47da7db207035b4326932f034864282743e4d2deccfdccd940d151774",
+        "match": true
+      },
+      {
+        "citation": "Article 6(6)",
+        "official_sha256": "987006acfe5d6aa147f67adf7b0c51670f42c6e30e14ccba58e33f06677dc047",
+        "graph_sha256": "987006acfe5d6aa147f67adf7b0c51670f42c6e30e14ccba58e33f06677dc047",
+        "match": true
+      },
+      {
+        "citation": "Article 6(7)",
+        "official_sha256": "88cfef482e25ee93c555cabb48876addd6efa060160d564b7a0fbcf53957137f",
+        "graph_sha256": "88cfef482e25ee93c555cabb48876addd6efa060160d564b7a0fbcf53957137f",
+        "match": true
+      },
+      {
+        "citation": "Article 6(8)",
+        "official_sha256": "5195742df39dc65f80e499b2f340b2352bce761228c31a6c44284f32996e0cc4",
+        "graph_sha256": "5195742df39dc65f80e499b2f340b2352bce761228c31a6c44284f32996e0cc4",
+        "match": true
+      },
+      {
+        "citation": "Article 7(1)",
+        "official_sha256": "39e707036981a5c9828addac42372b7c668e022e5a8549ef029b37b3d6dca60b",
+        "graph_sha256": "39e707036981a5c9828addac42372b7c668e022e5a8549ef029b37b3d6dca60b",
+        "match": true
+      },
+      {
+        "citation": "Article 7(2)",
+        "official_sha256": "2bbf3b520505e1062dee578bea88b498978fb82e67623bcf1ef8daa72c4251a9",
+        "graph_sha256": "2bbf3b520505e1062dee578bea88b498978fb82e67623bcf1ef8daa72c4251a9",
+        "match": true
+      },
+      {
+        "citation": "Article 7(3)",
+        "official_sha256": "9a3d63cc7c2a710c79a077fa3fc538690d2e5243d86dacea18e70b4be7f31943",
+        "graph_sha256": "9a3d63cc7c2a710c79a077fa3fc538690d2e5243d86dacea18e70b4be7f31943",
+        "match": true
+      },
+      {
+        "citation": "Article 8(1)",
+        "official_sha256": "10c70cce9794aa1a0a4fd8e2396c8bd5fcc4a5625ea86981f7853aa8353ef8f6",
+        "graph_sha256": "10c70cce9794aa1a0a4fd8e2396c8bd5fcc4a5625ea86981f7853aa8353ef8f6",
+        "match": true
+      },
+      {
+        "citation": "Article 8(2)",
+        "official_sha256": "acc79a8fdb2bf7bbfda4fb81ead01edb28efeecc00af65780b5e85d4c3262a03",
+        "graph_sha256": "acc79a8fdb2bf7bbfda4fb81ead01edb28efeecc00af65780b5e85d4c3262a03",
+        "match": true
+      },
+      {
+        "citation": "Article 9(1)",
+        "official_sha256": "4d060f4a2dd33b7fa32c1bc34894fe34b68687b4bf1f2eec9481f35a32a92483",
+        "graph_sha256": "4d060f4a2dd33b7fa32c1bc34894fe34b68687b4bf1f2eec9481f35a32a92483",
+        "match": true
+      },
+      {
+        "citation": "Article 9(2)",
+        "official_sha256": "2a8620cfb8318d2f05d157057b4dcaa248def0a585c6763a5df66b2659989a4f",
+        "graph_sha256": "2a8620cfb8318d2f05d157057b4dcaa248def0a585c6763a5df66b2659989a4f",
+        "match": true
+      },
+      {
+        "citation": "Article 9(3)",
+        "official_sha256": "0f85e7a58733ce7b3e328bb3579cc6e1310b5989ded80ae755d45269abe83dfc",
+        "graph_sha256": "0f85e7a58733ce7b3e328bb3579cc6e1310b5989ded80ae755d45269abe83dfc",
+        "match": true
+      },
+      {
+        "citation": "Article 9(4)",
+        "official_sha256": "5e2822891fedebc2b1e671872e598159ac175079e208038c05fb51b2ce68890a",
+        "graph_sha256": "5e2822891fedebc2b1e671872e598159ac175079e208038c05fb51b2ce68890a",
+        "match": true
+      },
+      {
+        "citation": "Article 9(5)",
+        "official_sha256": "12cd0e0b6b06cb226176f8eed8295953a3b6990c418f4ea1e73bf4b5592c3851",
+        "graph_sha256": "12cd0e0b6b06cb226176f8eed8295953a3b6990c418f4ea1e73bf4b5592c3851",
+        "match": true
+      },
+      {
+        "citation": "Article 9(6)",
+        "official_sha256": "637203dd4dc96bc35c43f0d7deb97e8045692f1998f740f60ef932f6937053d5",
+        "graph_sha256": "637203dd4dc96bc35c43f0d7deb97e8045692f1998f740f60ef932f6937053d5",
+        "match": true
+      },
+      {
+        "citation": "Article 9(7)",
+        "official_sha256": "5901685f07eb36fb3f0ee2873de8eb13bd595e1628769b5cc8ccb5eeb85e28fb",
+        "graph_sha256": "5901685f07eb36fb3f0ee2873de8eb13bd595e1628769b5cc8ccb5eeb85e28fb",
+        "match": true
+      },
+      {
+        "citation": "Article 9(8)",
+        "official_sha256": "64e6dbc2b9368f37fa57abfc197c3e1e674c77c4b0ef3f0777390413f5a7f693",
+        "graph_sha256": "64e6dbc2b9368f37fa57abfc197c3e1e674c77c4b0ef3f0777390413f5a7f693",
+        "match": true
+      },
+      {
+        "citation": "Article 9(9)",
+        "official_sha256": "64c9044649b12fb3a37e6f03e9a917edec573968081bf59ef5fdf95f00ce1f71",
+        "graph_sha256": "64c9044649b12fb3a37e6f03e9a917edec573968081bf59ef5fdf95f00ce1f71",
+        "match": true
+      },
+      {
+        "citation": "Article 9(10)",
+        "official_sha256": "3474e9dee69cb234696d542940e7ae4f2bf4a25e271305bc0cfe054b4ea40d04",
+        "graph_sha256": "3474e9dee69cb234696d542940e7ae4f2bf4a25e271305bc0cfe054b4ea40d04",
+        "match": true
+      },
+      {
+        "citation": "Article 10(1)",
+        "official_sha256": "819b8e6fdd02c7f82b3961e1830b2c717f4cecb3ad6835db511f38b94f131eb6",
+        "graph_sha256": "819b8e6fdd02c7f82b3961e1830b2c717f4cecb3ad6835db511f38b94f131eb6",
+        "match": true
+      },
+      {
+        "citation": "Article 10(2)",
+        "official_sha256": "8ba61dfdfdeb6703f4cf241b8514d7f74cbfad07e6152559f45092860bd3ee1f",
+        "graph_sha256": "8ba61dfdfdeb6703f4cf241b8514d7f74cbfad07e6152559f45092860bd3ee1f",
+        "match": true
+      },
+      {
+        "citation": "Article 10(3)",
+        "official_sha256": "73d03d4052901c612e3e2436a45e185c16bb263a9d708c940a64000e9e4aa1fc",
+        "graph_sha256": "73d03d4052901c612e3e2436a45e185c16bb263a9d708c940a64000e9e4aa1fc",
+        "match": true
+      },
+      {
+        "citation": "Article 10(4)",
+        "official_sha256": "91ca6102abd3e99e8e5898b5e00e0166f66ca8f8fdd9285f887b6e8eb959f73f",
+        "graph_sha256": "91ca6102abd3e99e8e5898b5e00e0166f66ca8f8fdd9285f887b6e8eb959f73f",
+        "match": true
+      },
+      {
+        "citation": "Article 10(6)",
+        "official_sha256": "96aa4dfd4f8c337400885dae033afd3bfa2010d35662dea548621f9393a25315",
+        "graph_sha256": "96aa4dfd4f8c337400885dae033afd3bfa2010d35662dea548621f9393a25315",
+        "match": true
+      },
+      {
+        "citation": "Article 11(1)",
+        "official_sha256": "b34323cc0ee4df8b06fd47d834260da0e46ec9c07771eb58e6397bd41e45807f",
+        "graph_sha256": "b34323cc0ee4df8b06fd47d834260da0e46ec9c07771eb58e6397bd41e45807f",
+        "match": true
+      },
+      {
+        "citation": "Article 11(2)",
+        "official_sha256": "81edcfd99abb269ad47bd06c57110e79a96703ceeabe788cca74ed006228adb1",
+        "graph_sha256": "81edcfd99abb269ad47bd06c57110e79a96703ceeabe788cca74ed006228adb1",
+        "match": true
+      },
+      {
+        "citation": "Article 11(3)",
+        "official_sha256": "741fc93b6e18a8d3f1f42b379c90fb5ebfc851970b9e55c1bfe819b8d4e23ba6",
+        "graph_sha256": "741fc93b6e18a8d3f1f42b379c90fb5ebfc851970b9e55c1bfe819b8d4e23ba6",
+        "match": true
+      },
+      {
+        "citation": "Article 12(1)",
+        "official_sha256": "cc4235f0509499118fd441054dce8f9e5db99920c7b8c120dd733af6e17d722a",
+        "graph_sha256": "cc4235f0509499118fd441054dce8f9e5db99920c7b8c120dd733af6e17d722a",
+        "match": true
+      },
+      {
+        "citation": "Article 12(2)",
+        "official_sha256": "5cfc6af5e59b685cf3f03f613481bf21550491e55498619dccd08988932f9a47",
+        "graph_sha256": "5cfc6af5e59b685cf3f03f613481bf21550491e55498619dccd08988932f9a47",
+        "match": true
+      },
+      {
+        "citation": "Article 12(3)",
+        "official_sha256": "106261dd9ffb7a99873dec844b1e641127d6a22c8965d84538a7d636cb5c049e",
+        "graph_sha256": "106261dd9ffb7a99873dec844b1e641127d6a22c8965d84538a7d636cb5c049e",
+        "match": true
+      },
+      {
+        "citation": "Article 13(1)",
+        "official_sha256": "2b3db5ca6f2c1ea6acdc3fc099f7f54a8b24ba4f22326fe45fee1fe8df1b6438",
+        "graph_sha256": "2b3db5ca6f2c1ea6acdc3fc099f7f54a8b24ba4f22326fe45fee1fe8df1b6438",
+        "match": true
+      },
+      {
+        "citation": "Article 13(2)",
+        "official_sha256": "764d29294d1f4d2d209f3a231da7b7054f82452648a17cb107540a7b2ac52e03",
+        "graph_sha256": "764d29294d1f4d2d209f3a231da7b7054f82452648a17cb107540a7b2ac52e03",
+        "match": true
+      },
+      {
+        "citation": "Article 13(3)",
+        "official_sha256": "db68b4a03e26a38ebfe8d97fa40de3e33aa1ce70bbd7946e91a78de56de6264a",
+        "graph_sha256": "db68b4a03e26a38ebfe8d97fa40de3e33aa1ce70bbd7946e91a78de56de6264a",
+        "match": true
+      },
+      {
+        "citation": "Article 14(1)",
+        "official_sha256": "7e021b1b51687a1312ec0c878f7d464b2bfd674782e3702e976d8f1253f89da6",
+        "graph_sha256": "7e021b1b51687a1312ec0c878f7d464b2bfd674782e3702e976d8f1253f89da6",
+        "match": true
+      },
+      {
+        "citation": "Article 14(2)",
+        "official_sha256": "b4451d837589af8e2b3940271b508ce4d1cdf169d7654102139d85af36d05b89",
+        "graph_sha256": "b4451d837589af8e2b3940271b508ce4d1cdf169d7654102139d85af36d05b89",
+        "match": true
+      },
+      {
+        "citation": "Article 14(3)",
+        "official_sha256": "5eeb1e54b8a9d1bf0e15c2c57c9b9f655f5b492701ad275432315acf170b46a8",
+        "graph_sha256": "5eeb1e54b8a9d1bf0e15c2c57c9b9f655f5b492701ad275432315acf170b46a8",
+        "match": true
+      },
+      {
+        "citation": "Article 14(4)",
+        "official_sha256": "e820ff8171281084133eed984a3c7244f9ccd3ed37161e67f7b7f181834f5c4f",
+        "graph_sha256": "e820ff8171281084133eed984a3c7244f9ccd3ed37161e67f7b7f181834f5c4f",
+        "match": true
+      },
+      {
+        "citation": "Article 14(5)",
+        "official_sha256": "cdbc30ec3b19586a6fd6d3e9559ad803ddf99e976fa475c16d3445550cc8f467",
+        "graph_sha256": "cdbc30ec3b19586a6fd6d3e9559ad803ddf99e976fa475c16d3445550cc8f467",
+        "match": true
+      },
+      {
+        "citation": "Article 15(1)",
+        "official_sha256": "5d02fa0489478582ad29722a96c4c9bb53eb7dbf22ecaac7a87e76088663f693",
+        "graph_sha256": "5d02fa0489478582ad29722a96c4c9bb53eb7dbf22ecaac7a87e76088663f693",
+        "match": true
+      },
+      {
+        "citation": "Article 15(2)",
+        "official_sha256": "9e623b36874446c6a3507ca956699394adf4b282ea5c1ee2b35db74f7edff61d",
+        "graph_sha256": "9e623b36874446c6a3507ca956699394adf4b282ea5c1ee2b35db74f7edff61d",
+        "match": true
+      },
+      {
+        "citation": "Article 15(3)",
+        "official_sha256": "61ad458ce938b590860d1af860b9faa40434db902fbc4c9181bb300c036a9b48",
+        "graph_sha256": "61ad458ce938b590860d1af860b9faa40434db902fbc4c9181bb300c036a9b48",
+        "match": true
+      },
+      {
+        "citation": "Article 15(4)",
+        "official_sha256": "b51b916fe53924d789f8dc2aa79a942a4ee3540839df80691899b2c497b25921",
+        "graph_sha256": "b51b916fe53924d789f8dc2aa79a942a4ee3540839df80691899b2c497b25921",
+        "match": true
+      },
+      {
+        "citation": "Article 15(5)",
+        "official_sha256": "7b74b2cec1621f884a748f1e1db6cca27dcc9c46904af339e8b95ff74a437ada",
+        "graph_sha256": "7b74b2cec1621f884a748f1e1db6cca27dcc9c46904af339e8b95ff74a437ada",
+        "match": true
+      },
+      {
+        "citation": "Article 17(1)",
+        "official_sha256": "669645695b84dabfddde8d75890af5beda02c7562850fb05018b162380c6c690",
+        "graph_sha256": "669645695b84dabfddde8d75890af5beda02c7562850fb05018b162380c6c690",
+        "match": true
+      },
+      {
+        "citation": "Article 17(2)",
+        "official_sha256": "068ed8a8f9a9d7fb64c57f02eae6bbc274123d8e968abf75f7170ff387cdcd34",
+        "graph_sha256": "068ed8a8f9a9d7fb64c57f02eae6bbc274123d8e968abf75f7170ff387cdcd34",
+        "match": true
+      },
+      {
+        "citation": "Article 17(3)",
+        "official_sha256": "7f71efcdd0697bd8efd85bb0c22f37fec058f9301a4dd6ab03cea04552eb9749",
+        "graph_sha256": "7f71efcdd0697bd8efd85bb0c22f37fec058f9301a4dd6ab03cea04552eb9749",
+        "match": true
+      },
+      {
+        "citation": "Article 17(4)",
+        "official_sha256": "2f5c73c61ee916aaf27cb62449bea4f1a17e94d9367f2121ada6b646c4a30557",
+        "graph_sha256": "2f5c73c61ee916aaf27cb62449bea4f1a17e94d9367f2121ada6b646c4a30557",
+        "match": true
+      },
+      {
+        "citation": "Article 18(1)",
+        "official_sha256": "9abdffb8b113a9549745b20ae498f45436f3b2c796484154a2ff5191a361c5db",
+        "graph_sha256": "9abdffb8b113a9549745b20ae498f45436f3b2c796484154a2ff5191a361c5db",
+        "match": true
+      },
+      {
+        "citation": "Article 18(2)",
+        "official_sha256": "1ec6a6620b063965c10369bf1b123fd577e306f46e35697c6e105578b76ad9bb",
+        "graph_sha256": "1ec6a6620b063965c10369bf1b123fd577e306f46e35697c6e105578b76ad9bb",
+        "match": true
+      },
+      {
+        "citation": "Article 18(3)",
+        "official_sha256": "8238611957c928beb96995c3c085f13e43ee36bd71375cf5fa5fdd9c9a26236a",
+        "graph_sha256": "8238611957c928beb96995c3c085f13e43ee36bd71375cf5fa5fdd9c9a26236a",
+        "match": true
+      },
+      {
+        "citation": "Article 19(1)",
+        "official_sha256": "8c10ade51d237ed1f210ed3703212d7680668c5a2a46d65b63a68a55d556ae66",
+        "graph_sha256": "8c10ade51d237ed1f210ed3703212d7680668c5a2a46d65b63a68a55d556ae66",
+        "match": true
+      },
+      {
+        "citation": "Article 19(2)",
+        "official_sha256": "783c1e83f4824ef1773dd5fcc4bfbe6bb8cd456ada6f6d07ed9cbdae52c5afb3",
+        "graph_sha256": "783c1e83f4824ef1773dd5fcc4bfbe6bb8cd456ada6f6d07ed9cbdae52c5afb3",
+        "match": true
+      },
+      {
+        "citation": "Article 20(1)",
+        "official_sha256": "f100808b6987e309f66916cc9c28a03c105ef9ab7f9132d801b431aecd2b2f54",
+        "graph_sha256": "f100808b6987e309f66916cc9c28a03c105ef9ab7f9132d801b431aecd2b2f54",
+        "match": true
+      },
+      {
+        "citation": "Article 20(2)",
+        "official_sha256": "4edb43230af394a216be91b82072a674369a3156ed90e49db1d6d54b74856207",
+        "graph_sha256": "4edb43230af394a216be91b82072a674369a3156ed90e49db1d6d54b74856207",
+        "match": true
+      },
+      {
+        "citation": "Article 21(1)",
+        "official_sha256": "4cbafa0a7945eb5085ba47c1ecf9d33bc6a2e98733fb7355671a4263965e7748",
+        "graph_sha256": "4cbafa0a7945eb5085ba47c1ecf9d33bc6a2e98733fb7355671a4263965e7748",
+        "match": true
+      },
+      {
+        "citation": "Article 21(2)",
+        "official_sha256": "74ef27a7f8dd7a0bf94996f6dd72d69e8a0eb7dc7205b74aec878e05ab58db89",
+        "graph_sha256": "74ef27a7f8dd7a0bf94996f6dd72d69e8a0eb7dc7205b74aec878e05ab58db89",
+        "match": true
+      },
+      {
+        "citation": "Article 21(3)",
+        "official_sha256": "6f4f1a0bf49a5b4355316f898399b37bcc07aae650710e6f16ef6389659a9a2b",
+        "graph_sha256": "6f4f1a0bf49a5b4355316f898399b37bcc07aae650710e6f16ef6389659a9a2b",
+        "match": true
+      },
+      {
+        "citation": "Article 22(1)",
+        "official_sha256": "ddbbb034e8c49966ef975d22dcd38030c14b7a07e28c8d1aa23d613c745be06e",
+        "graph_sha256": "ddbbb034e8c49966ef975d22dcd38030c14b7a07e28c8d1aa23d613c745be06e",
+        "match": true
+      },
+      {
+        "citation": "Article 22(2)",
+        "official_sha256": "d037c7d53ba0a20c61ed5cf8df7dffd60255aef58066c50713d19d86bd8f1122",
+        "graph_sha256": "d037c7d53ba0a20c61ed5cf8df7dffd60255aef58066c50713d19d86bd8f1122",
+        "match": true
+      },
+      {
+        "citation": "Article 22(3)",
+        "official_sha256": "31769ec33ec668874d4aa2663185e2fb28a99007b70af1c1f29662763688d548",
+        "graph_sha256": "31769ec33ec668874d4aa2663185e2fb28a99007b70af1c1f29662763688d548",
+        "match": true
+      },
+      {
+        "citation": "Article 22(4)",
+        "official_sha256": "d8811da925cf549c9143a48618b7a694207c8cbf0735d975ea0d9eb75dde364c",
+        "graph_sha256": "d8811da925cf549c9143a48618b7a694207c8cbf0735d975ea0d9eb75dde364c",
+        "match": true
+      },
+      {
+        "citation": "Article 23(1)",
+        "official_sha256": "d1b862196016d18a0624d8151b7427b4e791724af5f79814dc2bc5afefd1f337",
+        "graph_sha256": "d1b862196016d18a0624d8151b7427b4e791724af5f79814dc2bc5afefd1f337",
+        "match": true
+      },
+      {
+        "citation": "Article 23(2)",
+        "official_sha256": "27bb581c8d3f3c7cc2badfe3cb11bbd6da68e2a5960a61dc7be5ffbeae47c3d0",
+        "graph_sha256": "27bb581c8d3f3c7cc2badfe3cb11bbd6da68e2a5960a61dc7be5ffbeae47c3d0",
+        "match": true
+      },
+      {
+        "citation": "Article 23(3)",
+        "official_sha256": "8dbfdea28c59022aa540e995b059cccf39debc4f16b90255fa23d1ee118ef0e4",
+        "graph_sha256": "8dbfdea28c59022aa540e995b059cccf39debc4f16b90255fa23d1ee118ef0e4",
+        "match": true
+      },
+      {
+        "citation": "Article 23(4)",
+        "official_sha256": "cf2bdcd3c01a128d68a9bb704702441da821867432d42a8c16e5970cf4b913e5",
+        "graph_sha256": "cf2bdcd3c01a128d68a9bb704702441da821867432d42a8c16e5970cf4b913e5",
+        "match": true
+      },
+      {
+        "citation": "Article 23(5)",
+        "official_sha256": "6d18cbf2fe6a8a53c4e09f7ae7b1dfd967bf15646d8b06554000578de84f94b6",
+        "graph_sha256": "6d18cbf2fe6a8a53c4e09f7ae7b1dfd967bf15646d8b06554000578de84f94b6",
+        "match": true
+      },
+      {
+        "citation": "Article 23(6)",
+        "official_sha256": "5bba08e1a9bf407f37ee6dd899518d2a11689d85ea2f97478be54d876057a88e",
+        "graph_sha256": "5bba08e1a9bf407f37ee6dd899518d2a11689d85ea2f97478be54d876057a88e",
+        "match": true
+      },
+      {
+        "citation": "Article 23(7)",
+        "official_sha256": "7ed9014f2a019ba82db1aefd1796f53586be2a48883d0b4d5f0ba3c32d9aa19e",
+        "graph_sha256": "7ed9014f2a019ba82db1aefd1796f53586be2a48883d0b4d5f0ba3c32d9aa19e",
+        "match": true
+      },
+      {
+        "citation": "Article 24(1)",
+        "official_sha256": "067b5dcfc9e7c8ac1ed873534b3c43681fd9ab3a383e10a1ea3058c6594a7f21",
+        "graph_sha256": "067b5dcfc9e7c8ac1ed873534b3c43681fd9ab3a383e10a1ea3058c6594a7f21",
+        "match": true
+      },
+      {
+        "citation": "Article 24(2)",
+        "official_sha256": "8bc423d3fe54e7a85c637c8db393a695a1721e96261a9e9f75f4168dd8ad7a53",
+        "graph_sha256": "8bc423d3fe54e7a85c637c8db393a695a1721e96261a9e9f75f4168dd8ad7a53",
+        "match": true
+      },
+      {
+        "citation": "Article 24(3)",
+        "official_sha256": "cfb76777b35af556e50f552579463c1b4ac55b32989c86073c1f581b48e8c88d",
+        "graph_sha256": "cfb76777b35af556e50f552579463c1b4ac55b32989c86073c1f581b48e8c88d",
+        "match": true
+      },
+      {
+        "citation": "Article 24(4)",
+        "official_sha256": "166094e42c20c646e1208f61076a576f0fa9628896be4ed709b2c85d30210bf0",
+        "graph_sha256": "166094e42c20c646e1208f61076a576f0fa9628896be4ed709b2c85d30210bf0",
+        "match": true
+      },
+      {
+        "citation": "Article 24(5)",
+        "official_sha256": "3f65fa081cb7eceb6f2ebee6a03bcc6653c967dd1e44535405124a1c7d649e9e",
+        "graph_sha256": "3f65fa081cb7eceb6f2ebee6a03bcc6653c967dd1e44535405124a1c7d649e9e",
+        "match": true
+      },
+      {
+        "citation": "Article 24(6)",
+        "official_sha256": "6f03c3273ab34386018e885bbed322e625cd8a3ebce936df36e71d2798bd34e1",
+        "graph_sha256": "6f03c3273ab34386018e885bbed322e625cd8a3ebce936df36e71d2798bd34e1",
+        "match": true
+      },
+      {
+        "citation": "Article 25(1)",
+        "official_sha256": "50fbfd735f8e57bf07594702d352bbff8ead3e0dfd8993a915349ddbb8675734",
+        "graph_sha256": "50fbfd735f8e57bf07594702d352bbff8ead3e0dfd8993a915349ddbb8675734",
+        "match": true
+      },
+      {
+        "citation": "Article 25(2)",
+        "official_sha256": "15b499dc00035760cddb283c76aa0f4bb25b852542b37ec516a49bd166a05851",
+        "graph_sha256": "15b499dc00035760cddb283c76aa0f4bb25b852542b37ec516a49bd166a05851",
+        "match": true
+      },
+      {
+        "citation": "Article 25(3)",
+        "official_sha256": "a4a3df3d178e0cbdc110a88cf503cb7b1ec5a27cd51478a611ddc6ee943319bf",
+        "graph_sha256": "a4a3df3d178e0cbdc110a88cf503cb7b1ec5a27cd51478a611ddc6ee943319bf",
+        "match": true
+      },
+      {
+        "citation": "Article 25(4)",
+        "official_sha256": "4b31eb87e996b46085f6a4f0c1e4885ccb257c685b6e6991e88b895d16301451",
+        "graph_sha256": "4b31eb87e996b46085f6a4f0c1e4885ccb257c685b6e6991e88b895d16301451",
+        "match": true
+      },
+      {
+        "citation": "Article 25(5)",
+        "official_sha256": "252154a386ea0c7b09c1b0f5a4c4c67565183c7585a50721190cc8f9cc8510f0",
+        "graph_sha256": "252154a386ea0c7b09c1b0f5a4c4c67565183c7585a50721190cc8f9cc8510f0",
+        "match": true
+      },
+      {
+        "citation": "Article 26(1)",
+        "official_sha256": "d195ddadea691635410c69fa132bfbd21b65d11963260c78392ebcd2676b6577",
+        "graph_sha256": "d195ddadea691635410c69fa132bfbd21b65d11963260c78392ebcd2676b6577",
+        "match": true
+      },
+      {
+        "citation": "Article 26(2)",
+        "official_sha256": "987e04e8a8d12b8b0e55df63692fd8e7c90ba20b6a75745fe15e6be86c21acfb",
+        "graph_sha256": "987e04e8a8d12b8b0e55df63692fd8e7c90ba20b6a75745fe15e6be86c21acfb",
+        "match": true
+      },
+      {
+        "citation": "Article 26(3)",
+        "official_sha256": "7443e37fe264159c637fb7e7f768721956f6e335993891e92195273c41c574f7",
+        "graph_sha256": "7443e37fe264159c637fb7e7f768721956f6e335993891e92195273c41c574f7",
+        "match": true
+      },
+      {
+        "citation": "Article 26(4)",
+        "official_sha256": "7f84902a6e893128d2e2c4ab0072816d0e1834d19827811cda9fcb22b0991a00",
+        "graph_sha256": "7f84902a6e893128d2e2c4ab0072816d0e1834d19827811cda9fcb22b0991a00",
+        "match": true
+      },
+      {
+        "citation": "Article 26(5)",
+        "official_sha256": "7fdff48506f3d3617d96d0cde76ba2f1f9dc8760fad503730f047de0148bf533",
+        "graph_sha256": "7fdff48506f3d3617d96d0cde76ba2f1f9dc8760fad503730f047de0148bf533",
+        "match": true
+      },
+      {
+        "citation": "Article 26(6)",
+        "official_sha256": "49e66c2f8b40a5808858f2f692d68136fa3ab16ad0b59b0fdc53ad201e54d778",
+        "graph_sha256": "49e66c2f8b40a5808858f2f692d68136fa3ab16ad0b59b0fdc53ad201e54d778",
+        "match": true
+      },
+      {
+        "citation": "Article 26(7)",
+        "official_sha256": "63b6dfd5c32978d2ca0d6dcab81d6f99f3613e1294f2e0d4cb75413eb0a30bc3",
+        "graph_sha256": "63b6dfd5c32978d2ca0d6dcab81d6f99f3613e1294f2e0d4cb75413eb0a30bc3",
+        "match": true
+      },
+      {
+        "citation": "Article 26(8)",
+        "official_sha256": "4db0ba5cdb3ae95a29d27fc05575b1cacba4a1f84804fa1ffc291438f2f91e14",
+        "graph_sha256": "4db0ba5cdb3ae95a29d27fc05575b1cacba4a1f84804fa1ffc291438f2f91e14",
+        "match": true
+      },
+      {
+        "citation": "Article 26(9)",
+        "official_sha256": "803547f25a70ba9103eb26b2b2eb64f9d5192cebe3c729905fe20bfc0d0daaed",
+        "graph_sha256": "803547f25a70ba9103eb26b2b2eb64f9d5192cebe3c729905fe20bfc0d0daaed",
+        "match": true
+      },
+      {
+        "citation": "Article 26(10)",
+        "official_sha256": "c0cd4103f71fb8c9f8aea56c260f1007fca74a7bad99f9264b87caa5af7e0a28",
+        "graph_sha256": "c0cd4103f71fb8c9f8aea56c260f1007fca74a7bad99f9264b87caa5af7e0a28",
+        "match": true
+      },
+      {
+        "citation": "Article 26(11)",
+        "official_sha256": "a58d08b8127eecdb746f59f3fc774b384894a67641602cf7b19935e7b1e0c33d",
+        "graph_sha256": "a58d08b8127eecdb746f59f3fc774b384894a67641602cf7b19935e7b1e0c33d",
+        "match": true
+      },
+      {
+        "citation": "Article 26(12)",
+        "official_sha256": "3424989be5d5cac7caae92c32542650c6574580c7bbefb23f917b9e16eb9cfda",
+        "graph_sha256": "3424989be5d5cac7caae92c32542650c6574580c7bbefb23f917b9e16eb9cfda",
+        "match": true
+      },
+      {
+        "citation": "Article 27(1)",
+        "official_sha256": "7f57ae668096f45727273bd98935f95404c7f146b2fcdeda409375b574c6c7bd",
+        "graph_sha256": "7f57ae668096f45727273bd98935f95404c7f146b2fcdeda409375b574c6c7bd",
+        "match": true
+      },
+      {
+        "citation": "Article 27(2)",
+        "official_sha256": "b92fb50322d0a2a691f755d5fd0127e53d858dc0dc6fd96177adc9d67f8fa8b4",
+        "graph_sha256": "b92fb50322d0a2a691f755d5fd0127e53d858dc0dc6fd96177adc9d67f8fa8b4",
+        "match": true
+      },
+      {
+        "citation": "Article 27(3)",
+        "official_sha256": "690ced4ddb9ac44407342ee440c2282042693259009cd1126b76380368e95bd3",
+        "graph_sha256": "690ced4ddb9ac44407342ee440c2282042693259009cd1126b76380368e95bd3",
+        "match": true
+      },
+      {
+        "citation": "Article 27(4)",
+        "official_sha256": "0bfa7e9c8ecb9a86d477874f495c68ff14154fe2175c9fd70a150caca4a9d7fc",
+        "graph_sha256": "0bfa7e9c8ecb9a86d477874f495c68ff14154fe2175c9fd70a150caca4a9d7fc",
+        "match": true
+      },
+      {
+        "citation": "Article 27(5)",
+        "official_sha256": "9f8afdc5d50ff3be35615d214bb98d431bd798f85c73c9046c1cc7ac18a2cda4",
+        "graph_sha256": "9f8afdc5d50ff3be35615d214bb98d431bd798f85c73c9046c1cc7ac18a2cda4",
+        "match": true
+      },
+      {
+        "citation": "Article 28(1)",
+        "official_sha256": "0042a7b7fd28b3bffcd5a63fb2bb0731775067eb07f2065b7d96b0fc066c9183",
+        "graph_sha256": "0042a7b7fd28b3bffcd5a63fb2bb0731775067eb07f2065b7d96b0fc066c9183",
+        "match": true
+      },
+      {
+        "citation": "Article 28(2)",
+        "official_sha256": "e3be1c0b8c3d24eadb11ad2c7012683e9494be759df78d4e9273dc9e8b761047",
+        "graph_sha256": "e3be1c0b8c3d24eadb11ad2c7012683e9494be759df78d4e9273dc9e8b761047",
+        "match": true
+      },
+      {
+        "citation": "Article 28(3)",
+        "official_sha256": "924b41c1f00b0b446e652e4ac4d70b7c10efb656d1d0db9328e7c0000bbdfbe7",
+        "graph_sha256": "924b41c1f00b0b446e652e4ac4d70b7c10efb656d1d0db9328e7c0000bbdfbe7",
+        "match": true
+      },
+      {
+        "citation": "Article 28(4)",
+        "official_sha256": "cac00efcb17724c462b3c07957341b0a26e3cc7ccffbf84cf218d2f12e4708d6",
+        "graph_sha256": "cac00efcb17724c462b3c07957341b0a26e3cc7ccffbf84cf218d2f12e4708d6",
+        "match": true
+      },
+      {
+        "citation": "Article 28(5)",
+        "official_sha256": "dc1ccbdd35cc5c4d669a7c717dd40d8be3a295b72e6baf2774acb6c7e6b03e2b",
+        "graph_sha256": "dc1ccbdd35cc5c4d669a7c717dd40d8be3a295b72e6baf2774acb6c7e6b03e2b",
+        "match": true
+      },
+      {
+        "citation": "Article 28(6)",
+        "official_sha256": "d62be80edbb5d08452866dd92289d94ef20f8d152ae79373e116e53df7b74609",
+        "graph_sha256": "d62be80edbb5d08452866dd92289d94ef20f8d152ae79373e116e53df7b74609",
+        "match": true
+      },
+      {
+        "citation": "Article 28(7)",
+        "official_sha256": "05dfbea2d42c541b78977c2ad2e14d932e874597679deee47ff492cc0997b617",
+        "graph_sha256": "05dfbea2d42c541b78977c2ad2e14d932e874597679deee47ff492cc0997b617",
+        "match": true
+      },
+      {
+        "citation": "Article 28(8)",
+        "official_sha256": "9f0578538a768b7551313ee25bef8943ed7520953f7f418448053b7d8ca1a6ec",
+        "graph_sha256": "9f0578538a768b7551313ee25bef8943ed7520953f7f418448053b7d8ca1a6ec",
+        "match": true
+      },
+      {
+        "citation": "Article 28(9)",
+        "official_sha256": "24b0735a2a194fe7fc15d76bef0448980e714a165571dc3317a0d78a77e4b30d",
+        "graph_sha256": "24b0735a2a194fe7fc15d76bef0448980e714a165571dc3317a0d78a77e4b30d",
+        "match": true
+      },
+      {
+        "citation": "Article 29(1)",
+        "official_sha256": "b74d608cdb066d541f83a02e0eed9de6cf362090cae211a3dda92b5f0aa42e94",
+        "graph_sha256": "b74d608cdb066d541f83a02e0eed9de6cf362090cae211a3dda92b5f0aa42e94",
+        "match": true
+      },
+      {
+        "citation": "Article 29(2)",
+        "official_sha256": "c0f67271a3853c31ad08fe4f07ca6d811fc69c7aaee18b4b8fbe6f97a7cc083c",
+        "graph_sha256": "c0f67271a3853c31ad08fe4f07ca6d811fc69c7aaee18b4b8fbe6f97a7cc083c",
+        "match": true
+      },
+      {
+        "citation": "Article 29(3)",
+        "official_sha256": "40e22d0465b79458632ba5a0a5faee753c59aca31cdaf93e667c3abcf9df61e2",
+        "graph_sha256": "40e22d0465b79458632ba5a0a5faee753c59aca31cdaf93e667c3abcf9df61e2",
+        "match": true
+      },
+      {
+        "citation": "Article 29(4)",
+        "official_sha256": "4a872b4126a8f9b0e881298a2bdb72ab6617714397603a95ad0e8244632ce87b",
+        "graph_sha256": "4a872b4126a8f9b0e881298a2bdb72ab6617714397603a95ad0e8244632ce87b",
+        "match": true
+      },
+      {
+        "citation": "Article 30(1)",
+        "official_sha256": "295d4a153f65515ad577c8e99f4b43c56d707e12d01947bd0508667bed409d4f",
+        "graph_sha256": "295d4a153f65515ad577c8e99f4b43c56d707e12d01947bd0508667bed409d4f",
+        "match": true
+      },
+      {
+        "citation": "Article 30(2)",
+        "official_sha256": "1cd447d1b0d2096d5991c0a85d0d34dad69ba7add685e030b0587a3f2ca9c79d",
+        "graph_sha256": "1cd447d1b0d2096d5991c0a85d0d34dad69ba7add685e030b0587a3f2ca9c79d",
+        "match": true
+      },
+      {
+        "citation": "Article 30(3)",
+        "official_sha256": "1768490ba3045f97f87581668cd8bc70a856a347f025d440ebccc30b03d543a5",
+        "graph_sha256": "1768490ba3045f97f87581668cd8bc70a856a347f025d440ebccc30b03d543a5",
+        "match": true
+      },
+      {
+        "citation": "Article 30(4)",
+        "official_sha256": "3109f3af489dee44feb1b7c48b95f78b5f3ef86e14728b5f317f9ab68a6fce30",
+        "graph_sha256": "3109f3af489dee44feb1b7c48b95f78b5f3ef86e14728b5f317f9ab68a6fce30",
+        "match": true
+      },
+      {
+        "citation": "Article 30(5)",
+        "official_sha256": "7d685971143f3340ca09c22ac6ebd8840bfb7f77c6988c9a8afc1a08945eb06d",
+        "graph_sha256": "7d685971143f3340ca09c22ac6ebd8840bfb7f77c6988c9a8afc1a08945eb06d",
+        "match": true
+      },
+      {
+        "citation": "Article 31(1)",
+        "official_sha256": "f647d569cb38562cdf0049c15c12425d09e6f3a0e5845afba968fff1d5364cb5",
+        "graph_sha256": "f647d569cb38562cdf0049c15c12425d09e6f3a0e5845afba968fff1d5364cb5",
+        "match": true
+      },
+      {
+        "citation": "Article 31(2)",
+        "official_sha256": "232f2adf9ea2ae933b3b2e6ee0297821669c55e15351d77f233f8557a3ba2b1d",
+        "graph_sha256": "232f2adf9ea2ae933b3b2e6ee0297821669c55e15351d77f233f8557a3ba2b1d",
+        "match": true
+      },
+      {
+        "citation": "Article 31(3)",
+        "official_sha256": "62a548317c521f49e81eb86e6e2db345d4aad45dc2253c3d07df720474121eb8",
+        "graph_sha256": "62a548317c521f49e81eb86e6e2db345d4aad45dc2253c3d07df720474121eb8",
+        "match": true
+      },
+      {
+        "citation": "Article 31(4)",
+        "official_sha256": "14441c08f11d4230326fb1d820118c6967b983324beba81327b0ef2d0706d814",
+        "graph_sha256": "14441c08f11d4230326fb1d820118c6967b983324beba81327b0ef2d0706d814",
+        "match": true
+      },
+      {
+        "citation": "Article 31(5)",
+        "official_sha256": "0b9f68ba0556901b4b5c0f4f570abbfcaec8fb9110cdd9a8159abbd936363287",
+        "graph_sha256": "0b9f68ba0556901b4b5c0f4f570abbfcaec8fb9110cdd9a8159abbd936363287",
+        "match": true
+      },
+      {
+        "citation": "Article 31(6)",
+        "official_sha256": "d2467c3f1dc6f9bc20accc44a3c50ade5398ffd5543c060e0972891a12dcc1b4",
+        "graph_sha256": "d2467c3f1dc6f9bc20accc44a3c50ade5398ffd5543c060e0972891a12dcc1b4",
+        "match": true
+      },
+      {
+        "citation": "Article 31(7)",
+        "official_sha256": "c837bb8547535f642718ae67355aa2fa9c975b188a278dc4311e1168c41ec97c",
+        "graph_sha256": "c837bb8547535f642718ae67355aa2fa9c975b188a278dc4311e1168c41ec97c",
+        "match": true
+      },
+      {
+        "citation": "Article 31(8)",
+        "official_sha256": "49dc53a70023de76e89fb2546edb0626165ffccea5db10677401d1b31206d722",
+        "graph_sha256": "49dc53a70023de76e89fb2546edb0626165ffccea5db10677401d1b31206d722",
+        "match": true
+      },
+      {
+        "citation": "Article 31(9)",
+        "official_sha256": "005975fc052a359a451672c5dc60f50af76f0ac2291eb21a89b03035b1f1cbf9",
+        "graph_sha256": "005975fc052a359a451672c5dc60f50af76f0ac2291eb21a89b03035b1f1cbf9",
+        "match": true
+      },
+      {
+        "citation": "Article 31(10)",
+        "official_sha256": "2e05270de286eec0c4eeda91804b150e867a12ed4200711a51f3cc2ab56080bb",
+        "graph_sha256": "2e05270de286eec0c4eeda91804b150e867a12ed4200711a51f3cc2ab56080bb",
+        "match": true
+      },
+      {
+        "citation": "Article 31(11)",
+        "official_sha256": "e7b354bdddb84c6e057176d4941c236f0de74734d09b4a861495fa4ed2964bb8",
+        "graph_sha256": "e7b354bdddb84c6e057176d4941c236f0de74734d09b4a861495fa4ed2964bb8",
+        "match": true
+      },
+      {
+        "citation": "Article 31(12)",
+        "official_sha256": "92c1335ee3f043871ec5560707ea7721d7a37d9d0a171e6689e3ff4dc602ab43",
+        "graph_sha256": "92c1335ee3f043871ec5560707ea7721d7a37d9d0a171e6689e3ff4dc602ab43",
+        "match": true
+      },
+      {
+        "citation": "Article 33(1)",
+        "official_sha256": "2a41789ac7d8ef8ab35ad226945c27277201be81f1d8ad566e28d3efb278320c",
+        "graph_sha256": "2a41789ac7d8ef8ab35ad226945c27277201be81f1d8ad566e28d3efb278320c",
+        "match": true
+      },
+      {
+        "citation": "Article 33(2)",
+        "official_sha256": "b18e304f82bc30f8e2cb1e819cc06fb9c7638055ffc35662cdd3b50df780406f",
+        "graph_sha256": "b18e304f82bc30f8e2cb1e819cc06fb9c7638055ffc35662cdd3b50df780406f",
+        "match": true
+      },
+      {
+        "citation": "Article 33(3)",
+        "official_sha256": "638af3291a7e767a8bcbee395cc05beb4546d14273c89246a3c8ee65164173d9",
+        "graph_sha256": "638af3291a7e767a8bcbee395cc05beb4546d14273c89246a3c8ee65164173d9",
+        "match": true
+      },
+      {
+        "citation": "Article 33(4)",
+        "official_sha256": "45bedd227475cf29a9e2cc48e175bebec7b812df79ebba9281d29a45ce0a8e6b",
+        "graph_sha256": "45bedd227475cf29a9e2cc48e175bebec7b812df79ebba9281d29a45ce0a8e6b",
+        "match": true
+      },
+      {
+        "citation": "Article 34(1)",
+        "official_sha256": "1f3e0aebe6bf4db62e9409faf5c37092e6c62f861a356b89277f29c90ed4f638",
+        "graph_sha256": "1f3e0aebe6bf4db62e9409faf5c37092e6c62f861a356b89277f29c90ed4f638",
+        "match": true
+      },
+      {
+        "citation": "Article 34(2)",
+        "official_sha256": "52cb13d2f35b372ee4a1ec0168ff0d242bdf9aa252150b0360cb1228180c804b",
+        "graph_sha256": "52cb13d2f35b372ee4a1ec0168ff0d242bdf9aa252150b0360cb1228180c804b",
+        "match": true
+      },
+      {
+        "citation": "Article 34(3)",
+        "official_sha256": "4a91ceb4dbfb697db6a4663e65c2fd0067496e86b345705c7270ec9d4bc738f1",
+        "graph_sha256": "4a91ceb4dbfb697db6a4663e65c2fd0067496e86b345705c7270ec9d4bc738f1",
+        "match": true
+      },
+      {
+        "citation": "Article 35(1)",
+        "official_sha256": "2d012525fc76f804b704e2ed9d6512a26252301b449368cdc9d798e63d29be88",
+        "graph_sha256": "2d012525fc76f804b704e2ed9d6512a26252301b449368cdc9d798e63d29be88",
+        "match": true
+      },
+      {
+        "citation": "Article 35(2)",
+        "official_sha256": "775c9d67c99017a340491f5dd17a3be341f0e61d03576c4ec20a9d4936990272",
+        "graph_sha256": "775c9d67c99017a340491f5dd17a3be341f0e61d03576c4ec20a9d4936990272",
+        "match": true
+      },
+      {
+        "citation": "Article 36(1)",
+        "official_sha256": "419f217278ffa87dc7899521b6815ddf881cd9ded9984cfc8c68b8459c165a89",
+        "graph_sha256": "419f217278ffa87dc7899521b6815ddf881cd9ded9984cfc8c68b8459c165a89",
+        "match": true
+      },
+      {
+        "citation": "Article 36(2)",
+        "official_sha256": "b03aa130f954ea88b6a6c3553fbb540e86224bd5dfc89946a2a35bd6762a6163",
+        "graph_sha256": "b03aa130f954ea88b6a6c3553fbb540e86224bd5dfc89946a2a35bd6762a6163",
+        "match": true
+      },
+      {
+        "citation": "Article 36(3)",
+        "official_sha256": "b8cd520611941f9dd48f7d6e3e4563ee1aef7351acd11d6c2524061a3ae80690",
+        "graph_sha256": "b8cd520611941f9dd48f7d6e3e4563ee1aef7351acd11d6c2524061a3ae80690",
+        "match": true
+      },
+      {
+        "citation": "Article 36(4)",
+        "official_sha256": "33137c49dc48d831e3cb4772011837658285eef88081c4fdb2c77c7fd169e814",
+        "graph_sha256": "33137c49dc48d831e3cb4772011837658285eef88081c4fdb2c77c7fd169e814",
+        "match": true
+      },
+      {
+        "citation": "Article 36(5)",
+        "official_sha256": "9e4b90eba486f19ff3876f20a6c73e7237afb87507dd6c30c49ee0456c507b03",
+        "graph_sha256": "9e4b90eba486f19ff3876f20a6c73e7237afb87507dd6c30c49ee0456c507b03",
+        "match": true
+      },
+      {
+        "citation": "Article 36(6)",
+        "official_sha256": "55857b8dc28f3aed48d989b94de6cfc16894d08cd767633fc0c5d7b8aead3d05",
+        "graph_sha256": "55857b8dc28f3aed48d989b94de6cfc16894d08cd767633fc0c5d7b8aead3d05",
+        "match": true
+      },
+      {
+        "citation": "Article 36(7)",
+        "official_sha256": "4e729d24edc83e075d50e59f4f521ac0f2e84e06cab6b3b70f6fbc0dc0f112a3",
+        "graph_sha256": "4e729d24edc83e075d50e59f4f521ac0f2e84e06cab6b3b70f6fbc0dc0f112a3",
+        "match": true
+      },
+      {
+        "citation": "Article 36(8)",
+        "official_sha256": "6669362c4347cce0a4901a286f99f89e547433f0bb2fa3abc6ae6a8a2101a517",
+        "graph_sha256": "6669362c4347cce0a4901a286f99f89e547433f0bb2fa3abc6ae6a8a2101a517",
+        "match": true
+      },
+      {
+        "citation": "Article 36(9)",
+        "official_sha256": "0a68055cc2a0722174c2cf2dd510ce0669e9485caa22de6dfb1635d03f8839e4",
+        "graph_sha256": "0a68055cc2a0722174c2cf2dd510ce0669e9485caa22de6dfb1635d03f8839e4",
+        "match": true
+      },
+      {
+        "citation": "Article 37(1)",
+        "official_sha256": "ee52af2ab6cabd55e402e8301431f8b92afa2f0110b2090ce98c30d245a52060",
+        "graph_sha256": "ee52af2ab6cabd55e402e8301431f8b92afa2f0110b2090ce98c30d245a52060",
+        "match": true
+      },
+      {
+        "citation": "Article 37(2)",
+        "official_sha256": "568a3d48d0dd6b08dfbf8bb406310b1569e5076eb2026b00bdb76c7aae2663fd",
+        "graph_sha256": "568a3d48d0dd6b08dfbf8bb406310b1569e5076eb2026b00bdb76c7aae2663fd",
+        "match": true
+      },
+      {
+        "citation": "Article 37(3)",
+        "official_sha256": "38e922e4953dc1276ca5e35aa879eca243850a0ad29da6574ff5f87aae822b94",
+        "graph_sha256": "38e922e4953dc1276ca5e35aa879eca243850a0ad29da6574ff5f87aae822b94",
+        "match": true
+      },
+      {
+        "citation": "Article 37(4)",
+        "official_sha256": "01441bc3d59931404fb8450a531048fb50463ad9af96be7849e0ef05fe1264f9",
+        "graph_sha256": "01441bc3d59931404fb8450a531048fb50463ad9af96be7849e0ef05fe1264f9",
+        "match": true
+      },
+      {
+        "citation": "Article 38(1)",
+        "official_sha256": "cd08ebf0c56f129990ca7d5d3261ed082d586f6b98ce8d4f3fb96416bcc69142",
+        "graph_sha256": "cd08ebf0c56f129990ca7d5d3261ed082d586f6b98ce8d4f3fb96416bcc69142",
+        "match": true
+      },
+      {
+        "citation": "Article 38(2)",
+        "official_sha256": "f1af489949a297fef362c47a25ba57141b1fa275eea5ad6775cdea46463de6d0",
+        "graph_sha256": "f1af489949a297fef362c47a25ba57141b1fa275eea5ad6775cdea46463de6d0",
+        "match": true
+      },
+      {
+        "citation": "Article 38(3)",
+        "official_sha256": "ec26a14304df5cd774b5e6f0429b0711cd811fe804fb368bdac838b766f2423a",
+        "graph_sha256": "ec26a14304df5cd774b5e6f0429b0711cd811fe804fb368bdac838b766f2423a",
+        "match": true
+      },
+      {
+        "citation": "Article 40(1)",
+        "official_sha256": "58bf9868d5cf8b5afe8910d862cb2268e98136bd20610c281cb97465112896d9",
+        "graph_sha256": "58bf9868d5cf8b5afe8910d862cb2268e98136bd20610c281cb97465112896d9",
+        "match": true
+      },
+      {
+        "citation": "Article 40(2)",
+        "official_sha256": "9736ef049a5c0970ccd298f24b47534e94972a608ff1a3f86e3bcfd9ce2a77ac",
+        "graph_sha256": "9736ef049a5c0970ccd298f24b47534e94972a608ff1a3f86e3bcfd9ce2a77ac",
+        "match": true
+      },
+      {
+        "citation": "Article 40(3)",
+        "official_sha256": "08feb64ce1e834b643a108db1620854867f03482da070a2945a19b73ca77d435",
+        "graph_sha256": "08feb64ce1e834b643a108db1620854867f03482da070a2945a19b73ca77d435",
+        "match": true
+      },
+      {
+        "citation": "Article 41(1)",
+        "official_sha256": "69e8d9f5317284fa727e2e7ce12c3a675cda6a17cf4f77b04c07603246b77b0a",
+        "graph_sha256": "69e8d9f5317284fa727e2e7ce12c3a675cda6a17cf4f77b04c07603246b77b0a",
+        "match": true
+      },
+      {
+        "citation": "Article 41(2)",
+        "official_sha256": "a97f44e50698c231ecb17da70f9b481220d5c3be3d9257e60a5b5b6bb8554a5b",
+        "graph_sha256": "a97f44e50698c231ecb17da70f9b481220d5c3be3d9257e60a5b5b6bb8554a5b",
+        "match": true
+      },
+      {
+        "citation": "Article 41(3)",
+        "official_sha256": "f3f8c936b1f71ede656f9a15a8df866b5a24585bd90113857ef1fbbbf01aaca4",
+        "graph_sha256": "f3f8c936b1f71ede656f9a15a8df866b5a24585bd90113857ef1fbbbf01aaca4",
+        "match": true
+      },
+      {
+        "citation": "Article 41(4)",
+        "official_sha256": "ae22b8346bb47239cac40e056549c128abcc64dd00ea7a029e7fd26eac0b39f9",
+        "graph_sha256": "ae22b8346bb47239cac40e056549c128abcc64dd00ea7a029e7fd26eac0b39f9",
+        "match": true
+      },
+      {
+        "citation": "Article 41(5)",
+        "official_sha256": "49e726b1fb5e0a888f818acd11f8665ac9f53f963b3a0c5518d1975cbfab1062",
+        "graph_sha256": "49e726b1fb5e0a888f818acd11f8665ac9f53f963b3a0c5518d1975cbfab1062",
+        "match": true
+      },
+      {
+        "citation": "Article 41(6)",
+        "official_sha256": "bd964b1c931aa58c6698d6ac4e67230a24eedc35530f936cd8f715fe59b83d25",
+        "graph_sha256": "bd964b1c931aa58c6698d6ac4e67230a24eedc35530f936cd8f715fe59b83d25",
+        "match": true
+      },
+      {
+        "citation": "Article 42(1)",
+        "official_sha256": "4debff947c59177a1b51b70ef77cb55a8b440b63e01be2f4e9459b70fb3080cc",
+        "graph_sha256": "4debff947c59177a1b51b70ef77cb55a8b440b63e01be2f4e9459b70fb3080cc",
+        "match": true
+      },
+      {
+        "citation": "Article 42(2)",
+        "official_sha256": "c262608e7602c3dcb9f84f7f9f0911512a37721a545dd9b0a17cc74215ff895f",
+        "graph_sha256": "c262608e7602c3dcb9f84f7f9f0911512a37721a545dd9b0a17cc74215ff895f",
+        "match": true
+      },
+      {
+        "citation": "Article 42(3)",
+        "official_sha256": "e07a7f88b496e136091a2ba630ba8fbe51fe73badd4d5a7813afb30b06b2ee72",
+        "graph_sha256": "e07a7f88b496e136091a2ba630ba8fbe51fe73badd4d5a7813afb30b06b2ee72",
+        "match": true
+      },
+      {
+        "citation": "Article 43(1)",
+        "official_sha256": "dd96dad9cf6b62a113bd9c4ff634231da4ef82c549e34435d7542ef78ad8c55f",
+        "graph_sha256": "dd96dad9cf6b62a113bd9c4ff634231da4ef82c549e34435d7542ef78ad8c55f",
+        "match": true
+      },
+      {
+        "citation": "Article 43(2)",
+        "official_sha256": "d7736338912e287bc9e3b178f6eee65c81314112fb621c76df2cf5a880b41c14",
+        "graph_sha256": "d7736338912e287bc9e3b178f6eee65c81314112fb621c76df2cf5a880b41c14",
+        "match": true
+      },
+      {
+        "citation": "Article 43(3)",
+        "official_sha256": "a20917760326c63ec068918153d9ec7f5cdb978da6c6e94284a0cd6dbbe87492",
+        "graph_sha256": "a20917760326c63ec068918153d9ec7f5cdb978da6c6e94284a0cd6dbbe87492",
+        "match": true
+      },
+      {
+        "citation": "Article 43(4)",
+        "official_sha256": "aa3bc2b955277cbb0d06c0e156e564ff6470ca330d598336dc78dff5a3ead850",
+        "graph_sha256": "aa3bc2b955277cbb0d06c0e156e564ff6470ca330d598336dc78dff5a3ead850",
+        "match": true
+      },
+      {
+        "citation": "Article 43(5)",
+        "official_sha256": "5f97d8724891819f815d581aaf84a3333f3812c1a1ba1b5dcaf475f2bead5b5c",
+        "graph_sha256": "5f97d8724891819f815d581aaf84a3333f3812c1a1ba1b5dcaf475f2bead5b5c",
+        "match": true
+      },
+      {
+        "citation": "Article 43(6)",
+        "official_sha256": "2e7692b3812fc5b8b35b54005d05a190105612e8c434f556186bca6795192cdd",
+        "graph_sha256": "2e7692b3812fc5b8b35b54005d05a190105612e8c434f556186bca6795192cdd",
+        "match": true
+      },
+      {
+        "citation": "Article 44(1)",
+        "official_sha256": "30cd28270a350a1fc923a0ef98d24418e5199c0b3cea0998a162f9bbc2582741",
+        "graph_sha256": "30cd28270a350a1fc923a0ef98d24418e5199c0b3cea0998a162f9bbc2582741",
+        "match": true
+      },
+      {
+        "citation": "Article 44(2)",
+        "official_sha256": "9d814b761d123808ad2dbbc03cdefe2845f5c19dc5a2e180a8092ffb3e321e81",
+        "graph_sha256": "9d814b761d123808ad2dbbc03cdefe2845f5c19dc5a2e180a8092ffb3e321e81",
+        "match": true
+      },
+      {
+        "citation": "Article 44(3)",
+        "official_sha256": "60cf29e9718edf9359a0f67c340c966e816e767d6e017b091cbc738f10b5a4f1",
+        "graph_sha256": "60cf29e9718edf9359a0f67c340c966e816e767d6e017b091cbc738f10b5a4f1",
+        "match": true
+      },
+      {
+        "citation": "Article 45(1)",
+        "official_sha256": "79b936daf65e801331df2683ab81c84354d32b57ca5dca1ddcd3bd5617ed50ec",
+        "graph_sha256": "79b936daf65e801331df2683ab81c84354d32b57ca5dca1ddcd3bd5617ed50ec",
+        "match": true
+      },
+      {
+        "citation": "Article 45(2)",
+        "official_sha256": "37921e5c5028f11de7c4712ba6d599666f185349a7135a0e6675316abb1531a0",
+        "graph_sha256": "37921e5c5028f11de7c4712ba6d599666f185349a7135a0e6675316abb1531a0",
+        "match": true
+      },
+      {
+        "citation": "Article 45(3)",
+        "official_sha256": "941f8b42e87d8f5015a7b70ecbaa47252e9fdc910de51dd3608832d765199242",
+        "graph_sha256": "941f8b42e87d8f5015a7b70ecbaa47252e9fdc910de51dd3608832d765199242",
+        "match": true
+      },
+      {
+        "citation": "Article 45(4)",
+        "official_sha256": "1119d54d9951b036ee9f7d362722243f6b29cdf9c5b06b48c1fdec6e7e18e1a2",
+        "graph_sha256": "1119d54d9951b036ee9f7d362722243f6b29cdf9c5b06b48c1fdec6e7e18e1a2",
+        "match": true
+      },
+      {
+        "citation": "Article 46(1)",
+        "official_sha256": "a766f6eeee4778bb61c1fae0f55f7bd530adabee8ef3f62858ed69bcc1cd004c",
+        "graph_sha256": "a766f6eeee4778bb61c1fae0f55f7bd530adabee8ef3f62858ed69bcc1cd004c",
+        "match": true
+      },
+      {
+        "citation": "Article 46(2)",
+        "official_sha256": "cdd54b89571b3983d8dbf5b7f79ad936c351d9d285f0a474f5721b079bc5fde0",
+        "graph_sha256": "cdd54b89571b3983d8dbf5b7f79ad936c351d9d285f0a474f5721b079bc5fde0",
+        "match": true
+      },
+      {
+        "citation": "Article 46(3)",
+        "official_sha256": "0d5c10c6057412e5389c5af2899f7fa25bbcaa3bae8c7367b817fe457b4c98cc",
+        "graph_sha256": "0d5c10c6057412e5389c5af2899f7fa25bbcaa3bae8c7367b817fe457b4c98cc",
+        "match": true
+      },
+      {
+        "citation": "Article 46(4)",
+        "official_sha256": "684ea18d8ccfee48cfeeec90ea1dbdb4f7137c445e7f6787098f6f1fd8ee4f84",
+        "graph_sha256": "684ea18d8ccfee48cfeeec90ea1dbdb4f7137c445e7f6787098f6f1fd8ee4f84",
+        "match": true
+      },
+      {
+        "citation": "Article 46(5)",
+        "official_sha256": "f7fdd5a71074ce184e837e047f513573234744d442b2dfe6d2ebbbc172ce9d5e",
+        "graph_sha256": "f7fdd5a71074ce184e837e047f513573234744d442b2dfe6d2ebbbc172ce9d5e",
+        "match": true
+      },
+      {
+        "citation": "Article 46(6)",
+        "official_sha256": "0099320541494215caa49c227927335685966bcae0c09c3ea0dff08c94641a4a",
+        "graph_sha256": "0099320541494215caa49c227927335685966bcae0c09c3ea0dff08c94641a4a",
+        "match": true
+      },
+      {
+        "citation": "Article 46(7)",
+        "official_sha256": "651be63a898f78f2ab579294b46dbf4b85692d3fc47a5096c63a640328d8f80a",
+        "graph_sha256": "651be63a898f78f2ab579294b46dbf4b85692d3fc47a5096c63a640328d8f80a",
+        "match": true
+      },
+      {
+        "citation": "Article 47(1)",
+        "official_sha256": "d3c5aec9998745b8ba830dc77d3b7d64ab416674e8143f66a6b550ddfaa53d14",
+        "graph_sha256": "d3c5aec9998745b8ba830dc77d3b7d64ab416674e8143f66a6b550ddfaa53d14",
+        "match": true
+      },
+      {
+        "citation": "Article 47(2)",
+        "official_sha256": "e8e4641cb06d49282c8cf5a8678eb8e8d7b331c2bc14f93fadb513755e3772d7",
+        "graph_sha256": "e8e4641cb06d49282c8cf5a8678eb8e8d7b331c2bc14f93fadb513755e3772d7",
+        "match": true
+      },
+      {
+        "citation": "Article 47(3)",
+        "official_sha256": "d714de01cd9251ad963c04054e249fc1bfc8d22a8d15e6bd3c81ffdba5097d5e",
+        "graph_sha256": "d714de01cd9251ad963c04054e249fc1bfc8d22a8d15e6bd3c81ffdba5097d5e",
+        "match": true
+      },
+      {
+        "citation": "Article 47(4)",
+        "official_sha256": "fed5ac0c8811dfee52f0631502cc079ad0f96e51470be4df41c5c76f57a7a2f1",
+        "graph_sha256": "fed5ac0c8811dfee52f0631502cc079ad0f96e51470be4df41c5c76f57a7a2f1",
+        "match": true
+      },
+      {
+        "citation": "Article 47(5)",
+        "official_sha256": "bbd0f4e9f10a9fa27f52925facf9e515047472c7e3c3064c2e5b51ccb173f2ab",
+        "graph_sha256": "bbd0f4e9f10a9fa27f52925facf9e515047472c7e3c3064c2e5b51ccb173f2ab",
+        "match": true
+      },
+      {
+        "citation": "Article 48(1)",
+        "official_sha256": "995d3aeef586dbe1b225d3edda6c8232e6d9ea6138939f28c1afe4285ded18cf",
+        "graph_sha256": "995d3aeef586dbe1b225d3edda6c8232e6d9ea6138939f28c1afe4285ded18cf",
+        "match": true
+      },
+      {
+        "citation": "Article 48(2)",
+        "official_sha256": "f348e67e6178e416ea06e02bbb2e12a6a116a0de31bc51252fe8ca393f1a8156",
+        "graph_sha256": "f348e67e6178e416ea06e02bbb2e12a6a116a0de31bc51252fe8ca393f1a8156",
+        "match": true
+      },
+      {
+        "citation": "Article 48(3)",
+        "official_sha256": "f536bade267fa358101d3d02cbb0d74395d6e8aab26d1b45429b76d88fc8ba49",
+        "graph_sha256": "f536bade267fa358101d3d02cbb0d74395d6e8aab26d1b45429b76d88fc8ba49",
+        "match": true
+      },
+      {
+        "citation": "Article 48(4)",
+        "official_sha256": "605371bd095d7db4b4af5bcb6aa9eb4d4fe1abca443a5a598daba4f175ef7187",
+        "graph_sha256": "605371bd095d7db4b4af5bcb6aa9eb4d4fe1abca443a5a598daba4f175ef7187",
+        "match": true
+      },
+      {
+        "citation": "Article 48(5)",
+        "official_sha256": "322d333e396ffc633531824f8c3a797f1736f0d992a0b3b841bbb0539e3402dd",
+        "graph_sha256": "322d333e396ffc633531824f8c3a797f1736f0d992a0b3b841bbb0539e3402dd",
+        "match": true
+      },
+      {
+        "citation": "Article 49(1)",
+        "official_sha256": "d0829003e9dc8369de815715d5641e20be913eac96dfcbda30d09e40516db75a",
+        "graph_sha256": "d0829003e9dc8369de815715d5641e20be913eac96dfcbda30d09e40516db75a",
+        "match": true
+      },
+      {
+        "citation": "Article 49(2)",
+        "official_sha256": "ae0d9dca067aeadf5b9c81624466cfca36c86b499d02067e8843d2e897b5bb1d",
+        "graph_sha256": "ae0d9dca067aeadf5b9c81624466cfca36c86b499d02067e8843d2e897b5bb1d",
+        "match": true
+      },
+      {
+        "citation": "Article 49(3)",
+        "official_sha256": "cb96f52c42fa7be3e082460df59c15acfb1cb900384e1444e804c64121376d81",
+        "graph_sha256": "cb96f52c42fa7be3e082460df59c15acfb1cb900384e1444e804c64121376d81",
+        "match": true
+      },
+      {
+        "citation": "Article 49(4)",
+        "official_sha256": "f790ee9d813641acf2ff82df4c727649d3a18c98655c14dcd634aba3fc9dd15b",
+        "graph_sha256": "f790ee9d813641acf2ff82df4c727649d3a18c98655c14dcd634aba3fc9dd15b",
+        "match": true
+      },
+      {
+        "citation": "Article 49(5)",
+        "official_sha256": "84a267faa6e95281c1c8b537b51ccedabf13da697c40423b9e8a42fbdf105376",
+        "graph_sha256": "84a267faa6e95281c1c8b537b51ccedabf13da697c40423b9e8a42fbdf105376",
+        "match": true
+      },
+      {
+        "citation": "Article 50(1)",
+        "official_sha256": "bff7aabe84832bb9735caab00d96ec1b4a64515080a7d633f8cf11cfe56702c5",
+        "graph_sha256": "bff7aabe84832bb9735caab00d96ec1b4a64515080a7d633f8cf11cfe56702c5",
+        "match": true
+      },
+      {
+        "citation": "Article 50(2)",
+        "official_sha256": "8ccbcc4fd1ad4f3fd91be65631f8199521cd16336db9d3435bee4245ee6876d0",
+        "graph_sha256": "8ccbcc4fd1ad4f3fd91be65631f8199521cd16336db9d3435bee4245ee6876d0",
+        "match": true
+      },
+      {
+        "citation": "Article 50(3)",
+        "official_sha256": "2b791d524de7ca1511504264e9e58d09cbd44024f99a2de56e907a5bf4db6002",
+        "graph_sha256": "2b791d524de7ca1511504264e9e58d09cbd44024f99a2de56e907a5bf4db6002",
+        "match": true
+      },
+      {
+        "citation": "Article 50(4)",
+        "official_sha256": "896766e3cbba28a23fd2dda2fc4aa2d831e4c5e8d8edfcd0dcf11bc0dcab3ca1",
+        "graph_sha256": "896766e3cbba28a23fd2dda2fc4aa2d831e4c5e8d8edfcd0dcf11bc0dcab3ca1",
+        "match": true
+      },
+      {
+        "citation": "Article 50(5)",
+        "official_sha256": "65fdb9d5b649190565c447f420ae1a011967f8534e993c54e9461308635b2441",
+        "graph_sha256": "65fdb9d5b649190565c447f420ae1a011967f8534e993c54e9461308635b2441",
+        "match": true
+      },
+      {
+        "citation": "Article 50(6)",
+        "official_sha256": "4bd20e069dc7cbb19ece9acfe110c63521aa4255b9c6a6d079793bea90789555",
+        "graph_sha256": "4bd20e069dc7cbb19ece9acfe110c63521aa4255b9c6a6d079793bea90789555",
+        "match": true
+      },
+      {
+        "citation": "Article 50(7)",
+        "official_sha256": "d4147f6ed5d4111c9f4c09bf6298efd529acea9a5cf8244846141f562d8dd8ae",
+        "graph_sha256": "d4147f6ed5d4111c9f4c09bf6298efd529acea9a5cf8244846141f562d8dd8ae",
+        "match": true
+      },
+      {
+        "citation": "Article 51(1)",
+        "official_sha256": "bbbd7ebf660cc0d03a5becc31734c33745ec177ff2334293103b4dd14f740b96",
+        "graph_sha256": "bbbd7ebf660cc0d03a5becc31734c33745ec177ff2334293103b4dd14f740b96",
+        "match": true
+      },
+      {
+        "citation": "Article 51(2)",
+        "official_sha256": "1ac2f00b8bcab927df920ff120a2dc6ef402a47ec87fe0747d9056ae635d39f1",
+        "graph_sha256": "1ac2f00b8bcab927df920ff120a2dc6ef402a47ec87fe0747d9056ae635d39f1",
+        "match": true
+      },
+      {
+        "citation": "Article 51(3)",
+        "official_sha256": "b7bcfd4515d35d1ade963851a2b81d50b6663bd6dc73e11a4f78850ae6a708cc",
+        "graph_sha256": "b7bcfd4515d35d1ade963851a2b81d50b6663bd6dc73e11a4f78850ae6a708cc",
+        "match": true
+      },
+      {
+        "citation": "Article 52(1)",
+        "official_sha256": "6033031a8522f8d3e961ae1aa852fd47cb2d02a6621e3b876ce7719241f847a4",
+        "graph_sha256": "6033031a8522f8d3e961ae1aa852fd47cb2d02a6621e3b876ce7719241f847a4",
+        "match": true
+      },
+      {
+        "citation": "Article 52(2)",
+        "official_sha256": "f5b0fb6bf967fa4c221f433fe7c33c8f31a788ec17a6fc8525009491d6556356",
+        "graph_sha256": "f5b0fb6bf967fa4c221f433fe7c33c8f31a788ec17a6fc8525009491d6556356",
+        "match": true
+      },
+      {
+        "citation": "Article 52(3)",
+        "official_sha256": "ca1343ed2e17f7dda32a1924597b5838228fe11833e88540cc5ff9afc05f006b",
+        "graph_sha256": "ca1343ed2e17f7dda32a1924597b5838228fe11833e88540cc5ff9afc05f006b",
+        "match": true
+      },
+      {
+        "citation": "Article 52(4)",
+        "official_sha256": "fcd83ff40f196c199dda7ba38766c98005131252b55562b4cf9702111c1b13af",
+        "graph_sha256": "fcd83ff40f196c199dda7ba38766c98005131252b55562b4cf9702111c1b13af",
+        "match": true
+      },
+      {
+        "citation": "Article 52(5)",
+        "official_sha256": "d78be35f6d849707a2bef202a84675e77fef8bc0045f79b03c133f3452b73c48",
+        "graph_sha256": "d78be35f6d849707a2bef202a84675e77fef8bc0045f79b03c133f3452b73c48",
+        "match": true
+      },
+      {
+        "citation": "Article 52(6)",
+        "official_sha256": "5f40cff0c4f6f80e54441b9d8d53f9352f5f3bc53ec54d5fdfa18816356bfdb9",
+        "graph_sha256": "5f40cff0c4f6f80e54441b9d8d53f9352f5f3bc53ec54d5fdfa18816356bfdb9",
+        "match": true
+      },
+      {
+        "citation": "Article 53(1)",
+        "official_sha256": "b3df555ccf934c9b756008fa3b15c3aefecc0bd15f817d563fee23628e83485d",
+        "graph_sha256": "b3df555ccf934c9b756008fa3b15c3aefecc0bd15f817d563fee23628e83485d",
+        "match": true
+      },
+      {
+        "citation": "Article 53(2)",
+        "official_sha256": "8c4127ffa65bb220a1fb406687fb79b2ddf2a0cc80bfe26a1d061f949fd471e8",
+        "graph_sha256": "8c4127ffa65bb220a1fb406687fb79b2ddf2a0cc80bfe26a1d061f949fd471e8",
+        "match": true
+      },
+      {
+        "citation": "Article 53(3)",
+        "official_sha256": "aa04419b357f3a921092f0d4aaef9055f64499b70eb5fb5d95d7585ebc5dfa44",
+        "graph_sha256": "aa04419b357f3a921092f0d4aaef9055f64499b70eb5fb5d95d7585ebc5dfa44",
+        "match": true
+      },
+      {
+        "citation": "Article 53(4)",
+        "official_sha256": "b8b3275bc31394efb371aed38f0c05e921314f315d38d416e54f7d1560f1a452",
+        "graph_sha256": "b8b3275bc31394efb371aed38f0c05e921314f315d38d416e54f7d1560f1a452",
+        "match": true
+      },
+      {
+        "citation": "Article 53(5)",
+        "official_sha256": "200f035e6d7b108fb18321987d2162913cf02d20b9975176ad9bfa2a4046c200",
+        "graph_sha256": "200f035e6d7b108fb18321987d2162913cf02d20b9975176ad9bfa2a4046c200",
+        "match": true
+      },
+      {
+        "citation": "Article 53(6)",
+        "official_sha256": "8b2b4f91da9e35639c23864f5e9b1714da91a1831222216e143dc89a7c593713",
+        "graph_sha256": "8b2b4f91da9e35639c23864f5e9b1714da91a1831222216e143dc89a7c593713",
+        "match": true
+      },
+      {
+        "citation": "Article 53(7)",
+        "official_sha256": "19845f3ffebfb104c9b0480fd70f4a22a47d6fb3aa9b6a970046fc686368122f",
+        "graph_sha256": "19845f3ffebfb104c9b0480fd70f4a22a47d6fb3aa9b6a970046fc686368122f",
+        "match": true
+      },
+      {
+        "citation": "Article 54(1)",
+        "official_sha256": "cab608f45a74422bcb20fee85881c2c0175a0de8fbe58cdc2156ed174b71df3d",
+        "graph_sha256": "cab608f45a74422bcb20fee85881c2c0175a0de8fbe58cdc2156ed174b71df3d",
+        "match": true
+      },
+      {
+        "citation": "Article 54(2)",
+        "official_sha256": "d037c7d53ba0a20c61ed5cf8df7dffd60255aef58066c50713d19d86bd8f1122",
+        "graph_sha256": "d037c7d53ba0a20c61ed5cf8df7dffd60255aef58066c50713d19d86bd8f1122",
+        "match": true
+      },
+      {
+        "citation": "Article 54(3)",
+        "official_sha256": "3e07cd3969f96c3251f0e88526aa16aedcf6567038734c719c4836bd7e0e8831",
+        "graph_sha256": "3e07cd3969f96c3251f0e88526aa16aedcf6567038734c719c4836bd7e0e8831",
+        "match": true
+      },
+      {
+        "citation": "Article 54(4)",
+        "official_sha256": "a64a8df2347abbab4de8d6b6702814fa36793e30b55896d6c0d1f5a65f1c53e9",
+        "graph_sha256": "a64a8df2347abbab4de8d6b6702814fa36793e30b55896d6c0d1f5a65f1c53e9",
+        "match": true
+      },
+      {
+        "citation": "Article 54(5)",
+        "official_sha256": "b4c1bf6329c220691bbb1411610509b1cb710507d453da2525ee9bbac24d5ba6",
+        "graph_sha256": "b4c1bf6329c220691bbb1411610509b1cb710507d453da2525ee9bbac24d5ba6",
+        "match": true
+      },
+      {
+        "citation": "Article 54(6)",
+        "official_sha256": "50413a16a258d92bfc1232ec2559985ffd6194bfaa63e6ff4f1adbdf3426bda8",
+        "graph_sha256": "50413a16a258d92bfc1232ec2559985ffd6194bfaa63e6ff4f1adbdf3426bda8",
+        "match": true
+      },
+      {
+        "citation": "Article 55(1)",
+        "official_sha256": "f2ed26a742bac11fa0f63ed23777aff8313ceb2b3b1c8c11cd0984074b376dea",
+        "graph_sha256": "f2ed26a742bac11fa0f63ed23777aff8313ceb2b3b1c8c11cd0984074b376dea",
+        "match": true
+      },
+      {
+        "citation": "Article 55(2)",
+        "official_sha256": "d59860af76318a7ce5a65da7010da6bc3b19f2549437422a9533e15c840c84bb",
+        "graph_sha256": "d59860af76318a7ce5a65da7010da6bc3b19f2549437422a9533e15c840c84bb",
+        "match": true
+      },
+      {
+        "citation": "Article 55(3)",
+        "official_sha256": "4f0b83ff176a7432e57c7fdb9f31639ec6c5868fcb8d2e3cae63323eb90dc411",
+        "graph_sha256": "4f0b83ff176a7432e57c7fdb9f31639ec6c5868fcb8d2e3cae63323eb90dc411",
+        "match": true
+      },
+      {
+        "citation": "Article 56(1)",
+        "official_sha256": "1e35511e16d595a2bbab9c2029685904fa43f9d4a1a652eec71e58d34d1f1893",
+        "graph_sha256": "1e35511e16d595a2bbab9c2029685904fa43f9d4a1a652eec71e58d34d1f1893",
+        "match": true
+      },
+      {
+        "citation": "Article 56(2)",
+        "official_sha256": "8b99a580eb2371bbd1e279e502350818e5ec6a5abd588c111a24c874942662f8",
+        "graph_sha256": "8b99a580eb2371bbd1e279e502350818e5ec6a5abd588c111a24c874942662f8",
+        "match": true
+      },
+      {
+        "citation": "Article 56(3)",
+        "official_sha256": "ea3450e986eec830db5b02c6397dadfecc2f14322ca77203457bfe016da15055",
+        "graph_sha256": "ea3450e986eec830db5b02c6397dadfecc2f14322ca77203457bfe016da15055",
+        "match": true
+      },
+      {
+        "citation": "Article 56(4)",
+        "official_sha256": "44c76f280055193c867836365076da46ef7d50a11242e83495cbdb3f5f799859",
+        "graph_sha256": "44c76f280055193c867836365076da46ef7d50a11242e83495cbdb3f5f799859",
+        "match": true
+      },
+      {
+        "citation": "Article 56(5)",
+        "official_sha256": "f5d52c0544d39a17c1dcc9007487f07731cd09256d8a019037c6c08c08037f01",
+        "graph_sha256": "f5d52c0544d39a17c1dcc9007487f07731cd09256d8a019037c6c08c08037f01",
+        "match": true
+      },
+      {
+        "citation": "Article 56(6)",
+        "official_sha256": "225df4dd20f0230bd10689cec3a1b45f57188cbe0ba6fd76424fa20f91f299ef",
+        "graph_sha256": "225df4dd20f0230bd10689cec3a1b45f57188cbe0ba6fd76424fa20f91f299ef",
+        "match": true
+      },
+      {
+        "citation": "Article 56(7)",
+        "official_sha256": "736d51c33fe43d47b77091fee9450b5aa36acaed2f1485186236a4b4b70bd572",
+        "graph_sha256": "736d51c33fe43d47b77091fee9450b5aa36acaed2f1485186236a4b4b70bd572",
+        "match": true
+      },
+      {
+        "citation": "Article 56(8)",
+        "official_sha256": "7b5fb1b5924c34ec26ba244247b93b2db5a5b85de3a8b48a4efb6c7484c9cad6",
+        "graph_sha256": "7b5fb1b5924c34ec26ba244247b93b2db5a5b85de3a8b48a4efb6c7484c9cad6",
+        "match": true
+      },
+      {
+        "citation": "Article 56(9)",
+        "official_sha256": "37a84944ae5182052031ea8c719863b5c7cd602552e5748bba0646c3f11d806f",
+        "graph_sha256": "37a84944ae5182052031ea8c719863b5c7cd602552e5748bba0646c3f11d806f",
+        "match": true
+      },
+      {
+        "citation": "Article 57(1)",
+        "official_sha256": "eb24e7aa503cc6580217e5c8486c554bacfa8593a5c2d1673dc4f7a6509bbbbc",
+        "graph_sha256": "eb24e7aa503cc6580217e5c8486c554bacfa8593a5c2d1673dc4f7a6509bbbbc",
+        "match": true
+      },
+      {
+        "citation": "Article 57(2)",
+        "official_sha256": "e45ae1411d0c7bdbe557b31a0cdff229a069abcf07321e67acadc920fcd03403",
+        "graph_sha256": "e45ae1411d0c7bdbe557b31a0cdff229a069abcf07321e67acadc920fcd03403",
+        "match": true
+      },
+      {
+        "citation": "Article 57(3)",
+        "official_sha256": "ecbb1f1882e0088c94323a552cd79d60732be0854e59d55addf9c0ba0e79670f",
+        "graph_sha256": "ecbb1f1882e0088c94323a552cd79d60732be0854e59d55addf9c0ba0e79670f",
+        "match": true
+      },
+      {
+        "citation": "Article 57(3a)",
+        "official_sha256": "94376a2508c45f69747d6efcd354dc8e1cd520b9b8de89b63bd3ced1105c5d66",
+        "graph_sha256": "94376a2508c45f69747d6efcd354dc8e1cd520b9b8de89b63bd3ced1105c5d66",
+        "match": true
+      },
+      {
+        "citation": "Article 57(4)",
+        "official_sha256": "a7a61ffdb15f149a60ef269a37e6dcc62c929f46e1170be3283acee4c4c55faa",
+        "graph_sha256": "a7a61ffdb15f149a60ef269a37e6dcc62c929f46e1170be3283acee4c4c55faa",
+        "match": true
+      },
+      {
+        "citation": "Article 57(5)",
+        "official_sha256": "f307da4aa7f6a56d56752d489d2bca4223e290cb4c9d7640912ea98f050e7e53",
+        "graph_sha256": "f307da4aa7f6a56d56752d489d2bca4223e290cb4c9d7640912ea98f050e7e53",
+        "match": true
+      },
+      {
+        "citation": "Article 57(6)",
+        "official_sha256": "7b390e7d4401560e75553b040360eb8e0836bed838532f1952c939fde6ce1d10",
+        "graph_sha256": "7b390e7d4401560e75553b040360eb8e0836bed838532f1952c939fde6ce1d10",
+        "match": true
+      },
+      {
+        "citation": "Article 57(7)",
+        "official_sha256": "3407daddadb4445f731784b987f71ac1b756bcb86305352ef62c3aa318da26ca",
+        "graph_sha256": "3407daddadb4445f731784b987f71ac1b756bcb86305352ef62c3aa318da26ca",
+        "match": true
+      },
+      {
+        "citation": "Article 57(8)",
+        "official_sha256": "525817ac0adbc17cf7f56c92cc4609495ec367a2f2b8b6fec5595f742669b30a",
+        "graph_sha256": "525817ac0adbc17cf7f56c92cc4609495ec367a2f2b8b6fec5595f742669b30a",
+        "match": true
+      },
+      {
+        "citation": "Article 57(9)",
+        "official_sha256": "5c0f9ea9bdc6dd5d41648c965fc080dbddfc8532fa40e2e40640e6a5cf55bd26",
+        "graph_sha256": "5c0f9ea9bdc6dd5d41648c965fc080dbddfc8532fa40e2e40640e6a5cf55bd26",
+        "match": true
+      },
+      {
+        "citation": "Article 57(10)",
+        "official_sha256": "e4e17b271efe645d45b6ccf29ad51e1ee091196582e5d4244f5ae0e5218abad5",
+        "graph_sha256": "e4e17b271efe645d45b6ccf29ad51e1ee091196582e5d4244f5ae0e5218abad5",
+        "match": true
+      },
+      {
+        "citation": "Article 57(11)",
+        "official_sha256": "abda61dec7105b5ec21820ba20c2fad43ae915b13c0afcc9eee3058b4f2be287",
+        "graph_sha256": "abda61dec7105b5ec21820ba20c2fad43ae915b13c0afcc9eee3058b4f2be287",
+        "match": true
+      },
+      {
+        "citation": "Article 57(12)",
+        "official_sha256": "730624c5d81156cf56062dd250be247111fd3315a6793d7c9124f09f191e0b02",
+        "graph_sha256": "730624c5d81156cf56062dd250be247111fd3315a6793d7c9124f09f191e0b02",
+        "match": true
+      },
+      {
+        "citation": "Article 57(13)",
+        "official_sha256": "9f27be362a0b28b66a4d674a26b6ecfbb42e67cf512186332156378694fc34a7",
+        "graph_sha256": "9f27be362a0b28b66a4d674a26b6ecfbb42e67cf512186332156378694fc34a7",
+        "match": true
+      },
+      {
+        "citation": "Article 57(14)",
+        "official_sha256": "ba8530d5bbe707cd503c7ba8cc0a30c5c1b1d0c35bf88fc793a759d1c0e61c0e",
+        "graph_sha256": "ba8530d5bbe707cd503c7ba8cc0a30c5c1b1d0c35bf88fc793a759d1c0e61c0e",
+        "match": true
+      },
+      {
+        "citation": "Article 57(15)",
+        "official_sha256": "5f0500d9679dfab27249c729181a62719f4de5b3b11395bb14fa76b4c528c6a2",
+        "graph_sha256": "5f0500d9679dfab27249c729181a62719f4de5b3b11395bb14fa76b4c528c6a2",
+        "match": true
+      },
+      {
+        "citation": "Article 57(16)",
+        "official_sha256": "8c3a2d63f9cbc4da61229aa04a69bc932ddc89857a35ba4b901edb99b4f79073",
+        "graph_sha256": "8c3a2d63f9cbc4da61229aa04a69bc932ddc89857a35ba4b901edb99b4f79073",
+        "match": true
+      },
+      {
+        "citation": "Article 57(17)",
+        "official_sha256": "012ad4052e704cd06e0ef992ce6d49dc865556c82d751dd960677faa2c2db946",
+        "graph_sha256": "012ad4052e704cd06e0ef992ce6d49dc865556c82d751dd960677faa2c2db946",
+        "match": true
+      },
+      {
+        "citation": "Article 58(1)",
+        "official_sha256": "c21ee505dffc20df8064a5323507609b3411f69e5302bfd0ce3b7fc03a22529b",
+        "graph_sha256": "c21ee505dffc20df8064a5323507609b3411f69e5302bfd0ce3b7fc03a22529b",
+        "match": true
+      },
+      {
+        "citation": "Article 58(2)",
+        "official_sha256": "ca578fc22c7b54668b2ce4858c12e4d00ec7259194bb1a39d4b668fd4c8d75fc",
+        "graph_sha256": "ca578fc22c7b54668b2ce4858c12e4d00ec7259194bb1a39d4b668fd4c8d75fc",
+        "match": true
+      },
+      {
+        "citation": "Article 58(3)",
+        "official_sha256": "d0fb0379384d0b35a007fc255ec3791c71c65fc41a081d4f00f5bc1c8999fd0f",
+        "graph_sha256": "d0fb0379384d0b35a007fc255ec3791c71c65fc41a081d4f00f5bc1c8999fd0f",
+        "match": true
+      },
+      {
+        "citation": "Article 58(4)",
+        "official_sha256": "0816c11a1e02464d08732259405753eb60ad442d0bb919d442df6309aac829b7",
+        "graph_sha256": "0816c11a1e02464d08732259405753eb60ad442d0bb919d442df6309aac829b7",
+        "match": true
+      },
+      {
+        "citation": "Article 59(1)",
+        "official_sha256": "d5661aac1221ea008d51c1887ecca6021836b4907340fbbe60cb256391030199",
+        "graph_sha256": "d5661aac1221ea008d51c1887ecca6021836b4907340fbbe60cb256391030199",
+        "match": true
+      },
+      {
+        "citation": "Article 59(2)",
+        "official_sha256": "fd0010ad86478b88df62d19232ef56cfd67648af300a50d1e34ebca7acf16932",
+        "graph_sha256": "fd0010ad86478b88df62d19232ef56cfd67648af300a50d1e34ebca7acf16932",
+        "match": true
+      },
+      {
+        "citation": "Article 59(3)",
+        "official_sha256": "b1200ea72d8e08bd5925b595e836d035397d28532f755508d171d337d760dfa7",
+        "graph_sha256": "b1200ea72d8e08bd5925b595e836d035397d28532f755508d171d337d760dfa7",
+        "match": true
+      },
+      {
+        "citation": "Article 60(1)",
+        "official_sha256": "69ad7269e1707331b6bba9f7e79f9888e015fa7702f43081468ac8b6d302e5d9",
+        "graph_sha256": "69ad7269e1707331b6bba9f7e79f9888e015fa7702f43081468ac8b6d302e5d9",
+        "match": true
+      },
+      {
+        "citation": "Article 60(2)",
+        "official_sha256": "06f75f6509dfead58074db6ee337c92417bb56d74f7b9dde8155307620b1ae21",
+        "graph_sha256": "06f75f6509dfead58074db6ee337c92417bb56d74f7b9dde8155307620b1ae21",
+        "match": true
+      },
+      {
+        "citation": "Article 60(3)",
+        "official_sha256": "cd6b1743080f39c527377af01de555de268ce478f0bd3474a9855f7f4c4e62d6",
+        "graph_sha256": "cd6b1743080f39c527377af01de555de268ce478f0bd3474a9855f7f4c4e62d6",
+        "match": true
+      },
+      {
+        "citation": "Article 60(4)",
+        "official_sha256": "1b20f2df05d6b4267b3e4d1c38c31c27c7f00875e624157ced0468a62feac10f",
+        "graph_sha256": "1b20f2df05d6b4267b3e4d1c38c31c27c7f00875e624157ced0468a62feac10f",
+        "match": true
+      },
+      {
+        "citation": "Article 60(5)",
+        "official_sha256": "f4fa6d29b5b477b23f1ddaaa98c790735860946381198b2a197644da021dfa5a",
+        "graph_sha256": "f4fa6d29b5b477b23f1ddaaa98c790735860946381198b2a197644da021dfa5a",
+        "match": true
+      },
+      {
+        "citation": "Article 60(6)",
+        "official_sha256": "de620b049d08b3bedbd994628fcd7096e97e549689815f6c43b2ef9fb670f29d",
+        "graph_sha256": "de620b049d08b3bedbd994628fcd7096e97e549689815f6c43b2ef9fb670f29d",
+        "match": true
+      },
+      {
+        "citation": "Article 60(7)",
+        "official_sha256": "837ac4b33b4469333eec472fd62eb51519e199b6ad1c1b2b038d4ef1fdc55d07",
+        "graph_sha256": "837ac4b33b4469333eec472fd62eb51519e199b6ad1c1b2b038d4ef1fdc55d07",
+        "match": true
+      },
+      {
+        "citation": "Article 60(8)",
+        "official_sha256": "4ea6f2d64f5deb9101897559bb3663376e7305c2d2e8dceaeb10a52c2d386f17",
+        "graph_sha256": "4ea6f2d64f5deb9101897559bb3663376e7305c2d2e8dceaeb10a52c2d386f17",
+        "match": true
+      },
+      {
+        "citation": "Article 60(9)",
+        "official_sha256": "c4c6a15df943f29138cf2eff8da4890864408d9a76e209aaa8b5b29194adb8cf",
+        "graph_sha256": "c4c6a15df943f29138cf2eff8da4890864408d9a76e209aaa8b5b29194adb8cf",
+        "match": true
+      },
+      {
+        "citation": "Article 60a(1)",
+        "official_sha256": "470347fb3f2c622f8b94ffcc0c7ddeaf5c12a19410c62f20c21c664a2482aa5b",
+        "graph_sha256": "470347fb3f2c622f8b94ffcc0c7ddeaf5c12a19410c62f20c21c664a2482aa5b",
+        "match": true
+      },
+      {
+        "citation": "Article 60a(2)",
+        "official_sha256": "82d31dbaf0622ee704d18dd182fb7996963ae6c122429aab3bfe05a95d3800f0",
+        "graph_sha256": "82d31dbaf0622ee704d18dd182fb7996963ae6c122429aab3bfe05a95d3800f0",
+        "match": true
+      },
+      {
+        "citation": "Article 60a(3)",
+        "official_sha256": "bb4369649d16a4a2c55e560ab4664cbcb0f629f37af20e45f6556038ce3b36a1",
+        "graph_sha256": "bb4369649d16a4a2c55e560ab4664cbcb0f629f37af20e45f6556038ce3b36a1",
+        "match": true
+      },
+      {
+        "citation": "Article 60a(4)",
+        "official_sha256": "02670852bc495ea735d2fa666b4c0be4d618a5ca1cbfa197d2cd1d45855bd62e",
+        "graph_sha256": "02670852bc495ea735d2fa666b4c0be4d618a5ca1cbfa197d2cd1d45855bd62e",
+        "match": true
+      },
+      {
+        "citation": "Article 60a(5)",
+        "official_sha256": "3d25e5ad314f6920e20859e871637b1b5fbe8e533fd41c9586a192dab1d2a64f",
+        "graph_sha256": "3d25e5ad314f6920e20859e871637b1b5fbe8e533fd41c9586a192dab1d2a64f",
+        "match": true
+      },
+      {
+        "citation": "Article 60a(6)",
+        "official_sha256": "7dbae8462df3eee8c49047d1e5e7df74180350ea5b5427c5a5bb91ec9b9f0f99",
+        "graph_sha256": "7dbae8462df3eee8c49047d1e5e7df74180350ea5b5427c5a5bb91ec9b9f0f99",
+        "match": true
+      },
+      {
+        "citation": "Article 61(1)",
+        "official_sha256": "0c3285ee3ee1cb2a210ec805ec91e273f4afff783b22b5d7f9ed4ec7cb9a358c",
+        "graph_sha256": "0c3285ee3ee1cb2a210ec805ec91e273f4afff783b22b5d7f9ed4ec7cb9a358c",
+        "match": true
+      },
+      {
+        "citation": "Article 61(2)",
+        "official_sha256": "b726f60be65da307186286e3d593148146d3ec00633241ce53a263f0c8275d7f",
+        "graph_sha256": "b726f60be65da307186286e3d593148146d3ec00633241ce53a263f0c8275d7f",
+        "match": true
+      },
+      {
+        "citation": "Article 62(1)",
+        "official_sha256": "db33b43f2b368a8cd30bf83d0699cd15394141699c140b3e192f8f9bbe187839",
+        "graph_sha256": "db33b43f2b368a8cd30bf83d0699cd15394141699c140b3e192f8f9bbe187839",
+        "match": true
+      },
+      {
+        "citation": "Article 62(2)",
+        "official_sha256": "5a5bcdb7e31533099043bcce25a58cc317d116caa655e584e2637bcc3e5f7be2",
+        "graph_sha256": "5a5bcdb7e31533099043bcce25a58cc317d116caa655e584e2637bcc3e5f7be2",
+        "match": true
+      },
+      {
+        "citation": "Article 62(3)",
+        "official_sha256": "29e5d284fcaa1689e8ee627ff8c3e5f99ad2331790bf55530760142b38739bcf",
+        "graph_sha256": "29e5d284fcaa1689e8ee627ff8c3e5f99ad2331790bf55530760142b38739bcf",
+        "match": true
+      },
+      {
+        "citation": "Article 63(1)",
+        "official_sha256": "cf13729ae18bc1f4021ff20fee83a5bc2b8b10b4dd64c3681eb4b823dfffa766",
+        "graph_sha256": "cf13729ae18bc1f4021ff20fee83a5bc2b8b10b4dd64c3681eb4b823dfffa766",
+        "match": true
+      },
+      {
+        "citation": "Article 63(2)",
+        "official_sha256": "941c64b298e1ecbfe4ac41013fff5504eb8112386a2574e6b9c20291548b981d",
+        "graph_sha256": "941c64b298e1ecbfe4ac41013fff5504eb8112386a2574e6b9c20291548b981d",
+        "match": true
+      },
+      {
+        "citation": "Article 64(1)",
+        "official_sha256": "51b9e2459e3d94caa59dc38a0615d81c6d0897eac0787112dfea40bfdae9d07e",
+        "graph_sha256": "51b9e2459e3d94caa59dc38a0615d81c6d0897eac0787112dfea40bfdae9d07e",
+        "match": true
+      },
+      {
+        "citation": "Article 64(2)",
+        "official_sha256": "8237572e383e9d721deb675b6e04f792d45a7853581bdce2b69ee6fa85ad7944",
+        "graph_sha256": "8237572e383e9d721deb675b6e04f792d45a7853581bdce2b69ee6fa85ad7944",
+        "match": true
+      },
+      {
+        "citation": "Article 64(3)",
+        "official_sha256": "f7b140dc5c52b97b27ed3b30323b4019e5bd55250a3c6ddba22302c11b5b0a90",
+        "graph_sha256": "f7b140dc5c52b97b27ed3b30323b4019e5bd55250a3c6ddba22302c11b5b0a90",
+        "match": true
+      },
+      {
+        "citation": "Article 65(1)",
+        "official_sha256": "78010ac3fda21024e91a0933c576a33920cf4fe2606c522e00a61872c8bae41b",
+        "graph_sha256": "78010ac3fda21024e91a0933c576a33920cf4fe2606c522e00a61872c8bae41b",
+        "match": true
+      },
+      {
+        "citation": "Article 65(2)",
+        "official_sha256": "1cd40586b258787b82e2290ec2b871f804c50145c6d3e4c8ef94d5292e1c5bef",
+        "graph_sha256": "1cd40586b258787b82e2290ec2b871f804c50145c6d3e4c8ef94d5292e1c5bef",
+        "match": true
+      },
+      {
+        "citation": "Article 65(3)",
+        "official_sha256": "7004a46a9869e84885453281b577816d697b519c31fd9e877ec45bf29f796172",
+        "graph_sha256": "7004a46a9869e84885453281b577816d697b519c31fd9e877ec45bf29f796172",
+        "match": true
+      },
+      {
+        "citation": "Article 65(4)",
+        "official_sha256": "7c567e844c221fc83b83e5060d9634576e2a93add0e71995bbe57560dcb65f64",
+        "graph_sha256": "7c567e844c221fc83b83e5060d9634576e2a93add0e71995bbe57560dcb65f64",
+        "match": true
+      },
+      {
+        "citation": "Article 65(5)",
+        "official_sha256": "ce14a47a5ed46b6adcf4c0952ea175924064b3e373120e925baa7eb0c660411f",
+        "graph_sha256": "ce14a47a5ed46b6adcf4c0952ea175924064b3e373120e925baa7eb0c660411f",
+        "match": true
+      },
+      {
+        "citation": "Article 65(6)",
+        "official_sha256": "e1bc7129970dfd6900ed05b75fbf1b26e1221c108a857568341ff6666c21acc7",
+        "graph_sha256": "e1bc7129970dfd6900ed05b75fbf1b26e1221c108a857568341ff6666c21acc7",
+        "match": true
+      },
+      {
+        "citation": "Article 65(7)",
+        "official_sha256": "fdeb52ea610aadc5a6dbcfc81f48d2b7847cf334231f80718447b426b9562935",
+        "graph_sha256": "fdeb52ea610aadc5a6dbcfc81f48d2b7847cf334231f80718447b426b9562935",
+        "match": true
+      },
+      {
+        "citation": "Article 65(8)",
+        "official_sha256": "3abb3390a7608567f22408abb4715d22732ac2c6d954de9dd1de9d933edc6abb",
+        "graph_sha256": "3abb3390a7608567f22408abb4715d22732ac2c6d954de9dd1de9d933edc6abb",
+        "match": true
+      },
+      {
+        "citation": "Article 67(1)",
+        "official_sha256": "10663992fb642c450d1248691ea9769aa410fdc58cb5ec7cfa954c7305900552",
+        "graph_sha256": "10663992fb642c450d1248691ea9769aa410fdc58cb5ec7cfa954c7305900552",
+        "match": true
+      },
+      {
+        "citation": "Article 67(2)",
+        "official_sha256": "435a6aeee7120475fb6601565531ac7b382680c66de3f7820580fc5bb72505af",
+        "graph_sha256": "435a6aeee7120475fb6601565531ac7b382680c66de3f7820580fc5bb72505af",
+        "match": true
+      },
+      {
+        "citation": "Article 67(3)",
+        "official_sha256": "0a27cc96c2570d33ab10098d3f39b5b2df8b2de63a5d0007236941e4d77f30ae",
+        "graph_sha256": "0a27cc96c2570d33ab10098d3f39b5b2df8b2de63a5d0007236941e4d77f30ae",
+        "match": true
+      },
+      {
+        "citation": "Article 67(4)",
+        "official_sha256": "32337f120ab46031bbb95c311c5e4fd08e122c805d32412f45457dab18fe3fe5",
+        "graph_sha256": "32337f120ab46031bbb95c311c5e4fd08e122c805d32412f45457dab18fe3fe5",
+        "match": true
+      },
+      {
+        "citation": "Article 67(5)",
+        "official_sha256": "555b6049baf24f7e83216dbb93b319559401625ec05486755e98fddeec7b2589",
+        "graph_sha256": "555b6049baf24f7e83216dbb93b319559401625ec05486755e98fddeec7b2589",
+        "match": true
+      },
+      {
+        "citation": "Article 67(6)",
+        "official_sha256": "fbd33b98b6ae2870b3181a99b2f8db1ea26ccdd1839800732f5d5146740ef329",
+        "graph_sha256": "fbd33b98b6ae2870b3181a99b2f8db1ea26ccdd1839800732f5d5146740ef329",
+        "match": true
+      },
+      {
+        "citation": "Article 67(7)",
+        "official_sha256": "372084b35f216ba7c93d5ad0100e78e2838f2e1024cb469c86ee2901693b8242",
+        "graph_sha256": "372084b35f216ba7c93d5ad0100e78e2838f2e1024cb469c86ee2901693b8242",
+        "match": true
+      },
+      {
+        "citation": "Article 67(8)",
+        "official_sha256": "368dea160dd1f166da1ad2253521c5aa193e1f7c3ddb64faf7e51556d5fc2c07",
+        "graph_sha256": "368dea160dd1f166da1ad2253521c5aa193e1f7c3ddb64faf7e51556d5fc2c07",
+        "match": true
+      },
+      {
+        "citation": "Article 67(9)",
+        "official_sha256": "a886bcc86e227db8a79d16e91d8b93666e077b31f8dcd0d5f175fcfde2e00ab0",
+        "graph_sha256": "a886bcc86e227db8a79d16e91d8b93666e077b31f8dcd0d5f175fcfde2e00ab0",
+        "match": true
+      },
+      {
+        "citation": "Article 67(10)",
+        "official_sha256": "011e2357028812f1939f29994a8c4d78f055329984538c0fd613e7be01f54342",
+        "graph_sha256": "011e2357028812f1939f29994a8c4d78f055329984538c0fd613e7be01f54342",
+        "match": true
+      },
+      {
+        "citation": "Article 68(1)",
+        "official_sha256": "8815e179e8cf76829ac04b67c4cb1d57ad010e4461bd8466356eda40921cd185",
+        "graph_sha256": "8815e179e8cf76829ac04b67c4cb1d57ad010e4461bd8466356eda40921cd185",
+        "match": true
+      },
+      {
+        "citation": "Article 68(2)",
+        "official_sha256": "46a18f460e468c9bb467819d2ec909dff2788746d8390de421211c2c8d2f69bf",
+        "graph_sha256": "46a18f460e468c9bb467819d2ec909dff2788746d8390de421211c2c8d2f69bf",
+        "match": true
+      },
+      {
+        "citation": "Article 68(3)",
+        "official_sha256": "fc808b962dba0ff6339ef3ac209faee20b4e90a83efd9791dca87d53fbd0b553",
+        "graph_sha256": "fc808b962dba0ff6339ef3ac209faee20b4e90a83efd9791dca87d53fbd0b553",
+        "match": true
+      },
+      {
+        "citation": "Article 68(4)",
+        "official_sha256": "21276c5c3dbf2b92a321c244a8ce01d0f5dc089ee1501322bcf105d4408d3198",
+        "graph_sha256": "21276c5c3dbf2b92a321c244a8ce01d0f5dc089ee1501322bcf105d4408d3198",
+        "match": true
+      },
+      {
+        "citation": "Article 68(5)",
+        "official_sha256": "d0ad8797f0f5d820331da53af2c55283ffe7f7110c8404606b45d29785ac1bf8",
+        "graph_sha256": "d0ad8797f0f5d820331da53af2c55283ffe7f7110c8404606b45d29785ac1bf8",
+        "match": true
+      },
+      {
+        "citation": "Article 69(1)",
+        "official_sha256": "0a9046fa63bd26f8eb545bc4c41f50275e1261c060896633f2a15cba09d66f78",
+        "graph_sha256": "0a9046fa63bd26f8eb545bc4c41f50275e1261c060896633f2a15cba09d66f78",
+        "match": true
+      },
+      {
+        "citation": "Article 69(2)",
+        "official_sha256": "6482aaa2d9149e76466da7f197170ad795958d82c2b93e7d4c5798a1664d5b28",
+        "graph_sha256": "6482aaa2d9149e76466da7f197170ad795958d82c2b93e7d4c5798a1664d5b28",
+        "match": true
+      },
+      {
+        "citation": "Article 69(3)",
+        "official_sha256": "39884360b056318eadf8e4937c51dcb4243691458218caa5e6b125bf569eb00e",
+        "graph_sha256": "39884360b056318eadf8e4937c51dcb4243691458218caa5e6b125bf569eb00e",
+        "match": true
+      },
+      {
+        "citation": "Article 70(1)",
+        "official_sha256": "7db546f0489ba8fc9a6bba2120f409e484cb4805f7947c299bfc3322c5bddf0f",
+        "graph_sha256": "7db546f0489ba8fc9a6bba2120f409e484cb4805f7947c299bfc3322c5bddf0f",
+        "match": true
+      },
+      {
+        "citation": "Article 70(2)",
+        "official_sha256": "92dbaf9e71a321bc7fe812f27ead024c21f0437a4a48f1a53ca66ea95d8806b7",
+        "graph_sha256": "92dbaf9e71a321bc7fe812f27ead024c21f0437a4a48f1a53ca66ea95d8806b7",
+        "match": true
+      },
+      {
+        "citation": "Article 70(3)",
+        "official_sha256": "4d61fd517d032d933fdcf1383dcb5144b27df5a436374294afbe84dd3195f2eb",
+        "graph_sha256": "4d61fd517d032d933fdcf1383dcb5144b27df5a436374294afbe84dd3195f2eb",
+        "match": true
+      },
+      {
+        "citation": "Article 70(4)",
+        "official_sha256": "3f2270ec530e29bcd5a307cedce67b673bbd0d68f6c2fdaae953e6259f27d05e",
+        "graph_sha256": "3f2270ec530e29bcd5a307cedce67b673bbd0d68f6c2fdaae953e6259f27d05e",
+        "match": true
+      },
+      {
+        "citation": "Article 70(5)",
+        "official_sha256": "86d6215bf7d167a71f14c6332dcc4c73821ff163d036566533b039618872519f",
+        "graph_sha256": "86d6215bf7d167a71f14c6332dcc4c73821ff163d036566533b039618872519f",
+        "match": true
+      },
+      {
+        "citation": "Article 70(6)",
+        "official_sha256": "8010e9519d6e0e9301ee5708859473c1a7e3cd2aa34fc6408bde036425c14356",
+        "graph_sha256": "8010e9519d6e0e9301ee5708859473c1a7e3cd2aa34fc6408bde036425c14356",
+        "match": true
+      },
+      {
+        "citation": "Article 70(7)",
+        "official_sha256": "ee1e2fa458e1573cf93b883db7f1ea185d9994b84e5e116458d87f8471a7d35f",
+        "graph_sha256": "ee1e2fa458e1573cf93b883db7f1ea185d9994b84e5e116458d87f8471a7d35f",
+        "match": true
+      },
+      {
+        "citation": "Article 70(8)",
+        "official_sha256": "a768570f061c6c5f4492342331372b122e1330551d924f8537ec975adc9b235b",
+        "graph_sha256": "a768570f061c6c5f4492342331372b122e1330551d924f8537ec975adc9b235b",
+        "match": true
+      },
+      {
+        "citation": "Article 70(9)",
+        "official_sha256": "a07820926c419d2863b6ba3306832d75295c9cd8c253e356d08eb22d1163e105",
+        "graph_sha256": "a07820926c419d2863b6ba3306832d75295c9cd8c253e356d08eb22d1163e105",
+        "match": true
+      },
+      {
+        "citation": "Article 71(1)",
+        "official_sha256": "3744a8396d048810fe1f902b1327cd7733e19f0fff6bd635ddd8ae50f3bc6c2c",
+        "graph_sha256": "3744a8396d048810fe1f902b1327cd7733e19f0fff6bd635ddd8ae50f3bc6c2c",
+        "match": true
+      },
+      {
+        "citation": "Article 71(2)",
+        "official_sha256": "31ed79c49254a88cb4ca2eea9b1305ef87fe3f32385b95924b0c7582e79b337b",
+        "graph_sha256": "31ed79c49254a88cb4ca2eea9b1305ef87fe3f32385b95924b0c7582e79b337b",
+        "match": true
+      },
+      {
+        "citation": "Article 71(3)",
+        "official_sha256": "2dfb465bd9be4a3bd2f9a0628137b9e008208a8955e012c9eb20a5bb294c7fa8",
+        "graph_sha256": "2dfb465bd9be4a3bd2f9a0628137b9e008208a8955e012c9eb20a5bb294c7fa8",
+        "match": true
+      },
+      {
+        "citation": "Article 71(4)",
+        "official_sha256": "9cacd66e720918dae3fbbf39cdaaca964f3cd0b012412cc6de5931df5e76405b",
+        "graph_sha256": "9cacd66e720918dae3fbbf39cdaaca964f3cd0b012412cc6de5931df5e76405b",
+        "match": true
+      },
+      {
+        "citation": "Article 71(5)",
+        "official_sha256": "a4894fb7b976cf94441f5d5643353289a8a54d6d057be57d2ce6d8b3e2482dd6",
+        "graph_sha256": "a4894fb7b976cf94441f5d5643353289a8a54d6d057be57d2ce6d8b3e2482dd6",
+        "match": true
+      },
+      {
+        "citation": "Article 71(6)",
+        "official_sha256": "0ff2ec6a65b7dcd051d0bc61dfda3f0a842152c4eb79b1f71a4304142698c2df",
+        "graph_sha256": "0ff2ec6a65b7dcd051d0bc61dfda3f0a842152c4eb79b1f71a4304142698c2df",
+        "match": true
+      },
+      {
+        "citation": "Article 72(1)",
+        "official_sha256": "b9e04685b2ab2b4ca7cf9582e3d4c8de285ca67c4d80da876581b5302f5fd67f",
+        "graph_sha256": "b9e04685b2ab2b4ca7cf9582e3d4c8de285ca67c4d80da876581b5302f5fd67f",
+        "match": true
+      },
+      {
+        "citation": "Article 72(2)",
+        "official_sha256": "d9416fc4c00704a49ff1aae26bb4ca7fd443a40b64c49b61ddcf2ab3636c6150",
+        "graph_sha256": "d9416fc4c00704a49ff1aae26bb4ca7fd443a40b64c49b61ddcf2ab3636c6150",
+        "match": true
+      },
+      {
+        "citation": "Article 72(3)",
+        "official_sha256": "100385e6829a5cbf504717e26017b32bc312f9b8f265852fc9653ed12aa9b0f5",
+        "graph_sha256": "100385e6829a5cbf504717e26017b32bc312f9b8f265852fc9653ed12aa9b0f5",
+        "match": true
+      },
+      {
+        "citation": "Article 72(4)",
+        "official_sha256": "b29c2157aa08e9ffae856e0cd29281349a8f6339873e3112d6518f2a4a4897e8",
+        "graph_sha256": "b29c2157aa08e9ffae856e0cd29281349a8f6339873e3112d6518f2a4a4897e8",
+        "match": true
+      },
+      {
+        "citation": "Article 73(1)",
+        "official_sha256": "3606fd20462437e416ee8c6f5fc4fd82f112b783898e17fd6b47ca18d9ca3bbe",
+        "graph_sha256": "3606fd20462437e416ee8c6f5fc4fd82f112b783898e17fd6b47ca18d9ca3bbe",
+        "match": true
+      },
+      {
+        "citation": "Article 73(2)",
+        "official_sha256": "4acb1129c5ffd613f559b8447615c390a6ade13cf0bfbc814e5e6a146325e6fb",
+        "graph_sha256": "4acb1129c5ffd613f559b8447615c390a6ade13cf0bfbc814e5e6a146325e6fb",
+        "match": true
+      },
+      {
+        "citation": "Article 73(3)",
+        "official_sha256": "17d419f53ae0f63d9b8ce48c997e205e06f1c79be4ad183771cc509bf95bff4e",
+        "graph_sha256": "17d419f53ae0f63d9b8ce48c997e205e06f1c79be4ad183771cc509bf95bff4e",
+        "match": true
+      },
+      {
+        "citation": "Article 73(4)",
+        "official_sha256": "d44cc9514acab456c25d1e454e4f99d760686ab000f583de8b176cfd2398e1b5",
+        "graph_sha256": "d44cc9514acab456c25d1e454e4f99d760686ab000f583de8b176cfd2398e1b5",
+        "match": true
+      },
+      {
+        "citation": "Article 73(5)",
+        "official_sha256": "2dc56b23e42c78b7541fc425347a50bffdb2a36895ba822f0d9d97feaf3d8bf2",
+        "graph_sha256": "2dc56b23e42c78b7541fc425347a50bffdb2a36895ba822f0d9d97feaf3d8bf2",
+        "match": true
+      },
+      {
+        "citation": "Article 73(6)",
+        "official_sha256": "22d12ca49f69e2df2055b0b40a75f2d5167f1a119f4c404fb10c000c26dd59eb",
+        "graph_sha256": "22d12ca49f69e2df2055b0b40a75f2d5167f1a119f4c404fb10c000c26dd59eb",
+        "match": true
+      },
+      {
+        "citation": "Article 73(7)",
+        "official_sha256": "7625140b328869aa4772854766ac521e74d2f6d3c45a9ee06a985c72e7dae2b3",
+        "graph_sha256": "7625140b328869aa4772854766ac521e74d2f6d3c45a9ee06a985c72e7dae2b3",
+        "match": true
+      },
+      {
+        "citation": "Article 73(8)",
+        "official_sha256": "276e53b191d42038be2fa3797a83881d5f9e1ba9aaf3777447d4040cbc9b8368",
+        "graph_sha256": "276e53b191d42038be2fa3797a83881d5f9e1ba9aaf3777447d4040cbc9b8368",
+        "match": true
+      },
+      {
+        "citation": "Article 73(9)",
+        "official_sha256": "1cf8bb496df0a5fe14aae92ce51fc9a610e2a2b29ba2cec432e3586cee5d860e",
+        "graph_sha256": "1cf8bb496df0a5fe14aae92ce51fc9a610e2a2b29ba2cec432e3586cee5d860e",
+        "match": true
+      },
+      {
+        "citation": "Article 73(10)",
+        "official_sha256": "7c2413ab8d6bf5e0828c4f404681203a0997b93f7f5617d6edd6c8da25a1b6a1",
+        "graph_sha256": "7c2413ab8d6bf5e0828c4f404681203a0997b93f7f5617d6edd6c8da25a1b6a1",
+        "match": true
+      },
+      {
+        "citation": "Article 73(11)",
+        "official_sha256": "6ba752c9eceb8688a9365ff8f098f8e4a233bd64762d119f45a25216c7a0e107",
+        "graph_sha256": "6ba752c9eceb8688a9365ff8f098f8e4a233bd64762d119f45a25216c7a0e107",
+        "match": true
+      },
+      {
+        "citation": "Article 74(1)",
+        "official_sha256": "fe7409d6d96eced460f054434a9f3f1ee98984711f7359397987a125354c0bd8",
+        "graph_sha256": "fe7409d6d96eced460f054434a9f3f1ee98984711f7359397987a125354c0bd8",
+        "match": true
+      },
+      {
+        "citation": "Article 74(2)",
+        "official_sha256": "a702b1a74105e9d2fa3c0fb2a74c8babcbac8f02851677670fa0fcecdc5c3c8d",
+        "graph_sha256": "a702b1a74105e9d2fa3c0fb2a74c8babcbac8f02851677670fa0fcecdc5c3c8d",
+        "match": true
+      },
+      {
+        "citation": "Article 74(3)",
+        "official_sha256": "80bd2df61ae034a66c55627d26677588ad806bb603dda1745300a29cf2ce3438",
+        "graph_sha256": "80bd2df61ae034a66c55627d26677588ad806bb603dda1745300a29cf2ce3438",
+        "match": true
+      },
+      {
+        "citation": "Article 74(4)",
+        "official_sha256": "45a6f87b03dc6d3900948fc971be3d3bc21a541f88558450bd81acd0635def0d",
+        "graph_sha256": "45a6f87b03dc6d3900948fc971be3d3bc21a541f88558450bd81acd0635def0d",
+        "match": true
+      },
+      {
+        "citation": "Article 74(5)",
+        "official_sha256": "9921d51368961f4726cb32a242559e9228cddcf4e2d322a49a99801072062764",
+        "graph_sha256": "9921d51368961f4726cb32a242559e9228cddcf4e2d322a49a99801072062764",
+        "match": true
+      },
+      {
+        "citation": "Article 74(6)",
+        "official_sha256": "921c514d8f6c20973998cab19da65a5e8b8a99d28a8bffd57b05a8821c021cc7",
+        "graph_sha256": "921c514d8f6c20973998cab19da65a5e8b8a99d28a8bffd57b05a8821c021cc7",
+        "match": true
+      },
+      {
+        "citation": "Article 74(7)",
+        "official_sha256": "54527d33ded402b55249da90d3299c90158ecb0fb189d12d088cb4c71705d493",
+        "graph_sha256": "54527d33ded402b55249da90d3299c90158ecb0fb189d12d088cb4c71705d493",
+        "match": true
+      },
+      {
+        "citation": "Article 74(8)",
+        "official_sha256": "80ff596b8e878094cbcaced0f321518416ade07e9870327436f6177a34ed6fab",
+        "graph_sha256": "80ff596b8e878094cbcaced0f321518416ade07e9870327436f6177a34ed6fab",
+        "match": true
+      },
+      {
+        "citation": "Article 74(9)",
+        "official_sha256": "4801ea2acb21187ab8cf94c9d850f42110c61540abbaa05af2bd55205d7c7523",
+        "graph_sha256": "4801ea2acb21187ab8cf94c9d850f42110c61540abbaa05af2bd55205d7c7523",
+        "match": true
+      },
+      {
+        "citation": "Article 74(10)",
+        "official_sha256": "d056f4eed4cba62874b22367a44bd15d48f0ef2a0e650e0f63328dd97d1a44d4",
+        "graph_sha256": "d056f4eed4cba62874b22367a44bd15d48f0ef2a0e650e0f63328dd97d1a44d4",
+        "match": true
+      },
+      {
+        "citation": "Article 74(11)",
+        "official_sha256": "fc0fd628c16deb160c1231155acf6558165fa55482d5364a5fa558e4e2e4f320",
+        "graph_sha256": "fc0fd628c16deb160c1231155acf6558165fa55482d5364a5fa558e4e2e4f320",
+        "match": true
+      },
+      {
+        "citation": "Article 74(12)",
+        "official_sha256": "8a9b7d7f94abf04f0bef2abe4c120f04f66a3c3fa29049f94eac9d044ed218bf",
+        "graph_sha256": "8a9b7d7f94abf04f0bef2abe4c120f04f66a3c3fa29049f94eac9d044ed218bf",
+        "match": true
+      },
+      {
+        "citation": "Article 74(13)",
+        "official_sha256": "5b8ea8720eaff8b13ebc4bde66c12bb38137b46912ba3028082cfd76cd157fdb",
+        "graph_sha256": "5b8ea8720eaff8b13ebc4bde66c12bb38137b46912ba3028082cfd76cd157fdb",
+        "match": true
+      },
+      {
+        "citation": "Article 74(14)",
+        "official_sha256": "82aaf6b9e907de695775b18790a248328ff9c672df6177060911ad79106c7c00",
+        "graph_sha256": "82aaf6b9e907de695775b18790a248328ff9c672df6177060911ad79106c7c00",
+        "match": true
+      },
+      {
+        "citation": "Article 75(1)",
+        "official_sha256": "e5817e60571769c822cbb339f2f63226c46b28d649018dfb610e7f0ec77ce825",
+        "graph_sha256": "e5817e60571769c822cbb339f2f63226c46b28d649018dfb610e7f0ec77ce825",
+        "match": true
+      },
+      {
+        "citation": "Article 75(1a)",
+        "official_sha256": "e76d875ccdc7a5cbe8377c7db106800e61d3e02ff57ef1e4bd3a3f0e1649d1f1",
+        "graph_sha256": "e76d875ccdc7a5cbe8377c7db106800e61d3e02ff57ef1e4bd3a3f0e1649d1f1",
+        "match": true
+      },
+      {
+        "citation": "Article 75(1b)",
+        "official_sha256": "d246a29468ee15ad55881d5e133f1b2d2857df1ecbe0e97ab6cf2b43c2c37d27",
+        "graph_sha256": "d246a29468ee15ad55881d5e133f1b2d2857df1ecbe0e97ab6cf2b43c2c37d27",
+        "match": true
+      },
+      {
+        "citation": "Article 75(1c)",
+        "official_sha256": "ccb5b066190397494cff5a2cc83a389c535d9156fe309bf22366bffc730a86df",
+        "graph_sha256": "ccb5b066190397494cff5a2cc83a389c535d9156fe309bf22366bffc730a86df",
+        "match": true
+      },
+      {
+        "citation": "Article 75(1d)",
+        "official_sha256": "af50b6409f8fecdd6b47a29629dbda5952d2a1bc0c8ebaebf636720f37f6ca3a",
+        "graph_sha256": "af50b6409f8fecdd6b47a29629dbda5952d2a1bc0c8ebaebf636720f37f6ca3a",
+        "match": true
+      },
+      {
+        "citation": "Article 75(1e)",
+        "official_sha256": "0f654a8b21eeed93be43612fd23c1fca4ec6cc4820e8d4139a332c267e6b9366",
+        "graph_sha256": "0f654a8b21eeed93be43612fd23c1fca4ec6cc4820e8d4139a332c267e6b9366",
+        "match": true
+      },
+      {
+        "citation": "Article 75(2)",
+        "official_sha256": "720183943d261c510d5309d154ece62e48110f7ce0757188ce94d38cc0675e5b",
+        "graph_sha256": "720183943d261c510d5309d154ece62e48110f7ce0757188ce94d38cc0675e5b",
+        "match": true
+      },
+      {
+        "citation": "Article 75(2a)",
+        "official_sha256": "fddc272f8069cac9f035f61b1d737565ead7978eef2a095ac217f8ceb0d10597",
+        "graph_sha256": "fddc272f8069cac9f035f61b1d737565ead7978eef2a095ac217f8ceb0d10597",
+        "match": true
+      },
+      {
+        "citation": "Article 75(3)",
+        "official_sha256": "871c8325046af05a5f49feca0bc45531344a5089a49d8f373aa6f43e5239d14b",
+        "graph_sha256": "871c8325046af05a5f49feca0bc45531344a5089a49d8f373aa6f43e5239d14b",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(1)",
+        "official_sha256": "edda16885c2c1a78fd588798710cce0fdabd785cdde3a8fc7b15fe763eb58db4",
+        "graph_sha256": "edda16885c2c1a78fd588798710cce0fdabd785cdde3a8fc7b15fe763eb58db4",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(2)",
+        "official_sha256": "0f8d6dc74280d352e7aa758ec6c8fa68c874c246057417457a0be38ba9f1f9a0",
+        "graph_sha256": "0f8d6dc74280d352e7aa758ec6c8fa68c874c246057417457a0be38ba9f1f9a0",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(3)",
+        "official_sha256": "c878f7acf3775959eeef248cf057523362571b85ebf92e33a91d21e2e2e20357",
+        "graph_sha256": "c878f7acf3775959eeef248cf057523362571b85ebf92e33a91d21e2e2e20357",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(4)",
+        "official_sha256": "171213c9eb48d8db097d95921753eb8bfc0f6731c81a76484ac5db38ed4e8144",
+        "graph_sha256": "171213c9eb48d8db097d95921753eb8bfc0f6731c81a76484ac5db38ed4e8144",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(5)",
+        "official_sha256": "6ad279ae9c091e1b30174910ad62d766e40f0e4761adf0170a1088cc026b3229",
+        "graph_sha256": "6ad279ae9c091e1b30174910ad62d766e40f0e4761adf0170a1088cc026b3229",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(6)",
+        "official_sha256": "c233b2508557d897d9608f57e1bbd3e829333587df8b17e366e2215edaeb9897",
+        "graph_sha256": "c233b2508557d897d9608f57e1bbd3e829333587df8b17e366e2215edaeb9897",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(7)",
+        "official_sha256": "95f8726403e00d933f523f944b83dea9dca800ece16549d8d9830f909e2d4f9f",
+        "graph_sha256": "95f8726403e00d933f523f944b83dea9dca800ece16549d8d9830f909e2d4f9f",
+        "match": true
+      },
+      {
+        "citation": "Article 75a(8)",
+        "official_sha256": "5cafb9b2ef17b1191b14fa81b0bc44524d3fcc3b33caf26e5c9717d9c980e527",
+        "graph_sha256": "5cafb9b2ef17b1191b14fa81b0bc44524d3fcc3b33caf26e5c9717d9c980e527",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(1)",
+        "official_sha256": "c9fa2cbca41bcaa39acc8bb6f61fc29ce518f87d5734cd381c2e974841a1c4e4",
+        "graph_sha256": "c9fa2cbca41bcaa39acc8bb6f61fc29ce518f87d5734cd381c2e974841a1c4e4",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(2)",
+        "official_sha256": "b9bcb941eee4c4131a2c4b6f751a810b03200d1ef007b746186f98e33e9514fe",
+        "graph_sha256": "b9bcb941eee4c4131a2c4b6f751a810b03200d1ef007b746186f98e33e9514fe",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(3)",
+        "official_sha256": "97b9ca9b9e9de7d0df96a686956e700aeb6407916e3527c15d07001808756141",
+        "graph_sha256": "97b9ca9b9e9de7d0df96a686956e700aeb6407916e3527c15d07001808756141",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(4)",
+        "official_sha256": "05cec9957e5ed4ea8e807473213d500525da9b4b851679660ea6bcdc94c0c3dd",
+        "graph_sha256": "05cec9957e5ed4ea8e807473213d500525da9b4b851679660ea6bcdc94c0c3dd",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(5)",
+        "official_sha256": "d758073931a41074843c3cba3c09877273e77f870eaa208fee4b914f284bcebe",
+        "graph_sha256": "d758073931a41074843c3cba3c09877273e77f870eaa208fee4b914f284bcebe",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(6)",
+        "official_sha256": "655680d2fa82efd56ab396aee93b3cfb774c6dd1a019e26823da9f043fb856b5",
+        "graph_sha256": "655680d2fa82efd56ab396aee93b3cfb774c6dd1a019e26823da9f043fb856b5",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(7)",
+        "official_sha256": "b6c2aae11510b9d2fc2c5c8f32d84d4b44989b1c178cb8b6040e51994b3b90b5",
+        "graph_sha256": "b6c2aae11510b9d2fc2c5c8f32d84d4b44989b1c178cb8b6040e51994b3b90b5",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(8)",
+        "official_sha256": "23ba1e3cbd5eff64073bcb32b27d3f390bd118c757874bbeb29593dee3fc3893",
+        "graph_sha256": "23ba1e3cbd5eff64073bcb32b27d3f390bd118c757874bbeb29593dee3fc3893",
+        "match": true
+      },
+      {
+        "citation": "Article 75c(9)",
+        "official_sha256": "e9b1464fa32daf1a411d6c52460834819e47aebbca6c943a1a9194e4fe0129cf",
+        "graph_sha256": "e9b1464fa32daf1a411d6c52460834819e47aebbca6c943a1a9194e4fe0129cf",
+        "match": true
+      },
+      {
+        "citation": "Article 75d(1)",
+        "official_sha256": "518a631b71bcdd84d677c3536bb4ea77302c3443f8df2ef36c71353873ae1dd2",
+        "graph_sha256": "518a631b71bcdd84d677c3536bb4ea77302c3443f8df2ef36c71353873ae1dd2",
+        "match": true
+      },
+      {
+        "citation": "Article 75d(2)",
+        "official_sha256": "5b636483f4440d58c9d20856f724475ac3d06966e8e3617d7aa6d9e5fdedb176",
+        "graph_sha256": "5b636483f4440d58c9d20856f724475ac3d06966e8e3617d7aa6d9e5fdedb176",
+        "match": true
+      },
+      {
+        "citation": "Article 75d(3)",
+        "official_sha256": "4bf6b2b175af3cb2924f17c650d5863750a5048deb5f655c4ab167fb07a12575",
+        "graph_sha256": "4bf6b2b175af3cb2924f17c650d5863750a5048deb5f655c4ab167fb07a12575",
+        "match": true
+      },
+      {
+        "citation": "Article 75d(4)",
+        "official_sha256": "e4078ae87f1a4ae1f892d38a16242a7036abb69f39b608a18206032577ea41a6",
+        "graph_sha256": "e4078ae87f1a4ae1f892d38a16242a7036abb69f39b608a18206032577ea41a6",
+        "match": true
+      },
+      {
+        "citation": "Article 76(1)",
+        "official_sha256": "a2ea3b83ebe716757901bdc31839dd1ee93c7d8f783321e69ca9e9206d6d287d",
+        "graph_sha256": "a2ea3b83ebe716757901bdc31839dd1ee93c7d8f783321e69ca9e9206d6d287d",
+        "match": true
+      },
+      {
+        "citation": "Article 76(2)",
+        "official_sha256": "df7ba8187a3f8bbab79433f8808ba48dc761469fc01947e1e94b1a16c47cce73",
+        "graph_sha256": "df7ba8187a3f8bbab79433f8808ba48dc761469fc01947e1e94b1a16c47cce73",
+        "match": true
+      },
+      {
+        "citation": "Article 76(3)",
+        "official_sha256": "f9ca27b29611337e4a23399c7835cae04c0e84a4cd21748cb86e6cd410bfb756",
+        "graph_sha256": "f9ca27b29611337e4a23399c7835cae04c0e84a4cd21748cb86e6cd410bfb756",
+        "match": true
+      },
+      {
+        "citation": "Article 76(4)",
+        "official_sha256": "9d619c5b1368c43b3b1ee61dc24e596ef23c0ce5389cf7935d06f847cf090e32",
+        "graph_sha256": "9d619c5b1368c43b3b1ee61dc24e596ef23c0ce5389cf7935d06f847cf090e32",
+        "match": true
+      },
+      {
+        "citation": "Article 76(5)",
+        "official_sha256": "7b67bf2002bd3b755287930a1b038c5602b57500f0d439584b90d87442d72e4c",
+        "graph_sha256": "7b67bf2002bd3b755287930a1b038c5602b57500f0d439584b90d87442d72e4c",
+        "match": true
+      },
+      {
+        "citation": "Article 77(1)",
+        "official_sha256": "715627f2196aff9e66a432aa7e2a81241373e09949a448201ddb98349c15d484",
+        "graph_sha256": "715627f2196aff9e66a432aa7e2a81241373e09949a448201ddb98349c15d484",
+        "match": true
+      },
+      {
+        "citation": "Article 77(1a)",
+        "official_sha256": "9c16c31f0904b79fee6529b1813c58412f26f123d64c67733ce7b3efc6f4ea1b",
+        "graph_sha256": "9c16c31f0904b79fee6529b1813c58412f26f123d64c67733ce7b3efc6f4ea1b",
+        "match": true
+      },
+      {
+        "citation": "Article 77(1b)",
+        "official_sha256": "e9ece55a26a781cd1c215c5ac8adbf95a2452e3b5d47570ca63c8838a161f512",
+        "graph_sha256": "e9ece55a26a781cd1c215c5ac8adbf95a2452e3b5d47570ca63c8838a161f512",
+        "match": true
+      },
+      {
+        "citation": "Article 77(2)",
+        "official_sha256": "7f98154306c09049a6d451bead7a0057d7348f25391651dca7a8f0d63716098a",
+        "graph_sha256": "7f98154306c09049a6d451bead7a0057d7348f25391651dca7a8f0d63716098a",
+        "match": true
+      },
+      {
+        "citation": "Article 77(3)",
+        "official_sha256": "0d1079cb43c74ea1a4df59ac77be58c07d7a5108cbf742c7628e75e24e7785f1",
+        "graph_sha256": "0d1079cb43c74ea1a4df59ac77be58c07d7a5108cbf742c7628e75e24e7785f1",
+        "match": true
+      },
+      {
+        "citation": "Article 77(4)",
+        "official_sha256": "a33a27b3846bd11a80518250c1cc13ac7e16dfca985c4264d8cfe163cdbb6d5f",
+        "graph_sha256": "a33a27b3846bd11a80518250c1cc13ac7e16dfca985c4264d8cfe163cdbb6d5f",
+        "match": true
+      },
+      {
+        "citation": "Article 78(1)",
+        "official_sha256": "adf37c93340e7629685cd1f873dc9e507b93f21411297c162902366df0595891",
+        "graph_sha256": "adf37c93340e7629685cd1f873dc9e507b93f21411297c162902366df0595891",
+        "match": true
+      },
+      {
+        "citation": "Article 78(2)",
+        "official_sha256": "578dcc48a61fc45e11b0ee253025abe6fdb14a0dfb591467392ddc73e10d81fd",
+        "graph_sha256": "578dcc48a61fc45e11b0ee253025abe6fdb14a0dfb591467392ddc73e10d81fd",
+        "match": true
+      },
+      {
+        "citation": "Article 78(3)",
+        "official_sha256": "02c083a9fd7da90c8ed285d6cb939284162fefe295b76a41fdae6da68614b49b",
+        "graph_sha256": "02c083a9fd7da90c8ed285d6cb939284162fefe295b76a41fdae6da68614b49b",
+        "match": true
+      },
+      {
+        "citation": "Article 78(4)",
+        "official_sha256": "971254c15a6e31ab85ff2ff5a535241e670f4e8d19a4f4a44ffc1050afe67e59",
+        "graph_sha256": "971254c15a6e31ab85ff2ff5a535241e670f4e8d19a4f4a44ffc1050afe67e59",
+        "match": true
+      },
+      {
+        "citation": "Article 78(5)",
+        "official_sha256": "60ae1b879ace2b2044261e695f1042e514a987a8d8f0e016f633ca5c11cd61e9",
+        "graph_sha256": "60ae1b879ace2b2044261e695f1042e514a987a8d8f0e016f633ca5c11cd61e9",
+        "match": true
+      },
+      {
+        "citation": "Article 79(1)",
+        "official_sha256": "110c3ac727976939173b6006017f99c60649f87d8007ef9b219089ba874ab23c",
+        "graph_sha256": "110c3ac727976939173b6006017f99c60649f87d8007ef9b219089ba874ab23c",
+        "match": true
+      },
+      {
+        "citation": "Article 79(2)",
+        "official_sha256": "d0c6ada9ab23c8df21f5dc69164873bf95a41dacf9fd6724b1446b12927c8605",
+        "graph_sha256": "d0c6ada9ab23c8df21f5dc69164873bf95a41dacf9fd6724b1446b12927c8605",
+        "match": true
+      },
+      {
+        "citation": "Article 79(3)",
+        "official_sha256": "c7a677f731159671b4e64be4eb038c8626dbb9fa7f03801874cd9cb336a3a0e3",
+        "graph_sha256": "c7a677f731159671b4e64be4eb038c8626dbb9fa7f03801874cd9cb336a3a0e3",
+        "match": true
+      },
+      {
+        "citation": "Article 79(4)",
+        "official_sha256": "d13e3e3cc7669c5e07cb868f86fa94dc7c7f7bf2732a10f63d4f8b8bee908e7c",
+        "graph_sha256": "d13e3e3cc7669c5e07cb868f86fa94dc7c7f7bf2732a10f63d4f8b8bee908e7c",
+        "match": true
+      },
+      {
+        "citation": "Article 79(5)",
+        "official_sha256": "43cf7d935f0b39cad16d42708bfbe9f3fe7e2b255e7e75617a11d14d1046c133",
+        "graph_sha256": "43cf7d935f0b39cad16d42708bfbe9f3fe7e2b255e7e75617a11d14d1046c133",
+        "match": true
+      },
+      {
+        "citation": "Article 79(6)",
+        "official_sha256": "752cfd1d23b4b563deff2a86d61863dbde479df8a9fc3392979bc873ceb885ce",
+        "graph_sha256": "752cfd1d23b4b563deff2a86d61863dbde479df8a9fc3392979bc873ceb885ce",
+        "match": true
+      },
+      {
+        "citation": "Article 79(7)",
+        "official_sha256": "463d03ad7eeb36b948a0c6dff4f846a98a1e13e17a01a4550e86071b2ade2e65",
+        "graph_sha256": "463d03ad7eeb36b948a0c6dff4f846a98a1e13e17a01a4550e86071b2ade2e65",
+        "match": true
+      },
+      {
+        "citation": "Article 79(8)",
+        "official_sha256": "82f0d19c9a782b53bcd51f44071385a10ec988a17603ab27875f265fd28e2bfe",
+        "graph_sha256": "82f0d19c9a782b53bcd51f44071385a10ec988a17603ab27875f265fd28e2bfe",
+        "match": true
+      },
+      {
+        "citation": "Article 79(9)",
+        "official_sha256": "1d2606801c969c62552cad4ad1c831fa0da4b38c34ecb6b52770c98c9c60bc6c",
+        "graph_sha256": "1d2606801c969c62552cad4ad1c831fa0da4b38c34ecb6b52770c98c9c60bc6c",
+        "match": true
+      },
+      {
+        "citation": "Article 80(1)",
+        "official_sha256": "2ebcccc8a61cc576f106fe4d052a9b355dd10fe0ff8e09fb77412122bea44ab8",
+        "graph_sha256": "2ebcccc8a61cc576f106fe4d052a9b355dd10fe0ff8e09fb77412122bea44ab8",
+        "match": true
+      },
+      {
+        "citation": "Article 80(2)",
+        "official_sha256": "aac21801f3a5682a52d6844d54be1f79aa1b0eba3f2da3b08a1b132d162628aa",
+        "graph_sha256": "aac21801f3a5682a52d6844d54be1f79aa1b0eba3f2da3b08a1b132d162628aa",
+        "match": true
+      },
+      {
+        "citation": "Article 80(3)",
+        "official_sha256": "471669becb838371af8909e0fdf2845aeab08cec8cff8dc834cd33ff5956bf55",
+        "graph_sha256": "471669becb838371af8909e0fdf2845aeab08cec8cff8dc834cd33ff5956bf55",
+        "match": true
+      },
+      {
+        "citation": "Article 80(4)",
+        "official_sha256": "93e02fbe324f43f6cfb1296ef4e0bdb6027538ffbac52fd02af48c093c3293f2",
+        "graph_sha256": "93e02fbe324f43f6cfb1296ef4e0bdb6027538ffbac52fd02af48c093c3293f2",
+        "match": true
+      },
+      {
+        "citation": "Article 80(5)",
+        "official_sha256": "c13c1a4e339474901e2196f492b8ef0daa04cd5d523734602400f14f2ab22d07",
+        "graph_sha256": "c13c1a4e339474901e2196f492b8ef0daa04cd5d523734602400f14f2ab22d07",
+        "match": true
+      },
+      {
+        "citation": "Article 80(6)",
+        "official_sha256": "3ca54fcaed3132ae580b1c2fd0860ef39eda0a00b34967b39931576c551c90d5",
+        "graph_sha256": "3ca54fcaed3132ae580b1c2fd0860ef39eda0a00b34967b39931576c551c90d5",
+        "match": true
+      },
+      {
+        "citation": "Article 80(7)",
+        "official_sha256": "10787caa19d9f8af5cbedfbcd373044b2d408cfb1874691677c919c03547e7e5",
+        "graph_sha256": "10787caa19d9f8af5cbedfbcd373044b2d408cfb1874691677c919c03547e7e5",
+        "match": true
+      },
+      {
+        "citation": "Article 80(8)",
+        "official_sha256": "9fb6e852e5a2039325b6ff1ac2297e306a2777f9f3e605fbe92b43a3fa3946b3",
+        "graph_sha256": "9fb6e852e5a2039325b6ff1ac2297e306a2777f9f3e605fbe92b43a3fa3946b3",
+        "match": true
+      },
+      {
+        "citation": "Article 81(1)",
+        "official_sha256": "4287216c7e413bb1210c92271608bc81b48c4d380559628fae9eaf7c8e298392",
+        "graph_sha256": "4287216c7e413bb1210c92271608bc81b48c4d380559628fae9eaf7c8e298392",
+        "match": true
+      },
+      {
+        "citation": "Article 81(2)",
+        "official_sha256": "65a5ea8923bd6d13f8ae9fd1102f42b35e6518b78e302f24ae462632dc02cbf4",
+        "graph_sha256": "65a5ea8923bd6d13f8ae9fd1102f42b35e6518b78e302f24ae462632dc02cbf4",
+        "match": true
+      },
+      {
+        "citation": "Article 81(3)",
+        "official_sha256": "2ec24be3d5a0123d5363f96b168fcecbeba6941cf72f6b8a0474dc6ac2aefa54",
+        "graph_sha256": "2ec24be3d5a0123d5363f96b168fcecbeba6941cf72f6b8a0474dc6ac2aefa54",
+        "match": true
+      },
+      {
+        "citation": "Article 82(1)",
+        "official_sha256": "b7de43cfe5ca10f79f67d601f7d269e5b3dce80c2c00769bf896750c655218a1",
+        "graph_sha256": "b7de43cfe5ca10f79f67d601f7d269e5b3dce80c2c00769bf896750c655218a1",
+        "match": true
+      },
+      {
+        "citation": "Article 82(2)",
+        "official_sha256": "78f30cf95fbbcbaedab9ce348ec2b71c1f437fa36c645888b78db012aa857fe8",
+        "graph_sha256": "78f30cf95fbbcbaedab9ce348ec2b71c1f437fa36c645888b78db012aa857fe8",
+        "match": true
+      },
+      {
+        "citation": "Article 82(3)",
+        "official_sha256": "3fcb038cb4e995722ac843d868d094e00792104d7853e4494e4efee2546ac9d1",
+        "graph_sha256": "3fcb038cb4e995722ac843d868d094e00792104d7853e4494e4efee2546ac9d1",
+        "match": true
+      },
+      {
+        "citation": "Article 82(4)",
+        "official_sha256": "f7e0829ceac20d1ea9fad9b07d66721f0cbb6f1fdfc0e8302b747fbde3d13ae2",
+        "graph_sha256": "f7e0829ceac20d1ea9fad9b07d66721f0cbb6f1fdfc0e8302b747fbde3d13ae2",
+        "match": true
+      },
+      {
+        "citation": "Article 82(5)",
+        "official_sha256": "2f0d68433b4953ca367a86c3809347b5daee0717202f9749f9fe9462ff3b54a9",
+        "graph_sha256": "2f0d68433b4953ca367a86c3809347b5daee0717202f9749f9fe9462ff3b54a9",
+        "match": true
+      },
+      {
+        "citation": "Article 83(1)",
+        "official_sha256": "06bfadec8c4162acf6cd93a03b08dcfd19c13be377c45a3931787b6f9e5152fb",
+        "graph_sha256": "06bfadec8c4162acf6cd93a03b08dcfd19c13be377c45a3931787b6f9e5152fb",
+        "match": true
+      },
+      {
+        "citation": "Article 83(2)",
+        "official_sha256": "9c2df5b2ece7b817104f21bdfc07c0d50051a7666ac723f34569b06e8af5444f",
+        "graph_sha256": "9c2df5b2ece7b817104f21bdfc07c0d50051a7666ac723f34569b06e8af5444f",
+        "match": true
+      },
+      {
+        "citation": "Article 84(1)",
+        "official_sha256": "a14b706e2486e1b174dbdeacc097f54c434614180aa8a95b1867cc66d2a21998",
+        "graph_sha256": "a14b706e2486e1b174dbdeacc097f54c434614180aa8a95b1867cc66d2a21998",
+        "match": true
+      },
+      {
+        "citation": "Article 84(2)",
+        "official_sha256": "c68716aee5b13b70fc946922489676ca155b7c02503df79ff75c70d9d7db74f8",
+        "graph_sha256": "c68716aee5b13b70fc946922489676ca155b7c02503df79ff75c70d9d7db74f8",
+        "match": true
+      },
+      {
+        "citation": "Article 86(1)",
+        "official_sha256": "bbcdf52fcec4d389a68526092d1d279349dd6145538bcd45849d10a740b252e9",
+        "graph_sha256": "bbcdf52fcec4d389a68526092d1d279349dd6145538bcd45849d10a740b252e9",
+        "match": true
+      },
+      {
+        "citation": "Article 86(2)",
+        "official_sha256": "794af7ae13a3f7a9bf680dcf0b5a0f3eced89009522c1922db4da8c603a70e6a",
+        "graph_sha256": "794af7ae13a3f7a9bf680dcf0b5a0f3eced89009522c1922db4da8c603a70e6a",
+        "match": true
+      },
+      {
+        "citation": "Article 86(3)",
+        "official_sha256": "833dab209c482dd06c15b9136b87d6845f641ca9675a0b8467aae3e94ef61c4e",
+        "graph_sha256": "833dab209c482dd06c15b9136b87d6845f641ca9675a0b8467aae3e94ef61c4e",
+        "match": true
+      },
+      {
+        "citation": "Article 88(1)",
+        "official_sha256": "9b4f0fb433eb4a2d92a2dbb6ee4ff424e89f5a0df78a6063fe1919f5fcd99ba7",
+        "graph_sha256": "9b4f0fb433eb4a2d92a2dbb6ee4ff424e89f5a0df78a6063fe1919f5fcd99ba7",
+        "match": true
+      },
+      {
+        "citation": "Article 88(2)",
+        "official_sha256": "54c828c4d8a4e83e6389a8854f1fe1dc83882bce81f17db4b5762b6bb5bfaf23",
+        "graph_sha256": "54c828c4d8a4e83e6389a8854f1fe1dc83882bce81f17db4b5762b6bb5bfaf23",
+        "match": true
+      },
+      {
+        "citation": "Article 89(1)",
+        "official_sha256": "33cef3c3ca5b3f1f001ac268141d1831011fe4b9547d6ba35b7a78e649df06d4",
+        "graph_sha256": "33cef3c3ca5b3f1f001ac268141d1831011fe4b9547d6ba35b7a78e649df06d4",
+        "match": true
+      },
+      {
+        "citation": "Article 89(2)",
+        "official_sha256": "fd99136831b13cc630df379b723c8792242cb5feb1b5d82b3a51b2338eeb558f",
+        "graph_sha256": "fd99136831b13cc630df379b723c8792242cb5feb1b5d82b3a51b2338eeb558f",
+        "match": true
+      },
+      {
+        "citation": "Article 90(1)",
+        "official_sha256": "e6fc69974eaaac727e5cc89aa193f28655aef102bee5b2392216ddaa26dc51d7",
+        "graph_sha256": "e6fc69974eaaac727e5cc89aa193f28655aef102bee5b2392216ddaa26dc51d7",
+        "match": true
+      },
+      {
+        "citation": "Article 90(2)",
+        "official_sha256": "4b9f304a165a6066397d76b19b8afc887d43fff18503190415f160b87433f0b2",
+        "graph_sha256": "4b9f304a165a6066397d76b19b8afc887d43fff18503190415f160b87433f0b2",
+        "match": true
+      },
+      {
+        "citation": "Article 90(3)",
+        "official_sha256": "c72ccbd3e3c791dcba13fa5ffb8ad374e7b4373155324234ab71792d607cfb5c",
+        "graph_sha256": "c72ccbd3e3c791dcba13fa5ffb8ad374e7b4373155324234ab71792d607cfb5c",
+        "match": true
+      },
+      {
+        "citation": "Article 91(1)",
+        "official_sha256": "8610f117e6ff53879c10f8e3023d1ddef431b9fed5af5280788df9e7a4a1c817",
+        "graph_sha256": "8610f117e6ff53879c10f8e3023d1ddef431b9fed5af5280788df9e7a4a1c817",
+        "match": true
+      },
+      {
+        "citation": "Article 91(2)",
+        "official_sha256": "b6578de411ed77c2d14a2b70e20bb3dbd711a7c9fdf71400bef598de1a41f7ae",
+        "graph_sha256": "b6578de411ed77c2d14a2b70e20bb3dbd711a7c9fdf71400bef598de1a41f7ae",
+        "match": true
+      },
+      {
+        "citation": "Article 91(3)",
+        "official_sha256": "e505f9ead414ead07a19bad64ad70f554f5b79a29e04d8b40f05a660755969b6",
+        "graph_sha256": "e505f9ead414ead07a19bad64ad70f554f5b79a29e04d8b40f05a660755969b6",
+        "match": true
+      },
+      {
+        "citation": "Article 91(4)",
+        "official_sha256": "0b4908b842775eab08452c13701578b27ae7e47e5ce20ad1ac1c5463fcfb9f89",
+        "graph_sha256": "0b4908b842775eab08452c13701578b27ae7e47e5ce20ad1ac1c5463fcfb9f89",
+        "match": true
+      },
+      {
+        "citation": "Article 91(5)",
+        "official_sha256": "7089b86d81b18fd78fa9754131b25b6c766e425e81462884dcbdac8a950b37f4",
+        "graph_sha256": "7089b86d81b18fd78fa9754131b25b6c766e425e81462884dcbdac8a950b37f4",
+        "match": true
+      },
+      {
+        "citation": "Article 92(1)",
+        "official_sha256": "8ef1e63f0b5b64aa751af053092a0ae10196d4966f3e427594af0871f97096a4",
+        "graph_sha256": "8ef1e63f0b5b64aa751af053092a0ae10196d4966f3e427594af0871f97096a4",
+        "match": true
+      },
+      {
+        "citation": "Article 92(2)",
+        "official_sha256": "a835d504f3f61252a17f15ea36b59447fde3a1b729886fee8377812b0a08df22",
+        "graph_sha256": "a835d504f3f61252a17f15ea36b59447fde3a1b729886fee8377812b0a08df22",
+        "match": true
+      },
+      {
+        "citation": "Article 92(3)",
+        "official_sha256": "9cf96c857d96e7e1fc0fd9607def6f5e3bb74e56250ff3cd2d521886fcddfde8",
+        "graph_sha256": "9cf96c857d96e7e1fc0fd9607def6f5e3bb74e56250ff3cd2d521886fcddfde8",
+        "match": true
+      },
+      {
+        "citation": "Article 92(4)",
+        "official_sha256": "228c0ee2d09c843f6752ebbb3f779646735896c45bce775502a809af831b9933",
+        "graph_sha256": "228c0ee2d09c843f6752ebbb3f779646735896c45bce775502a809af831b9933",
+        "match": true
+      },
+      {
+        "citation": "Article 92(5)",
+        "official_sha256": "ff67d404c9beaafa9b2d95fc4ea56c86f37ac6d4b476835fea9debbdd6b09bc5",
+        "graph_sha256": "ff67d404c9beaafa9b2d95fc4ea56c86f37ac6d4b476835fea9debbdd6b09bc5",
+        "match": true
+      },
+      {
+        "citation": "Article 92(6)",
+        "official_sha256": "09f5dde87dd62e41e44ce4eb6a81d87ade88b8b3dd755fd2cfae804b1f6b155f",
+        "graph_sha256": "09f5dde87dd62e41e44ce4eb6a81d87ade88b8b3dd755fd2cfae804b1f6b155f",
+        "match": true
+      },
+      {
+        "citation": "Article 92(7)",
+        "official_sha256": "52b53412746c722aa75da1fe10ede58c924c7ce5c3891f60f28d8b3211de2f6c",
+        "graph_sha256": "52b53412746c722aa75da1fe10ede58c924c7ce5c3891f60f28d8b3211de2f6c",
+        "match": true
+      },
+      {
+        "citation": "Article 93(1)",
+        "official_sha256": "e4877e086373a5c433c5782eebe2b480478deaeea47b39df64c43c4e68a5c771",
+        "graph_sha256": "e4877e086373a5c433c5782eebe2b480478deaeea47b39df64c43c4e68a5c771",
+        "match": true
+      },
+      {
+        "citation": "Article 93(2)",
+        "official_sha256": "e3dda8e1e26c07b3bb6ef2cc05da55f29a2a275f99e72a64673fe46cc52bcf0c",
+        "graph_sha256": "e3dda8e1e26c07b3bb6ef2cc05da55f29a2a275f99e72a64673fe46cc52bcf0c",
+        "match": true
+      },
+      {
+        "citation": "Article 93(3)",
+        "official_sha256": "77df4340bf56fa479191b938a90a6085b10f166abf602ce95fd3ffa0a284010e",
+        "graph_sha256": "77df4340bf56fa479191b938a90a6085b10f166abf602ce95fd3ffa0a284010e",
+        "match": true
+      },
+      {
+        "citation": "Article 95(1)",
+        "official_sha256": "c1ea481a9a55c1f48cdcbd91d2369890428c5c61df3d7d4e1853e513ae14f995",
+        "graph_sha256": "c1ea481a9a55c1f48cdcbd91d2369890428c5c61df3d7d4e1853e513ae14f995",
+        "match": true
+      },
+      {
+        "citation": "Article 95(2)",
+        "official_sha256": "184dbdc7b0b3f6f66385c8ede3a51b96639e22cb5128b5245cc545ad24be8189",
+        "graph_sha256": "184dbdc7b0b3f6f66385c8ede3a51b96639e22cb5128b5245cc545ad24be8189",
+        "match": true
+      },
+      {
+        "citation": "Article 95(3)",
+        "official_sha256": "25658f924da2046b6ad6215521eb6d75ba1be9f0138ff0ab7a6ecfad065368d8",
+        "graph_sha256": "25658f924da2046b6ad6215521eb6d75ba1be9f0138ff0ab7a6ecfad065368d8",
+        "match": true
+      },
+      {
+        "citation": "Article 95(4)",
+        "official_sha256": "8214ec8347cd0dd793436213f1bb42a468a3b750e37001ef930d022d0fc07e2e",
+        "graph_sha256": "8214ec8347cd0dd793436213f1bb42a468a3b750e37001ef930d022d0fc07e2e",
+        "match": true
+      },
+      {
+        "citation": "Article 96(1)",
+        "official_sha256": "b39add4748aff1578e0f49a9258d867941d9fefd9a1e97823d73c8ee61147db2",
+        "graph_sha256": "b39add4748aff1578e0f49a9258d867941d9fefd9a1e97823d73c8ee61147db2",
+        "match": true
+      },
+      {
+        "citation": "Article 96(2)",
+        "official_sha256": "4d3a615785239d24d41c387bbc82e90fc15a3ad64aa88565bc7b658f1b913745",
+        "graph_sha256": "4d3a615785239d24d41c387bbc82e90fc15a3ad64aa88565bc7b658f1b913745",
+        "match": true
+      },
+      {
+        "citation": "Article 97(1)",
+        "official_sha256": "ba4f807b1a83ef5465e401ea8aec98dad3f563cb4864d6c2e07a66c58e2e5dff",
+        "graph_sha256": "ba4f807b1a83ef5465e401ea8aec98dad3f563cb4864d6c2e07a66c58e2e5dff",
+        "match": true
+      },
+      {
+        "citation": "Article 97(2)",
+        "official_sha256": "bade26a5d0c8fbb361e28ebf5bb89e95a0d4fc8b8e4c0ed5718739d80cd1b6c1",
+        "graph_sha256": "bade26a5d0c8fbb361e28ebf5bb89e95a0d4fc8b8e4c0ed5718739d80cd1b6c1",
+        "match": true
+      },
+      {
+        "citation": "Article 97(3)",
+        "official_sha256": "b267c160ba5e9c9588cbecd0248e7224e629842803365f830bb107f08d5e84e7",
+        "graph_sha256": "b267c160ba5e9c9588cbecd0248e7224e629842803365f830bb107f08d5e84e7",
+        "match": true
+      },
+      {
+        "citation": "Article 97(4)",
+        "official_sha256": "d85d431907652cba477df429e0a2228b3eeeb625c3ed73a9701ccd197649c5b2",
+        "graph_sha256": "d85d431907652cba477df429e0a2228b3eeeb625c3ed73a9701ccd197649c5b2",
+        "match": true
+      },
+      {
+        "citation": "Article 97(5)",
+        "official_sha256": "59721b2cd4044e159d4cef04f62237c4a564b72af9627c5af50dd2c1ea0d45dd",
+        "graph_sha256": "59721b2cd4044e159d4cef04f62237c4a564b72af9627c5af50dd2c1ea0d45dd",
+        "match": true
+      },
+      {
+        "citation": "Article 97(6)",
+        "official_sha256": "7fb40d9857a917eeb2d25a2f2f3c2c8074231bbfd3753331f45336f953ce710a",
+        "graph_sha256": "7fb40d9857a917eeb2d25a2f2f3c2c8074231bbfd3753331f45336f953ce710a",
+        "match": true
+      },
+      {
+        "citation": "Article 98(1)",
+        "official_sha256": "3a212af861c95c94238934124f84c09f3589abfd95dcb1c04c1fd64daca4c894",
+        "graph_sha256": "3a212af861c95c94238934124f84c09f3589abfd95dcb1c04c1fd64daca4c894",
+        "match": true
+      },
+      {
+        "citation": "Article 98(2)",
+        "official_sha256": "96cb82bab70666131b251b009609329446bdf03b10c2c398dfb1458c5ff55670",
+        "graph_sha256": "96cb82bab70666131b251b009609329446bdf03b10c2c398dfb1458c5ff55670",
+        "match": true
+      },
+      {
+        "citation": "Article 99(1)",
+        "official_sha256": "4845cee4dfa2f1594b0c32efcfdd6bf3fcf9efba6dd82738586ab76f6d0d707a",
+        "graph_sha256": "4845cee4dfa2f1594b0c32efcfdd6bf3fcf9efba6dd82738586ab76f6d0d707a",
+        "match": true
+      },
+      {
+        "citation": "Article 99(2)",
+        "official_sha256": "4777ff57366e693104f3dc2b763bfe788ecb3ae2c93c74c19425379e798ae67f",
+        "graph_sha256": "4777ff57366e693104f3dc2b763bfe788ecb3ae2c93c74c19425379e798ae67f",
+        "match": true
+      },
+      {
+        "citation": "Article 99(3)",
+        "official_sha256": "021a9a84c1247eeff2a03a8800f307f4edbe1fcb6b526f1a477da680d7ad5569",
+        "graph_sha256": "021a9a84c1247eeff2a03a8800f307f4edbe1fcb6b526f1a477da680d7ad5569",
+        "match": true
+      },
+      {
+        "citation": "Article 99(4)",
+        "official_sha256": "2d4d57c82e2e4464fa00bb2bbcea264c3df0206bd1cc2a3e42620fe690428142",
+        "graph_sha256": "2d4d57c82e2e4464fa00bb2bbcea264c3df0206bd1cc2a3e42620fe690428142",
+        "match": true
+      },
+      {
+        "citation": "Article 99(5)",
+        "official_sha256": "3452941fcbbc13a11f8f459e1cce27040a60d7daa546c34df62f544133527547",
+        "graph_sha256": "3452941fcbbc13a11f8f459e1cce27040a60d7daa546c34df62f544133527547",
+        "match": true
+      },
+      {
+        "citation": "Article 99(6)",
+        "official_sha256": "2be91eaf5937b936f3ba33a33d4a0faf7463bc2ab650336acc666b4db97d0e8d",
+        "graph_sha256": "2be91eaf5937b936f3ba33a33d4a0faf7463bc2ab650336acc666b4db97d0e8d",
+        "match": true
+      },
+      {
+        "citation": "Article 99(6a)",
+        "official_sha256": "c4f866e8480dc73f18e91906f5d1db78a83226d033d4a914a0b1886f76ce8a52",
+        "graph_sha256": "c4f866e8480dc73f18e91906f5d1db78a83226d033d4a914a0b1886f76ce8a52",
+        "match": true
+      },
+      {
+        "citation": "Article 99(7)",
+        "official_sha256": "070c260f2cf19e4d7f9fa97c038191980378c4d09ea699bff28bbf5444d2baca",
+        "graph_sha256": "070c260f2cf19e4d7f9fa97c038191980378c4d09ea699bff28bbf5444d2baca",
+        "match": true
+      },
+      {
+        "citation": "Article 99(8)",
+        "official_sha256": "4192f06f326980bd14af04bc0a38ba0b6af3e54dfd4053155ae31f0d62a6f63a",
+        "graph_sha256": "4192f06f326980bd14af04bc0a38ba0b6af3e54dfd4053155ae31f0d62a6f63a",
+        "match": true
+      },
+      {
+        "citation": "Article 99(9)",
+        "official_sha256": "72db0769e8a42ea64f87a9092bba90d21f8ac3e5890830c2ebba6739bce45d34",
+        "graph_sha256": "72db0769e8a42ea64f87a9092bba90d21f8ac3e5890830c2ebba6739bce45d34",
+        "match": true
+      },
+      {
+        "citation": "Article 99(10)",
+        "official_sha256": "17b34b8ae05cf0185cc39bbc42c96c708e455d428f533ee4603000b7f0abb2d2",
+        "graph_sha256": "17b34b8ae05cf0185cc39bbc42c96c708e455d428f533ee4603000b7f0abb2d2",
+        "match": true
+      },
+      {
+        "citation": "Article 99(11)",
+        "official_sha256": "df916ec63df3a8cb4978d77b699fb27d3b41357a8e81b6b35f260eee1263499f",
+        "graph_sha256": "df916ec63df3a8cb4978d77b699fb27d3b41357a8e81b6b35f260eee1263499f",
+        "match": true
+      },
+      {
+        "citation": "Article 100(1)",
+        "official_sha256": "93a284eafef9fe6623b2628e235c15f37c1b1eab923d04ee5cca773a88bb1cda",
+        "graph_sha256": "93a284eafef9fe6623b2628e235c15f37c1b1eab923d04ee5cca773a88bb1cda",
+        "match": true
+      },
+      {
+        "citation": "Article 100(2)",
+        "official_sha256": "c9501b3c08996049b909dd7031e003f6510585d2d2df39d185f46a1e4d595e9d",
+        "graph_sha256": "c9501b3c08996049b909dd7031e003f6510585d2d2df39d185f46a1e4d595e9d",
+        "match": true
+      },
+      {
+        "citation": "Article 100(3)",
+        "official_sha256": "3f0e76217ab6d5fbf23e282da50b6983b70b79a7ed2f3adb29102d867d1bea18",
+        "graph_sha256": "3f0e76217ab6d5fbf23e282da50b6983b70b79a7ed2f3adb29102d867d1bea18",
+        "match": true
+      },
+      {
+        "citation": "Article 100(4)",
+        "official_sha256": "ef1e61d32131ecfb6742cb04a04a608d0c0734056229c60c47fb59ff604bf67a",
+        "graph_sha256": "ef1e61d32131ecfb6742cb04a04a608d0c0734056229c60c47fb59ff604bf67a",
+        "match": true
+      },
+      {
+        "citation": "Article 100(5)",
+        "official_sha256": "210738e53d4d3fce216efa159d040b4446ca60c29df6e48bb999e7b5db643a0d",
+        "graph_sha256": "210738e53d4d3fce216efa159d040b4446ca60c29df6e48bb999e7b5db643a0d",
+        "match": true
+      },
+      {
+        "citation": "Article 100(6)",
+        "official_sha256": "6a67c7aa5b9ccd7f384a259e838dd9b680b1896e047dd1f2707617e554ce0d04",
+        "graph_sha256": "6a67c7aa5b9ccd7f384a259e838dd9b680b1896e047dd1f2707617e554ce0d04",
+        "match": true
+      },
+      {
+        "citation": "Article 100(7)",
+        "official_sha256": "b25e1474fe148982fe7113005ac5d92888f806427c74f04d233260740c395b77",
+        "graph_sha256": "b25e1474fe148982fe7113005ac5d92888f806427c74f04d233260740c395b77",
+        "match": true
+      },
+      {
+        "citation": "Article 101(1)",
+        "official_sha256": "8ac5f3c9d2e0f7586b263c54b00feeb3b13a3a235374658c70b01767ab877b90",
+        "graph_sha256": "8ac5f3c9d2e0f7586b263c54b00feeb3b13a3a235374658c70b01767ab877b90",
+        "match": true
+      },
+      {
+        "citation": "Article 101(2)",
+        "official_sha256": "cf4000390ce8324760a769fe7dca517127262c08859f84c0f904fca1aff7f900",
+        "graph_sha256": "cf4000390ce8324760a769fe7dca517127262c08859f84c0f904fca1aff7f900",
+        "match": true
+      },
+      {
+        "citation": "Article 101(3)",
+        "official_sha256": "120351a1510c7dbe3114c431d95967745156e05edf3ba564cd4f5354cb180dec",
+        "graph_sha256": "120351a1510c7dbe3114c431d95967745156e05edf3ba564cd4f5354cb180dec",
+        "match": true
+      },
+      {
+        "citation": "Article 101(4)",
+        "official_sha256": "ba339205cb19b23f185bf7356ad4e7b4ba8fbf96b5e912b4d514d3e9b1aab2fa",
+        "graph_sha256": "ba339205cb19b23f185bf7356ad4e7b4ba8fbf96b5e912b4d514d3e9b1aab2fa",
+        "match": true
+      },
+      {
+        "citation": "Article 101(5)",
+        "official_sha256": "5c4fbe65b632d0df0dedb804f9521ee8bc187948d43309673c6ffdc8abd3f6f1",
+        "graph_sha256": "5c4fbe65b632d0df0dedb804f9521ee8bc187948d43309673c6ffdc8abd3f6f1",
+        "match": true
+      },
+      {
+        "citation": "Article 101(6)",
+        "official_sha256": "344b21bdf87ff828cb59b712100861f7f1a329af5dc3c4dde4bcf711c89558a4",
+        "graph_sha256": "344b21bdf87ff828cb59b712100861f7f1a329af5dc3c4dde4bcf711c89558a4",
+        "match": true
+      },
+      {
+        "citation": "Article 111(1)",
+        "official_sha256": "219515cd99869a84415e197cde519d3d1b3af610413c090e1912c06460137d6d",
+        "graph_sha256": "219515cd99869a84415e197cde519d3d1b3af610413c090e1912c06460137d6d",
+        "match": true
+      },
+      {
+        "citation": "Article 111(2)",
+        "official_sha256": "d8c8aad07ef19409e4826629e054ee782979089cd0d9082940c54bfe78fc305c",
+        "graph_sha256": "d8c8aad07ef19409e4826629e054ee782979089cd0d9082940c54bfe78fc305c",
+        "match": true
+      },
+      {
+        "citation": "Article 111(3)",
+        "official_sha256": "d1a242213e61f58a7c4dbfd74226e1943ff0e5daafb9745c9dffce181889b208",
+        "graph_sha256": "d1a242213e61f58a7c4dbfd74226e1943ff0e5daafb9745c9dffce181889b208",
+        "match": true
+      },
+      {
+        "citation": "Article 111(4)",
+        "official_sha256": "5e0036265c507de7be6faa493f8e9002fc69643f5c71ebc5487748d9a1c1201a",
+        "graph_sha256": "5e0036265c507de7be6faa493f8e9002fc69643f5c71ebc5487748d9a1c1201a",
+        "match": true
+      },
+      {
+        "citation": "Article 112(1)",
+        "official_sha256": "9f74c58353a1729d80c28445232dcaf28b4e5363a223bfcfc1a7683f1148f927",
+        "graph_sha256": "9f74c58353a1729d80c28445232dcaf28b4e5363a223bfcfc1a7683f1148f927",
+        "match": true
+      },
+      {
+        "citation": "Article 112(2)",
+        "official_sha256": "6852f54ba490dc4dd460800e55772acf0f0999a9741ae87ee0613b9cbf7c648c",
+        "graph_sha256": "6852f54ba490dc4dd460800e55772acf0f0999a9741ae87ee0613b9cbf7c648c",
+        "match": true
+      },
+      {
+        "citation": "Article 112(3)",
+        "official_sha256": "8317eadebe117a0414dd023df7194181eb1d5d056073ba32ccabf9bc2f039ee4",
+        "graph_sha256": "8317eadebe117a0414dd023df7194181eb1d5d056073ba32ccabf9bc2f039ee4",
+        "match": true
+      },
+      {
+        "citation": "Article 112(4)",
+        "official_sha256": "ee15079170ee2103a0b37b91a7ae2854e6695b12bc60df4d8ac2432f2f5a3ef2",
+        "graph_sha256": "ee15079170ee2103a0b37b91a7ae2854e6695b12bc60df4d8ac2432f2f5a3ef2",
+        "match": true
+      },
+      {
+        "citation": "Article 112(5)",
+        "official_sha256": "209a52c81f7a9960073f9588e6ed125757c5c6b3f1f15f68147b9278e2642a15",
+        "graph_sha256": "209a52c81f7a9960073f9588e6ed125757c5c6b3f1f15f68147b9278e2642a15",
+        "match": true
+      },
+      {
+        "citation": "Article 112(6)",
+        "official_sha256": "db3433076978bf4ac61683c38575fb99b66e4e2e36c4bd271db0caf3fe6a0576",
+        "graph_sha256": "db3433076978bf4ac61683c38575fb99b66e4e2e36c4bd271db0caf3fe6a0576",
+        "match": true
+      },
+      {
+        "citation": "Article 112(7)",
+        "official_sha256": "55f2c1e3d61b44217633a420fac5b49bd270154d8bf686a7caa7ba3f4e18b7cd",
+        "graph_sha256": "55f2c1e3d61b44217633a420fac5b49bd270154d8bf686a7caa7ba3f4e18b7cd",
+        "match": true
+      },
+      {
+        "citation": "Article 112(8)",
+        "official_sha256": "71f9fcf1e3a081b5843bf6b019c2862ee7171e9edf3dd8bed93af630ebebfe91",
+        "graph_sha256": "71f9fcf1e3a081b5843bf6b019c2862ee7171e9edf3dd8bed93af630ebebfe91",
+        "match": true
+      },
+      {
+        "citation": "Article 112(9)",
+        "official_sha256": "f43bde11a5112bf1ec3b0d4c85557c4e4e015ddd0ca19556b818dc79a7119d53",
+        "graph_sha256": "f43bde11a5112bf1ec3b0d4c85557c4e4e015ddd0ca19556b818dc79a7119d53",
+        "match": true
+      },
+      {
+        "citation": "Article 112(10)",
+        "official_sha256": "d39668b494f0edf358fb476a5438cc385daa13e2d4cd39e76ee89475f039b742",
+        "graph_sha256": "d39668b494f0edf358fb476a5438cc385daa13e2d4cd39e76ee89475f039b742",
+        "match": true
+      },
+      {
+        "citation": "Article 112(11)",
+        "official_sha256": "168b317483e21a85d363d647899004793105659463e72d3e01102b2f7d1149c2",
+        "graph_sha256": "168b317483e21a85d363d647899004793105659463e72d3e01102b2f7d1149c2",
+        "match": true
+      },
+      {
+        "citation": "Article 112(12)",
+        "official_sha256": "be478ca357962b229c1473a63c940a5040333c28ff3c20f03f29ab98b2004f86",
+        "graph_sha256": "be478ca357962b229c1473a63c940a5040333c28ff3c20f03f29ab98b2004f86",
+        "match": true
+      },
+      {
+        "citation": "Article 112(13)",
+        "official_sha256": "8c37f97cfe8f907c7cb90656980a6ccdd9728514968c35c4ddcd5823dfc9c4b1",
+        "graph_sha256": "8c37f97cfe8f907c7cb90656980a6ccdd9728514968c35c4ddcd5823dfc9c4b1",
+        "match": true
+      }
+    ]
+  },
+  "grounding": {
+    "relationship": "GROUNDED_IN",
+    "obligations": {
+      "total": 39,
+      "grounded_in_official_text": 39,
+      "grounded_in_paragraph_or_point": 19,
+      "not_grounded": [],
+      "grounded_at_article_level_only": [
+        {
+          "id": "accuracy_robustness_cybersecurity",
+          "citation": "Article 15",
+          "grounded_in": [
+            "text_art_15"
+          ]
+        },
+        {
+          "id": "data_governance",
+          "citation": "Article 10",
+          "grounded_in": [
+            "text_art_10"
+          ]
+        },
+        {
+          "id": "gpai_systemic_risk",
+          "citation": "Article 55",
+          "grounded_in": [
+            "text_art_55"
+          ]
+        },
+        {
+          "id": "human_oversight",
+          "citation": "Article 14",
+          "grounded_in": [
+            "text_art_14"
+          ]
+        },
+        {
+          "id": "provider_authority_cooperation",
+          "citation": "Article 21",
+          "grounded_in": [
+            "text_art_21"
+          ]
+        },
+        {
+          "id": "provider_ce_marking",
+          "citation": "Article 48",
+          "grounded_in": [
+            "text_art_48"
+          ]
+        },
+        {
+          "id": "provider_conformity_assessment",
+          "citation": "Article 43",
+          "grounded_in": [
+            "text_art_43"
+          ]
+        },
+        {
+          "id": "provider_corrective_action",
+          "citation": "Article 20",
+          "grounded_in": [
+            "text_art_20"
+          ]
+        },
+        {
+          "id": "provider_documentation_retention",
+          "citation": "Article 18",
+          "grounded_in": [
+            "text_art_18"
+          ]
+        },
+        {
+          "id": "provider_eu_declaration",
+          "citation": "Article 47",
+          "grounded_in": [
+            "text_art_47"
+          ]
+        },
+        {
+          "id": "provider_logs_retention",
+          "citation": "Article 19",
+          "grounded_in": [
+            "text_art_19"
+          ]
+        },
+        {
+          "id": "provider_obligations",
+          "citation": "Article 16",
+          "grounded_in": [
+            "text_art_16"
+          ]
+        },
+        {
+          "id": "provider_post_market_monitoring",
+          "citation": "Article 72",
+          "grounded_in": [
+            "text_art_72"
+          ]
+        },
+        {
+          "id": "provider_quality_management",
+          "citation": "Article 17",
+          "grounded_in": [
+            "text_art_17"
+          ]
+        },
+        {
+          "id": "provider_registration",
+          "citation": "Article 49",
+          "grounded_in": [
+            "text_art_49"
+          ]
+        },
+        {
+          "id": "provider_serious_incidents",
+          "citation": "Article 73",
+          "grounded_in": [
+            "text_art_73"
+          ]
+        },
+        {
+          "id": "record_keeping",
+          "citation": "Article 12",
+          "grounded_in": [
+            "text_art_12"
+          ]
+        },
+        {
+          "id": "risk_management",
+          "citation": "Article 9",
+          "grounded_in": [
+            "text_art_9"
+          ]
+        },
+        {
+          "id": "technical_documentation",
+          "citation": "Article 11",
+          "grounded_in": [
+            "text_art_11"
+          ]
+        },
+        {
+          "id": "transparency_instructions",
+          "citation": "Article 13",
+          "grounded_in": [
+            "text_art_13"
+          ]
+        }
+      ],
+      "duties": [
+        {
+          "id": "accuracy_robustness_cybersecurity",
+          "citation": "Article 15",
+          "grounded_in": [
+            "text_art_15"
+          ]
+        },
+        {
+          "id": "ai_interaction_notice",
+          "citation": "Article 50(1)",
+          "grounded_in": [
+            "text_art_50_par_1"
+          ]
+        },
+        {
+          "id": "ai_literacy",
+          "citation": "Article 4(1)",
+          "grounded_in": [
+            "text_art_4_par_1"
+          ]
+        },
+        {
+          "id": "article_49_2_exception_registration",
+          "citation": "Article 49(2)",
+          "grounded_in": [
+            "text_art_49_par_2"
+          ]
+        },
+        {
+          "id": "article_6_4_assessment_record",
+          "citation": "Article 6(4)",
+          "grounded_in": [
+            "text_art_6_par_4"
+          ]
+        },
+        {
+          "id": "data_governance",
+          "citation": "Article 10",
+          "grounded_in": [
+            "text_art_10"
+          ]
+        },
+        {
+          "id": "deepfake_disclosure",
+          "citation": "Article 50(4)",
+          "grounded_in": [
+            "text_art_50_par_4"
+          ]
+        },
+        {
+          "id": "deployer_affected_person_notice",
+          "citation": "Article 26(11)",
+          "grounded_in": [
+            "text_art_26_par_11"
+          ]
+        },
+        {
+          "id": "deployer_explanation_right",
+          "citation": "Article 86(1)",
+          "grounded_in": [
+            "text_art_86_par_1"
+          ]
+        },
+        {
+          "id": "deployer_fundamental_rights_assessment",
+          "citation": "Article 27(1)",
+          "grounded_in": [
+            "text_art_27_par_1"
+          ]
+        },
+        {
+          "id": "deployer_human_oversight",
+          "citation": "Article 26(2)",
+          "grounded_in": [
+            "text_art_26_par_2"
+          ]
+        },
+        {
+          "id": "deployer_input_data",
+          "citation": "Article 26(4)",
+          "grounded_in": [
+            "text_art_26_par_4"
+          ]
+        },
+        {
+          "id": "deployer_log_retention",
+          "citation": "Article 26(6)",
+          "grounded_in": [
+            "text_art_26_par_6"
+          ]
+        },
+        {
+          "id": "deployer_monitoring_and_notice",
+          "citation": "Article 26(5)",
+          "grounded_in": [
+            "text_art_26_par_5"
+          ]
+        },
+        {
+          "id": "deployer_public_registration",
+          "citation": "Article 49(3)",
+          "grounded_in": [
+            "text_art_49_par_3"
+          ]
+        },
+        {
+          "id": "deployer_use_as_instructed",
+          "citation": "Article 26(1)",
+          "grounded_in": [
+            "text_art_26_par_1"
+          ]
+        },
+        {
+          "id": "deployer_worker_notice",
+          "citation": "Article 26(7)",
+          "grounded_in": [
+            "text_art_26_par_7"
+          ]
+        },
+        {
+          "id": "emotion_biometric_notice",
+          "citation": "Article 50(3)",
+          "grounded_in": [
+            "text_art_50_par_3"
+          ]
+        },
+        {
+          "id": "gpai_authorised_representative",
+          "citation": "Article 54(1)",
+          "grounded_in": [
+            "text_art_54_par_1"
+          ]
+        },
+        {
+          "id": "gpai_documentation",
+          "citation": "Article 53(1); Article 111(3)",
+          "grounded_in": [
+            "text_art_111_par_3",
+            "text_art_53_par_1"
+          ]
+        },
+        {
+          "id": "gpai_systemic_risk",
+          "citation": "Article 55",
+          "grounded_in": [
+            "text_art_55"
+          ]
+        },
+        {
+          "id": "human_oversight",
+          "citation": "Article 14",
+          "grounded_in": [
+            "text_art_14"
+          ]
+        },
+        {
+          "id": "provider_authority_cooperation",
+          "citation": "Article 21",
+          "grounded_in": [
+            "text_art_21"
+          ]
+        },
+        {
+          "id": "provider_ce_marking",
+          "citation": "Article 48",
+          "grounded_in": [
+            "text_art_48"
+          ]
+        },
+        {
+          "id": "provider_conformity_assessment",
+          "citation": "Article 43",
+          "grounded_in": [
+            "text_art_43"
+          ]
+        },
+        {
+          "id": "provider_corrective_action",
+          "citation": "Article 20",
+          "grounded_in": [
+            "text_art_20"
+          ]
+        },
+        {
+          "id": "provider_documentation_retention",
+          "citation": "Article 18",
+          "grounded_in": [
+            "text_art_18"
+          ]
+        },
+        {
+          "id": "provider_eu_declaration",
+          "citation": "Article 47",
+          "grounded_in": [
+            "text_art_47"
+          ]
+        },
+        {
+          "id": "provider_logs_retention",
+          "citation": "Article 19",
+          "grounded_in": [
+            "text_art_19"
+          ]
+        },
+        {
+          "id": "provider_obligations",
+          "citation": "Article 16",
+          "grounded_in": [
+            "text_art_16"
+          ]
+        },
+        {
+          "id": "provider_post_market_monitoring",
+          "citation": "Article 72",
+          "grounded_in": [
+            "text_art_72"
+          ]
+        },
+        {
+          "id": "provider_quality_management",
+          "citation": "Article 17",
+          "grounded_in": [
+            "text_art_17"
+          ]
+        },
+        {
+          "id": "provider_registration",
+          "citation": "Article 49",
+          "grounded_in": [
+            "text_art_49"
+          ]
+        },
+        {
+          "id": "provider_serious_incidents",
+          "citation": "Article 73",
+          "grounded_in": [
+            "text_art_73"
+          ]
+        },
+        {
+          "id": "record_keeping",
+          "citation": "Article 12",
+          "grounded_in": [
+            "text_art_12"
+          ]
+        },
+        {
+          "id": "risk_management",
+          "citation": "Article 9",
+          "grounded_in": [
+            "text_art_9"
+          ]
+        },
+        {
+          "id": "synthetic_content_marking",
+          "citation": "Article 50(2)",
+          "grounded_in": [
+            "text_art_50_par_2"
+          ]
+        },
+        {
+          "id": "technical_documentation",
+          "citation": "Article 11",
+          "grounded_in": [
+            "text_art_11"
+          ]
+        },
+        {
+          "id": "transparency_instructions",
+          "citation": "Article 13",
+          "grounded_in": [
+            "text_art_13"
+          ]
+        }
+      ]
+    },
+    "prohibited_practices": {
+      "total": 10,
+      "grounded_in_official_text": 10,
+      "grounded_in_paragraph_or_point": 10,
+      "not_grounded": [],
+      "grounded_at_article_level_only": [],
+      "duties": [
+        {
+          "id": "prohibited_article5_a",
+          "citation": "Article 5(1)(a)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_b",
+          "citation": "Article 5(1)(b)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_c",
+          "citation": "Article 5(1)(c)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_d",
+          "citation": "Article 5(1)(d)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_e",
+          "citation": "Article 5(1)(e)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_f",
+          "citation": "Article 5(1)(f)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_g",
+          "citation": "Article 5(1)(g)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_article5_h",
+          "citation": "Article 5(1)(h)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_child_sexual_abuse_material",
+          "citation": "Article 5(1)(bb), (1a)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        },
+        {
+          "id": "prohibited_nonconsensual_intimate_material",
+          "citation": "Article 5(1)(ba), (1a), (1b)",
+          "grounded_in": [
+            "text_art_5_par_1"
+          ]
+        }
+      ]
+    }
+  }
+}
