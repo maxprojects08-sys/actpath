@@ -2,7 +2,7 @@
 
 Evaluation cases were authored by the ActPath project author.
 The keyword baseline searches legal JSON text only; it has no graph traversal or date logic.
-No external LLM baseline was run because it requires an API key and explicit consent.
+This script runs no LLM. Answers collected by hand from general-purpose models (tools off) are scored separately in `submission/llm_baseline.md`.
 
 | System | Verdict correctness | Article assertions | Exact application date | Traps fallen | Claims with graph proof |
 |---|---:|---:|---:|---:|---:|
