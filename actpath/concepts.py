@@ -25,6 +25,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "student", "pupil", "kid", "child", "children", "teen", "teenager", "schoolkid", "schoolchild",
         "schoolchildren", "learner", "undergrad", "undergraduate", "candidate sitting", "trainee", "apprentice",
         "class", "classroom", "freshman", "sixth former", "school kid", "test taker", "exam taker",
+        "kiddo", "youngster", "scholar", "exam candidate", "course participant", "schoolgirl", "schoolboy", "grad student", "postgrad", "examinee",
     ),
     "SCHOOL": (
         "school", "college", "university", "uni", "academy", "campus", "faculty", "kindergarten", "nursery",
@@ -36,11 +37,13 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "exam", "examination", "test", "quiz", "assessment", "finals", "midterm", "online exam", "remote exam",
         "entrance exam", "certification exam", "driving theory test", "coursework", "assignment", "homework",
         "essay", "thesis", "dissertation",
+        "test paper", "exam paper", "oral exam", "practical exam", "sat", "gcse", "a level", "baccalaureate", "bar exam", "entrance test", "placement test",
     ),
     "CHEAT": (
         "cheat", "cheating", "copy", "crib", "plagiarise", "plagiarize", "plagiarism", "dishonest", "collude",
         "collusion", "look at notes", "peek", "copy off", "copy from", "ghostwrite", "ghostwriter", "contract cheat",
         "unauthorised help", "unauthorized help", "misconduct", "phone under the desk", "second screen",
+        "cheater", "sneak a look", "crib sheet", "cheat sheet", "copying answers", "whisper answers", "impersonation in exam", "essay mill", "use chatgpt for homework", "glance at",
     ),
     "PROCTOR": ("proctor", "proctoring", "invigilate", "invigilator", "invigilation", "exam supervision"),
     "ADMIT": (
@@ -58,14 +61,14 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "group", "advanced", "basic", "fast group", "slow group", "top set", "bottom set", "beginner",
     ),
     # --- employment ---
-    "JOB": ("job", "vacancy", "position", "role", "opening", "posting", "job ad", "job advert", "gig", "shift"),
+    "JOB": ("job", "vacancy", "position", "role", "opening", "posting", "job ad", "job advert", "gig", "shift", "career", "employment", "work opportunity", "internship", "traineeship"),
     "APPLICANT": (
         "applicant", "candidate", "jobseeker", "job seeker", "application",
         "talent", "recruit", "recruiting", "recruitment", "hiring", "hire", "headhunt",
     ),
     "CV": ("cv", "cvs", "resume", "résumé", "curriculum vitae", "cover letter", "linkedin profile", "work history", "job application"),
     "SCREEN": (
-        "screen", "filter", "shortlist", "sift", "weed out", "reject", "rank", "ranking", "sort", "triage",
+        "screen", "filter out", "shortlist", "sift", "weed out", "reject", "rank", "ranking", "sort", "triage",
         "pre-select", "preselect", "knock out", "auto reject", "rule out", "bin", "toss", "discard", "throw out",
     ),
     "INTERVIEW": ("interview", "video interview", "one-way interview", "assessment centre", "psychometric"),
@@ -77,8 +80,9 @@ LEXICON: dict[str, tuple[str, ...]] = {
     "FIRE": (
         "fire", "dismiss", "dismissal", "terminate", "termination", "let go", "lay off", "layoff", "redundancy",
         "sack", "kick out", "demote", "demotion",
+        "axe", "get rid of", "boot", "cull", "deactivate", "offboard", "cut staff", "downsize", "show the door",
     ),
-    "PROMOTE": ("promote", "promotion", "bonus", "raise", "pay rise", "salary", "pay", "reward", "incentive"),
+    "PROMOTE": ("promote", "promotion", "bonus", "raise", "pay rise", "salary", "pay", "reward", "incentive", "career progression", "advancement", "contract renewal", "tenure", "pay grade"),
     "ALLOCATE": (
         "allocate", "allocation", "assign", "assignment of tasks", "schedule", "rota", "roster", "dispatch",
         "distribute work", "hand out tasks", "task allocation",
@@ -93,6 +97,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "monitor", "monitoring", "watch", "watching", "spy", "spying", "surveil", "surveillance", "keep an eye",
         "keep an eye on", "keep tabs", "track", "tracking", "observe", "oversee", "check on", "snoop", "eye on",
         "look over shoulder", "flag", "detect", "spot", "catch", "notice",
+        "eyeball", "clock", "surveille", "follow", "log", "record", "listen in", "bug", "keep watch", "stalk",
     ),
     "CAMERA": (
         "camera", "cam", "cctv", "webcam", "video", "footage", "bodycam", "body cam", "dashcam", "drone footage",
@@ -104,10 +109,12 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "credit score", "credit scoring", "buy now pay later", "bnpl", "overdraft", "credit card", "financing",
         "instalment", "installment", "microloan", "payday", "credit limit", "affordability",
         "pay back", "repay", "repayment", "default", "creditworthy", "credit history",
+        "credit check", "lend money", "borrowing", "credit rating", "credit report", "loan application", "financing decision", "pay later", "rent to own",
     ),
     "INSURANCE": (
         "insurance", "insurer", "premium", "policy", "underwrite", "underwriting", "coverage",
         "health insurance", "life insurance", "health cover", "life cover", "actuarial",
+        "insure", "insured", "policyholder", "life assurance", "medical cover", "dental plan",
     ),
     "HEALTH_LIFE": ("health", "life", "medical", "illness", "disease", "wearable", "fitness tracker", "lifespan", "mortality"),
     "PRICE": ("price", "pricing", "quote", "tariff", "charge", "rate", "cost"),
@@ -118,6 +125,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "subsidy", "grant", "child benefit", "disability benefit", "public assistance", "food stamp", "social housing",
         "council housing", "public healthcare", "free healthcare", "entitlement", "entitled", "eligible", "eligibility",
         "public service", "state support", "aid",
+        "dole", "handout", "income support", "universal credit", "social assistance", "welfare payment", "child care subsidy", "rent support", "social benefit",
     ),
     "GOVERNMENT": (
         "government", "ministry", "agency", "authority", "public body", "municipality", "council", "state",
@@ -129,12 +137,14 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "emergency", "112", "911", "999", "ambulance", "paramedic", "firefighter", "fire brigade", "rescue",
         "dispatch", "first responder", "urgent call", "distress call", "emergency call", "triage",
         "a&e", "emergency room", "er", "casualty",
+        "dispatcher", "call taker", "emergency line", "emergency number", "ambulance service", "rescue service", "coast guard", "lifeguard",
     ),
     "PATIENT": ("patient", "casualty", "victim", "caller", "injured"),
     # --- policing / justice ---
     "POLICE": (
         "police", "cop", "officer", "detective", "law enforcement", "investigator", "investigation", "prosecutor",
         "constable", "gendarmerie", "patrol", "precinct", "forensic", "forensics", "crime lab",
+        "cops", "feds", "the force", "law men", "police force", "sheriff", "gendarme", "carabinieri", "guardia civil", "mossos",
     ),
     "CRIME": (
         "crime", "criminal", "offend", "offender", "reoffend", "re-offend", "recidivism", "felon", "felony",
@@ -150,6 +160,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
     "PREDICT": (
         "predict", "prediction", "forecast", "likely", "likelihood", "chance", "probability", "risk", "risk score",
         "estimate", "anticipate", "foresee", "propensity", "who will", "going to",
+        "odds", "risk rating", "risk level", "flag as likely", "prognosis",
     ),
     "PERSONALITY": (
         "personality", "trait", "character", "background", "upbringing", "family history", "postcode", "neighbourhood",
@@ -160,6 +171,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "court", "judge", "judicial", "tribunal", "magistrate", "jury", "sentence", "sentencing", "verdict",
         "ruling", "case law", "litigation", "lawsuit", "dispute", "arbitration", "arbitrator", "mediation",
         "mediator", "legal case", "bail", "appeal",
+        "courtroom", "legal ruling", "judgment", "judgement", "settlement", "small claims", "case outcome",
     ),
     "LAW": ("law", "legal", "statute", "legislation", "precedent", "apply the law", "interpret the law", "facts of the case"),
     # --- migration / border ---
@@ -167,6 +179,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "migrant", "immigrant", "asylum", "asylum seeker", "refugee", "visa", "residence permit", "work permit",
         "undocumented", "irregular migrant", "foreigner", "traveller", "traveler", "arrival", "newcomer",
         "citizenship", "naturalisation", "naturalization", "deport", "deportation",
+        "expat", "foreign national", "third country national", "stateless", "boat people", "border crosser",
     ),
     "BORDER": (
         "border", "frontier", "customs", "immigration", "passport", "entry", "port of entry", "airport", "coast",
@@ -185,7 +198,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
     ),
     # --- biometrics ---
     "FACE": (
-        "face", "facial", "faces", "headshot", "mugshot", "face recognition", "facial recognition", "face match",
+        "face", "facial", "faces", "headshot", "mugshot", "face recognition", "facial recognition", "face match", "selfie", "portrait",
         "face matching", "face scan", "face id",
     ),
     "BIOMETRIC": (
@@ -212,6 +225,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "scrape", "scraping", "crawl", "crawler", "harvest", "collect from the internet", "download from",
         "pull from", "trawl", "mass collect", "grab photo", "social media photos", "off the internet",
         "from the web", "from instagram", "from facebook", "from online",
+        "scraper", "bulk download", "indiscriminately collect", "every photo", "all photos online",
     ),
     "SENSITIVE": (
         "race", "racial", "ethnic", "ethnicity", "religion", "religious", "faith", "muslim", "jewish", "christian",
@@ -226,6 +240,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "facial expression", "tone of voice", "enthusiasm", "motivated", "burnout", "morale", "satisfied",
         "satisfaction", "excited", "calm", "tired",
         "thrilled", "interested", "irritated", "irritation", "delight", "reaction", "reactions", "sound upset", "sounds angry",
+        "vibe", "vibes", "feel", "feels", "grumpy", "cheerful", "bored stiff", "fed up", "distracted", "focus", "concentration", "wellbeing",
     ),
     # --- critical infrastructure ---
     "INFRASTRUCTURE": (
@@ -234,6 +249,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "traffic light", "road traffic", "motorway", "railway signalling", "dam", "nuclear", "utility",
         "critical infrastructure", "digital infrastructure", "data centre", "telecom network", "load balancing",
         "valve", "pump", "sewer",
+        "power station", "electric grid", "energy network", "water utility", "gas utility", "rail network", "air traffic", "airport runway lights", "tunnel", "bridge control",
     ),
     "CONTROL": (
         "control", "operate", "run", "manage", "switch", "regulate", "safety component", "shut off", "shut down",
@@ -270,11 +286,12 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "disability", "lonely", "loneliness", "vulnerable", "poor", "poverty", "debt", "in debt", "broke",
         "low income", "desperate", "addict", "addiction", "gambler", "gambling", "problem gambler", "depressed",
         "depression", "grieving", "isolated", "struggling", "financial hardship", "mental health", "cognitive decline",
+        "kids with adhd", "autistic", "refugee children", "care home residents", "homeless", "unemployed", "single mothers", "widow",
     ),
     "EXPLOIT": (
         "exploit", "take advantage", "prey on", "target", "pressure", "push into", "trick", "lure", "upsell",
         "dare", "encourage", "egg on", "talk into", "hook", "keep them hooked", "keep playing", "spend more",
-        "buy more", "make them pay", "dangerous", "risky", "stunt", "harm", "self-harm",
+        "buy more", "make them pay", "dangerous", "risky", "stunt", "harm", "self-harm", "push", "free spin", "free spins", "bonus", "keep gambling", "keep betting",
     ),
     # --- manipulation / deception ---
     "MANIPULATE": (
@@ -309,6 +326,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "nude", "nudes", "naked", "undress", "undressing", "nudify", "nudifier", "strip", "clothes off",
         "explicit", "porn", "pornographic", "sexual", "intimate", "sexually explicit", "lingerie", "topless",
         "onlyfans", "x-rated", "nsfw", "erotic",
+        "nudity", "without clothes", "bare", "sexualised", "sexualized", "deepnude",
     ),
     "NONCONSENT": (
         "without consent", "without their consent", "without permission", "without asking", "anyone",
@@ -321,12 +339,14 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "chat", "chatting", "talk to", "talks to", "conversational", "companion", "ai friend", "live chat",
         "customer service", "customer support", "helpdesk", "help desk", "answer questions", "answers questions",
         "phone agent", "virtual agent", "avatar", "receptionist",
+        "talks with", "chats with", "talk with", "replies to", "responds to customers", "ai agent", "agentic assistant", "ai concierge", "ai helpline",
     ),
     "GENERATE": (
         "generate", "generated", "generator", "generative", "create", "make", "produce", "synthesize",
         "synthesise", "synthetic", "render", "ai-generated", "ai generated", "text-to-image", "text to image",
         "text-to-video", "text to video", "text-to-speech", "text to speech", "image generator", "art generator",
         "dream up", "invent",
+        "auto generate", "auto-generate", "spits out", "churns out", "whips up", "comes up with",
     ),
     "MEDIA": (
         "image", "picture", "photo", "video", "clip", "audio", "voice", "music", "song", "art", "artwork",
@@ -337,6 +357,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "voice clone", "voice cloning", "clone voice", "clone", "impersonate", "impersonation", "lookalike",
         "realistic", "photorealistic", "look real", "pretend to be", "puts words in", "never said",
         "doctored", "manipulated video", "fabricated",
+        "doppelganger", "digital double", "digital twin", "synthetic likeness", "ai double", "voice double",
     ),
     "REAL_PERSON": (
         "politician", "president", "prime minister", "celebrity", "real person", "real people", "famous",
@@ -346,6 +367,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "write", "writes", "written", "draft", "drafts", "article", "news", "news article", "blog", "blog post",
         "post", "press release", "newsletter", "story", "report", "copywriting", "content", "headline",
         "bulletin", "column", "editorial",
+        "articles", "stories", "op-ed", "op ed", "obituary", "weather report", "match report", "news piece",
     ),
     "PUBLISH": (
         "publish", "publishes", "published", "public", "readers", "audience", "website", "news site",
@@ -360,6 +382,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "release model", "api for developers", "other developers build", "others build", "downstream",
         "fine-tune", "finetune", "multimodal model", "frontier model", "parameters", "flops", "compute",
         "license our model", "licence our model", "developers license", "build on it", "build on top", "gpt style", "gpt-style", "model provider", "api access",
+        "pre-trained", "pretrained", "weights", "checkpoint", "model card", "model hub", "inference api", "developer platform",
     ),
     "LLM_BRAND": ("gpt", "chatgpt", "openai", "llama", "mistral", "claude", "gemini", "copilot", "midjourney", "anthropic", "deepseek", "qwen"),
     # --- everyday / minimal-risk domains ---
@@ -374,16 +397,16 @@ LEXICON: dict[str, tuple[str, ...]] = {
     ),
     "ANONYMOUS": ("anonymous", "anonymously", "without identifying", "without recognising", "without recognizing", "blur", "blurs", "privacy", "pixelate"),
     "WRITING_HELP": ("cover letter", "motivation letter", "proofread", "proofreading", "spell check", "spell checker", "grammar", "wording", "rephrase", "polish", "handwriting", "neatly"),
-    "SPAM": ("spam", "junk mail", "phishing", "inbox", "email filter"),
+    "SPAM": ("spam", "junk mail", "phishing", "inbox", "email filter", "junk", "robocall", "scam call filter"),
     "RECOMMEND": ("recommend", "recommendation", "suggest", "suggestion", "personalised feed", "for you", "playlist", "you might like"),
     "SHOP": ("product", "shop", "store", "inventory", "stock", "restock", "sales", "ecommerce", "e-commerce", "catalogue", "catalog", "basket", "cart", "order"),
     "TRANSLATE": ("translate", "translation", "translator", "subtitle", "subtitles", "caption", "transcribe", "transcription", "dictation"),
-    "GAME": ("game", "gaming", "chess", "npc", "player", "level design", "puzzle", "video game", "board game"),
+    "GAME": ("game", "gaming", "chess", "npc", "player", "level design", "puzzle", "video game", "board game", "videogame", "esports", "gamer", "quest", "rpg", "mmo", "card game", "poker", "detective game", "mystery game"),
     "CODE": ("code", "coding", "programming", "developer", "bug", "unit test", "refactor", "autocomplete", "ide", "pull request"),
     "WEATHER_ENERGY": ("weather", "rain", "solar", "wind", "demand forecast", "energy use", "thermostat", "temperature"),
-    "ANIMAL": ("dog", "cat", "pet", "vet", "veterinary", "animal", "cattle", "cow", "horse", "livestock", "bird", "fish", "crop", "plant", "farm"),
-    "FICTION": ("novel", "fiction", "screenplay", "script", "short story", "plot", "character arc", "poem", "poetry", "fan fiction", "murder mystery", "thriller"),
-    "CALC": ("calculator", "spreadsheet", "budget", "planner", "timetable", "calendar", "reminder", "to-do", "todo", "formatter", "template", "converter"),
+    "ANIMAL": ("dog", "cat", "pet", "vet", "veterinary", "animal", "cattle", "cow", "horse", "livestock", "bird", "fish", "crop", "plant", "farm", "vine", "vineyard", "grape", "leaf", "leaves", "orchard", "greenhouse", "tree", "forest", "garden", "wildlife"),
+    "FICTION": ("novel", "fiction", "screenplay", "script", "short story", "plot", "character arc", "poem", "poetry", "fan fiction", "murder mystery", "thriller", "story", "stories", "comic", "novella", "roleplay", "role play", "dungeons and dragons", "dnd"),
+    "CALC": ("calculator", "spreadsheet", "budget", "planner", "timetable", "calendar", "reminder", "to-do", "todo", "formatter", "template", "converter", "tracker", "organiser", "organizer", "checklist", "schedule maker", "study planner", "notebook"),
     "PHOTO_EDIT": ("filter", "retouch", "crop", "background removal", "remove background", "photo editor", "sticker", "funny hat", "beautify", "upscale"),
     "MAINTENANCE": ("predictive maintenance", "maintenance", "wear", "vibration", "defect", "quality control", "sensor data", "breakdown"),
     "LOGISTICS": ("route", "routing", "delivery route", "logistics", "parcel", "warehouse layout", "shipping", "fleet", "supply chain"),

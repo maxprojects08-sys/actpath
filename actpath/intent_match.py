@@ -2,7 +2,7 @@
 
 The input text is concept-normalised (``actpath.concepts``), turned into TF-IDF features (concept and
 word unigrams plus order-insensitive word pairs within a short window), and compared by cosine
-similarity with a bank of hand-written exemplars (``data/intake_exemplars.json``). The k nearest
+similarity with a bank of hand-written exemplars (``actpath/intake_exemplars.json``). The k nearest
 exemplars vote per category; the vote share times a similarity ramp gives a calibrated confidence.
 Below the abstain threshold (higher for Article 5 practices) the matcher abstains.
 
@@ -23,8 +23,7 @@ from typing import Any
 
 from actpath.concepts import Vocabulary, lexicon_vocabulary, normalise, raw_tokens, stem, STOP_WORDS
 
-ROOT = Path(__file__).resolve().parents[1]
-EXEMPLARS_PATH = ROOT / "data" / "intake_exemplars.json"
+EXEMPLARS_PATH = Path(__file__).resolve().parent / "intake_exemplars.json"
 
 # Tuned by scripts/eval_intent_match.py (10-fold cross-validation over the exemplar bank, then
 # checked on tests/intake_dev_200.json). See that script for the printed numbers.
@@ -171,20 +170,79 @@ def threshold_for(category: str) -> float:
     return PROHIBITED_THRESHOLD if category.startswith("art5:") else ABSTAIN_THRESHOLD
 
 
-def decide(candidates: list[dict[str, Any]]) -> dict[str, Any]:
-    """Apply the abstain thresholds to ranked candidates."""
-    for cand in candidates[:1]:
-        if cand["score"] >= threshold_for(cand["category"]):
-            return {"category": cand["category"], "confidence": cand["score"], "abstained": False, "candidates": candidates}
-    return {"category": None, "confidence": candidates[0]["score"] if candidates else 0.0, "abstained": True, "candidates": candidates}
+# When an Article 5 practice tops the list but is below PROHIBITED_THRESHOLD, the matcher falls back
+# to the neighbouring high-risk or transparency reading of the same description (never the reverse).
+PROHIBITED_FALLBACK: dict[str, str] = {
+    "art5:real_time_remote_biometric": "annex_iii:1(a)",
+    "art5:untargeted_facial_scraping": "annex_iii:1(a)",
+    "art5:sensitive_biometric_inference": "annex_iii:1(b)",
+    "art5:emotion_workplace_or_school": "annex_iii:1(c)",
+    "art5:predictive_crime_risk": "annex_iii:6(d)",
+    "art5:nonconsensual_intimate_material": "art50:deepfake",
+}
+
+
+# Legal elements an Article 5 reading needs before it may be reported: each inner tuple is an OR-group,
+# all groups must be present among the description's concepts. Without them the description cannot
+# describe that practice, however close the wording, so the fallback above (or abstention) applies.
+PROHIBITED_ELEMENTS: dict[str, tuple[tuple[str, ...], ...]] = {
+    "art5:nonconsensual_intimate_material": (("NUDE",),),
+    "art5:real_time_remote_biometric": (("FACE", "BIOMETRIC", "IDENTIFY"), ("LIVE",), ("POLICE",)),
+    "art5:sensitive_biometric_inference": (("SENSITIVE",), ("FACE", "BIOMETRIC")),
+    "art5:emotion_workplace_or_school": (("EMOTION",), ("WORKER", "EMPLOYER", "STUDENT", "SCHOOL", "INTERVIEW")),
+    "art5:untargeted_facial_scraping": (("FACE", "BIOMETRIC"), ("SCRAPE", "WATCHLIST")),
+    "art5:predictive_crime_risk": (("CRIME", "FRAUD"), ("PERSONALITY", "PROFILE", "PREDICT")),
+    "art5:manipulation_or_deception": (("MANIPULATE", "HARM"),),
+    "art5:exploitation_of_vulnerability": (("MINOR", "VULNERABLE", "STUDENT"), ("EXPLOIT", "HARM", "MANIPULATE")),
+    "art5:social_scoring": (("SCORE_PEOPLE", "BEHAVIOUR", "PENALISE"),),
+}
+
+
+# Core element the fallback reading itself needs.
+FALLBACK_ELEMENTS: dict[str, tuple[str, ...]] = {
+    "annex_iii:1(a)": ("FACE", "BIOMETRIC", "IDENTIFY", "WATCHLIST"),
+    "annex_iii:1(b)": ("FACE", "BIOMETRIC"),
+    "annex_iii:1(c)": ("EMOTION",),
+    "annex_iii:6(d)": ("CRIME", "FRAUD"),
+    "art50:deepfake": ("FAKE", "GENERATE", "NUDE"),
+}
+
+
+def has_prohibited_elements(category: str, concepts: set[str]) -> bool:
+    groups = PROHIBITED_ELEMENTS.get(category, ())
+    return all(concepts & set(group) for group in groups)
+
+
+def decide(candidates: list[dict[str, Any]], concepts: set[str] | None = None) -> dict[str, Any]:
+    """Apply the abstain thresholds (and the Article 5 fallback) to ranked candidates."""
+    def answer(category: str | None, confidence: float, *, fallback: bool = False) -> dict[str, Any]:
+        return {"category": category, "confidence": confidence, "abstained": category is None,
+                "fallback_from_prohibited": fallback, "candidates": candidates}
+
+    if not candidates:
+        return answer(None, 0.0)
+    top = candidates[0]
+    gated = concepts is not None and top["category"].startswith("art5:") and not has_prohibited_elements(top["category"], concepts)
+    if top["score"] >= threshold_for(top["category"]) and not gated:
+        return answer(top["category"], top["score"])
+    sibling = PROHIBITED_FALLBACK.get(top["category"])
+    sibling_ok = sibling is not None and (concepts is None or bool(concepts & set(FALLBACK_ELEMENTS.get(sibling, ()))))
+    if sibling and sibling_ok and top["score"] >= ABSTAIN_THRESHOLD:
+        return answer(sibling, top["score"], fallback=True)
+    if gated and len(candidates) > 1 and not candidates[1]["category"].startswith("art5:"):
+        second = candidates[1]
+        if second["score"] >= threshold_for(second["category"]):
+            return answer(second["category"], second["score"])
+    return answer(None, top["score"])
 
 
 def classify(text: str) -> dict[str, Any]:
-    """``{"category": str | None, "confidence": float, "abstained": bool, "candidates": top 3}``.
+    """``{"category": str | None, "confidence", "abstained", "fallback_from_prohibited", "candidates": top 3}``.
 
     ``category`` is None when the matcher abstains; ``"minimal"`` means it recognised an everyday use.
     """
-    return decide(match_intent(text))
+    tokens, ranked = _rank(text, default_index())
+    return decide(ranked[:3], {t[1:] for t in tokens if t.startswith("#")})
 
 
 def facts_hint(category: str | None) -> dict[str, Any]:

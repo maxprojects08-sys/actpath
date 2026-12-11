@@ -45,7 +45,8 @@ def score_dev(cases: list[dict[str, Any]], index: Any, *, failures: bool = False
     false_prohibited = non_art5_total = 0
     for case in cases:
         labels = expected_labels(case["expected"])
-        decision = im.decide(im._rank(case["text"], index)[1][:3])
+        tokens, ranked = im._rank(case["text"], index)
+        decision = im.decide(ranked[:3], {t[1:] for t in tokens if t.startswith("#")})
         cat = decision["category"]
         is_minimal = case["expected"].get("minimal")
         ok = (cat in labels) if cat else bool(is_minimal)
@@ -89,7 +90,8 @@ def cross_validate(bank: dict[str, Any]) -> dict[str, Any]:
             train["categories"][cat] = {"label": entry.get("label", cat), "exemplars": keep}
         index = im.build_index(train)
         for cat, text in held:
-            decision = im.decide(im._rank(text, index)[1][:3])
+            tokens, ranked = im._rank(text, index)
+            decision = im.decide(ranked[:3], {t[1:] for t in tokens if t.startswith("#")})
             got = decision["category"]
             total += 1
             correct += (got == cat) or (got is None and cat == "minimal")
