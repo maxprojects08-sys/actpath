@@ -11,7 +11,7 @@ Upload in this order. All images are 1920x1080 in the dark design, except the 3:
 | `screenshots/web-05-what-if.png` | What-if: a CV formatting tool is not high-risk; switch on profiling and 19 duties appear. |
 | `screenshots/web-09-what-if-graph.png` | The what-if as a graph: profiling overrides the Article 6(3) exception, the Annex III risk class requires 19 new duties (green) and two exemption duties fall away (red). |
 | `screenshots/web-04-verified-path.png` | Every claim is a path: the verdict re-checked live, node by node, with its Cypher and timing. |
-| `screenshots/web-06-under-the-hood.png` | Under the hood: every parameterised Cypher query, rows and milliseconds, from one embedded Relate file. |
+| `screenshots/web-06-under-the-hood.png` | Expert mode: every parameterised Cypher query, rows and milliseconds, from one embedded Relate file. |
 | `screenshots/web-07-explore-act.png` | The whole official Act is in the graph: search it and see which duties a paragraph creates. |
 | `screenshots/web-01-landing.png` | One box: describe your AI in a sentence. |
-| `screenshots/web-08-judge-tour.png` | Judge view: where to look first, and the live Relate store (SHA-256, integrity check, native-vs-browser parity). |
+| `screenshots/web-08-judge-tour.png` | Expert mode: one answer drawn as its graph, and the live Relate store. |
