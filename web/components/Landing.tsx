@@ -20,9 +20,11 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
   const [role, setRole] = useState<Role | null>(null);
+  // The examples could not be loaded: the row is left out rather than pulsing for ever.
+  const [noDemos, setNoDemos] = useState(false);
 
   useEffect(() => {
-    api.demos().then((d) => setDemos(d.demos)).catch(() => setDemos([]));
+    api.demos().then((d) => setDemos(d.demos)).catch(() => { setDemos([]); setNoDemos(true); });
     if (judge) api.benchmark().then(setBench).catch(() => setBench(null));
   }, [judge]);
 
@@ -50,14 +52,14 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
               className="pill min-h-10 px-4 py-1.5 text-[14.5px] font-semibold">{text}</button>
           ))}
         </motion.div>
-        <motion.div {...rise(4)} className="mt-8 flex max-w-[720px] flex-wrap items-center justify-center gap-2 sm:mt-10">
+        {!noDemos && <motion.div {...rise(4)} className="mt-8 flex max-w-[720px] flex-wrap items-center justify-center gap-2 sm:mt-10">
           <span className="text-[14px] text-ink-3">Try:</span>
           {chips.length === 0
             ? Array.from({ length: 4 }).map((_, i) => <span key={i} aria-hidden className="h-10 w-36 animate-pulse rounded-full bg-white/[0.06]" />)
             : chips.map((demo) => (
               <button key={demo.id} onClick={() => open(demo)} className="pill min-h-10 px-3.5 py-1.5 text-[14px] font-medium">{demo.title}</button>
             ))}
-        </motion.div>
+        </motion.div>}
       </section>
 
       {judge && (
