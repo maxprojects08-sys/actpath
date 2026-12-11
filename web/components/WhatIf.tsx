@@ -76,27 +76,41 @@ function Word({ label, className, style }: { label?: string | null; className?: 
   return <span className={cx(displayType, className)} style={{ color: colourOf(label), ...style }}>{verdictStyle(label ?? undefined).word}</span>;
 }
 
+/** One step on the stage: the verdict that was on screen, the verdict that replaces it, and the API's answer
+ *  (null when the switches went back to the facts as checked, which needs no new answer). */
+interface Step { from?: string | null; to?: string | null; result: WhatIfResponse | null; run: number }
+
 /**
- * The centre of the What-if page. Idle: the current verdict. Thinking: the engine walks the graph under
- * the current verdict. Done: the verdict before moves aside and the verdict after arrives, or is shown as
- * unchanged; then the duties the change added and removed. Every value comes from the API's answer.
+ * The centre of the What-if page. Idle: the verdict as checked. Thinking: the engine walks the graph under
+ * the verdict on screen. Done: the verdict that was on screen moves aside and the new one arrives, or is
+ * shown as unchanged; then the duties added and removed compared with the facts as checked (the API compares
+ * every change with them). Every value comes from the API's answer.
  */
-function Stage({ current, shown, thinking, run, titles }: {
-  current: ScreenResponse; shown: WhatIfResponse | null; thinking: boolean; run: number;
+function Stage({ base, step, thinking, titles }: {
+  base?: string | null; step: Step | null; thinking: boolean;
   titles: Map<string, { plain_title: string; article: string }>;
 }) {
   const reduce = useReducedMotion();
-  const fromLabel = (shown?.before ?? current).verdict?.label;
-  const toLabel = shown?.after.verdict?.label;
-  const changed = shown ? shown.delta.verdict_changed || fromLabel !== toLabel : false;
-  const added = shown?.delta.added_duties ?? [];
-  const removed = shown?.delta.removed_duties ?? [];
+  // The verdict on screen right now: the last step's verdict, or the verdict as checked.
+  const onScreen = step ? step.to : base;
+  const fromLabel = step?.from;
+  const toLabel = step?.to;
+  const changed = step ? fromLabel !== toLabel : false;
+  const result = step?.result ?? null;
+  const added = result?.delta.added_duties ?? [];
+  const removed = result?.delta.removed_duties ?? [];
   const big = "text-[34px] leading-[1.05] sm:text-[48px]";
   // A long list of added duties starts short; the rest are one click away.
   const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [run]);
+  useEffect(() => setAll(false), [step?.run]);
   const FEW = 6;
   const fade = (delay: number) => (reduce ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, ease: EASE, delay } });
+  // For reference while some fact differs: the verdict as checked, small.
+  const reference = result ? (
+    <p className="mb-6 text-[13px] text-white/55">
+      Facts as checked: <Word label={base} className="text-[15px]" />
+    </p>
+  ) : null;
 
   return (
     <div className="flex min-h-[340px] flex-col items-center justify-center text-center sm:min-h-[380px]">
@@ -105,17 +119,18 @@ function Stage({ current, shown, thinking, run, titles }: {
           <motion.div key="thinking" className="flex flex-col items-center" role="status"
             initial={reduce ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}>
             <p className="text-[13px] font-medium text-white/55">Now</p>
-            <Word label={fromLabel} className={cx(big, "mt-1")} />
-            <div className="mt-8"><Engine colour={colourOf(fromLabel)} /></div>
+            <Word label={onScreen} className={cx(big, "mt-1")} />
+            <div className="mt-8"><Engine colour={colourOf(onScreen)} /></div>
             <p className="mt-5 text-[15px] font-medium text-white/80">Walking the graph<span aria-hidden className={reduce ? "" : "animate-pulse"}>…</span></p>
             <p className="mt-1 text-[13px] text-white/50">The engine re-runs the rules with the fact changed.</p>
           </motion.div>
-        ) : shown ? (
-          <motion.div key={`done-${run}`} className="flex w-full flex-col items-center" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        ) : step ? (
+          <motion.div key={`done-${step.run}`} className="flex w-full flex-col items-center" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {reference}
             <p className="sr-only">{changed ? `The verdict changes from ${verdictStyle(fromLabel ?? undefined).word} to ${verdictStyle(toLabel ?? undefined).word}.` : `The verdict stays ${verdictStyle(toLabel ?? undefined).word}.`}</p>
             {changed ? (
               <div aria-hidden className="flex flex-col items-center">
-                {/* The old verdict shrinks into place above; the line draws; the new one lands. */}
+                {/* The verdict that was on screen shrinks into place above; the line draws; the new one lands. */}
                 <motion.span initial={reduce ? false : { scale: 1.6, y: 30, opacity: 1 }} animate={{ scale: 1, y: 0, opacity: 0.6 }} transition={{ duration: 0.55, ease: EASE }}>
                   <Word label={fromLabel} className="text-[20px] leading-tight line-through decoration-2 sm:text-[24px]" />
                 </motion.span>
@@ -139,52 +154,57 @@ function Stage({ current, shown, thinking, run, titles }: {
               </div>
             )}
 
-            <motion.div {...fade(changed ? 1.0 : 0.35)} className="mt-10 w-full max-w-[560px] text-left">
-              {added.length === 0 && removed.length === 0 ? (
-                <p className="text-center text-[15px] text-white/65">No duty is added or removed.</p>
-              ) : (
-                <div className="space-y-6">
-                  {added.length > 0 && (
-                    <div>
-                      <h3 className="text-[14px] font-semibold text-[#f5b915]">Added ({added.length})</h3>
-                      <ul className="mt-2 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                        {(all ? added : added.slice(0, FEW)).map((id) => (
-                          <li key={id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-[15px] text-white">
-                            <span className="font-semibold text-[#f5b915]" aria-label="Added">+</span>
-                            <span>{titles.get(id)?.plain_title ?? id}</span>
-                            <span className="font-mono text-[12.5px] text-white/50">{shortArticle(titles.get(id)?.article ?? "")}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {added.length > FEW && (
-                        <button onClick={() => setAll(!all)} aria-expanded={all} className="mt-2 min-h-11 text-[14px] font-medium text-white/75 underline decoration-white/30 underline-offset-4 hover:text-white">
-                          {all ? "Show fewer" : `Show all ${added.length} added duties`}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {removed.length > 0 && (
-                    <div>
-                      <h3 className="text-[14px] font-semibold text-white/70">Removed ({removed.length})</h3>
-                      <ul className="mt-2 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                        {removed.map((id) => (
-                          <li key={id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-[15px] text-white/60">
-                            <span className="font-semibold" aria-label="Removed">&minus;</span>
-                            <s className="decoration-white/40">{titles.get(id)?.plain_title ?? id}</s>
-                            <span className="font-mono text-[12.5px] text-white/45">{shortArticle(titles.get(id)?.article ?? "")}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-            </motion.div>
+            {result ? (
+              <motion.div {...fade(changed ? 1.0 : 0.35)} className="mt-10 w-full max-w-[560px] text-left">
+                {added.length === 0 && removed.length === 0 ? (
+                  <p className="text-center text-[15px] text-white/65">Compared with the facts as checked, no duty is added or removed.</p>
+                ) : (
+                  <div className="space-y-6">
+                    <p className="text-[13px] text-white/55">Duties compared with the facts as checked</p>
+                    {added.length > 0 && (
+                      <div>
+                        <h3 className="text-[14px] font-semibold text-[#f5b915]">Added ({added.length})</h3>
+                        <ul className="mt-2 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                          {(all ? added : added.slice(0, FEW)).map((id) => (
+                            <li key={id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-[15px] text-white">
+                              <span className="font-semibold text-[#f5b915]" aria-label="Added">+</span>
+                              <span>{titles.get(id)?.plain_title ?? id}</span>
+                              <span className="font-mono text-[12.5px] text-white/50">{shortArticle(titles.get(id)?.article ?? "")}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {added.length > FEW && (
+                          <button onClick={() => setAll(!all)} aria-expanded={all} className="mt-2 min-h-11 text-[14px] font-medium text-white/75 underline decoration-white/30 underline-offset-4 hover:text-white">
+                            {all ? "Show fewer" : `Show all ${added.length} added duties`}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {removed.length > 0 && (
+                      <div>
+                        <h3 className="text-[14px] font-semibold text-white/70">Removed ({removed.length})</h3>
+                        <ul className="mt-2 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                          {removed.map((id) => (
+                            <li key={id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-[15px] text-white/60">
+                              <span className="font-semibold" aria-label="Removed">&minus;</span>
+                              <s className="decoration-white/40">{titles.get(id)?.plain_title ?? id}</s>
+                              <span className="font-mono text-[12.5px] text-white/45">{shortArticle(titles.get(id)?.article ?? "")}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            ) : (
+              <motion.p {...fade(changed ? 1.0 : 0.35)} className="mt-8 max-w-[36ch] text-[15px] text-white/60">Back to the facts as checked.</motion.p>
+            )}
           </motion.div>
         ) : (
           <motion.div key="idle" className="flex flex-col items-center" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <p className="text-[13px] font-medium text-white/55">Now</p>
-            <Word label={fromLabel} className={cx(big, "mt-1")} />
+            <Word label={base} className={cx(big, "mt-1")} />
             <p className="mt-6 max-w-[36ch] text-[15px] text-white/60">Flip a fact to see whether the verdict and the duties change.</p>
           </motion.div>
         )}
@@ -209,49 +229,77 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
   const reduce = useReducedMotion();
   const Title = page ? motion.h1 : motion.h2;
   const [facts, setFacts] = useState<Record<string, boolean>>(baseFacts);
-  // The answer on screen, and whether the engine is still thinking. A new answer is shown once both
-  // the API has answered and the short thinking moment has passed.
-  const [data, setData] = useState<WhatIfResponse | null>(null);
+  const baseLabel = current.verdict?.label;
+  // The step on screen and whether the engine is still thinking. A new step is shown once both the API has
+  // answered and the short thinking moment has passed. Each step starts from the verdict on screen, while
+  // the API still compares every change with the facts as checked.
+  const [step, setStep] = useState<Step | null>(null);
   const [thinking, setThinking] = useState(false);
-  const [run, setRun] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [lastFlip, setLastFlip] = useState<string | null>(null);
   const [showGraph, setShowGraph] = useState(false);
   const ticket = useRef(0);
+  const runs = useRef(0);
+  // What is on screen: the changes it answers, its verdict, and the switch positions behind it.
+  const shownRef = useRef<{ key: string; label?: string | null; facts: Record<string, boolean> }>({ key: "{}", label: baseLabel, facts: baseFacts });
 
   const baseKey = JSON.stringify(baseFacts);
+  useEffect(() => {
+    shownRef.current = { key: "{}", label: baseLabel, facts: baseFacts };
+    setFacts(baseFacts); setStep(null); setLastFlip(null); setError(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { setFacts(baseFacts); setData(null); setLastFlip(null); }, [baseKey, input]);
+  }, [baseKey, input, baseLabel]);
 
   const changes = useMemo(() => Object.fromEntries(FACTS.map(([k]) => k).filter((k) => facts[k] !== baseFacts[k]).map((k) => [k, facts[k]])), [facts, baseFacts]);
   const changed = Object.keys(changes).length > 0;
 
   useEffect(() => {
+    const key = JSON.stringify(changes);
     const t = ++ticket.current;
-    if (!changed) { setData(null); setError(null); setThinking(false); return; }
-    setThinking(true); setError(null); setShowGraph(false);
+    // Already on screen (a fact flipped and flipped back before the answer came): nothing to ask; any
+    // answer still on its way is now stale.
+    if (key === shownRef.current.key) { setThinking(false); return; }
+    setError(null); setShowGraph(false);
+    const commit = (to: string | null | undefined, result: WhatIfResponse | null) => {
+      const from = shownRef.current.label;
+      shownRef.current = { key, label: to, facts };
+      runs.current += 1;
+      // Back at the facts as checked with that verdict already on screen: the idle stage says it.
+      setStep(!result && from === to ? null : { from, to, result, run: runs.current });
+      setThinking(false);
+    };
+    // Back to the facts as checked: the verdict as checked is known, no request needed.
+    if (!changed) { commit(baseLabel, null); return; }
+    setThinking(true);
     const started = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     api.whatIf(input, changes, asOf)
       .then((d) => {
         if (t !== ticket.current) return;
         const wait = reduce ? 0 : Math.max(0, THINK_MS - (performance.now() - started));
-        timer = setTimeout(() => {
-          if (t !== ticket.current) return;
-          setData(d); setThinking(false); setRun((r) => r + 1);
-        }, wait);
+        timer = setTimeout(() => { if (t === ticket.current) commit(d.after.verdict?.label, d); }, wait);
       })
-      .catch((e: Error) => { if (t === ticket.current) { setError(e.message); setThinking(false); } });
+      .catch((e: Error) => {
+        if (t !== ticket.current) return;
+        // The switches go back to the facts on screen, so they never disagree with the verdict shown.
+        setError(`${e.message} The switches are back where they were.`); setThinking(false);
+        setFacts(shownRef.current.facts);
+      });
     return () => { if (timer) clearTimeout(timer); };
-  }, [changes, changed, input, asOf, reduce]);
+  // facts is read only to remember the switch positions behind a step; changes already follows it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [changes, changed, input, asOf, reduce, baseLabel]);
 
   // On a narrow screen the stage sits under the switches: bring it into view so the engine is seen at work.
   const stageRef = useRef<HTMLDivElement>(null);
   const flip = (key: string) => {
     setFacts((f) => ({ ...f, [key]: !f[key] })); setLastFlip(key);
+    // The flipped row changes its frame (and remounts its button): keep keyboard focus on the switch.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-fact="${key}"]`)?.focus({ preventScroll: true }));
     if (window.innerWidth < 1024) stageRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
+  const data = thinking ? null : step?.result ?? null;
   const focus = useMemo(() => {
     if (!data) return { nodes: [], edges: [] };
     const edges = data.diff_graph.edges.filter((e) => e.status !== "unchanged");
@@ -261,7 +309,7 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
     return { nodes: data.diff_graph.nodes.filter((n) => keep.has(n.id)), edges };
   }, [data]);
   const titles = new Map([...(data?.before.duties ?? []), ...(data?.after.duties ?? [])].map((d) => [d.id, d]));
-  const shown = thinking ? null : data;
+  const shown = data;
 
   return (
     <section aria-labelledby="whatif-title" className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
@@ -274,7 +322,7 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
           {FACTS.map(([key, label], i) => {
             const on = Boolean(facts[key]);
             const row = (
-              <button role="switch" aria-checked={on} onClick={() => flip(key)}
+              <button role="switch" aria-checked={on} onClick={() => flip(key)} data-fact={key}
                 className="flex min-h-[56px] w-full items-center justify-between gap-4 rounded-[14px] px-4 text-left transition-transform active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5b915] sm:px-5">
                 <span className="text-[15.5px] font-semibold text-white sm:text-[16px]">{label}</span>
                 <Switch on={on} />
@@ -296,9 +344,9 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
       </div>
 
       <motion.div ref={stageRef} {...rise(2)} className={cx(glass, "min-w-0 scroll-mt-20 rounded-[24px] px-5 py-8 sm:px-10 sm:py-10")} aria-live="polite">
-        <Stage current={current} shown={shown} thinking={thinking} run={run} titles={titles} />
-        {shown?.after.verdict && (
-          <p className="mx-auto mt-8 max-w-[60ch] text-center text-[15px] leading-relaxed text-white/65">{shown.after.verdict.why}</p>
+        <Stage base={baseLabel} step={step} thinking={thinking} titles={titles} />
+        {!thinking && step && (shown?.after.verdict ?? current.verdict) && (
+          <p className="mx-auto mt-8 max-w-[60ch] text-center text-[15px] leading-relaxed text-white/65">{(shown?.after.verdict ?? current.verdict)?.why}</p>
         )}
         {/* Reported by the API for this very request: the change never touches the served graph. */}
         {shown && (

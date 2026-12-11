@@ -60,11 +60,14 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   const whatifPage = (page ?? ownPage) === "whatif";
   // Leaving the What-if page: the app is told (prop, or the "actpath:view" event for the header), the URL drops ?tab=.
   const leaveWhatIf = () => {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("tab");
-    window.history.replaceState(window.history.state, "", url);
+    // With onPage the app writes the address (and a history entry); on its own the result does.
     if (onPage) onPage("result");
-    else { setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" })); }
+    else {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      window.history.replaceState(window.history.state, "", url);
+      setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" }));
+    }
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const [pendingScroll, setPendingScroll] = useState(false);
@@ -85,6 +88,14 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     window.addEventListener("actpath:tab", onTab);
     return () => window.removeEventListener("actpath:tab", onTab);
   }, [judge]);
+  // Expert mode turned off while its panel is open: close the panel and drop it from the address.
+  useEffect(() => {
+    if (judge || tab !== "hood") return;
+    setTab("none");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url);
+  }, [judge, tab]);
   const chooseTab = (t: Tab) => {
     const next = t === tab ? "none" : t;
     setTab(next);
@@ -95,11 +106,13 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   };
   // What-if is its own page: the app is told (prop), or the result switches itself and tells the header.
   const openWhatIf = () => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", "whatif");
-    window.history.replaceState(window.history.state, "", url);
     if (onPage) onPage("whatif");
-    else { setOwnPage("whatif"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "whatif" })); }
+    else {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", "whatif");
+      window.history.replaceState(window.history.state, "", url);
+      setOwnPage("whatif"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "whatif" }));
+    }
   };
 
   // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
@@ -224,6 +237,21 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     window.scrollTo({ top: 0, behavior: "auto" });
   };
   useEffect(() => { setOpenDuty(null); setLastDuty(null); }, [subject]);
+  // Keyboard and screen-reader users follow the view: an opened duty takes focus at its title, and
+  // closing it hands focus back to its row in the list.
+  const dutyShown = useRef(false);
+  useEffect(() => {
+    if (openDuty !== null) {
+      dutyShown.current = true;
+      const title = document.getElementById("duty-title");
+      if (title) { if (!title.hasAttribute("tabindex")) title.setAttribute("tabindex", "-1"); title.focus({ preventScroll: true }); }
+      return;
+    }
+    if (!dutyShown.current || !lastDuty) return;
+    dutyShown.current = false;
+    const row = document.querySelector<HTMLElement>(`[data-duty="${CSS.escape(lastDuty)}"]`);
+    if (row) { row.focus({ preventScroll: true }); row.scrollIntoView({ block: "center" }); }
+  }, [openDuty, lastDuty]);
   const profileRole = "profile" in subject.input ? subject.input.profile.role : (demo?.profile as Record<string, unknown> | undefined)?.role;
   const roleLabel = typeof profileRole === "string" && profileRole ? profileRole : null;
   // "CV formatting tool, used by you": the system's name or topic and the role, for the what-if heading.

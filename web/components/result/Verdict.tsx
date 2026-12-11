@@ -99,7 +99,7 @@ export function DutyList({ duties, onOpen, opened, asOf, today }: {
         <ul className="mt-5 divide-y divide-white/[0.08] border-y border-white/[0.08]">
           {duties.map((duty) => (
             <li key={duty.id}>
-              <button onClick={() => onOpen(duty)}
+              <button onClick={() => onOpen(duty)} data-duty={duty.id}
                 aria-label={`${duty.plain_title}, ${duty.article}, ${duty.in_force_on_as_of ? "in force" : duty.applies_from ? `from ${formatDate(duty.applies_from, true)}` : "no fixed date"}. Open the duty`}
                 className={cx("group grid w-full grid-cols-[10px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 px-1 py-4 sm:grid-cols-[10px_minmax(0,1fr)_auto] text-left transition-colors hover:bg-white/[0.03] sm:px-3",
                   opened === duty.id && "bg-white/[0.04]")}>

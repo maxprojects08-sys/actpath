@@ -243,16 +243,24 @@ export default function Explore({ judge }: { judge: boolean }) {
   useEffect(() => { api.exploreQueries().then((r) => setQueries(r.queries)).catch(() => setQueries([])); }, []);
 
   const reveal = () => requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  // Only the newest search or question may fill the results: fast clicks must not leave an older answer on top.
+  const latest = useRef(0);
   const runSearch = async (text: string) => {
+    const ticket = ++latest.current;
     setQ(text); setPick({ kind: "search", q: text }); setLoading(true); setError(null); setRun(null); setSearch(null); setDuties([]);
     reveal();
-    try { setSearch(await api.actSearch(text)); } catch (e) { setError(e instanceof Error ? e.message : "The search failed."); }
-    finally { setLoading(false); }
+    try { const found = await api.actSearch(text); if (ticket === latest.current) setSearch(found); }
+    catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The search failed."); }
+    finally { if (ticket === latest.current) setLoading(false); }
   };
   const runQuestion = async (id: string) => {
+    const ticket = ++latest.current;
     setPick({ kind: "question", id }); setLoading(true); setError(null); setSearch(null); setRun(null); setDuties([]);
-    try { setRun(await api.exploreRun(id)); } catch (e) { setError(e instanceof Error ? e.message : "The query failed."); }
-    finally { setLoading(false); }
+    // On a wide screen the lit graph is the first answer; on a narrow one the rows below are brought into view.
+    if (!wide) reveal();
+    try { const answer = await api.exploreRun(id); if (ticket === latest.current) setRun(answer); }
+    catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The query failed."); }
+    finally { if (ticket === latest.current) setLoading(false); }
   };
   const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim().length >= 2) void runSearch(q.trim()); };
   const onDuties = useCallback((ids: string[]) => setDuties(ids), []);
