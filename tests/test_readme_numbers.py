@@ -375,6 +375,24 @@ def test_exhaustive_parity_numbers_match_json() -> None:
     assert web["before_fix"]["matching"] == before["matching"]
 
 
+def test_temporal_eval_numbers_match_json() -> None:
+    """README, eval_results.md, the report and judge-mode JSON all quote submission/temporal_eval.json."""
+    temporal = json.loads((SUBMISSION / "temporal_eval.json").read_text(encoding="utf-8"))
+    pairs = (temporal["pairs_matching"], temporal["pairs"])
+    runs = "{}/{} runs".format(temporal["runs_matching"], temporal["runs"])
+    assert pairs == (270, 270) and runs == "810/810 runs"
+    cell = _row(README, "Temporal evaluation: duties active on")[1]
+    assert cell == "{}/{} case-date pairs".format(*pairs)
+    assert "Temporal evaluation" in _row(README, "Temporal evaluation")[0] and str(temporal["cases"]) in _row(README, "Temporal evaluation")[0]
+    assert "{}/{} case-date pairs ({})".format(*pairs, runs) in README
+    assert "Temporal evaluation: {}/{} case-date pairs matching".format(*pairs) in EVAL_REPORT
+    assert f"; {runs})" in EVAL_REPORT
+    report = (SUBMISSION / "temporal_eval.md").read_text(encoding="utf-8")
+    assert "**{}/{} case-date pairs matching**".format(*pairs) in report and f"({runs} across" in report
+    web = json.loads((ROOT / "web" / "public" / "temporal_eval.json").read_text(encoding="utf-8"))
+    assert (web["pairs_matching"], web["pairs"]) == pairs and web["mismatch_count"] == len(temporal["mismatches"])
+
+
 # --- slow: rerun the evaluators and compare with the committed outputs ------------------------
 
 @pytest.mark.slow
