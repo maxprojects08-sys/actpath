@@ -21,3 +21,7 @@ audits/*.rl-*
 *.webm
 /data/commission_benchmarks/_working/
 _inputs/
+
+# Local packaging output (pip install -e . / pip wheel .)
+*.egg-info/
+/build/

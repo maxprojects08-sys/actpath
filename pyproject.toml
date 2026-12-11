@@ -12,6 +12,13 @@ dependencies = [
   "uvicorn==0.56.0",
 ]
 
+# `pip install -e .` uses setuptools; the repository root also holds api/, web/, data/ and scripts/,
+# so automatic flat-layout discovery refuses to guess. Only the `actpath` library is a package.
+# No [build-system] table on purpose: Vercel's Python runtime keeps treating this file as a plain
+# dependency list (deploy/vercel-api/build.sh excludes it entirely).
+[tool.setuptools.packages.find]
+include = ["actpath", "actpath.*"]
+
 [tool.ruff]
 target-version = "py311"
 
