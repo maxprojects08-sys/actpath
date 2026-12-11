@@ -268,6 +268,29 @@ def test_wasm_parity_number_hook() -> None:
     assert denominator > 0 and numerator <= denominator
 
 
+def test_official_text_coverage_numbers() -> None:
+    """README and judge-mode coverage numbers equal submission/coverage.json (python -m scripts.coverage_report)."""
+    from scripts.coverage_report import web_summary
+
+    coverage = json.loads((SUBMISSION / "coverage.json").read_text(encoding="utf-8"))
+    kinds = coverage["kinds"]
+    obligations = coverage["grounding"]["obligations"]
+    line = next(text for text in README.splitlines() if text.startswith("Official text coverage"))
+    for key, noun in (("articles", "articles"), ("paragraphs", "numbered paragraphs"), ("annexes", "annexes"),
+                      ("recitals", "recitals"), ("annex_points", "annex points")):
+        assert f"{kinds[key]['present']} of {kinds[key]['official']} {noun}" in line, key
+    for key in ("articles", "paragraphs", "annexes", "recitals"):
+        assert kinds[key]["wording_exact"] == kinds[key]["present"] == kinds[key]["official"], key
+    assert (f"{obligations['grounded_in_official_text']}/{obligations['total']} "
+            f"({obligations['grounded_in_paragraph_or_point']} to a paragraph, "
+            f"{len(obligations['grounded_at_article_level_only'])} to the whole article they cite)") in line
+    web = json.loads((ROOT / "web" / "public" / "coverage.json").read_text(encoding="utf-8"))
+    assert web == web_summary(coverage)
+    report = (SUBMISSION / "coverage.md").read_text(encoding="utf-8")
+    for value in kinds.values():
+        assert f"- {value['present']} of {value['official']} {value['kind']} present." in report
+    assert coverage["paragraph_hashes"]["graph_list_sha256"] in report
+
 # --- slow: rerun the evaluators and compare with the committed outputs ------------------------
 
 @pytest.mark.slow

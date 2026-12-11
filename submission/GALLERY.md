@@ -4,7 +4,7 @@ Upload in this order. All images are 2880x1800 (1440x900 at 2x) except the 3:2 t
 
 | File | Caption |
 |---|---|
-| `screenshots/web-00-thumbnail-3x2.png` | Thumbnail (3:2): Is your AI legal in the EU? |
+| `screenshots/web-00-thumbnail-3x2.png` | Thumbnail (3:2): "Is my AI legal?" Describe it in one sentence and get the answer. |
 | `screenshots/web-02-verdict.png` | A hiring screener is high-risk. One sentence why, and a "Verified path" that re-runs the Cypher. |
 | `screenshots/web-10-one-question.png` | Screening your own AI: one plain question per screen, only for the facts that change the answer. Uses come from the graph's own summaries. |
 | `screenshots/web-03-time-travel.png` | Time travel: pick a date and watch duties switch on. The Digital Omnibus moved them to 2 December 2027. |

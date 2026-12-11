@@ -2,6 +2,7 @@
 
 import type { Subject } from "./App";
 import { StorePanel } from "./Judge";
+import LlmBaseline from "./judge/LlmBaseline";
 
 /** Shown on the landing page in judge mode: where to look first, and the live store. */
 export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject) => void; onExplore: () => void }) {
@@ -31,9 +32,14 @@ export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject)
         </ul>
       </section>
       <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="judge-store">
-        <h2 id="judge-store" className="display text-[22px] font-semibold lg:col-span-5">The Relate store</h2>
-        <div className="mt-4 lg:col-span-7 lg:mt-0"><StorePanel /></div>
+        <div className="lg:col-span-5">
+          <h2 id="judge-store" className="display text-[22px] font-semibold">The Relate store</h2>
+          <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">Every answer is read from this one file. Its layers, bridges and indexes are under the hood of any result.</p>
+        </div>
+        <div className="mt-4 lg:col-span-7 lg:mt-0"><StorePanel compact /></div>
       </section>
+      {/* Measured results only: the same cases answered by general-purpose models alone. */}
+      <div className="-mx-5 mt-16 sm:-mx-8 [&>section]:pt-0"><LlmBaseline /></div>
     </>
   );
 }
