@@ -17,8 +17,9 @@ Under Article 2(1)(c) the AI Act also reaches providers and deployers outside th
 | Legal traps fallen into | 0/17 | `python -m scripts.run_eval` |
 | Parity with an independent Python engine | 45/45 | `python -m scripts.run_eval` |
 | Commission guidance examples | 9/10 | `python -m scripts.run_commission_examples` |
+| Held-out descriptions written by another model: exact verdict before any follow-up answer | 3/30 (26 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
 
-Sources: `submission/eval_results.md`, `submission/commission_examples.md`. A held-out set written by another model is reported honestly in `submission/heldout_eval.md`.
+Sources: `submission/eval_results.md`, `submission/commission_examples.md`. Per-case held-out results: `submission/heldout_eval.md`.
 
 ## Run locally in 30 seconds
 
