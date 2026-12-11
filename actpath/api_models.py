@@ -257,6 +257,7 @@ class ProvenancePayload(BaseModel):
     query_count: int
     total_ms: float
     queries: list[QueryProvenance]
+    cached: bool = False
 
 
 class MetaPayload(BaseModel):

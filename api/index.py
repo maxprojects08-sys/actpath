@@ -310,11 +310,15 @@ def _screen_payload(
     effective_payload = payload.model_copy(update={"as_of_date": as_of}) if as_of else payload
     profile_json = effective_payload.model_dump_json()
     args = (profile_json, (as_of or date.today()).isoformat(), str(database.resolve()), _fingerprint)
-    serialized = (
-        _cached_screen_payload(*args)
-        if profile_json in _DEMO_PROFILE_CACHE_KEYS
-        else _build_screen_payload(*args)
-    )
+    is_public_demo = profile_json in _DEMO_PROFILE_CACHE_KEYS
+    if is_public_demo:
+        was_cached = _cached_screen_payload.cache_info().hits
+        serialized = _cached_screen_payload(*args)
+        # Honest provenance: a memoized demo keeps the original queries and timings and says it was cached.
+        if _cached_screen_payload.cache_info().hits > was_cached:
+            serialized = {**serialized, "provenance": {**serialized["provenance"], "cached": True}}
+    else:
+        serialized = _build_screen_payload(*args)
     serialized = {**serialized, "cypher_queries": int(serialized["cypher_queries"]) + 1}
     return ScreenResponse.model_validate(serialized)
 
@@ -628,3 +632,11 @@ def _cached_graph_store_report(database: str, fingerprint: str) -> dict[str, Any
     """Cache the integrity summary for one immutable, fingerprinted graph snapshot."""
     del fingerprint  # The cache key invalidates the report when the source graph changes.
     return verify_store(Path(database))
+
+
+# React app additions: whole-Act text layer, law changes and modern-Cypher saved questions.
+from api.friday import register as _register_friday_queries  # noqa: E402
+from api.friday import router as _friday_router  # noqa: E402
+
+app.include_router(_friday_router)
+_register_friday_queries(EXPLORE_QUERIES)

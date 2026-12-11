@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "buildCommand": "sh build.sh",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{data,submission,actpath,scripts}/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ]
+}

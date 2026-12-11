@@ -1,6 +1,215 @@
 {
   "components": {
     "schemas": {
+      "ActHit": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "snippet": {
+            "title": "Snippet",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reference",
+          "title",
+          "snippet",
+          "score"
+        ],
+        "title": "ActHit",
+        "type": "object"
+      },
+      "ActNodeRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reference",
+          "title"
+        ],
+        "title": "ActNodeRef",
+        "type": "object"
+      },
+      "ActNodeResponse": {
+        "properties": {
+          "ancestors": {
+            "items": {
+              "$ref": "#/components/schemas/ActNodeRef"
+            },
+            "title": "Ancestors",
+            "type": "array"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/ActNodeRef"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "grounds_duties": {
+            "items": {
+              "$ref": "#/components/schemas/GroundedDuty"
+            },
+            "title": "Grounds Duties",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "referred_by": {
+            "items": {
+              "$ref": "#/components/schemas/ActNodeRef"
+            },
+            "title": "Referred By",
+            "type": "array"
+          },
+          "refers_to": {
+            "items": {
+              "$ref": "#/components/schemas/ActNodeRef"
+            },
+            "title": "Refers To",
+            "type": "array"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QueryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reference",
+          "title",
+          "text",
+          "source_url",
+          "ancestors",
+          "children",
+          "refers_to",
+          "referred_by",
+          "grounds_duties",
+          "steps",
+          "cypher_queries"
+        ],
+        "title": "ActNodeResponse",
+        "type": "object"
+      },
+      "ActSearchResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/ActHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QueryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "hits",
+          "steps",
+          "cypher_queries"
+        ],
+        "title": "ActSearchResponse",
+        "type": "object"
+      },
       "AnnexIIIMatchCandidate": {
         "properties": {
           "combined_rank": {
@@ -488,6 +697,65 @@
         "title": "DutyDelta",
         "type": "object"
       },
+      "DutyGroundingResponse": {
+        "properties": {
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "duty_id": {
+            "title": "Duty Id",
+            "type": "string"
+          },
+          "duty_title": {
+            "title": "Duty Title",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GroundingNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "paragraphs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QueryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "duty_id",
+          "duty_title",
+          "paragraphs",
+          "nodes",
+          "edges",
+          "steps",
+          "cypher_queries"
+        ],
+        "title": "DutyGroundingResponse",
+        "type": "object"
+      },
       "DutyPayload": {
         "properties": {
           "applies_from": {
@@ -913,6 +1181,84 @@
         "title": "GraphStatsResponse",
         "type": "object"
       },
+      "GroundedDuty": {
+        "properties": {
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "plain_title": {
+            "title": "Plain Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plain_title",
+          "article"
+        ],
+        "title": "GroundedDuty",
+        "type": "object"
+      },
+      "GroundingNode": {
+        "properties": {
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          },
+          "eurlex_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eurlex Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "plain_title": {
+            "title": "Plain Title",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "plain_title",
+          "article"
+        ],
+        "title": "GroundingNode",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1032,6 +1378,137 @@
           "cypher_queries"
         ],
         "title": "IntakeResponse",
+        "type": "object"
+      },
+      "LawChangeDuty": {
+        "properties": {
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "in_your_result": {
+            "title": "In Your Result",
+            "type": "boolean"
+          },
+          "plain_title": {
+            "title": "Plain Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plain_title",
+          "article",
+          "in_your_result"
+        ],
+        "title": "LawChangeDuty",
+        "type": "object"
+      },
+      "LawChangeRequest": {
+        "properties": {
+          "duty_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 80,
+            "title": "Duty Ids",
+            "type": "array"
+          },
+          "schedule": {
+            "default": "annex_iii",
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Schedule",
+            "type": "string"
+          }
+        },
+        "title": "LawChangeRequest",
+        "type": "object"
+      },
+      "LawChangeResponse": {
+        "properties": {
+          "affected_duties": {
+            "items": {
+              "$ref": "#/components/schemas/LawChangeDuty"
+            },
+            "title": "Affected Duties",
+            "type": "array"
+          },
+          "affected_in_result": {
+            "title": "Affected In Result",
+            "type": "integer"
+          },
+          "amending_act": {
+            "title": "Amending Act",
+            "type": "string"
+          },
+          "current_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Date"
+          },
+          "current_source": {
+            "title": "Current Source",
+            "type": "string"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "original_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Date"
+          },
+          "original_source": {
+            "title": "Original Source",
+            "type": "string"
+          },
+          "path_cypher": {
+            "title": "Path Cypher",
+            "type": "string"
+          },
+          "schedule": {
+            "title": "Schedule",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QueryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schedule",
+          "amending_act",
+          "original_date",
+          "current_date",
+          "original_source",
+          "current_source",
+          "affected_duties",
+          "affected_in_result",
+          "path_cypher",
+          "steps",
+          "cypher_queries"
+        ],
+        "title": "LawChangeResponse",
         "type": "object"
       },
       "MatchingProvenance": {
@@ -1208,6 +1685,11 @@
       },
       "ProvenancePayload": {
         "properties": {
+          "cached": {
+            "default": false,
+            "title": "Cached",
+            "type": "boolean"
+          },
           "queries": {
             "items": {
               "$ref": "#/components/schemas/QueryProvenance"
@@ -1258,6 +1740,35 @@
           "cypher"
         ],
         "title": "QueryProvenance",
+        "type": "object"
+      },
+      "QueryStep": {
+        "properties": {
+          "cypher": {
+            "title": "Cypher",
+            "type": "string"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": "number"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cypher",
+          "params",
+          "rows",
+          "ms"
+        ],
+        "title": "QueryStep",
         "type": "object"
       },
       "ScreenRequest": {
@@ -1611,6 +2122,102 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/act/node": {
+      "get": {
+        "description": "Read one node of the Act with its place in the text, its cross-references and the duties it creates.",
+        "operationId": "act_node_api_act_node_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActNodeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Act Node"
+      }
+    },
+    "/api/act/search": {
+      "get": {
+        "description": "Full-text search over the official wording of the AI Act (text layer only).",
+        "operationId": "act_search_api_act_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Act Search"
+      }
+    },
     "/api/benchmark": {
       "get": {
         "description": "Return metrics parsed from the generated evaluation and Commission reports.",
@@ -1728,6 +2335,48 @@
           }
         },
         "summary": "Demos"
+      }
+    },
+    "/api/duty/grounding": {
+      "get": {
+        "description": "Follow a duty down to the exact paragraph of the official text that creates it (GROUNDED_IN / CONTAINS).",
+        "operationId": "duty_grounding_api_duty_grounding_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "duty_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Duty Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyGroundingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Duty Grounding"
       }
     },
     "/api/explore/queries": {
@@ -1858,6 +2507,45 @@
           }
         },
         "summary": "Intake"
+      }
+    },
+    "/api/law-change": {
+      "post": {
+        "description": "Show which duties moved when an amendment superseded an application date, read as one graph pattern.",
+        "operationId": "law_change_api_law_change_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LawChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawChangeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Law Change"
       }
     },
     "/api/screen": {

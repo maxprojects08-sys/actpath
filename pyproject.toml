@@ -1,3 +1,17 @@
+# Vercel's Python runtime installs [project].dependencies when pyproject.toml exists,
+# so the API-only runtime is declared here (Streamlit stays out of the serverless bundle).
+[project]
+name = "actpath"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.166.0",
+  "httpx==0.29.0",
+  "pydantic==2.14.4",
+  "relate-db==1.5.0",
+  "uvicorn==0.56.0",
+]
+
 [tool.ruff]
 target-version = "py311"
 
