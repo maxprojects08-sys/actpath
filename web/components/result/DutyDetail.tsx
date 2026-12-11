@@ -62,7 +62,7 @@ export default function DutyDetail({ duty, index, total, verdict, judge, onBack,
     <article aria-labelledby="duty-title" className="mx-auto max-w-[1000px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button onClick={onBack} className="min-h-11 rounded-full px-1 text-[15px] font-medium text-white/70 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f5b915]">
-          <span aria-hidden>&larr;</span> All {total} duties
+          <span aria-hidden>&larr;</span> {total === 1 ? "Back to the result" : `All ${total} duties`}
         </button>
         <div className="flex items-center gap-1">
           {onPrev && <button onClick={onPrev} className="min-h-11 rounded-full px-3 text-[14px] text-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f5b915]">Previous duty</button>}
