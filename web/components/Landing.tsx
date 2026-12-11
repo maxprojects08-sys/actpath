@@ -129,7 +129,7 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
             </p>
             <p className="mt-4 flex max-w-xl items-start gap-2 text-[15px] text-ink-2">
               <Globe2 className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              <span>US companies are covered too: under Article 2(1)(c) the AI Act reaches providers and deployers outside the EU when the output of their AI system is used in the EU.</span>
+              <span>US companies too: the Act covers providers outside the EU whose AI output is used in the EU (Article 2(1)(c)).</span>
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button onClick={startHiring}>Try the hiring demo <ArrowRight className="size-4" aria-hidden /></Button>
