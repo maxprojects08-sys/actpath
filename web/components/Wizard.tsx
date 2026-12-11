@@ -107,6 +107,8 @@ const FLAG_LABEL: [string, string][] = [
 ];
 
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Small counts read as words: "two questions", not "2 questions". */
+const countWord = (n: number) => ["no", "one", "two", "three", "four"][n] ?? String(n);
 /**
  * The words a reason quotes: "Matched phrase: we use" gives "we use". A bare code such as
  * "emotion_workplace_or_school" is not words from the text, so it gives nothing.
@@ -241,7 +243,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
       <p className="display mt-3 text-[19px] leading-[1.6] text-ink-2 sm:text-[21px]">{parts}</p>
       {settled === 0 ? (
         <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-ink-2">
-          Nothing here matched what the Act looks at yet. {remaining === 1 ? "One question" : `${remaining} questions`} will fill the gaps.
+          Nothing here matched what the Act looks at yet. {capital(countWord(remaining))} {remaining === 1 ? "question" : "questions"} will fill the gaps.
         </p>
       ) : (
         <>
@@ -278,7 +280,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
           <p className="mt-3 text-[14px] text-ink-3">
             {remaining === 0 ? "Your description covered everything we need."
               : remaining === 1 ? "Only one question left: your description covered the rest."
-                : `${remaining} questions left: your description covered the rest.`}
+                : `${capital(countWord(remaining))} questions left: your description covered the rest.`}
           </p>
         </>
       )}
@@ -298,6 +300,10 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   const [points, setPoints] = useState<string[]>([]);
   const [detected, setDetected] = useState<string[]>([]);
   const [usePicked, setUsePicked] = useState(false);
+  // "None of these" on the list of uses counts only once the person chose it; nothing is pre-chosen there.
+  const [pointNone, setPointNone] = useState(false);
+  // In the calm case the areas are one tap away, behind "Yes".
+  const [showAreas, setShowAreas] = useState(false);
   const [area, setArea] = useState<string | null>(null);
 
   useEffect(() => { api.demos().then((d) => setExamples(d.demos.slice(1, 7))).catch(() => undefined); }, []);
@@ -328,6 +334,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       // One clear use: pre-select it so confirming is one tap. Several: the person picks.
       setPoints(sureUses.length === 1 ? sureUses : []);
       setUsePicked(sureUses.length === 1 || calm);
+      setPointNone(false); setShowAreas(false);
       setArea(null);
       const next: QuestionId[] = [sureUses.length > 0 ? "use" : "area"];
       if (!sureRole) next.push("role");
@@ -416,7 +423,8 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     setQueue((q) => q.map((id) => (id === "use" ? "area" : id)));
   };
   const pickArea = (v: string) => {
-    setUsePicked(true);
+    setUsePicked(true); setPointNone(false);
+    if (v === "areas") { setShowAreas(true); setUsePicked(false); return; }
     if (v === "none") { setArea(null); setPoints([]); setQueue((q) => q.filter((id) => id !== "use")); return; }
     const inArea = allSuggestions.filter((p) => p.area === v);
     setArea(v);
@@ -438,12 +446,18 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   const onlyLabel = detected.length === 1 ? plainUse(only, detected[0], facts) : "";
 
   const question: { title: string; choices: Choice[]; value: string | null; pick: (v: string) => void; note?: string } | null =
-    current === "area" ? {
-      title: clear ? "Is it used in any of these areas? We read it as none of them."
+    current === "area" && clear && !showAreas ? {
+      title: "Is it used in an area the Act lists as high-risk? We read it as no.",
+      choices: [
+        { value: "none", label: "No", hint: "Nothing in your description points to one" },
+        { value: "areas", label: "Yes, show me the areas" },
+      ],
+      value: usePicked ? "none" : null,
+      pick: pickArea,
+    } : current === "area" ? {
+      title: showAreas ? "Which area is it used in?"
         : understood.some((f) => f.kind !== "topic") ? "Is it also used in any of these areas?" : "Is it used in any of these areas?",
-      choices: clear
-        ? [{ value: "none", label: "None of these" }, ...areas.map((a) => ({ value: a, label: a }))]
-        : [...areas.map((a) => ({ value: a, label: a })), { value: "none", label: "None of these" }],
+      choices: [...areas.map((a) => ({ value: a, label: a })), { value: "none", label: "None of these" }],
       value: usePicked ? (area ?? "none") : null,
       pick: pickArea,
     } : confirming ? {
@@ -460,8 +474,8 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       choices: [...suggestions.map((s) => guessed
         ? { value: s.point_code, label: (s.description || s.title).split(";")[0].trim(), hint: s.area }
         : { value: s.point_code, label: (s.description || s.title).split(";")[0].trim() }), { value: "none", label: "None of these" }],
-      value: usePicked ? (points[0] ?? "none") : null,
-      pick: (v) => { setUsePicked(true); setPoints(v === "none" ? [] : [v]); },
+      value: points[0] ?? (pointNone ? "none" : null),
+      pick: (v) => { setUsePicked(true); setPointNone(v === "none"); setPoints(v === "none" ? [] : [v]); },
     } : current === "role" ? {
       title: "Who are you?",
       choices: [{ value: "provider", label: ROLE_LABEL.provider }, { value: "deployer", label: ROLE_LABEL.deployer }],
@@ -471,7 +485,10 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
 
   // Move focus to each new question so keyboard and screen-reader users land on it.
   const headingRef = useCallback((el: HTMLHeadingElement | null) => { el?.focus({ preventScroll: true }); }, []);
-  const back = () => (at > 0 ? setAt(at - 1) : setStep(0));
+  const back = () => {
+    if (current === "area" && clear && showAreas) { setShowAreas(false); setUsePicked(true); return; }
+    if (at > 0) setAt(at - 1); else setStep(0);
+  };
   const describing = step === 0 && !(loading && initialText);
   const confidence = (f: Understood) => {
     const conf = (facts.fact_confidence ?? {}) as Record<string, unknown>;
@@ -540,7 +557,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
                 <>
                   <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[30px] font-semibold leading-[1.08] tracking-[-0.015em] focus-visible:outline-none sm:text-[40px]">{question.title}</h1>
                   <div className="mt-6">
-                    <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} onPick={(v) => { question.pick(v); if (v !== "else") advance(); }} />
+                    <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} onPick={(v) => { question.pick(v); if (v !== "else" && v !== "areas") advance(); }} />
                   </div>
                   {judge && current === "use" && intake && (
                     <p className="mt-3 font-mono text-[12px] leading-relaxed text-ink-3">
