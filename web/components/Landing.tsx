@@ -125,24 +125,24 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
               Is your AI legal in the&nbsp;EU?
             </h1>
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ink-2">
-              Describe your AI system in plain words. ActPath tells you its risk class under the EU AI Act, which duties apply to you and from which date, and shows the exact path through the law behind every answer.
+              Describe it in a sentence. Get its risk class, your duties and their dates, each proved by a path through the law.
             </p>
             <p className="mt-4 flex max-w-xl items-start gap-2 text-[15px] text-ink-2">
               <Globe2 className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              <span>US companies too: the Act covers providers outside the EU whose AI output is used in the EU (Article 2(1)(c)).</span>
+              <span>US companies too, if the output is used in the EU (Art. 2(1)(c)).</span>
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button onClick={startHiring}>Try the hiring demo <ArrowRight className="size-4" aria-hidden /></Button>
               <Button variant="secondary" onClick={onStart}>Screen my AI system</Button>
             </div>
-            <p className="mt-6 text-[13.5px] text-ink-3">One embedded Relate file. No API key. Every answer is a graph path.</p>
+            {judge && <p className="mt-6 text-[13.5px] text-ink-3">One embedded Relate file. No API key. Every answer is a graph path.</p>}
           </div>
           <HeroPath screen={hero} />
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 sm:px-8" aria-label="Measured results">
-        <div className="grid gap-8 rounded-3xl bg-card px-6 py-8 ring-1 ring-line sm:grid-cols-3 sm:px-10">
+        <div className="grid grid-cols-1 gap-8 rounded-3xl bg-card px-6 py-8 ring-1 ring-line sm:grid-cols-3 sm:px-10">
           {ev ? (
             <>
               <Counter value={ev.verdict_correctness.count} suffix={`/${ev.verdict_correctness.total}`} label="Correct verdicts" detail="on the authored evaluation set" />
@@ -162,9 +162,9 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
 
       {judge && <JudgeIntro onDemo={onDemo} onExplore={onExplore} />}
 
-      <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="how-title">
+      {judge && <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="how-title">
         <h2 id="how-title" className="display text-[30px] font-semibold">How an answer is made</h2>
-        <ol className="mt-6 grid gap-6 md:grid-cols-3">
+        <ol className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
           {[
             ["Describe it", "Plain words in. A local search suggests which use listed in the Act matches, and asks only the facts that change the answer."],
             ["Walk the graph", "Cypher rules walk a hand-checked graph of the Act: your use, its risk class, every duty for your role and the date each one starts."],
@@ -176,32 +176,26 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
             </li>
           ))}
         </ol>
-      </section>
+      </section>}
 
-      <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8">
+      <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="display text-[30px] font-semibold">Start from a real case</h2>
-            <p className="mt-1 text-[15px] text-ink-2">Each example is screened live against the graph.</p>
-          </div>
+          <h2 className="display text-[26px] font-semibold">Or try an example</h2>
           <Button variant="ghost" onClick={onExplore}><Search className="size-4" aria-hidden /> Search the whole Act</Button>
         </div>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {demos.length === 0
-            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28" />)
+            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-16" />)
             : demos.filter((d) => d.id !== "ambiguous-hiring-role").slice(0, 9).map((demo) => (
               <button
                 key={demo.id}
                 onClick={() => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id })}
-                className="group flex items-start gap-4 rounded-2xl bg-card p-4 text-left ring-1 ring-line transition-shadow hover:shadow-[0_12px_30px_-18px_rgba(22,33,59,0.45)] hover:ring-ink-3"
+                className="group flex items-center gap-3 rounded-2xl bg-card p-3 text-left ring-1 ring-line transition-shadow hover:shadow-[0_12px_30px_-18px_rgba(22,33,59,0.45)] hover:ring-ink-3"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-line-2 text-ink group-hover:bg-gold-soft group-hover:text-gold-ink">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-line-2 text-ink group-hover:bg-gold-soft group-hover:text-gold-ink">
                   <DemoIcon id={demo.id} />
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-medium">{demo.title}</span>
-                  <span className="mt-1 line-clamp-2 block text-[13.5px] leading-snug text-ink-3">{demo.description}</span>
-                </span>
+                <span className="min-w-0 truncate text-[15px] font-medium" title={demo.description}>{demo.title}</span>
               </button>
             ))}
         </div>

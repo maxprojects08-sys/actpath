@@ -375,7 +375,25 @@ def intake(request: IntakeRequest) -> IntakeResponse:
     facts = suggest_analysis_facts(request.description, database)
     matching = annex_iii_match_provenance(request.description, database)
     points = []
+    # Uses the keyword rules already detected come first, so the wizard shows every pre-selected use.
+    detected = [str(code) for code in facts.get("annex_iii_points") or []]
+    if detected:
+        with read_connection(database) as connection:
+            rows = connection.execute(
+                "MATCH (p:AnnexIIIPoint) WHERE p.point_code IN $codes "
+                "RETURN p.point_code AS code, p.title AS title, p.summary AS summary",
+                {"codes": detected},
+            ).fetchall()
+        by_code = {str(dict(row)["code"]): dict(row) for row in rows}
+        confidence_by_code = (facts.get("fact_confidence") or {}).get("annex_iii_points") or {}
+        for code in detected:
+            if code in by_code:
+                row = by_code[code]
+                points.append(PointSuggestion(point_code=code, title=str(row["title"]), description=str(row["summary"] or ""),
+                                              confidence=max(0.0, min(1.0, float(confidence_by_code.get(code, 0.9))))))
     for item in facts.get("nearby_annex_iii_points", []):
+        if any(point.point_code == str(item["point_code"]) for point in points):
+            continue
         confidence = float(item.get("vector_score") or 0.0)
         points.append(PointSuggestion(point_code=str(item["point_code"]), title=str(item["title"]),
                                       description=str(item.get("summary", "")),

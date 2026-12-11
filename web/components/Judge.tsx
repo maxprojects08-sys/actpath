@@ -72,7 +72,7 @@ export function StorePanel() {
       <div className="rounded-2xl bg-ink p-5 text-white">
         <div className="flex items-center gap-2 text-[13px] text-white/70"><Database className="size-4" aria-hidden /> The whole store is one file, opened read-only</div>
         <div className="mt-2 font-mono text-[15px]">data/ai_act.rl</div>
-        <dl className="mt-3 grid gap-x-6 gap-y-1.5 font-mono text-[12px] sm:grid-cols-2">
+        <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 font-mono text-[12px] sm:grid-cols-2">
           <div className="flex justify-between gap-2"><dt className="text-white/60">size</dt><dd>{bytes(stats.store.store_bytes)}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-white/60">Relate</dt><dd>{stats.store.relate_version}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-white/60">nodes</dt><dd>{totalNodes.toLocaleString("en")}</dd></div>
@@ -82,7 +82,7 @@ export function StorePanel() {
         </dl>
         <div className="mt-4 flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 font-mono text-[12px]"><Terminal className="size-3.5 shrink-0" aria-hidden /> python scripts/verify_store.py</div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {layer("Decision layer", stats.decision_layer, "Hand-checked legal rules: every node carries its exact citation.")}
         {layer("Official text layer", stats.text_layer, "The full AI Act wording, imported from EUR-Lex snapshots.")}
       </div>
@@ -117,7 +117,7 @@ const CAPABILITIES: [string, string][] = [
 
 export function Capabilities() {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {CAPABILITIES.map(([title, body]) => (
         <li key={title} className="rounded-2xl bg-card p-4 ring-1 ring-line">
           <div className="text-[14px] font-medium">{title}</div>
@@ -161,7 +161,7 @@ export function Results() {
         <div className="border-t border-line bg-paper/60 px-4 py-4">
           <div className="text-[13.5px] font-medium">Held-out descriptions written by another model (offline intake, no API key)</div>
           <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-ink-3">The plain-language intake often stops to ask one more fact instead of guessing, so exact verdicts without answering are low; the use it detects is usually right. Source: <code className="font-mono">{heldout.source}</code>.</p>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {heldout.metrics.map((m) => (
               <li key={m.label} className="flex items-baseline justify-between gap-3 rounded-lg bg-card px-3 py-2 text-[13px] ring-1 ring-line-2">
                 <span className="text-ink-2">{m.label}</span><span className="font-mono font-semibold">{m.count}/{m.total}</span>
@@ -176,7 +176,7 @@ export function Results() {
 
 export function AgentPanel() {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div className="rounded-2xl bg-card p-5 ring-1 ring-line">
         <div className="text-[14.5px] font-medium">Ask the graph with an agent</div>
         <p className="mt-1 text-[13.5px] text-ink-3">Relate serves the same file over MCP with two read-only tools: get_schema and read_cypher. Any MCP client can then answer questions with checkable Cypher.</p>

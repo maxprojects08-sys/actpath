@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, CalendarClock, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
+import { BadgeCheck, CalendarClock, ChevronDown, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { countdownLabel, daysBetween, formatDate, todayIso } from "@/lib/format";
@@ -107,37 +107,46 @@ function TimeTravel({ dates, value, onChange, total, active, loading }: {
 
 function DutyRow({ duty, asOf, onVerify, onGround }: { duty: DutyPayload; asOf: string; onVerify: () => void; onGround: () => void }) {
   const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
   const live = duty.in_force_on_as_of;
   const days = duty.applies_from ? daysBetween(asOf, duty.applies_from) : null;
   const moved = duty.original_applies_from && duty.original_applies_from !== duty.applies_from;
   return (
-    <motion.li layout={!reduce} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: live ? 1 : 0.55, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
-      className={cx("rounded-2xl bg-card p-4 ring-1 transition-shadow sm:p-5", live ? "ring-line" : "ring-line-2")}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={cx("size-2 rounded-full", live ? "bg-gold" : "bg-line")} aria-hidden />
-            <h3 className="text-[16px] font-medium">{duty.plain_title}</h3>
-          </div>
-          <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{duty.plain_summary}</p>
-        </div>
-        <Pill className={live ? "bg-gold-soft text-gold-ink" : "bg-line-2 text-ink-2"}>
-          <CalendarClock className="size-3.5" aria-hidden />{live ? "Applies" : countdownLabel(days)}
-        </Pill>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-        {duty.eurlex_url ? (
-          <a href={duty.eurlex_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 font-mono text-[12px] ring-1 ring-line hover:ring-ink-3">
-            {duty.article} <ExternalLink className="size-3" aria-hidden />
-          </a>
-        ) : <span className="font-mono text-[12px] text-ink-3">{duty.article}</span>}
-        <button onClick={onGround} className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[12.5px] ring-1 ring-line hover:ring-ink-3"><FileText className="size-3.5" aria-hidden /> Exact wording</button>
-        <VerifiedBadge verified={duty.verified} onClick={onVerify} />
-        <span className="ml-auto text-[12.5px] text-ink-3">
-          From {formatDate(duty.applies_from)}
-          {moved && <> · <span className="line-through">{formatDate(duty.original_applies_from)}</span></>}
+    <motion.li layout={!reduce} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: live ? 1 : 0.6, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+      className={cx("rounded-xl bg-card ring-1 transition-shadow", live ? "ring-line" : "ring-line-2", open && "shadow-[0_10px_24px_-18px_rgba(22,33,59,0.5)]")}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+        <span className={cx("size-2 shrink-0 rounded-full", live ? "bg-gold" : "bg-line")} aria-hidden />
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{duty.plain_title}</span>
+        <span className="hidden shrink-0 font-mono text-[11.5px] text-ink-3 sm:inline">{duty.article}</span>
+        <span className="hidden shrink-0 sm:block">
+          <Pill className={live ? "bg-gold-soft text-gold-ink" : "bg-line-2 text-ink-2"}>
+            <CalendarClock className="size-3.5" aria-hidden />{live ? "Applies" : countdownLabel(days)}
+          </Pill>
         </span>
-      </div>
+        <ChevronDown className={cx("size-4 shrink-0 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="px-4 pb-4 pl-9">
+              <p className="text-[14px] leading-relaxed text-ink-2">{duty.plain_summary}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+                {duty.eurlex_url ? (
+                  <a href={duty.eurlex_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 font-mono text-[12px] ring-1 ring-line hover:ring-ink-3">
+                    {duty.article} <ExternalLink className="size-3" aria-hidden />
+                  </a>
+                ) : <span className="font-mono text-[12px] text-ink-3">{duty.article}</span>}
+                <button onClick={onGround} className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[12.5px] ring-1 ring-line hover:ring-ink-3"><FileText className="size-3.5" aria-hidden /> Exact wording</button>
+                <VerifiedBadge verified={duty.verified} onClick={onVerify} />
+                <span className="ml-auto text-[12.5px] text-ink-3">
+                  From {formatDate(duty.applies_from)}
+                  {moved && <> · <span className="line-through">{formatDate(duty.original_applies_from)}</span></>}
+                </span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.li>
   );
 }
@@ -160,7 +169,7 @@ function LawChangePanel({ dutyIds, currentDate, judge }: { dutyIds: string[]; cu
   const mine = data.affected_duties.filter((d) => d.in_your_result);
   return (
     <div className="rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
           <div className="text-[13px] text-ink-3">{data.amending_act}</div>
           <div className="mt-2 flex items-center gap-3">
@@ -207,6 +216,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const [demo, setDemo] = useState<DemoItem | null>(null);
   const [graphView, setGraphView] = useState<"path" | "chain" | "full">("path");
   const [checklistBusy, setChecklistBusy] = useState(false);
+  type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
+  const [tab, setTab] = useState<Tab>("duties");
 
   // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
   const latest = useRef(0);
@@ -276,16 +287,23 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     return nodes.length ? { nodes, edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) } : screen.evidence_graph.main_chain;
   })();
   const omnibus = screen?.omnibus_changes ?? [];
+  const tabs: [Tab, string][] = [
+    ["duties", `Duties${duties.length ? ` (${duties.length})` : ""}`],
+    ...(omnibus.length > 0 ? [["law", "Law change"] as [Tab, string]] : []),
+    ["whatif", "What if"],
+    ["graph", "Graph"],
+    ...(judge ? [["hood", "Under the hood"] as [Tab, string]] : []),
+  ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 sm:px-8">
+    <div className="mx-auto max-w-6xl space-y-8 px-5 pt-8 sm:px-8">
       {/* Verdict */}
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[13px] text-ink-3">Screening result</div>
             <h1 id="verdict-title" className="display mt-1 text-[30px] font-semibold leading-tight sm:text-[36px]">{name}</h1>
-            {description && <p className="mt-1 max-w-2xl text-[15px] text-ink-2">{description}</p>}
+            {description && <p className="mt-1 line-clamp-1 max-w-2xl text-[15px] text-ink-2" title={description}>{description}</p>}
           </div>
           <div className="no-print flex gap-2">
             <Button variant="secondary" onClick={downloadChecklist} disabled={!verdict || checklistBusy}><Download className="size-4" aria-hidden /> Checklist</Button>
@@ -301,7 +319,6 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           <div className="mt-6 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
             <div className="text-[13px] text-ink-3">Needs one more fact</div>
             <div className="display mt-1 text-[26px] font-semibold">{screen.needs_more_fact.question}</div>
-            <p className="mt-2 max-w-2xl text-[14.5px] text-ink-2">ActPath does not guess facts that change the legal answer. Pick one and the graph will finish the screening.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {screen.needs_more_fact.options.map((o) => <Button key={o} variant="secondary" onClick={() => void answer(o)}>{OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}</Button>)}
             </div>
@@ -322,9 +339,9 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <VerifiedBadge verified={verdict.verified} label="Verified path" onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}` })} />
             </div>
             {judge && (
-              <a href="#how-computed" className="no-print mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#22305a]">
+              <button onClick={() => setTab("hood")} className="no-print mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#22305a]">
                 See the {screen.provenance.query_count} Cypher queries behind this answer
-              </a>
+              </button>
             )}
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
               <span><span className="display text-[22px] font-semibold">{duties.length}</span> <span className="text-ink-2">duties for you</span></span>
@@ -337,18 +354,26 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
       {verdict && screen && (
         <>
-          {/* Time travel + duties */}
-          <Section id="duties-title" title="Your duties, on the law's calendar" lead="Each duty starts on its own date. Move through time to see what applies when.">
+          <div className="no-print sticky top-[64px] z-20 -mx-5 overflow-x-auto bg-paper/90 px-5 py-2 backdrop-blur sm:-mx-8 sm:px-8" role="tablist" aria-label="Result sections">
+            <div className="inline-flex gap-1 rounded-full bg-line-2 p-1">
+              {tabs.map(([id, label]) => (
+                <button key={id} role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => setTab(id)}
+                  className={cx("whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] transition-colors", tab === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
+              ))}
+            </div>
+          </div>
+
+          <div id="panel-duties" role="tabpanel" className={cx("-mt-3", tab === "duties" ? "" : "hidden print:block")}>
             <TimeTravel dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} />
             <LayoutGroup>
-              <div className="mt-8 space-y-8">
+              <div className="mt-8 space-y-6">
                 {groups.map((group) => (
                   <div key={group.date ?? "none"}>
                     <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
                       <h3 className="text-[15px] font-semibold">{group.date ? formatDate(group.date, true) : "No fixed date"}</h3>
                       <span className="text-[13px] text-ink-3">{group.heading}</span>
                     </div>
-                    <ul className="mt-3 space-y-2.5">
+                    <ul className="mt-3 space-y-1.5">
                       <AnimatePresence>
                         {group.duty_ids.map((id) => dutyById.get(id)).filter(Boolean).map((duty) => (
                           <DutyRow key={duty!.id} duty={duty!} asOf={asOf}
@@ -361,47 +386,43 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                 ))}
               </div>
             </LayoutGroup>
-          </Section>
+          </div>
 
           {omnibus.length > 0 && (
-            <Section id="law-title" title="When the law changes" lead="The EU moved some start dates after the Act was adopted. ActPath keeps both versions and tells you which duties moved.">
+            <div id="panel-law" role="tabpanel" className={cx("-mt-3", tab === "law" ? "" : "hidden print:block")}>
               <LawChangePanel dutyIds={duties.map((d) => d.id)} currentDate={omnibus[0]?.current_date ?? undefined} judge={judge} />
-            </Section>
+            </div>
           )}
 
-          {profiles ? (
-            <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
-              <div className="max-w-xl">
-                <h2 className="display text-[24px] font-semibold">See one fact flip the verdict</h2>
-                <p className="mt-1 text-[15px] text-ink-2">You told us this system profiles people. To watch a single fact change the answer, open a CV formatting tool that only reformats CVs, then switch on profiling.</p>
+          <div id="panel-whatif" role="tabpanel" className={cx("-mt-3", tab === "whatif" ? "" : "hidden")}>
+            {profiles ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-card p-6 ring-1 ring-line">
+                <p className="text-[16px] font-medium">See one fact flip the verdict</p>
+                <Button variant="secondary" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if demo</Button>
               </div>
-              <Button variant="secondary" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if demo</Button>
-            </section>
-          ) : (
-            <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
-          )}
+            ) : (
+              <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+            )}
+          </div>
 
-          <Section id="graph-title" title="The evidence graph" lead={`Every box is a node in the graph and every line a relationship the answer walked, starting with the verdict's own proof. Faded boxes do not apply yet on ${formatDate(asOf)}.`}
-            aside={
-              <div className="inline-flex rounded-full bg-line-2 p-1" role="tablist" aria-label="Graph view">
-                {([["path", "Verdict path"], ["chain", "Verdict and duties"], ["full", "Full graph"]] as const).map(([id, label]) => (
+          {tab === "graph" && (
+            <div id="panel-graph" role="tabpanel" className="-mt-3 no-print">
+              <div className="mb-4 inline-flex rounded-full bg-line-2 p-1" role="tablist" aria-label="Graph view">
+                {([["path", "Verdict path"], ["chain", "With duties"], ["full", "Full graph"]] as const).map(([id, label]) => (
                   <button key={id} role="tab" aria-selected={graphView === id} onClick={() => setGraphView(id)}
                     className={cx("rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors", graphView === id ? "bg-card font-medium shadow-sm" : "text-ink-2 hover:text-ink")}>{label}</button>
                 ))}
               </div>
-            }>
-            {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
-          </Section>
+              {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
+            </div>
+          )}
 
-          {judge && (
-            <div className="space-y-14 rounded-[28px] bg-line-2/60 p-5 ring-1 ring-line sm:p-8">
-              <div>
-                <Pill className="bg-ink text-white">Under the hood</Pill>
-                <h2 id="how-computed" className="display mt-3 scroll-mt-24 text-[30px] font-semibold">How this answer was computed</h2>
-                <p className="mt-1 max-w-2xl text-[15px] text-ink-2">Every step is a read-only Cypher query on the embedded store. Click a step to see its Cypher, parameters, row count and time.</p>
-                <div className="mt-5"><QueryList provenance={screen.provenance} /></div>
-              </div>
-              <Section id="store-title" title="The Relate store" lead="Live statistics from /api/graph/stats."><StorePanel /></Section>
+          {judge && tab === "hood" && (
+            <div id="panel-hood" role="tabpanel" className="-mt-3 space-y-14">
+              <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
+                <QueryList provenance={screen.provenance} />
+              </Section>
+              <Section id="store-title" title="The Relate store"><StorePanel /></Section>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
               <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>

@@ -99,3 +99,13 @@ def test_intake_reasons_come_from_graph_nodes():
     assert "profiling" in body["reasons"]["profiles_natural_persons"]["text"]
     assert body["reasons"]["human_final_decision"]["article"].startswith("Article 6(3)")
     assert body["cypher_queries"] == 1
+
+
+def test_intake_lists_every_detected_use_first():
+    # The wizard pre-selects the uses the keyword rules detected, so each one must be shown, before the search hits.
+    body = client.post("/api/intake", json={"description": "Our app scores loan applicants and suggests who should get credit."}).json()
+    detected = body["suggested_facts"]["annex_iii_points"]
+    shown = [point["point_code"] for point in body["annex_iii_points"]]
+    assert detected and shown[: len(detected)] == detected
+    assert len(shown) == len(set(shown))
+    assert all(point["description"] for point in body["annex_iii_points"])

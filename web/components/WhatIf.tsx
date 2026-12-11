@@ -60,7 +60,6 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-xl">
           <h2 id="whatif-title" className="display text-[26px] font-semibold">What if it profiled people?</h2>
-          <p className="mt-1 text-[15px] text-ink-2">Change one fact and the graph recomputes the verdict and every duty. Nothing is guessed: both answers are paths.</p>
         </div>
         <button
           role="switch"
