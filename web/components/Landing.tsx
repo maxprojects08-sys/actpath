@@ -1,83 +1,63 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { formatDate, todayIso } from "@/lib/format";
-import type { BenchmarkResponse, DemoItem, ScreenResponse } from "@/lib/types";
+import type { BenchmarkResponse, DemoItem, Role } from "@/lib/types";
 import type { Subject } from "./App";
 import AskBox from "./AskBox";
 import JudgeIntro from "./JudgeIntro";
-import { Skeleton, cx, verdictStyle } from "./ui";
+import { Skeleton } from "./ui";
 
-/**
- * One worked example per kind of answer, in order of severity. The verdict word shown next to each
- * comes from screening that example live, not from this list.
- */
-const SCALE = ["school-exam-emotion-monitoring", "recruitment-screening", "customer-support-chatbot", "general-purpose-ai-model-provider", "spam-filter"];
+/** Which examples get a chip under the ask pill. Their names come from /api/demos. */
+const CHIPS = ["recruitment-screening", "credit-scoring", "customer-support-chatbot", "school-exam-emotion-monitoring"];
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-interface Row { demo: DemoItem; screen: ScreenResponse }
-
-/** The home page is a form with one field. Left: the question, set large. Right: the place to answer it. */
+/** The home page: one question, one pill to answer it, the role, and a few examples to try. */
 export default function Landing({ judge, onAsk, onDemo, onExplore }: {
-  judge: boolean; onAsk: (text: string) => void; onDemo: (s: Subject) => void; onExplore: () => void;
+  judge: boolean; onAsk: (text: string, role?: Role) => void; onDemo: (s: Subject) => void; onExplore: () => void;
 }) {
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [today, setToday] = useState<string | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
-    setToday(todayIso());
-    api.benchmark().then(setBench).catch(() => setBench(null));
-    api.demos().then(async (d) => {
-      setDemos(d.demos);
-      const picked = SCALE.map((id) => d.demos.find((x) => x.id === id)).filter(Boolean) as DemoItem[];
-      const screens = await Promise.all(picked.map((demo) => api.screen({ demo_id: demo.id }).then((screen) => ({ demo, screen })).catch(() => null)));
-      setRows(screens.filter(Boolean) as Row[]);
-    }).catch(() => { setDemos([]); setRows([]); });
-  }, []);
+    api.demos().then((d) => setDemos(d.demos)).catch(() => setDemos([]));
+    if (judge) api.benchmark().then(setBench).catch(() => setBench(null));
+  }, [judge]);
 
   const open = (demo: DemoItem) => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id });
   const ev = bench?.evaluation;
+  const chips = CHIPS.map((id) => demos.find((d) => d.id === id)).filter(Boolean) as DemoItem[];
+  const rise = (i: number) => (reduce ? {} : {
+    initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay: 0.06 * i },
+  });
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <section className="grid grid-cols-1 gap-x-12 pt-10 sm:pt-16 lg:grid-cols-12 lg:pt-20" aria-labelledby="ask-title">
-        <div className="lg:col-span-5">
-          <h1 id="ask-title" className="display text-[46px] font-semibold leading-[0.98] tracking-[-0.02em] sm:text-[72px] lg:text-[84px]">
-            Is your AI legal in the&nbsp;EU?
-          </h1>
-          <p className="mt-6 max-w-[34ch] text-[17px] leading-relaxed text-ink-2 sm:text-[18px]">
-            Describe it, answer at most three questions, and get the verdict, your duties and their dates, each traced to the Act.
-          </p>
-        </div>
-        <div className="mt-9 lg:col-span-7 lg:mt-3">
-          <AskBox onAsk={onAsk} rows={4} note={today ? <>The AI Act as it applies on {formatDate(today, true)}</> : null} />
-        </div>
-      </section>
-
-      <section className="mt-20 grid grid-cols-1 gap-x-12 border-t border-ink pt-6 sm:mt-28 lg:grid-cols-12" aria-labelledby="scale-title">
-        <div className="lg:col-span-5">
-          <h2 id="scale-title" className="display text-[26px] font-semibold leading-tight sm:text-[28px]">What the answer can be</h2>
-          <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">From banned outright to no duties beyond the basics. Open an example to see a full answer.</p>
-        </div>
-        <ol className="mt-6 lg:col-span-7 lg:mt-0">
-          {rows === null
-            ? SCALE.map((id) => <li key={id} className="border-b border-line py-4"><Skeleton className="h-8 w-3/4" /></li>)
-            : rows.map(({ demo, screen }) => {
-              const style = verdictStyle(screen.verdict?.label);
-              return (
-                <li key={demo.id} className="border-b border-line first:border-t first:lg:border-t-0">
-                  <button onClick={() => open(demo)}
-                    className="group grid w-full grid-cols-1 items-baseline gap-x-6 gap-y-0.5 py-4 text-left sm:grid-cols-[240px_1fr_auto]">
-                    <span className={cx("display text-[24px] font-semibold leading-tight", style.fg)}>{style.word}</span>
-                    <span className="text-[16px] text-ink underline decoration-transparent underline-offset-4 group-hover:decoration-ink-3">{demo.title}</span>
-                    <span className="tnum text-[14px] text-ink-3">{screen.verdict?.label === "PROHIBITED" ? "" : screen.duties.length === 1 ? "1 duty" : `${screen.duties.length} duties`}</span>
-                  </button>
-                </li>
-              );
-            })}
-        </ol>
+    <div className="mx-auto max-w-[1920px] px-4 sm:px-8 lg:px-16">
+      <section className="flex min-h-[calc(100svh-88px)] flex-col items-center pb-16 pt-14 text-center sm:pt-20 lg:min-h-[calc(100svh-144px)] lg:pt-[104px]" aria-labelledby="ask-title">
+        <motion.p {...rise(0)} className="label text-[13px] tracking-[0.3em] sm:text-[20px]">EU AI Act screening</motion.p>
+        <motion.h1 {...rise(1)} id="ask-title" className="display mt-5 text-[56px] font-extrabold leading-[0.95] tracking-[-0.045em] text-ink sm:text-[96px] xl:mt-7 xl:text-[156px]">
+          Is my AI <span className="text-gold">legal?</span>
+        </motion.h1>
+        <motion.div {...rise(2)} className="mt-10 w-full max-w-[1180px] xl:mt-[84px]">
+          <AskBox onAsk={(text) => onAsk(text, role ?? undefined)} label="Describe what your AI does" />
+        </motion.div>
+        <motion.div {...rise(3)} role="radiogroup" aria-label="Your role" className="-mt-1 flex gap-4">
+          {([["provider", "I built it"], ["deployer", "I use it"]] as const).map(([value, text]) => (
+            <button key={value} role="radio" aria-checked={role === value} onClick={() => setRole(role === value ? null : value)}
+              className="pill px-4 py-2 text-[15px] font-semibold sm:text-[19px]">{text}</button>
+          ))}
+        </motion.div>
+        <motion.div {...rise(4)} className="mt-12 flex flex-wrap items-center justify-center gap-3 sm:mt-14 sm:gap-3.5">
+          <span className="text-[15px] text-ink-3 sm:text-[19px]">Try:</span>
+          {chips.length === 0
+            ? Array.from({ length: 4 }).map((_, i) => <span key={i} aria-hidden className="h-11 w-36 animate-pulse rounded-full bg-white/[0.06]" />)
+            : chips.map((demo) => (
+              <button key={demo.id} onClick={() => open(demo)} className="pill px-4 py-2 text-[15px] font-semibold sm:text-[19px]">{demo.title}</button>
+            ))}
+        </motion.div>
       </section>
 
       {judge && (

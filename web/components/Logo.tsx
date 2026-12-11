@@ -1,19 +1,17 @@
 /**
- * ActPath mark: an "A" whose stroke is a route through the law. The path starts at a node
- * (your AI's use) at the left foot, climbs the leg, turns along the crossbar (its risk
- * class) and leaves the letter at a gold node (the duty). Drawn on a 32-unit grid with
- * heavy strokes so it still reads as an A at 16px.
+ * ActPath mark: three nodes on a gold path. Your AI (bottom left) climbs to the rule that classifies it
+ * (top) and lands on the duty (gold, right). Drawn on a 32-unit grid so it reads at 16px.
  */
-const INK = "#14234b";
-const GOLD = "#e0a100";
+const INK = "#ffffff";
+const GOLD = "#f5b915";
 
 function LogoPaths({ fg }: { fg: string }) {
   return (
     <>
-      <path d="M4.5 28.5 L16 3.5 L27.5 28.5" fill="none" stroke={fg} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 28 L9.1 18.5 H23.5" fill="none" stroke={GOLD} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="27" cy="18.5" r="4" fill={GOLD} />
-      <circle cx="4.8" cy="27.8" r="3.4" fill={fg} />
+      <path d="M5.5 24.5 L14.5 9 L26.5 17.5" fill="none" stroke={GOLD} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="5.5" cy="24.5" r="3.6" fill={fg} />
+      <circle cx="14.5" cy="9" r="3.6" fill={fg} />
+      <circle cx="26.5" cy="17.5" r="4" fill={GOLD} />
     </>
   );
 }
@@ -32,7 +30,7 @@ export function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${light ? "text-white" : "text-ink"}`}>
       <Logo light={light} />
-      <span className="display text-[22px] font-semibold leading-none">ActPath</span>
+      <span className="display text-[24px] leading-none tracking-[-0.03em]">ActPath</span>
     </span>
   );
 }

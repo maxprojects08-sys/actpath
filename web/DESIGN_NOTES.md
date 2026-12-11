@@ -6,6 +6,34 @@ legal path, drawn as a gold thread through its citations. Everything else steps 
 
 Tokens live in `app/globals.css`. Token names are a contract; values may change.
 
+
+## Current direction: the demo-video look (overrides the sections below where they conflict)
+
+The app now matches the five 1920x1080 reference images for the demo video (brief in the coordinator's
+refs/BRIEF.md). Near-black page (#05070d) with a blurred spectrum light floor fixed along the bottom
+(gold, orange, pink, violet, teal). Bricolage Grotesque for headings and big numbers (-0.04em), IBM
+Plex Sans for body, IBM Plex Mono for small uppercase labels (`.label`, 55% white). All three are
+self-hosted through next/font in app/layout.tsx (latin subset, swap, metric fallbacks).
+
+Gold #f5b915 is the accent and the "on" state. Red #ff2b3d is only for High-risk and Prohibited;
+teal #19c3b0 only for Not high-risk, In force, Verified (and the calm "likely minimal risk" note).
+Token names did not change, only values: `ink*` is now light text, `paper` the page, `card` the
+flat fallback of glass.
+
+Utilities in `@layer components` (so Tailwind utilities override them): `.glass` dark glass card,
+`.pill` chip with a gold on state (`aria-pressed`, `aria-checked`, `aria-current`, `.pill-on`),
+`.seg` segmented container, `.spectrum` animated conic border (`--spectrum-w`) and `.spectrum-glow`,
+`.orb` glossy orb with `.orb-gold` / `.orb-red` / `.orb-teal`, `.label`, `.display`, `.cite` (mono).
+
+Header: three-node mark, Screen / What-if / Explore pill nav (What-if opens the result's What-if tab
+via `?tab=whatif` and the `actpath:tab` event), graph stats from /api/graph/stats, the "Under the
+hood" switch. Home: mono label, "Is my AI legal?" with "legal?" in gold, the spectrum ask pill with
+a round gold send button, "I built it" / "I use it" (passed to the wizard, which then does not ask
+the role), demo chips from /api/demos. Wizard: glass "What we understood" card, the person's phrases
+highlighted in gold, the topic row first in gold, glass answer rows with a spectrum border and gold
+orb on the chosen one. Motion: cubic-bezier(0.22, 1, 0.36, 1), 300 to 600 ms, 8 px rise with a 60 ms
+stagger on the home, off under prefers-reduced-motion.
+
 ## Type
 
 | Role | Face | Where |
@@ -174,9 +202,21 @@ the description covered the rest. Phrases come from `suggested_facts.fact_reason
 short UI labels, use names come from the graph. The wizard passes `understood` on `Subject` for the
 result page.
 
+When the intake names an everyday topic (`suggested_facts.topics`, e.g. "Email spam filtering"),
+the list leads with "You're talking about email spam filtering (\"spam\")" and its phrase is underlined; up to three topics are listed, most specific first. If nothing
+the Act looks at was found (no Article 5 practice, Annex III use, Annex I product, Article 50 or
+general-purpose AI signal), a short note with a green rule says it is likely minimal risk unless the
+questions change that, and the area question comes with "None of these" first and pre-selected, so
+it is one tap. The topic travels on `Subject.understood` with `kind: "topic"`. Without topics the
+wizard behaves as before.
+
 ## Copy
 
-Plain, specific, sentence case, active voice. Buttons say what happens: "Check", "Next",
+Plain, specific, sentence case, active voice. One verb per action, everywhere: "Check" sends a
+description (home and wizard), "Change" reopens one fact, "Edit the description" goes back to the
+text, "Next" and "See result" move through the questions, "Cancel" leaves. Small counts are words
+("two questions"); the progress label keeps digits ("Question 1 of 2"). Contractions are used the
+same way in a set of answers ("Yes, that's it" / "No, it's something else"). Buttons say what happens: "Check", "Next",
 "See result". No "Unlock", "Seamless", "Supercharge", "Effortless". No emojis. "Legal
 information, not legal advice." stays visible in the footer. No legal wording in the frontend:
 titles, citations and summaries come from the API.
