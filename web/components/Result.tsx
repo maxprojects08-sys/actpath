@@ -9,6 +9,7 @@ import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
+import LlmBaseline from "./judge/LlmBaseline";
 import VerdictPath from "./result/VerdictPath";
 import YourWords from "./result/YourWords";
 import Checking, { midSentence } from "./result/Checking";
@@ -329,7 +330,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
-              {/* Slot for the "AI alone vs ActPath" comparison (components/judge/LlmBaseline.tsx) once it lands. */}
+              <div className="-mx-5 sm:-mx-8 [&>section]:pt-0"><LlmBaseline /></div>
               <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
             </div>
           )}

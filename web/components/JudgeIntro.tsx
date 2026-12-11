@@ -2,6 +2,7 @@
 
 import type { Subject } from "./App";
 import { StorePanel } from "./Judge";
+import LlmBaseline from "./judge/LlmBaseline";
 
 /** Shown on the landing page in judge mode: where to look first, and the live store. */
 export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject) => void; onExplore: () => void }) {
@@ -37,6 +38,8 @@ export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject)
         </div>
         <div className="mt-4 lg:col-span-7 lg:mt-0"><StorePanel compact /></div>
       </section>
+      {/* Measured results only: the same cases answered by general-purpose models alone. */}
+      <div className="-mx-5 mt-16 sm:-mx-8 [&>section]:pt-0"><LlmBaseline /></div>
     </>
   );
 }
