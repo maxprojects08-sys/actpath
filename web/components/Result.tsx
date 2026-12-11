@@ -60,11 +60,14 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   const whatifPage = (page ?? ownPage) === "whatif";
   // Leaving the What-if page: the app is told (prop, or the "actpath:view" event for the header), the URL drops ?tab=.
   const leaveWhatIf = () => {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("tab");
-    window.history.replaceState(window.history.state, "", url);
+    // With onPage the app writes the address (and a history entry); on its own the result does.
     if (onPage) onPage("result");
-    else { setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" })); }
+    else {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      window.history.replaceState(window.history.state, "", url);
+      setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" }));
+    }
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const [pendingScroll, setPendingScroll] = useState(false);
@@ -95,11 +98,13 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
   };
   // What-if is its own page: the app is told (prop), or the result switches itself and tells the header.
   const openWhatIf = () => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", "whatif");
-    window.history.replaceState(window.history.state, "", url);
     if (onPage) onPage("whatif");
-    else { setOwnPage("whatif"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "whatif" })); }
+    else {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", "whatif");
+      window.history.replaceState(window.history.state, "", url);
+      setOwnPage("whatif"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "whatif" }));
+    }
   };
 
   // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
