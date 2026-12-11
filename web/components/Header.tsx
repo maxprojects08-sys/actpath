@@ -56,14 +56,16 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
               Graph · {fmt(stats.nodes)} nodes · {fmt(stats.rels)} rels
             </span>
           )}
-          <button role="switch" aria-checked={judge} onClick={onToggleJudge} title="Under the hood"
-            className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full py-1.5 text-ink-3 hover:text-ink">
+          {/* r3-fe2: the Expert mode switch. Same `judge` flag internally. */}
+          <button role="switch" aria-checked={judge} onClick={onToggleJudge} title="Expert mode"
+            className={cx("evidence-switch group inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full py-1.5 transition-colors duration-300 lg:px-3.5",
+              judge ? "text-ink lg:bg-[rgba(124,108,255,0.16)] lg:ring-1 lg:ring-inset lg:ring-[rgba(157,145,255,0.55)]" : "text-ink-2 hover:text-ink lg:ring-1 lg:ring-inset lg:ring-white/15 lg:hover:ring-white/30")}>
             <span aria-hidden className={cx("relative inline-flex h-[20px] w-9 shrink-0 items-center rounded-full ring-1 ring-inset transition-colors duration-300",
-              judge ? "bg-gold ring-gold" : "bg-white/[0.06] ring-white/25 group-hover:ring-white/40")}>
-              <span className={cx("absolute size-3.5 rounded-full transition-transform duration-300", judge ? "translate-x-[19px] bg-[#120d00]" : "translate-x-[3px] bg-ink-3")} />
+              judge ? "bg-[#7c6cff] ring-[#9d91ff] shadow-[0_0_16px_rgba(124,108,255,0.7)]" : "bg-white/[0.06] ring-white/25 group-hover:ring-white/40")}>
+              <span className={cx("absolute size-3.5 rounded-full transition-transform duration-300", judge ? "translate-x-[19px] bg-white" : "translate-x-[3px] bg-ink-3")} />
             </span>
-            <span className="label hidden text-[12px] 2xl:inline">Under the hood</span>
-            <span className="sr-only 2xl:hidden">Under the hood</span>
+            <span className="hidden whitespace-nowrap text-[14px] font-semibold lg:inline">Expert mode</span>
+            <span className="sr-only lg:hidden">Expert mode</span>
           </button>
         </div>
       </div>

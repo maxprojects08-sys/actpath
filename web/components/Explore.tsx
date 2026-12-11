@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import dynamic from "next/dynamic";
-import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
 import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
@@ -11,11 +11,11 @@ import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
 import Constellation from "./explore/Constellation";
 import Rows from "./explore/Rows";
-import { useRise } from "./result/look";
+import Fold from "./judge/Fold";
 import VerdictPath, { useMedia } from "./result/VerdictPath";
-import { CypherBlock, ErrorNote, Skeleton, Tabs, cx } from "./ui";
+import { CypherBlock, ErrorNote, Skeleton, cx } from "./ui";
 
-// The WebAssembly engine loads only when this tab opens.
+// The WebAssembly engine loads only when its panel opens.
 const RelateConsole = dynamic(() => import("./RelateConsole"), { ssr: false, loading: () => <Skeleton className="h-64" /> });
 
 /** Break the official wording at its own numbered paragraphs and lettered points for reading. */
@@ -26,7 +26,8 @@ function paragraphs(text: string): string[] {
     .split("\n").map((p) => p.trim()).filter(Boolean);
 }
 
-const SUGGESTIONS = ["human oversight", "emotion recognition", "deployers inform workers", "fines", "general-purpose AI model"];
+/** Example searches offered on the empty page. Nothing runs until one is picked or a search is typed. */
+const SUGGESTIONS = ["human oversight", "emotion recognition", "fines"];
 
 const linkStyle = "underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink";
 
@@ -49,15 +50,15 @@ function RefList({ title, refs, onOpen, limit = 40 }: { title: string; refs: { i
   );
 }
 
-function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: (id: string) => void }) {
+function ActReader({ id, judge, onOpen, onDuties }: { id: string; judge: boolean; onOpen: (id: string) => void; onDuties: (ids: string[]) => void }) {
   const [node, setNode] = useState<ActNodeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     setNode(null); setError(null);
-    api.actNode(id).then((n) => { if (live) setNode(n); }).catch((e: Error) => { if (live) setError(e.message); });
+    api.actNode(id).then((n) => { if (live) { setNode(n); onDuties(n.grounds_duties.map((d) => d.id)); } }).catch((e: Error) => { if (live) setError(e.message); });
     return () => { live = false; };
-  }, [id]);
+  }, [id, onDuties]);
   if (error) return <ErrorNote message={error} />;
   if (!node) return <div className="space-y-3"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-8 w-2/3" /><Skeleton className="h-40" /></div>;
   const heading = node.title && node.title !== node.reference ? node.title : null;
@@ -98,11 +99,17 @@ function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: 
           </ul>
         </div>
       )}
-      <div className="mt-8">
-        <RefList title="Contains" refs={node.children} onOpen={onOpen} limit={30} />
-        <RefList title="Refers to" refs={node.refers_to} onOpen={onOpen} />
-        <RefList title="Referred to by" refs={node.referred_by} onOpen={onOpen} />
-      </div>
+      {node.children.length + node.refers_to.length + node.referred_by.length > 0 && (
+        <details className="fold mt-8 border-t border-line">
+          <summary className="flex min-h-11 items-center justify-between gap-3 py-2 text-[15px] font-medium text-ink-2 hover:text-ink">
+            Links to other provisions
+            <ChevronDown aria-hidden className="fold-chevron size-4 text-ink-3 transition-transform duration-300" />
+          </summary>
+          <RefList title="Contains" refs={node.children} onOpen={onOpen} limit={30} />
+          <RefList title="Refers to" refs={node.refers_to} onOpen={onOpen} />
+          <RefList title="Referred to by" refs={node.referred_by} onOpen={onOpen} />
+        </details>
+      )}
       {judge && (
         <div className="mt-6 space-y-3">
           {node.steps.map((s, i) => <CypherBlock key={i} cypher={s.cypher} params={s.params} meta={`${s.rows} ${s.rows === 1 ? "row" : "rows"} in ${ms(s.ms)}`} />)}
@@ -112,216 +119,192 @@ function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: 
   );
 }
 
-function ActSearch({ judge }: { judge: boolean }) {
-  const [q, setQ] = useState("");
-  const [result, setResult] = useState<ActSearchResponse | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [trail, setTrail] = useState<string[]>([]);
+
+type Pick = { kind: "search"; q: string } | { kind: "question"; id: string };
+
+/** Results of a search of the official wording: the passages, and the one being read. */
+function SearchResults({ result, judge, onDuties }: { result: ActSearchResponse; judge: boolean; onDuties: (ids: string[]) => void }) {
   const wide = useMedia("(min-width: 1024px)");
-  const wideRef = useRef(wide);
-  wideRef.current = wide;
-
-  const run = async (text: string) => {
-    setQ(text); setLoading(true); setError(null); setTrail([]);
-    try {
-      const found = await api.actSearch(text);
-      setResult(found);
-      // On a wide screen the reader opens on the best match, so the page is never half empty.
-      if (wideRef.current && found.hits[0]) setTrail([found.hits[0].id]);
-    } catch (e) { setError(e instanceof Error ? e.message : "The search failed."); }
-    finally { setLoading(false); }
-  };
-  // Open on a real search so the page shows the text layer at once.
-  useEffect(() => { void run("human oversight"); }, []);
-  const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim().length >= 2) void run(q.trim()); };
-  const open = (id: string) => setTrail((t) => [...t, id]);
+  const [trail, setTrail] = useState<string[]>([]);
+  // On a wide screen the reader opens on the best match, so the page is never half empty.
+  useEffect(() => { setTrail(wide && result.hits[0] ? [result.hits[0].id] : []); }, [result, wide]);
   const current = trail[trail.length - 1];
-
+  const open = (id: string) => setTrail((t) => [...t, id]);
+  if (!result.hits.length) return <p className="text-[16px] text-ink-2">Nothing in the official wording matches &ldquo;{result.query}&rdquo;. Try a shorter or more common phrase.</p>;
   return (
-    <div>
-      <form onSubmit={submit} role="search" className="flex max-w-3xl items-stretch gap-2">
-        <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
-        <input id="act-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official wording"
-          className="min-w-0 flex-1 rounded-control border border-line bg-card px-4 py-2.5 text-[17px] placeholder:text-ink-3 focus-visible:border-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold" />
-        <button type="submit" disabled={q.trim().length < 2 || loading}
-          className="shrink-0 rounded-control bg-gold px-5 text-[15px] font-semibold text-[#120d00] transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-50">
-          {loading ? "Searching" : "Search"}
-        </button>
-      </form>
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-[14px]">
-        <span className="mr-1 text-ink-3">Try</span>
-        {SUGGESTIONS.map((s) => (
-          <button key={s} onClick={() => void run(s)} aria-pressed={result?.query === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
-        ))}
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div>
+        <p className="text-[14px] text-ink-3" aria-live="polite">
+          {result.hits.length} {result.hits.length === 1 ? "passage" : "passages"} for &ldquo;{result.query}&rdquo;
+          {judge && result.steps[0] && `, ${ms(result.steps[0].ms)} in the full-text index`}
+        </p>
+        <ul className="mt-2 border-t border-white/20">
+          {result.hits.map((hit) => {
+            const on = trail[0] === hit.id;
+            return (
+              <li key={hit.id} className="border-b border-line">
+                <button aria-current={on}
+                  onClick={() => { setTrail([hit.id]); if (!wide) setTimeout(() => document.getElementById("act-reader")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}
+                  className={cx("block w-full border-l-[3px] py-3 pl-3 pr-1 text-left transition-colors", on ? "border-gold bg-card" : "border-transparent hover:bg-card")}>
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="cite text-[15.5px] font-semibold">{hit.reference}</span>
+                    {judge && <span className="font-mono text-[11.5px] text-ink-3">score {hit.score.toFixed(2)}</span>}
+                  </span>
+                  <span className="mt-1 line-clamp-2 text-[14px] leading-snug text-ink-2">{mark(hit.snippet, result.query)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {judge && result.steps[0] && <CypherBlock className="mt-6" cypher={result.steps[0].cypher} params={result.steps[0].params} meta={`Full-text search, ${result.steps[0].rows} rows in ${ms(result.steps[0].ms)}`} />}
       </div>
-      {error && <div className="mt-4"><ErrorNote message={error} /></div>}
-      {result && (
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div>
-            <p className="text-[13.5px] text-ink-3" aria-live="polite">
-              {result.hits.length} {result.hits.length === 1 ? "passage" : "passages"} for &ldquo;{result.query}&rdquo;
-              {judge && result.steps[0] && `, ${ms(result.steps[0].ms)} in the full-text index`}
-            </p>
-            <ul className="mt-2 border-t border-white/20">
-              {result.hits.map((hit) => {
-                const on = trail[0] === hit.id;
-                return (
-                  <li key={hit.id} className="border-b border-line">
-                    <button aria-current={on}
-                      onClick={() => { setTrail([hit.id]); if (!wide) setTimeout(() => document.getElementById("act-reader")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}
-                      className={cx("block w-full border-l-[3px] py-3 pl-3 pr-1 text-left transition-colors", on ? "border-gold bg-card" : "border-transparent hover:bg-card")}>
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="cite text-[15.5px] font-semibold">{hit.reference}</span>
-                        {judge && <span className="font-mono text-[11.5px] text-ink-3">score {hit.score.toFixed(2)}</span>}
-                      </span>
-                      <span className="mt-1 line-clamp-2 text-[14px] leading-snug text-ink-2">{mark(hit.snippet, result.query)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {judge && result.steps[0] && <CypherBlock className="mt-6" cypher={result.steps[0].cypher} params={result.steps[0].params} meta={`Full-text search, ${result.steps[0].rows} rows in ${ms(result.steps[0].ms)}`} />}
-          </div>
-          <div id="act-reader" className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
-            {trail.length > 1 && (
-              <button onClick={() => setTrail(trail.slice(0, -1))} className={cx("mb-4 text-[14px] text-ink-2", linkStyle)}>Back to the previous passage</button>
-            )}
-            {current ? <ActReader id={current} judge={judge} onOpen={open} /> : (
-              <p className="border-t border-line pt-4 text-[15px] text-ink-3">Pick a passage to read it in context and follow its references.</p>
-            )}
-          </div>
-        </div>
-      )}
+      <div id="act-reader" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
+        {trail.length > 1 && (
+          <button onClick={() => setTrail(trail.slice(0, -1))} className={cx("mb-4 min-h-11 text-[14px] text-ink-2", linkStyle)}>Back to the previous passage</button>
+        )}
+        {current ? <ActReader id={current} judge={judge} onOpen={open} onDuties={onDuties} /> : (
+          <p className="border-t border-line pt-4 text-[15px] text-ink-3">Pick a passage to read it.</p>
+        )}
+      </div>
     </div>
   );
 }
 
-function rowsTable(rows: Record<string, unknown>[]) {
-  const columns = Object.keys(rows[0] ?? {}).filter((c) => !["p", "q"].includes(c));
-  return <Rows columns={columns} rows={rows} />;
+/** The answer to a ready-made graph question: rows first, the path or graph it walked, the Cypher folded. */
+function Answer({ query, run, judge }: { query: ExploreQuery; run: ExploreRunResponse; judge: boolean }) {
+  const n = run.graph.nodes.length;
+  const columns = Object.keys(run.rows[0] ?? {}).filter((c) => !["p", "q"].includes(c));
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="display text-[26px] leading-tight text-ink sm:text-[34px]">{query.title}</h2>
+        <p className="mt-2 text-[15px] text-ink-3">{run.rows.length} {run.rows.length === 1 ? "row" : "rows"} in {ms(run.elapsed_ms)}</p>
+      </div>
+      {n > 0 && n <= 8 && <div className="glass rounded-[24px] p-6"><VerdictPath vertical nodes={run.graph.nodes} edges={run.graph.edges} judge={judge} ariaLabel="Path returned by the query" /></div>}
+      {n > 8 && <EvidenceGraph nodes={run.graph.nodes} edges={run.graph.edges} height={560} label="Paths returned by the query" />}
+      {columns.length > 0 && <Rows columns={columns} rows={run.rows} />}
+      <Fold key={query.id} title="The Cypher query" hint={judge ? undefined : "The exact query the graph ran."} open={judge}>
+        <CypherBlock cypher={run.cypher ?? query.cypher} params={query.params} meta={`${run.rows.length} ${run.rows.length === 1 ? "row" : "rows"} in ${ms(run.elapsed_ms)}`} />
+      </Fold>
+    </div>
+  );
 }
 
-/** The node and relationship totals of the whole store, read from the graph statistics. */
-function useStoreTotals() {
-  const [totals, setTotals] = useState<{ nodes: number; rels: number } | null>(null);
-  useEffect(() => {
-    api.stats().then((s) => setTotals({
-      nodes: s.nodes.reduce((n, x) => n + x.node_count, 0),
-      rels: s.relationships.reduce((n, x) => n + x.relationship_count, 0),
-    })).catch(() => setTotals(null));
-  }, []);
-  return totals;
-}
-
-/** A number that counts up once when it arrives (instantly with reduced motion). */
-function CountUp({ value }: { value: number }) {
+/** "Ask the graph": one button over the graph that opens the ready-made questions. */
+function AskGraph({ queries, selected, onPick }: { queries: ExploreQuery[] | null; selected: string | null; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
-  const [shown, setShown] = useState(reduce ? value : 0);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (reduce) { setShown(value); return; }
-    let frame = 0; const start = performance.now();
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / 900);
-      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value, reduce]);
-  return <>{shown.toLocaleString("en-GB")}</>;
+    if (!open) return;
+    const close = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("keydown", close); document.addEventListener("pointerdown", close);
+    return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", close); };
+  }, [open]);
+  return (
+    <div ref={box} className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="ask-graph-list"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#0b1020]/80 px-5 text-[15px] font-semibold text-ink backdrop-blur-md transition-colors hover:border-white/30">
+        Ask the graph a question
+        <ChevronDown aria-hidden className={cx("size-4 text-ink-3 transition-transform duration-300", open && "rotate-180")} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.ul id="ask-graph-list" initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.2 }}
+            className="glass absolute left-0 top-full z-20 mt-2 w-[min(28rem,calc(100vw-3rem))] overflow-hidden rounded-[20px] p-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+            {!queries && <li className="p-3"><Skeleton className="h-24" /></li>}
+            {queries?.map((q) => (
+              <li key={q.id}>
+                <button onClick={() => { setOpen(false); onPick(q.id); }} aria-current={selected === q.id}
+                  className={cx("block w-full rounded-[14px] px-4 py-2.5 text-left text-[15px] leading-snug transition-colors hover:bg-white/[0.07]", selected === q.id ? "text-gold" : "text-ink")}>
+                  {q.title}
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
 }
 
-/**
- * The opening of Explore: the whole Act as one graph. Left, the store's size and the ready-made
- * questions; right, the decision layer as a constellation that lights the nodes a question returned.
- * The answer (Cypher, path, rows) opens under both.
- */
-function Questions({ judge }: { judge: boolean }) {
-  const totals = useStoreTotals();
-  const rise = useRise();
+export default function Explore({ judge }: { judge: boolean }) {
+  const reduce = useReducedMotion();
+  const wide = useMedia("(min-width: 768px)");
+  const [q, setQ] = useState("");
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [search, setSearch] = useState<ActSearchResponse | null>(null);
   const [queries, setQueries] = useState<ExploreQuery[] | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
   const [run, setRun] = useState<ExploreRunResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { api.exploreQueries().then((r) => setQueries(r.queries)).catch((e: Error) => setError(e.message)); }, []);
+  const [duties, setDuties] = useState<string[]>([]);
+  const results = useRef<HTMLDivElement>(null);
+  useEffect(() => { api.exploreQueries().then((r) => setQueries(r.queries)).catch(() => setQueries([])); }, []);
 
-  const answer = useRef<HTMLDivElement>(null);
-  const execute = async (id: string) => {
-    setSelected(id); setLoading(true); setError(null); setRun(null);
-    // The answer opens under the hero on phones: bring it into view there.
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      requestAnimationFrame(() => answer.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-    }
+  const reveal = () => requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  const runSearch = async (text: string) => {
+    setQ(text); setPick({ kind: "search", q: text }); setLoading(true); setError(null); setRun(null); setSearch(null); setDuties([]);
+    reveal();
+    try { setSearch(await api.actSearch(text)); } catch (e) { setError(e instanceof Error ? e.message : "The search failed."); }
+    finally { setLoading(false); }
+  };
+  const runQuestion = async (id: string) => {
+    setPick({ kind: "question", id }); setLoading(true); setError(null); setSearch(null); setRun(null); setDuties([]);
     try { setRun(await api.exploreRun(id)); } catch (e) { setError(e instanceof Error ? e.message : "The query failed."); }
     finally { setLoading(false); }
   };
-  const query = queries?.find((q) => q.id === selected);
-  const small = run && run.graph.nodes.length > 0 && run.graph.nodes.length <= 8;
-  const lit = useMemo(() => new Set(run?.graph.nodes.map((n) => n.id) ?? []), [run]);
+  const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim().length >= 2) void runSearch(q.trim()); };
+  const onDuties = useCallback((ids: string[]) => setDuties(ids), []);
+
+  const lit = useMemo(() => new Set(run ? run.graph.nodes.map((n) => n.id) : duties), [run, duties]);
+  const query = pick?.kind === "question" ? queries?.find((x) => x.id === pick.id) : undefined;
+  const litLabel = run && lit.size ? `${lit.size} ${lit.size === 1 ? "node" : "nodes"} lit` : duties.length ? `${duties.length} ${duties.length === 1 ? "duty" : "duties"} from this passage lit` : null;
 
   return (
-    <>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div>
-          <motion.h1 {...rise(1)} className="display max-w-[12ch] text-[48px] leading-[1.02] text-ink sm:text-[64px]">
-            The whole Act. <span className="text-gold">One graph.</span>
-          </motion.h1>
-          <motion.dl {...rise(2)} className="mt-10 flex flex-wrap gap-x-12 gap-y-6">
-            {[["Nodes", totals?.nodes], ["Relationships", totals?.rels]].map(([label, n]) => (
-              <div key={label as string}>
-                <dd className="display tnum text-[44px] leading-none text-ink sm:text-[64px]">{typeof n === "number" ? <CountUp value={n} /> : "\u2013"}</dd>
-                <dt className="mt-2 text-[20px] lowercase text-ink-2">{label as string}</dt>
-              </div>
-            ))}
-          </motion.dl>
-          <motion.p {...rise(3)} className="label mt-14">Ready-made questions</motion.p>
-          <ul className="mt-4 space-y-3">
-            {!queries && !error && [0, 1, 2, 3].map((i) => <li key={i}><Skeleton className="h-16 rounded-[20px]" /></li>)}
-            {queries?.map((q, i) => {
-              const on = selected === q.id;
-              return (
-                <motion.li key={q.id} {...rise(4 + i)}>
-                  <button onClick={() => void execute(q.id)} aria-current={on}
-                    className={cx("glass block w-full rounded-[20px] px-6 py-4 text-left transition-colors hover:bg-white/[0.06]", on && "spectrum spectrum-glow")}
-                    style={on ? ({ "--spectrum-w": "2px" } as CSSProperties) : undefined}>
-                    <span className="flex items-center justify-between gap-4">
-                      <span className="text-[17px] font-semibold leading-snug text-ink sm:text-[19px]">{q.title}</span>
-                      <ChevronRight aria-hidden className={cx("size-5 shrink-0", on ? "text-gold" : "text-ink-3")} />
-                    </span>
-                    <span className={cx("block text-[14.5px] leading-snug text-ink-3", on ? "mt-1" : "sr-only")}>{q.description}</span>
-                  </button>
-                </motion.li>
-              );
-            })}
-          </ul>
+    <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-10">
+      <section aria-labelledby="explore-title" className="mx-auto max-w-3xl text-center">
+        <h1 id="explore-title" className="display text-[38px] leading-[1.02] text-ink sm:text-[56px]">The AI Act as a graph</h1>
+        <form onSubmit={submit} role="search" className="mt-7 flex items-center gap-2 rounded-full border border-white/15 bg-[#0b1020]/80 p-1.5 pl-5 text-left backdrop-blur-md focus-within:border-gold">
+          <Search aria-hidden className="size-5 shrink-0 text-ink-3" />
+          <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
+          <input id="act-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official text"
+            className="min-w-0 flex-1 bg-transparent py-2 text-[17px] text-ink placeholder:text-ink-3 focus:outline-none sm:text-[18px]" />
+          <button type="submit" disabled={q.trim().length < 2 || (loading && pick?.kind === "search")}
+            className="min-h-11 shrink-0 rounded-full bg-gold px-5 text-[15px] font-semibold text-[#120d00] transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-50 sm:px-6">
+            Search
+          </button>
+        </form>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-1 text-[14px] text-ink-3">Try</span>
+          {SUGGESTIONS.map((s) => (
+            <button key={s} onClick={() => void runSearch(s)} aria-pressed={pick?.kind === "search" && pick.q === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
+          ))}
         </div>
-        <motion.div {...rise(2)} className="relative h-[440px] md:h-[560px] lg:sticky lg:top-28 lg:-mr-16 lg:h-[min(80vh,860px)] lg:self-start">
-          <Constellation highlight={lit} className="absolute inset-0" />
-          {run && (
-            <p className="pointer-events-none absolute left-0 top-0 rounded-full md:left-auto md:right-5 md:top-5 border border-gold/40 bg-black/50 px-4 py-2 font-mono text-[13px] text-gold">
-              {run.graph.nodes.length} {run.graph.nodes.length === 1 ? "node" : "nodes"} lit
-            </p>
-          )}
-        </motion.div>
+      </section>
+
+      <section aria-label="The decision layer as a graph" className="graph-stage relative mt-8 h-[520px] rounded-[32px] sm:mt-10 md:h-[min(72vh,760px)]">
+        <Constellation highlight={lit} className="absolute inset-0 p-2 sm:p-4" width={wide ? 1400 : 640} height={wide ? 760 : 820} />
+        <div className="absolute left-3 top-3 z-10 sm:left-5 sm:top-5"><AskGraph queries={queries} selected={pick?.kind === "question" ? pick.id : null} onPick={(id) => void runQuestion(id)} /></div>
+        {litLabel && (
+          <p className="pointer-events-none absolute right-3 top-16 rounded-full border border-gold/40 bg-black/60 px-4 py-2 font-mono text-[13px] text-gold sm:right-5 sm:top-5">{litLabel}</p>
+        )}
+      </section>
+
+      <div ref={results} className="mt-12 min-w-0 scroll-mt-28" aria-live="polite">
+        {error && <ErrorNote message={error} />}
+        {loading && <Skeleton className="h-48" />}
+        {pick?.kind === "question" && query && run && <Answer query={query} run={run} judge={judge} />}
+        {pick?.kind === "search" && search && <SearchResults result={search} judge={judge} onDuties={onDuties} />}
       </div>
 
-      <div ref={answer} className="mt-14 min-w-0 scroll-mt-28 space-y-6" aria-live="polite">
-        {query && <h2 className="display text-[28px] leading-tight text-ink sm:text-[36px]">{query.title}</h2>}
-        {error && <ErrorNote message={error} />}
-        {!selected && !error && <p className="text-[16px] text-ink-3">Pick a question to see its Cypher, the paths it walked, the rows it returned and how long it took.</p>}
-        {query && <CypherBlock cypher={run?.cypher ?? query.cypher} params={query.params} meta={run ? `${run.rows.length} ${run.rows.length === 1 ? "row" : "rows"} in ${ms(run.elapsed_ms)}` : "Running"} />}
-        {loading && <Skeleton className="h-40" />}
-        {run && (
-          <>
-            {small && <div className="glass rounded-[24px] p-6"><VerdictPath vertical nodes={run.graph.nodes} edges={run.graph.edges} judge={judge} ariaLabel="Path returned by the query" /></div>}
-            {run.graph.nodes.length > 8 && <EvidenceGraph nodes={run.graph.nodes} edges={run.graph.edges} height={420} label="Paths returned by the query" />}
-            {rowsTable(run.rows)}
-          </>
-        )}
+      <div className="mt-16 space-y-3">
+        <Fold title="Write your own query" hint="Relate runs in this tab as WebAssembly; nothing is sent to a server." open={judge}>
+          <RelateConsole judge={judge} bare />
+        </Fold>
+        {judge && <Fold title="The store that answered" hint="One file, opened read-only, checked against its source."><StorePanel /></Fold>}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -331,27 +314,4 @@ function mark(text: string, query: string) {
   if (!words.length) return text;
   return text.split(new RegExp(`(${words.join("|")})`, "gi")).map((part, i) =>
     i % 2 ? <mark key={i} className="bg-gold-soft text-ink">{part}</mark> : part);
-}
-
-export default function Explore({ judge }: { judge: boolean }) {
-  const [tab, setTab] = useState<"act" | "browser">("act");
-  return (
-    <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">
-      <Questions judge={judge} />
-      <section className="mt-24" aria-labelledby="tools-h">
-        <h2 id="tools-h" className="display text-[32px] leading-tight text-ink sm:text-[44px]">Read the text, or run your own query</h2>
-        <p className="mt-3 max-w-[62ch] text-[17px] leading-normal text-ink-2">Search the official wording and see which duties each paragraph creates, or open the same graph in your browser and ask it anything.</p>
-        <Tabs className="mt-8 [&_button]:min-h-11" group="explore" label="Explore tools" value={tab} onChange={setTab}
-          items={[{ id: "act", label: "Search the text" }, { id: "browser", label: "Relate in your browser" }]} />
-        <div className="mt-8" role="tabpanel">{tab === "act" ? <ActSearch judge={judge} /> : <RelateConsole judge={judge} />}</div>
-      </section>
-      {judge && (
-        <section className="mt-20 border-t border-line pt-8" aria-labelledby="store-h">
-          <h2 id="store-h" className="display text-[26px] text-ink">The Relate store</h2>
-          <p className="mt-1 text-[15px] text-ink-2">Shown because Under the hood is on.</p>
-          <div className="mt-6"><StorePanel /></div>
-        </section>
-      )}
-    </div>
-  );
 }

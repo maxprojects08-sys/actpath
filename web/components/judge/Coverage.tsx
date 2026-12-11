@@ -27,7 +27,8 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1).replace(/_/g, " ");
 
 /** Judge-mode section: how much of the official EUR-Lex text is in the graph. Mounted in judge mode. */
-export default function Coverage() {
+/** `bare` drops the section heading and introduction, for use inside a panel that already names it. */
+export default function Coverage({ bare = false }: { bare?: boolean }) {
   const [data, setData] = useState<CoverageData | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -41,17 +42,17 @@ export default function Coverage() {
   useEffect(load, [load]);
 
   return (
-    <section aria-labelledby="official-text-coverage">
+    <section {...(bare ? { "aria-label": "Official text coverage" } : { "aria-labelledby": "official-text-coverage" })}>
       <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        {!bare && <div className="lg:col-span-7">
           <p className="label">Checked against EUR-Lex</p>
           <h2 id="official-text-coverage" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Official text <span className="text-gold">coverage</span></h2>
           <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             Each kind of provision in the official EUR-Lex text, counted in the source and in the graph, with the wording compared character for character.
           </p>
-        </div>
+        </div>}
         {data && (
-          <ul className="glass space-y-2 rounded-[24px] px-6 py-5 text-[13.5px] text-ink-3 lg:col-span-5">
+          <ul className={`glass space-y-2 rounded-[24px] px-6 py-5 text-[13.5px] text-ink-3 ${bare ? "lg:col-span-12" : "lg:col-span-5"}`}>
             {Object.entries(data.sources).map(([name, source]) => (
               <li key={name} className="min-w-0">
                 <a className="inline-flex min-h-11 items-center font-medium text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold" href={source.url} target="_blank" rel="noreferrer">CELEX {source.celex}</a>
