@@ -23,7 +23,12 @@ const SUGGESTIONS = ["human oversight", "emotion recognition", "deployers inform
 function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: (id: string) => void }) {
   const [node, setNode] = useState<ActNodeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { setNode(null); setError(null); api.actNode(id).then(setNode).catch((e: Error) => setError(e.message)); }, [id]);
+  useEffect(() => {
+    let live = true;
+    setNode(null); setError(null);
+    api.actNode(id).then((n) => { if (live) setNode(n); }).catch((e: Error) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [id]);
   if (error) return <ErrorNote message={error} />;
   if (!node) return <div className="space-y-3"><Skeleton className="h-8 w-1/2" /><Skeleton className="h-40" /></div>;
   const link = (ref: { id: string; reference: string; title: string }) => (

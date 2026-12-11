@@ -82,8 +82,13 @@ function VerifyBody({ claimId, judge }: { claimId: string; judge: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [took, setTook] = useState<number | null>(null);
   useEffect(() => {
+    let live = true;
     const started = performance.now();
-    api.verify(claimId).then((d) => { setData(d); setTook(performance.now() - started); }).catch((e: Error) => setError(e.message));
+    setData(null); setError(null);
+    api.verify(claimId)
+      .then((d) => { if (live) { setData(d); setTook(performance.now() - started); } })
+      .catch((e: Error) => { if (live) setError(e.message); });
+    return () => { live = false; };
   }, [claimId]);
   if (error) return <ErrorNote message={error} />;
   if (!data) return <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}</div>;
@@ -111,7 +116,12 @@ function VerifyBody({ claimId, judge }: { claimId: string; judge: boolean }) {
 function GroundBody({ dutyId, judge }: { dutyId: string; judge: boolean }) {
   const [data, setData] = useState<DutyGroundingResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { api.grounding(dutyId).then(setData).catch((e: Error) => setError(e.message)); }, [dutyId]);
+  useEffect(() => {
+    let live = true;
+    setData(null); setError(null);
+    api.grounding(dutyId).then((d) => { if (live) setData(d); }).catch((e: Error) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [dutyId]);
   if (error) return <ErrorNote message={error} />;
   if (!data) return <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}</div>;
   const chain: EvidenceNode[] = [];

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, CalendarClock, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { countdownLabel, daysBetween, formatDate, todayIso } from "@/lib/format";
 import type { AuditProfilePayload, DemoItem, DutyPayload, LawChangeResponse, ScreenResponse, TimelineResponse } from "@/lib/types";
@@ -208,12 +208,16 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const [graphView, setGraphView] = useState<"path" | "chain" | "full">("path");
   const [checklistBusy, setChecklistBusy] = useState(false);
 
+  // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
+  const latest = useRef(0);
   const load = useCallback(async (date?: string) => {
+    const ticket = ++latest.current;
     setError(null);
     try {
       const result = await api.screen(subject.input, date);
-      setScreen(result);
-    } catch (e) { setError(e instanceof Error ? e.message : "The screening failed."); }
+      if (ticket === latest.current) setScreen(result);
+    } catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The screening failed."); }
+    return ticket === latest.current;
   }, [subject.input]);
 
   useEffect(() => {
@@ -225,8 +229,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
   const travel = async (date: string) => {
     setAsOf(date); setTravelling(true);
-    await load(date === todayIso() ? undefined : date);
-    setTravelling(false);
+    if (await load(date === todayIso() ? undefined : date)) setTravelling(false);
   };
 
   const answer = async (value: string) => {
