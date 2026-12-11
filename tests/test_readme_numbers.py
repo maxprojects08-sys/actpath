@@ -28,6 +28,8 @@ HELDOUT_REPORT = (SUBMISSION / "heldout_eval.md").read_text(encoding="utf-8")
 HELDOUT_JSON: dict[str, Any] = json.loads((SUBMISSION / "heldout_eval.json").read_text(encoding="utf-8"))
 COMMISSION_REPORT = (SUBMISSION / "commission_examples.md").read_text(encoding="utf-8")
 LLM: dict[str, Any] = json.loads((SUBMISSION / "llm_baseline.json").read_text(encoding="utf-8"))
+COMMISSION_EXTRA_REPORT = (SUBMISSION / "commission_extra.md").read_text(encoding="utf-8")
+PARITY_WASM: dict[str, Any] = json.loads((SUBMISSION / "parity_wasm.json").read_text(encoding="utf-8"))
 
 Fraction = tuple[int, int]
 
@@ -162,19 +164,91 @@ def test_readme_llm_baseline_sentence() -> None:
     assert "({}/{} in `submission/eval_results.md`)".format(*truth["claims"]) in (SUBMISSION / "llm_baseline.md").read_text(encoding="utf-8")
 
 
+def _commission_extra_truth() -> dict[str, Fraction]:
+    return {
+        "screen": _line(COMMISSION_EXTRA_REPORT, r"Screen track: (\d+)/(\d+)"),
+        "intake": _line(COMMISSION_EXTRA_REPORT, r"Intake track: (\d+)/(\d+)"),
+        "prohibited": _line(COMMISSION_EXTRA_REPORT, r"Screen track, expected prohibited: (\d+)/(\d+)"),
+    }
+
+
+def _p_cell(p: float) -> str:
+    """How the Devpost table rounds an exact McNemar p-value."""
+    return "p < 0.001" if p < 0.001 else f"p = {p:.3f}".rstrip("0")
+
+
 def test_devpost_and_judge_notes() -> None:
     truth = _eval_truth()
-    assert _published(DEVPOST, "Verdicts correct (authored set)") == truth["verdicts"]
-    assert _published(DEVPOST, "Claims backed by a graph path") == truth["claims"]
+    held = _heldout_truth()
+    assert _published(DEVPOST, "Verdicts correct, 30-case authored set") == truth["verdicts"]
+    assert _published(DEVPOST, "Conclusion claims backed by a re-checked graph path") == truth["claims"]
     assert _published(DEVPOST, "Legal traps fallen into") == truth["traps"]
-    assert _published(DEVPOST, "Parity with an independent Python engine") == truth["parity"]
-    assert _published(DEVPOST, "Commission guidance examples") == _commission_truth()
-    assert _published(DEVPOST, "Keyword baseline, verdicts") == truth["keyword"]
-    assert _published(DEVPOST, "Held-out descriptions written by another model, exact Annex III point set") == _heldout_truth()["points"]
+    assert _published(DEVPOST, "Parity with an independent pure-Python engine") == truth["parity"]
+    assert _published(DEVPOST, "European Commission guidance examples") == _commission_truth()
     commission = "{}/{}".format(*_commission_truth())
     assert f"Why {commission} on Commission examples" in JUDGE_QA
     assert "What is the {}/{} parity?".format(*truth["parity"]) in JUDGE_QA
     assert "La landing mostra {}/{}, {}/{}, {}".format(*truth["verdicts"], *truth["claims"], commission) in CHECKLIST
+    # Held-out rows and the Challenges sentence.
+    before = _row(DEVPOST, "Held-out descriptions written by another model (Qwen)")[1]
+    assert _fraction(before) == held["before"]
+    asked = HELDOUT_JSON["cases_with_questions"]
+    wrong_before = held["before"][1] - held["before"][0] - asked
+    assert f"({asked} ask a question instead of guessing, {wrong_before} wrong)" in before
+    after = _row(DEVPOST, "Same 30, answering the questions only from each case's own text")[1]
+    assert _fraction(after) == held["after"]
+    assert f"({held['unresolved']} still unresolved, {held['wrong_after']} wrong)" in after
+    assert "verdict score before questions is low ({}/{})".format(*held["before"]) in DEVPOST
+
+
+def test_devpost_new_rows() -> None:
+    # Blind Commission prohibited-practice set.
+    extra = _commission_extra_truth()
+    cell = _row(DEVPOST, "Blind Commission prohibited-practice examples")[1]
+    assert "{}/{} on the structured screen".format(*extra["screen"]) in cell
+    assert "{}/{} expected prohibitions caught".format(*extra["prohibited"]) in cell
+    assert "{}/{} from the raw text".format(*extra["intake"]) in cell
+    assert f"({extra['screen'][1]}, written down before the first run)" in _row(DEVPOST, "Blind Commission")[0]
+    # Native vs WASM parity, from the committed parity_wasm output.
+    wasm = (PARITY_WASM["identical"], PARITY_WASM["total"])
+    assert _published(DEVPOST, "Same Cypher, native Relate vs Relate WASM") == wasm
+    assert "{}/{} queries identical to native Relate".format(*wasm) in DEVPOST
+    assert "[OPTIONAL]" not in DEVPOST and "X/X" not in DEVPOST
+    # Everyday topics named by the intake.
+    from actpath.extraction import TOPICS
+
+    assert f"names {len(TOPICS)} everyday uses" in DEVPOST
+
+
+def test_devpost_llm_table() -> None:
+    assert _row(DEVPOST, "ActPath")[1:4] == ["{}/{}".format(LLM["actpath"]["totals"]["verdict"], LLM["cases"]),
+                                            "{}/{}".format(LLM["actpath"]["totals"]["all_strict"], LLM["cases"]),
+                                            str(LLM["actpath"]["totals"]["traps_fallen"])]
+    labels = {"Claude Opus 5.5 (run 1)": "Claude Opus 5.5 (run 1)", "Claude Opus 5.5 (run 2)": "Claude Opus 5.5 (run 2",
+              "Claude Sonnet 5.5": "Claude Sonnet 5.5", "Claude Haiku 5.5": "Claude Haiku 5.5",
+              "ChatGPT 6 Astra": "ChatGPT 6 Astra"}
+    for run in LLM["runs"]:
+        cells = _row(DEVPOST, labels[run["name"]])
+        totals = run["totals"]
+        assert cells[1] == "{}/{}".format(totals["verdict"], LLM["cases"]), run["name"]
+        assert cells[2] == "{}/{}".format(totals["all_strict"], LLM["cases"]), run["name"]
+        assert cells[3] == str(totals["traps_fallen"]), run["name"]
+        assert cells[4] == _p_cell(run["mcnemar"]["strict"]["p"]), run["name"]
+    # Prose under the table.
+    consistency = LLM["consistency"][0]
+    assert f"different article lists on {consistency['cases'] - consistency['same_articles']} of {consistency['cases']} cases" in DEVPOST
+    not_significant = [(run, test) for run in LLM["runs"] for test in ("strict", "lenient")
+                       if not run["mcnemar"][test]["significant"]]
+    assert len(not_significant) == 1
+    run, test = not_significant[0]
+    assert run["name"] == "Claude Sonnet 5.5" and test == "lenient"
+    p = run["mcnemar"]["lenient"]["p"]
+    assert f"(Sonnet {run['totals']['all_lenient']}/{LLM['cases']}, p = {p:.2f}, the only gap not significant at 0.05)" in DEVPOST
+    multiple = LLM["multiple_comparisons"]
+    assert (f"Bonferroni correction for the {multiple['tests']} tests, "
+            f"{len(multiple['significant_after_bonferroni'])} of them stay significant") in DEVPOST
+    listed = LLM["actpath_listed_duties"]["totals"]
+    assert f"(listed duties only) it gets {listed['all_strict']}/{LLM['cases']}" in DEVPOST
 
 
 def test_heldout_markdown_and_json_agree() -> None:
@@ -249,3 +323,18 @@ def test_heldout_extraction_output_matches_readme(capsys: pytest.CaptureFixture[
     assert _line(printed, r"Held-out point/practice detection: (\d+)/(\d+)") == _published(
         README, "Held-out point and prohibited-practice suggestions")
     assert "Incorrect confident detections: 0" in printed
+
+
+@pytest.mark.slow
+def test_devpost_what_if_numbers() -> None:
+    from fastapi.testclient import TestClient
+
+    from api.index import app
+
+    client = TestClient(app)
+    response = client.post("/api/what-if", json={"demo_id": "cv-formatting-tool", "changes": {"profiles_natural_persons": True}})
+    assert response.status_code == 200
+    delta = response.json()["delta"]
+    added, removed = len(delta["added_duties"]), len(delta["removed_duties"])
+    assert f"{added} duties appear and {removed} exemption duties fall away" in DEVPOST
+    assert f"its {added} duties apply" in DEVPOST

@@ -1,6 +1,6 @@
 # ActPath — Devpost text v2
 
-> Paste each section into the matching Devpost field. Lines starting with `[OPTIONAL]` go in only if the cloud session confirms the number; otherwise delete them. Everything else is already measured in the repo.
+> Paste each section into the matching Devpost field. Every number below is measured in the repo.
 
 ---
 
@@ -23,16 +23,17 @@ The Act also reaches companies outside the EU whose AI output is used in the EU 
 
 ## What it does
 
-You describe your AI system in plain words. ActPath suggests which listed use matches, asks only the facts that would change the answer (three questions at most), and returns:
+You describe your AI system in plain words. ActPath reads it back under **What we understood**, with your own phrases highlighted, suggests which listed use matches, asks only the facts that would change the answer (three questions at most, four if you reject the use it suggests), and returns:
 
 - **a verdict** (prohibited, high-risk, transparency, minimal) with one sentence of reasoning and a **Verified path** button that re-runs the Cypher live and draws the path, node by node;
 - **every duty for your role**, grouped by the date it starts, each linked to EUR-Lex and to the exact paragraph of the official text that creates it;
 - **time travel**: pick any date and watch duties switch on. The graph keeps both the original and the amended application dates, so you can also ask what the law said on a past date;
-- **what-if**: a CV formatting tool is not high-risk under the Article 6(3) exception. Switch on "it profiles people" and it becomes high-risk: 19 duties appear and 2 exemption duties fall away, shown as a diff graph;
+- **what-if**: a CV formatting tool is not high-risk under the Article 6(3) exception. Switch on "It profiles people" and it becomes high-risk: 19 duties appear and 2 exemption duties fall away, shown as a diff graph;
 - **explore the whole Act**: full-text search over the official wording and navigation through the paragraphs and their cross-references;
 - **AI alone vs ActPath**: the same 30 questions answered by frontier models with no tools, scored the same way (see below);
 - **under the hood** (judge view): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
-- **Relate in your browser**: the decision layer runs in Relate compiled to WebAssembly, so you can type Cypher against it with no server.
+- **Relate in your browser**: the decision layer runs in Relate compiled to WebAssembly, so you can type Cypher against it with no server;
+- **a plain answer for everyday AI**: ActPath names 79 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
 
 **Worked example you can check in 30 seconds:** open the what-if link above. The CV formatting tool starts at *not high-risk*. Toggle profiling: the verdict flips to *high-risk*, and the diff graph shows why: profiling overrides the Article 6(3) exception, so the Annex III risk class and its 19 duties apply.
 
@@ -44,10 +45,10 @@ The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 r
 |---|---|---|
 | Single-file embedded store, read-only | Whole app and API open `data/ai_act.rl` read-only; SHA-256 shown in judge view | `python scripts/verify_store.py` |
 | Cypher paths as evidence | Each conclusion returns its path; Verified path re-runs it and compares | 808/808 claims backed, `python -m scripts.run_eval` |
-| Quantified path patterns, ANY SHORTEST, COUNT { }, EXISTS { } | Saved questions in Explore | Judge view → Explore |
-| Full-text + vector indexes, hybrid retrieval (RRF written in Cypher) | Suggesting the Annex III point from a plain description; search over the official text | `actpath/retrieval.py` |
-| Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | Time-travel tab |
-| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally | Judge view → Relate in your browser |
+| Quantified path patterns, ANY SHORTEST, COUNT { }, EXISTS { } | Ready-made questions in Explore | Explore |
+| Full-text + vector indexes, hybrid retrieval (one native `SEARCH ... COMBINE ... USING WRRF`) | Suggesting the Annex III point from a plain description; search over the official text | `actpath/retrieval.py` |
+| Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | Duties → Pick any date |
+| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | Explore → Relate in your browser |
 | MCP | Relate's read-only MCP server plus `scripts/actpath_mcp.py`, so an agent queries the same file | README → MCP |
 
 **Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it.
@@ -65,9 +66,10 @@ Every number links to a generated file in the repo and is re-checked in CI.
 | Conclusion claims backed by a re-checked graph path | 808/808 | `submission/eval_results.md` |
 | Parity with an independent pure-Python engine that never touches Relate | 45/45 | `submission/eval_results.md` |
 | European Commission guidance examples | 9/10 | `submission/commission_examples.md` |
-| Held-out descriptions written by another model (Qwen): right verdict before any question | 3/30 (26 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
+| Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 on the structured screen (17/17 expected prohibitions caught); 25/41 from the raw text | `submission/commission_extra.md` |
+| Held-out descriptions written by another model (Qwen): right verdict before any question | 5/30 (24 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
 | Same 30, answering the questions only from each case's own text | 22/30 (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
-| [OPTIONAL] Same Cypher, native Relate vs Relate WASM in the browser | X/X identical | `scripts/parity_wasm.py` |
+| Same Cypher, native Relate vs Relate WASM in the browser | 863/863 identical | `submission/parity_wasm.md` |
 
 **AI alone vs ActPath.** We gave the same 30 cases to frontier models with no tools and scored their answers with the same script (`scripts/score_llm_baseline.py`). All three must be right: verdict, required articles, and the key date.
 
@@ -78,9 +80,9 @@ Every number links to a generated file in the repo and is re-checked in CI.
 | Claude Opus 5.5 (run 2, same prompt) | 30/30 | 14/30 | 7 | p < 0.001 |
 | Claude Sonnet 5.5 | 30/30 | 18/30 | 4 | p < 0.001 |
 | Claude Haiku 5.5 | 30/30 | 21/30 | 5 | p = 0.004 |
-| GPT-6 Astra | 29/30 | 13/30 | 8 | p < 0.001 |
+| ChatGPT 6 Astra | 29/30 | 13/30 | 8 | p < 0.001 |
 
-The models mostly get the *verdict* right. Where they differ from ActPath is the exact article and the date, and between runs: two runs of the same model gave the same verdicts and dates but different article lists on 13 of 30 cases. If you only require the article number and not the paragraph, the gap shrinks (Sonnet 25/30, p = 0.06, not significant). The test set is ours and small, so read this as "the graph makes the answer exact and repeatable", not "LLMs are wrong". Full report: `submission/llm_baseline.md`.
+The models mostly get the *verdict* right. Where they differ from ActPath is the exact article and the date, and between runs: two runs of the same model gave the same verdicts and dates but different article lists on 13 of 30 cases. If you only require the article number and not the paragraph, the gap shrinks (Sonnet 25/30, p = 0.06, the only gap not significant at 0.05). With a Bonferroni correction for the 10 tests, 5 of them stay significant, and if ActPath is scored exactly like the models (listed duties only) it gets 29/30 and the gaps narrow. The test set is ours and small, so read this as "the graph makes the answer exact and repeatable", not "LLMs are wrong". Full report: `submission/llm_baseline.md`.
 
 ## For judges: where to look
 
@@ -88,11 +90,11 @@ The models mostly get the *verdict* right. Where they differ from ActPath is the
 |---|---|---|
 | Relate and connected context (30) | Judge view → Under the hood; table above | Click "Verified path" on any verdict |
 | Functionality and completeness (25) | Live app, 10 demos | Open the what-if link and toggle profiling |
-| Usefulness (20) | Duties by date, linked to EUR-Lex | Pick a date in Time travel |
+| Usefulness (20) | Duties by date, linked to EUR-Lex | Duties → Pick any date |
 | Documentation and reproducibility (15) | README "Run locally in 30 seconds" | `python -m scripts.run_eval` |
-| Creativity (10) | Bitemporal law, what-if diff graph, Relate in the browser | Judge view → Relate in your browser |
+| Creativity (10) | Bitemporal law, what-if diff graph, Relate in the browser | Explore → Relate in your browser |
 
-Run locally: clone, `pip install -r requirements.txt`, start the API and the web app as in the README (two commands each). The graph file is already in the repo, so there is no import step and no API key.
+Run locally: clone, `pip install -r requirements-api.txt`, start the API and the web app as in the README (two commands each). The graph file is already in the repo, so there is no import step and no API key.
 
 ## How we built it
 
@@ -101,7 +103,7 @@ Relate first: we modelled the legal reasoning as nodes and relationships before 
 ## Challenges
 
 - **A law that changes its own dates.** The Digital Omnibus moved Annex III duties to 2 December 2027 and Annex I to 2 August 2028 while other dates stayed. Overwriting would lose history, so we keep both versions as linked date nodes.
-- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (3/30) and the wrong-answer count stays small.
+- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (5/30) and the wrong-answer count stays small.
 - **Two layers without breaking either.** Importing the full official text without touching the hand-checked decision layer needed its own bridge relationships and tests.
 
 ## What we learned
@@ -123,11 +125,11 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 
 ## Relate capabilities, tools and AI use
 
-**Relate:** single-file embedded store (`relate-db` 1.5.0, read-only), Cypher with native paths, quantified path patterns, ANY SHORTEST, full-text and vector indexes, Relate WASM in the browser, Relate MCP server.
+**Relate:** single-file embedded store (`relate-db` 1.5.0, read-only), Cypher with native paths, quantified path patterns, ANY SHORTEST, full-text and vector indexes with native hybrid search, Relate WASM in the browser, Relate MCP server.
 
 **Other tools:** Python, FastAPI, Next.js, React, TypeScript, React Flow, Vercel, Remotion (video).
 
-**AI use.** No language model runs inside the product: verdicts come from Cypher and rules, and the app needs no API key. An optional OpenAI extraction helper (OpenAI, `gpt-6.2-sol`, key set as `OPENAI_API_KEY`, off by default) only suggests facts and never classifies. While building: OpenAI Codex wrote most of the code until 10 December; Claude (Anthropic) helped with planning and documentation throughout and wrote code, tests and documentation from 11 December; I directed and reviewed the work and ran every result. Qwen wrote the 30 held-out descriptions. Perplexity helped find sources. GPT-6 Astra and Claude Haiku, Sonnet and Opus 5.5 produced the "AI alone" answers. The video was built in code with Remotion, with help from Claude.
+**AI use.** No language model runs inside the product: verdicts come from Cypher and rules, and the app needs no API key. An optional OpenAI extraction helper (OpenAI, `gpt-6.2-sol`, key set as `OPENAI_API_KEY`, off by default) only suggests facts and never classifies. While building: OpenAI Codex wrote most of the code until 10 December; Claude (Anthropic) helped with planning and documentation throughout and wrote code, tests and documentation from 11 December; I directed and reviewed the work and ran every result. Qwen wrote the 30 held-out descriptions. Perplexity helped find sources. ChatGPT 6 Astra and Claude Haiku, Sonnet and Opus 5.5 produced the "AI alone" answers. The video was built in code with Remotion, with help from Claude.
 
 ---
 
@@ -147,5 +149,5 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 6. `web-09-what-if-graph.png`: Why it flipped: profiling overrides Article 6(3), so the Annex III class and its duties apply.
 7. `web-07-explore-act.png`: The whole official Act is in the graph: search a paragraph and see which duties it creates.
 8. `web-06-under-the-hood.png`: Under the hood: every Cypher query with its rows and milliseconds, from one Relate file.
-9. `web-10-one-question.png`: One plain question per screen, three at most. ActPath asks instead of guessing.
+9. `web-10-one-question.png`: One plain question per screen, only for the facts that change the answer. ActPath asks instead of guessing.
 10. `web-08-judge-tour.png`: Judge view: where to look first, and the live store's SHA-256, layers and indexes.
