@@ -110,7 +110,15 @@ export interface EvidenceEdge { from: string; to: string; type: string }
 export interface EvidenceGraphPart { nodes: EvidenceNode[]; edges: EvidenceEdge[] }
 export interface EvidenceGraphPayload { main_chain: EvidenceGraphPart; full: EvidenceGraphPart }
 export interface QueryProvenance { name: string; rows: number; ms: number; cypher: string }
-export interface ProvenancePayload { query_count: number; total_ms: number; queries: QueryProvenance[]; cached?: boolean }
+export interface ProvenancePayload {
+  query_count: number; total_ms: number; queries: QueryProvenance[]; cached?: boolean;
+  /** Integrity seal: SHA-256 and graph_version of the Relate store that answered. */
+  store_sha256?: string | null; graph_version?: string | null;
+}
+export interface IntegritySeal {
+  store_sha256: string; graph_version: string; source_sha256: string;
+  committed_source_sha256: string; committed_graph_version: string; sealed: boolean;
+}
 export interface MetaPayload {
   graph_version: string; nodes: number; relationships: number; as_of_date: string | null;
   as_known_on: string | null; relate_version: string;
@@ -122,7 +130,7 @@ export interface ScreenResponse {
 }
 export interface TimelineDate { date: string; duty_ids: string[] }
 export interface TimelineResponse { dates: TimelineDate[]; cypher_queries: number }
-export interface VerifyResponse { evidence: ClaimEvidence; path: EvidenceGraphPart; cypher_queries: number }
+export interface VerifyResponse { evidence: ClaimEvidence; path: EvidenceGraphPart; provenance?: IntegritySeal | null; cypher_queries: number }
 export interface DutyDelta { added_duties: string[]; removed_duties: string[]; verdict_changed: boolean }
 export interface DiffGraph {
   nodes: (EvidenceNode & { status: "added" | "removed" | "unchanged" })[];
