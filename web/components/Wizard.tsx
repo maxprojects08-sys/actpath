@@ -212,8 +212,11 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
   useEffect(() => { const t = setTimeout(() => setShown(true), 30); return () => clearTimeout(t); }, []);
   // Number the notes in reading order: facts found in the sentence first, by where they appear.
   const firstAt = new Map(locate(text, given).filter((m) => m.first).map((m) => [given[m.n - 1].key, m.start]));
+  // Topics lead, in the engine's order (most specific first); then facts in reading order.
   const facts = [...given].sort((a, b) => Number(b.kind === "topic") - Number(a.kind === "topic")
+    || (a.kind === "topic" && b.kind === "topic" ? given.indexOf(a) - given.indexOf(b) : 0)
     || (firstAt.get(a.key) ?? Infinity) - (firstAt.get(b.key) ?? Infinity));
+  const topic = facts.find((f) => f.kind === "topic");
   const marks = locate(text, facts);
   const marked = new Set(marks.map((m) => m.n));
   const [hot, setHot] = useState<number | null>(null);
@@ -243,7 +246,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
       <p className="display mt-3 text-[19px] leading-[1.6] text-ink-2 sm:text-[21px]">{parts}</p>
       {settled === 0 ? (
         <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-ink-2">
-          Nothing here matched what the Act looks at yet. {capital(countWord(remaining))} {remaining === 1 ? "question" : "questions"} will fill the gaps.
+          Nothing in your description matched what the Act looks at. {capital(countWord(remaining))} {remaining === 1 ? "question" : "questions"} will fill the gaps.
         </p>
       ) : (
         <>
@@ -257,11 +260,13 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
                   <span className="tnum text-[12px] font-semibold text-gold-ink">{marked.has(n) ? n : ""}</span>
                   <span className="min-w-0 text-[15px] leading-snug">
                     {f.kind === "topic"
-                      ? <span className="text-ink-2">You&rsquo;re describing <span className="font-semibold text-ink">{midSentence(f.label)}</span></span>
+                      ? <span className="text-ink-2">{f === topic ? <>You&rsquo;re talking about </> : <>Also </>}
+                          <span className="font-semibold text-ink">{midSentence(f.label)}</span>
+                          {f.phrase && <span className="text-ink-3"> (&ldquo;{f.phrase}&rdquo;)</span>}</span>
                       : <span className="font-medium text-ink">{f.label}</span>}
                     {f.cite && <span className="cite ml-1.5 whitespace-nowrap text-[14px] text-ink-3">{f.cite}</span>}
                     {f.detail && <span className="block text-[13.5px] text-ink-2">{f.detail}</span>}
-                    {!marked.has(n) && f.phrase && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
+                    {!marked.has(n) && f.phrase && f.kind !== "topic" && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
                     {judge && c !== undefined && <span className="ml-1.5 font-mono text-[11.5px] text-ink-3">{c.toFixed(2)}</span>}
                   </span>
                   {f.edit ? (
@@ -274,11 +279,13 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
           </ol>
           {clear && (
             <p className="mt-4 max-w-[48ch] border-l-2 border-risk-ok pl-3 text-[15px] leading-relaxed text-ink">
-              Nothing in this matches a banned practice or a use the Act lists as high-risk. Unless the questions change that, it is likely minimal risk.
+              In principle, {topic ? midSentence(topic.label) : "this"} raises no problem under the AI Act: nothing here matches a banned
+              practice or a use the Act lists as high-risk. Unless your answers change that, it is likely minimal risk.
+              <span className="mt-1 block text-[13.5px] text-ink-3">Legal information, not legal advice.</span>
             </p>
           )}
           <p className="mt-3 text-[14px] text-ink-3">
-            {remaining === 0 ? "Your description covered everything we need."
+            {remaining === 0 ? "Your description covered everything."
               : remaining === 1 ? "Only one question left: your description covered the rest."
                 : `${capital(countWord(remaining))} questions left: your description covered the rest.`}
           </p>
@@ -288,7 +295,9 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
   );
 }
 
-export default function Wizard({ judge, initialText = "", onDone, onCancel }: { judge: boolean; initialText?: string; onDone: (s: Subject) => void; onCancel: () => void }) {
+export default function Wizard({ judge, initialText = "", initialRole, onDone, onCancel }: {
+  judge: boolean; initialText?: string; initialRole?: Role; onDone: (s: Subject) => void; onCancel: () => void;
+}) {
   const [step, setStep] = useState(0);
   const [text, setText] = useState(initialText);
   const [examples, setExamples] = useState<DemoItem[]>([]);
@@ -324,7 +333,8 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       setIntake(result);
       const facts = result.suggested_facts as Record<string, unknown>;
       const conf = (facts.fact_confidence ?? {}) as { role?: number; annex_iii_points?: Record<string, number> };
-      const sureRole = facts.role && !facts.role_unclear && (conf.role ?? 1) >= SURE ? (facts.role as Role) : null;
+      // A role picked on the home page wins over a role read from the text.
+      const sureRole = initialRole ?? (facts.role && !facts.role_unclear && (conf.role ?? 1) >= SURE ? (facts.role as Role) : null);
       const sureUses = ((facts.annex_iii_points as string[]) ?? []).filter((c) => (conf.annex_iii_points?.[c] ?? 1) >= SURE);
       setRole(sureRole); setRoleFromText(!!sureRole);
       setDetected(sureUses);
@@ -360,9 +370,9 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   // Everything the text settled, in reading order of importance, with the phrase that settled it.
   const understood = useMemo<Understood[]>(() => {
     if (!intake) return [];
-    const out: Understood[] = readTopics(facts, reasons).slice(0, 1)
+    const out: Understood[] = readTopics(facts, reasons).slice(0, 3)
       .map((t) => ({ key: `topic-${t.id}`, label: t.label, phrase: t.phrase, kind: "topic" as const }));
-    if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: phraseOf(reasons.role), edit: "role" });
+    if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: initialRole === role ? undefined : phraseOf(reasons.role), edit: "role" });
     for (const code of detected) {
       const point = allSuggestions.find((p) => p.point_code === code);
       out.push({ key: `use-${code}`, label: plainUse(point, code, facts), cite: point?.title, phrase: phraseOf(reasons[`Annex III ${code}`]), edit: "use" });
@@ -374,7 +384,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     }
     for (const [key, label] of FLAG_LABEL) if (facts[key] === true) out.push({ key, label, phrase: phraseOf(reasons[key]) });
     return out;
-  }, [intake, facts, reasons, role, roleFromText, detected, allSuggestions]);
+  }, [intake, initialRole, facts, reasons, role, roleFromText, detected, allSuggestions]);
 
   const profile = useMemo<AuditProfilePayload>(() => {
     const out: Record<string, unknown> = {};
@@ -464,7 +474,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       title: `We read this as ${onlyLabel.charAt(0).toLowerCase() + onlyLabel.slice(1)}. Is that right?`,
       choices: [
         { value: detected[0], label: "Yes, that's it", hint: [only?.description?.split(";")[0].trim(), only?.title].filter(Boolean).join(", ") },
-        { value: "else", label: "No, it is something else" },
+        { value: "else", label: "No, it's something else" },
         { value: "none", label: "None of the uses the Act lists" },
       ],
       value: usePicked ? (points[0] ?? "none") : null,
@@ -477,7 +487,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       value: points[0] ?? (pointNone ? "none" : null),
       pick: (v) => { setUsePicked(true); setPointNone(v === "none"); setPoints(v === "none" ? [] : [v]); },
     } : current === "role" ? {
-      title: "Who are you?",
+      title: "Did you build it, or do you use it?",
       choices: [{ value: "provider", label: ROLE_LABEL.provider }, { value: "deployer", label: ROLE_LABEL.deployer }],
       value: role,
       pick: (v) => { setRole(v as Role); },
@@ -522,7 +532,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
           {describing && (
             <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
               <h1 className="display text-[36px] font-semibold leading-[1.04] tracking-[-0.015em] sm:text-[52px] lg:col-span-5">What does your AI do?</h1>
-              <div className="mt-7 lg:col-span-7 lg:mt-2"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Continue" />
+              <div className="mt-7 lg:col-span-7 lg:mt-2"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Check" />
                 {examples.length > 0 && (
                   <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
                     <span className="text-ink-3">Start from an example: </span>

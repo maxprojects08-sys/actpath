@@ -9,8 +9,11 @@ import Wizard from "./Wizard";
 import Result from "./Result";
 import Explore from "./Explore";
 import type { ScreenInput } from "@/lib/api";
+import type { Role } from "@/lib/types";
 
-export type View = "home" | "wizard" | "result" | "explore";
+export type View = "home" | "wizard" | "result" | "whatif" | "explore";
+/** The example a fresh What-if opens on when nothing has been checked yet. */
+const WHATIF_DEMO = "cv-formatting-tool";
 /** A fact the wizard read from the person's own description, and the words it came from. `kind: "topic"`
  * is the everyday subject ("Email spam filtering"), listed first; the rest are facts the Act looks at. */
 export interface Understood { key: string; label: string; phrase?: string; cite?: string; detail?: string; edit?: string; kind?: "topic" | "fact" }
@@ -22,6 +25,7 @@ export default function App() {
   const [view, setView] = useState<View>("home");
   const [subject, setSubject] = useState<Subject | null>(null);
   const [draft, setDraft] = useState("");
+  const [draftRole, setDraftRole] = useState<Role | undefined>(undefined);
 
   useEffect(() => {
     setJudge(params.get("mode") === "judge");
@@ -53,6 +57,15 @@ export default function App() {
 
   const go = useCallback((next: View) => {
     moved.current = true;
+    // What-if is a tab of the result: open the current subject (or an example) and ask the result for that tab,
+    // by URL (?tab=whatif) and by an "actpath:tab" event the result can listen for.
+    const url = new URL(window.location.href);
+    if (next === "whatif") {
+      setSubject((s) => s ?? { input: { demo_id: WHATIF_DEMO }, name: "", description: "", demoId: WHATIF_DEMO });
+      url.searchParams.set("tab", "whatif");
+      setTimeout(() => window.dispatchEvent(new CustomEvent("actpath:tab", { detail: "whatif" })), 0);
+    } else url.searchParams.delete("tab");
+    window.history.replaceState(null, "", url.toString());
     setView(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -65,7 +78,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <a href="#main" className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
+      <a href="#main" className="sr-only z-50 rounded-full bg-gold px-4 py-2 font-semibold text-[#120d00] focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
       <Header judge={judge} onToggleJudge={toggleJudge} view={view} onNavigate={go} />
       <AnimatePresence mode="wait">
         <motion.main
@@ -79,18 +92,18 @@ export default function App() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: "linear" }}
         >
-          {view === "home" && <Landing judge={judge} onAsk={(text) => { setDraft(text); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
-          {view === "wizard" && <Wizard judge={judge} initialText={draft} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
-          {view === "result" && subject && <Result judge={judge} subject={subject} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} />}
+          {view === "home" && <Landing judge={judge} onAsk={(text, role) => { setDraft(text); setDraftRole(role); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
+          {view === "wizard" && <Wizard judge={judge} initialText={draft} initialRole={draftRole} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
+          {(view === "result" || view === "whatif") && subject && <Result judge={judge} subject={subject} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} />}
           {view === "explore" && <Explore judge={judge} />}
         </motion.main>
       </AnimatePresence>
-      <footer className="no-print mx-auto max-w-6xl px-5 pb-10 pt-24 text-[14px] text-ink-3 sm:px-8">
-        <div className="flex flex-col gap-2 border-t border-line pt-5 sm:flex-row sm:items-baseline sm:justify-between">
-          <p><span className="font-medium text-ink-2">Legal information, not legal advice.</span> Every answer links to the official text on EUR-Lex.</p>
+      <footer className="no-print mx-auto max-w-[1920px] px-4 pb-8 pt-24 sm:px-8 lg:px-16">
+        <div className="flex flex-col gap-2 text-[14px] text-ink-3 sm:flex-row sm:items-baseline sm:justify-between">
+          <p className="font-medium text-ink-2">Legal-information screening, not legal advice.</p>
           <p>
-            Built on one embedded Relate file.{" "}
-            <a className="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink-3" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
+            Every answer links to the official text on EUR-Lex.{" "}
+            <a className="underline decoration-white/20 underline-offset-4 hover:text-ink hover:decoration-white/60" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
           </p>
         </div>
       </footer>
