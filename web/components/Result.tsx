@@ -246,7 +246,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                   <p className="text-[13.5px] text-ink-3">
                     {verdict.verified ? "Each step is a relationship stored in the legal graph." : "This path could not be confirmed in the graph."}{" "}
                     <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges })}
-                      className="no-print inline-flex min-h-11 items-center sm:min-h-0 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                      className="no-print relative font-medium text-ink underline decoration-line underline-offset-4 after:absolute after:-inset-3 after:content-[''] hover:decoration-ink">
                       Re-check it
                     </button>
                   </p>
