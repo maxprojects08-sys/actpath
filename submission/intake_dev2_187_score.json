@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "understood": 180,
+    "total": 187,
+    "pct": 96.3
+  },
+  "by_category": {
+    "art5": {
+      "understood": 13,
+      "total": 14,
+      "pct": 92.9
+    },
+    "annex_iii": {
+      "understood": 75,
+      "total": 77,
+      "pct": 97.4
+    },
+    "annex_i": {
+      "understood": 7,
+      "total": 7,
+      "pct": 100.0
+    },
+    "gpai": {
+      "understood": 2,
+      "total": 2,
+      "pct": 100.0
+    },
+    "art50": {
+      "understood": 16,
+      "total": 17,
+      "pct": 94.1
+    },
+    "minimal": {
+      "understood": 67,
+      "total": 70,
+      "pct": 95.7
+    }
+  },
+  "by_language": {
+    "en": {
+      "understood": 180,
+      "total": 187,
+      "pct": 96.3
+    }
+  },
+  "lookalikes": {
+    "understood": 54,
+    "total": 58,
+    "pct": 93.1
+  },
+  "lookalike_false_prohibited": 0,
+  "wrong_confident": {
+    "false_prohibited": 0,
+    "false_high_risk": 0,
+    "wrong_point": 0
+  },
+  "cases_file": "intake_dev2_187.json",
+  "failure_ids": [
+    "d2018",
+    "d2066",
+    "d2105",
+    "d2106",
+    "d2121",
+    "d2165",
+    "d2176"
+  ]
+}

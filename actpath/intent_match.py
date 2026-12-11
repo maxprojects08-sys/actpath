@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -189,8 +190,9 @@ PROHIBITED_FALLBACK: dict[str, str] = {
 # describe that practice, however close the wording, so the fallback above (or abstention) applies.
 PROHIBITED_ELEMENTS: dict[str, tuple[tuple[str, ...], ...]] = {
     "art5:nonconsensual_intimate_material": (("NUDE",),),
+    "art5:child_sexual_abuse_material_generation": (("NUDE",), ("MINOR",)),
     "art5:real_time_remote_biometric": (("FACE", "BIOMETRIC", "IDENTIFY"), ("LIVE",), ("POLICE",)),
-    "art5:sensitive_biometric_inference": (("SENSITIVE",), ("FACE", "BIOMETRIC")),
+    "art5:sensitive_biometric_inference": (("SENSITIVE",), ("FACE", "BIOMETRIC", "CAMERA")),
     "art5:emotion_workplace_or_school": (("EMOTION",), ("WORKER", "EMPLOYER", "STUDENT", "SCHOOL", "INTERVIEW")),
     "art5:untargeted_facial_scraping": (("FACE", "BIOMETRIC"), ("SCRAPE",)),
     "art5:predictive_crime_risk": (("CRIME", "FRAUD"), ("PERSONALITY", "PROFILE", "PREDICT")),
@@ -243,8 +245,70 @@ def classify(text: str) -> dict[str, Any]:
 
     ``category`` is None when the matcher abstains; ``"minimal"`` means it recognised an everyday use.
     """
-    tokens, ranked = _rank(text, default_index())
-    return decide(ranked[:3], {t[1:] for t in tokens if t.startswith("#")})
+    return classify_with(text, default_index())
+
+
+# Clause-level reading of long descriptions: the text is split into sentences and clauses, each is
+# classified on its own, and a confident non-minimal clause may override the whole-text reading.
+# Clauses that say what the system decides or does to people weigh more than background context.
+LONG_TEXT_WORDS = 18  # shorter texts are read whole only
+MIN_CLAUSE_WORDS = 3
+CLAUSE_WEIGHT = 0.85  # weight of a background clause
+DECISION_CLAUSE_WEIGHT = 1.0  # weight of a clause with a decision or action on people
+CLAUSE_OVER_MINIMAL = 0.65  # a clause beats a whole-text "minimal" when weighted confidence * this >= it
+DECISION_CONCEPTS = frozenset({
+    "DECISION_ABOUT_PERSON", "DENIAL", "ACCESS_TO_SERVICE", "SCREEN", "ADMIT", "GRADE", "STREAM", "FIRE", "PROMOTE",
+    "ALLOCATE", "MONITOR", "IDENTIFY", "INFER", "PREDICT", "SCORE_PEOPLE", "PENALISE", "REVOKE", "EXPLOIT",
+    "MANIPULATE", "GENERATE", "CONTROL",
+})
+_CLAUSE_SPLIT = re.compile(
+    r"[.!?;:\n]+(?:\s|$)|\s+-+\s+|,\s*(?=(?:and|but|so|because|which|then|while|whereas|plus|also)\b)"
+    r"|\s(?=(?:but|because|so that|and then|plus|whereas)\s)"
+)
+
+
+def clauses(text: str) -> list[str]:
+    """Sentences and clauses of a description (only those with at least MIN_CLAUSE_WORDS words)."""
+    parts = [p.strip(" ,") for p in _CLAUSE_SPLIT.split(text)]
+    return [p for p in parts if len(p.split()) >= MIN_CLAUSE_WORDS]
+
+
+def classify_with(text: str, index: _Index) -> dict[str, Any]:
+    """:func:`classify` against an explicit index (used by cross-validation)."""
+    tokens, ranked = _rank(text, index)
+    concepts = {t[1:] for t in tokens if t.startswith("#")}
+    out = decide(ranked[:3], concepts)
+    merged = {r["category"]: dict(r) for r in ranked}
+    parts = clauses(text) if len(text.split()) >= LONG_TEXT_WORDS else []
+    out["clause"] = None
+    if len(parts) >= 2:
+        for part in parts:
+            ctoks, cranked = _rank(part, index)
+            cconcepts = {t[1:] for t in ctoks if t.startswith("#")}
+            weight = DECISION_CLAUSE_WEIGHT if cconcepts & DECISION_CONCEPTS else CLAUSE_WEIGHT
+            for r in cranked:
+                if r["category"] == "minimal":
+                    continue
+                score = round(r["score"] * weight, 4)
+                if r["category"] not in merged or merged[r["category"]]["score"] < score:
+                    merged[r["category"]] = {**r, "score": score}
+            dec = decide(cranked[:3], cconcepts)
+            cat = dec["category"]
+            if not cat or cat == "minimal":
+                continue
+            conf = round(dec["confidence"] * weight, 4)
+            if conf < threshold_for(cat) and not dec["fallback_from_prohibited"]:
+                continue
+            current = out["category"]
+            if current is None or (current == "minimal" and conf * CLAUSE_OVER_MINIMAL >= out["confidence"]) or (
+                current != "minimal" and conf > out["confidence"]
+            ):
+                out.update({"category": cat, "confidence": conf, "abstained": False,
+                            "fallback_from_prohibited": dec["fallback_from_prohibited"], "clause": part})
+        ranked = sorted(merged.values(), key=lambda r: (-r["score"], r["category"]))
+        out["candidates"] = ranked[:3]
+    out["ranked"] = ranked
+    return out
 
 
 def facts_hint(category: str | None) -> dict[str, Any]:

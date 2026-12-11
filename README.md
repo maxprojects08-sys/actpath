@@ -176,7 +176,7 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | ActPath 30-case evaluation | 30/30 (95% CI 88.6–100%) | 100% | `python -m scripts.run_eval` |
 | ActPath graph-backed claims | 808/808 (95% CI 99.5–100%) | 100% | `python -m scripts.run_eval` |
 | Qwen held-out verdicts (no answers; unresolved counts as a miss) | 7/30 (95% CI 11.8–40.9%) | 23.3% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Annex III point sets (non-low-confidence) | 25/29 (95% CI 69.4–94.5%) | 86.2% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Annex III point sets (non-low-confidence) | 26/29 (95% CI 73.6–96.4%) | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 (95% CI 73.6–96.4%) | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 | Keyword JSON baseline verdicts | 17/30 (95% CI 39.2–72.6%) | 56.7% | `python -m scripts.run_eval` |
 | Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 (95% CI 92.1–100%) | 100% | `python -m scripts.run_eval` |
