@@ -150,4 +150,4 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 7. `web-07-explore-act.png`: The whole official Act is in the graph: search a paragraph and see which duties it creates.
 8. `web-06-under-the-hood.png`: Under the hood: every Cypher query with its rows and milliseconds, from one Relate file.
 9. `web-10-one-question.png`: One plain question per screen, only for the facts that change the answer. ActPath asks instead of guessing.
-10. `web-08-judge-tour.png`: Judge view: where to look first, and the live store's SHA-256, layers and indexes.
+10. `web-08-judge-tour.png`: Judge view: where to look first, and the live store's SHA-256, integrity check and native-vs-browser parity.

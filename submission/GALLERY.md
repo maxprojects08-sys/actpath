@@ -13,5 +13,5 @@ Upload in this order. All images are 1920x1080 in the dark design, except the 3:
 | `screenshots/web-04-verified-path.png` | Every claim is a path: the verdict re-checked live, node by node, with its Cypher and timing. |
 | `screenshots/web-06-under-the-hood.png` | Under the hood: every parameterised Cypher query, rows and milliseconds, from one embedded Relate file. |
 | `screenshots/web-07-explore-act.png` | The whole official Act is in the graph: search it and see which duties a paragraph creates. |
-| `screenshots/web-01-landing.png` | Landing: live measured results and a real evidence path from the graph. |
-| `screenshots/web-08-judge-tour.png` | Judge view: where to look first, and the live Relate store (SHA-256, both layers, indexes). |
+| `screenshots/web-01-landing.png` | One box: describe your AI in a sentence. |
+| `screenshots/web-08-judge-tour.png` | Judge view: where to look first, and the live Relate store (SHA-256, integrity check, native-vs-browser parity). |
