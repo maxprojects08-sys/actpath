@@ -5,7 +5,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - Cases: 30 (29 non-low-confidence)
 - Exact verdict match, all cases (unresolved counts as a miss): 7/30 (23.3%)
 - Exact verdict match, non-low-confidence: 7/29 (24.1%)
-- Exact Annex III point-set match, non-low-confidence: 25/29 (86.2%)
+- Exact Annex III point-set match, non-low-confidence: 26/29 (89.7%)
 - Exact Article 5 practice-set match, non-low-confidence: 26/29 (89.7%)
 
 | Case | Expected | Intake result | Point set: expected -> detected | Article 5 set: expected -> detected |
@@ -17,7 +17,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_05 | PROHIBITED | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | predictive_crime_risk -> none |
 | nl_06 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a) | none -> none |
 | nl_07 | HIGH-RISK | HIGH-RISK | 4(b) -> 4(b) | none -> none |
-| nl_08 | HIGH-RISK | HIGH-RISK | 3(d) -> 3(d), 4(b) | none -> none |
+| nl_08 | HIGH-RISK | HIGH-RISK | 3(d) -> 3(d) | none -> none |
 | nl_09 | HIGH-RISK | HIGH-RISK | 3(a) -> 3(a) | none -> none |
 | nl_10 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(b) -> 5(b) | none -> none |
 | nl_11 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(c) -> 5(c) | none -> none |
@@ -49,7 +49,6 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_04**: verdict expected PROHIBITED, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_05**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['predictive_crime_risk'], detected []. Intake question: What does it decide or influence?
 - **nl_06**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
-- **nl_08**: Annex III expected ['3(d)'], detected ['3(d)', '4(b)'].
 - **nl_10**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_11**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_12**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
