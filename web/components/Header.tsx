@@ -4,11 +4,11 @@ import { Code2, Search } from "lucide-react";
 import type { View } from "./App";
 import { cx } from "./ui";
 
-export function Logo() {
+export function Logo({ light = false }: { light?: boolean }) {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
-      <circle cx="5" cy="21" r="3.2" fill="#16213b" />
-      <circle cx="14" cy="9" r="3.2" fill="#16213b" />
+      <circle cx="5" cy="21" r="3.2" fill={light ? "#ffffff" : "#16213b"} />
+      <circle cx="14" cy="9" r="3.2" fill={light ? "#ffffff" : "#16213b"} />
       <circle cx="23" cy="17" r="3.2" fill="#d99a06" />
       <path d="M5 21 L14 9 L23 17" fill="none" stroke="#d99a06" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -18,20 +18,23 @@ export function Logo() {
 export default function Header({ judge, onToggleJudge, view, onNavigate }: {
   judge: boolean; onToggleJudge: () => void; view: View; onNavigate: (view: View) => void;
 }) {
+  const dark = view === "home";
   const link = (target: View, label: string) => (
     <button
       onClick={() => onNavigate(target)}
       aria-current={view === target ? "page" : undefined}
-      className={cx("rounded-full px-3 py-1.5 text-[14px] transition-colors", view === target ? "bg-line-2 text-ink" : "text-ink-2 hover:text-ink")}
+      className={cx("rounded-full px-3 py-1.5 text-[14px] transition-colors", dark
+        ? (view === target ? "bg-white/10 text-white" : "text-white/70 hover:text-white")
+        : (view === target ? "bg-line-2 text-ink" : "text-ink-2 hover:text-ink"))}
     >
       {label}
     </button>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
+    <header className={cx("sticky top-0 z-40 border-b backdrop-blur-md transition-colors", dark ? "border-white/10 bg-ink/90 text-white" : "border-line/70 bg-paper/85")}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <button onClick={() => onNavigate("home")} className="flex items-center gap-2.5" aria-label="ActPath home">
-          <Logo />
+          <Logo light={dark} />
           <span className="display text-[21px] font-semibold">ActPath</span>
         </button>
         <nav className="flex items-center gap-1" aria-label="Main">
@@ -39,7 +42,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
             {link("home", "Check an AI")}
             {link("explore", "Explore the Act")}
           </span>
-          <button onClick={() => onNavigate("explore")} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-line-2 sm:hidden" aria-label="Explore the Act">
+          <button onClick={() => onNavigate("explore")} className={cx("grid size-9 place-items-center rounded-full sm:hidden", dark ? "text-white/80 hover:bg-white/10" : "text-ink-2 hover:bg-line-2")} aria-label="Explore the Act">
             <Search className="size-4" aria-hidden />
           </button>
           <button
@@ -48,7 +51,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
             onClick={onToggleJudge}
             className={cx(
               "ml-2 inline-flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3 text-[13.5px] font-medium ring-1 transition-colors",
-              judge ? "bg-ink text-white ring-ink" : "bg-card text-ink-2 ring-line hover:ring-ink-3",
+              judge ? (dark ? "bg-white text-ink ring-white" : "bg-ink text-white ring-ink") : dark ? "bg-white/10 text-white/85 ring-white/15 hover:ring-white/40" : "bg-card text-ink-2 ring-line hover:ring-ink-3",
             )}
           >
             <span className={cx("relative inline-flex h-5 w-9 items-center rounded-full transition-colors", judge ? "bg-gold" : "bg-line")}>

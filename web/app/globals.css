@@ -39,7 +39,9 @@
 html { background: var(--color-paper); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
-:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
+}
 
 .display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.025em; }
 

@@ -1,14 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, ChevronRight, ExternalLink, Loader2, Play, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, Loader2, Play, Search } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
 import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
-import { Button, CypherBlock, ErrorNote, Pill, Skeleton, cx } from "./ui";
+import { CypherBlock, ErrorNote, Pill, Skeleton, cx } from "./ui";
 
 /** Break the official wording at its own numbered paragraphs and lettered points for reading. */
 function paragraphs(text: string): string[] {
@@ -103,17 +103,26 @@ function ActSearch({ judge }: { judge: boolean }) {
 
   return (
     <div>
-      <form onSubmit={submit} className="flex gap-2" role="search">
+      <form onSubmit={submit} role="search"
+        className="group relative flex items-center gap-2 rounded-[22px] bg-card p-2 pl-5 shadow-[0_24px_60px_-34px_rgba(22,33,59,0.55)] ring-1 ring-line transition-shadow focus-within:ring-4 focus-within:ring-gold/60">
         <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
-          <input id="act-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the real wording, for example: human oversight"
-            className="w-full rounded-full bg-card py-3 pl-11 pr-4 text-[15px] ring-1 ring-line placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-gold" />
-        </div>
-        <Button type="submit" disabled={q.trim().length < 2 || loading}>{loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : "Search"}</Button>
+        <Search className="size-5 shrink-0 text-gold" aria-hidden />
+        <input id="act-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official wording"
+          className="min-w-0 flex-1 bg-transparent py-3 text-[17px] placeholder:text-ink-3 focus-visible:outline-none sm:text-[18px]" />
+        {q && <button type="button" onClick={() => setQ("")} className="hidden rounded-full px-2 py-1 text-[13px] text-ink-3 hover:text-ink sm:block" aria-label="Clear search">Clear</button>}
+        <button type="submit" disabled={q.trim().length < 2 || loading}
+          className="inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#22305a] disabled:bg-line-2 disabled:text-ink-3">
+          {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <><span className="hidden sm:inline">Search</span><ArrowRight className="size-4 sm:hidden" aria-hidden /></>}
+        </button>
       </form>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {SUGGESTIONS.map((s) => <button key={s} onClick={() => void run(s)} className="rounded-full px-3 py-1 text-[13px] text-ink-2 ring-1 ring-line hover:bg-card hover:ring-ink-3">{s}</button>)}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {SUGGESTIONS.map((s) => {
+          const on = result?.query === s;
+          return (
+            <button key={s} onClick={() => { setQ(s); void run(s); }}
+              className={cx("rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors", on ? "bg-ink text-white" : "bg-card text-ink-2 ring-1 ring-line hover:text-ink hover:ring-ink-3")}>{s}</button>
+          );
+        })}
       </div>
       {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       {result && (
@@ -126,10 +135,10 @@ function ActSearch({ judge }: { judge: boolean }) {
                   <button onClick={() => { setTrail([hit.id]); if (window.innerWidth < 1024) setTimeout(() => document.getElementById("act-reader")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }} aria-current={trail[0] === hit.id}
                     className={cx("w-full rounded-2xl bg-card p-4 text-left ring-1 transition-shadow", trail[0] === hit.id ? "ring-2 ring-ink" : "ring-line hover:ring-ink-3")}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[12.5px] font-medium">{hit.reference}</span>
+                      <span className="text-[14.5px] font-semibold">{hit.reference}</span>
                       {judge && <span className="font-mono text-[11px] text-ink-3">score {hit.score.toFixed(2)}</span>}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-ink-2">{hit.snippet}</p>
+                    <p className="mt-1.5 line-clamp-2 text-[14px] leading-snug text-ink-2">{mark(hit.snippet, result.query)}</p>
                   </button>
                 </li>
               ))}
@@ -208,6 +217,14 @@ function SavedQuestions() {
       </div>
     </div>
   );
+}
+
+/** Highlights the searched words in a snippet so the eye lands on the match. */
+function mark(text: string, query: string) {
+  const words = query.split(/\s+/).filter((w) => w.length >= 3).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!words.length) return text;
+  return text.split(new RegExp(`(${words.join("|")})`, "gi")).map((part, i) =>
+    i % 2 ? <mark key={i} className="rounded bg-gold-soft px-0.5 text-ink">{part}</mark> : part);
 }
 
 export default function Explore({ judge }: { judge: boolean }) {

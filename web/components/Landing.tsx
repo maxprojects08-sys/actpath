@@ -1,12 +1,13 @@
 "use client";
 
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowRight, Globe2, Search } from "lucide-react";
+import { Globe2, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { BenchmarkResponse, DemoItem, EvidenceNode, ScreenResponse } from "@/lib/types";
 import type { Subject } from "./App";
+import AskBox from "./AskBox";
 import Backdrop from "./Backdrop";
 import JudgeIntro from "./JudgeIntro";
 import { DemoIcon } from "./icons";
@@ -103,8 +104,6 @@ const QUICK = ["recruitment-screening", "credit-scoring", "customer-support-chat
 export default function Landing({ judge, onAsk, onDemo, onExplore }: {
   judge: boolean; onAsk: (text: string) => void; onDemo: (s: Subject) => void; onExplore: () => void;
 }) {
-  const [text, setText] = useState("");
-  const ready = text.trim().length >= 12;
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
   const [hero, setHero] = useState<ScreenResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
@@ -119,39 +118,31 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
 
   return (
     <div>
-      <section className="relative overflow-hidden">
-        <Backdrop />
-        <div className="relative mx-auto max-w-3xl px-5 pb-16 pt-16 text-center sm:px-8 sm:pt-24">
-          <h1 className="display text-[40px] font-semibold leading-[1.04] sm:text-[60px]">
+      <section className="relative overflow-hidden bg-ink text-white">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,#2a3a66_0%,transparent_60%)]" />
+        <Backdrop tone="dark" />
+        <div className="relative mx-auto max-w-4xl px-5 pb-20 pt-16 text-center sm:px-8 sm:pb-24 sm:pt-24">
+          <h1 className="display text-[42px] font-semibold leading-[1.02] sm:text-[68px]">
             Is your AI legal in the&nbsp;EU?
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] text-ink-2">Tell us what it does. Get the answer, with the law behind it.</p>
-          <form onSubmit={(e) => { e.preventDefault(); if (ready) onAsk(text.trim()); }}
-            className="mt-9 rounded-[28px] bg-card p-2 text-left shadow-[0_30px_80px_-40px_rgba(22,33,59,0.45)] ring-1 ring-line focus-within:ring-2 focus-within:ring-gold">
-            <label htmlFor="ask" className="sr-only">What does your AI do?</label>
-            <textarea id="ask" value={text} onChange={(e) => setText(e.target.value)} rows={3} autoFocus
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && ready) { e.preventDefault(); onAsk(text.trim()); } }}
-              placeholder="What does your AI do? e.g. It ranks job applicants for interview."
-              className="block w-full resize-none bg-transparent px-4 pt-3 focus-visible:outline-none text-[18px] leading-relaxed placeholder:text-ink-3 focus:outline-none sm:text-[20px]" />
-            <div className="flex justify-end p-1">
-              <Button type="submit" disabled={!ready} className="px-6 py-3 text-[16px]">Check <ArrowRight className="size-4" aria-hidden /></Button>
-            </div>
-          </form>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <p className="mx-auto mt-4 max-w-xl text-[17px] text-white/70 sm:text-[19px]">Tell us what it does. Get the answer, with the law behind it.</p>
+          <div className="mt-10"><AskBox onAsk={onAsk} /></div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <span className="mr-1 text-[13.5px] text-white/50">Or open</span>
             {demos.filter((d) => QUICK.includes(d.id)).map((demo) => (
               <button key={demo.id} onClick={() => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id })}
-                className="inline-flex items-center gap-2 rounded-full bg-card/80 py-1.5 pl-2.5 pr-3.5 text-[13.5px] text-ink-2 ring-1 ring-line hover:text-ink hover:ring-ink-3">
-                <DemoIcon id={demo.id} className="size-3.5 text-ink-3" />{demo.title}
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] py-1.5 pl-2.5 pr-3.5 text-[13.5px] text-white/85 ring-1 ring-white/15 transition-colors hover:bg-white/15 hover:text-white">
+                <DemoIcon id={demo.id} className="size-3.5 text-gold" />{demo.title}
               </button>
             ))}
           </div>
-          <p className="mt-6 inline-flex items-center gap-2 text-[13.5px] text-ink-3">
+          <p className="mt-8 inline-flex items-center gap-2 text-[13px] text-white/50">
             <Globe2 className="size-3.5 shrink-0 text-gold" aria-hidden /> US companies too, if the output is used in the EU (Art. 2(1)(c)).
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 sm:px-8" aria-label="Measured results">
+      <section className="relative mx-auto -mt-8 max-w-4xl px-5 sm:px-8" aria-label="Measured results">
         <div className="grid grid-cols-3 gap-3 rounded-3xl bg-card px-4 py-6 ring-1 ring-line sm:gap-8 sm:px-10 sm:py-8">
           {ev ? (
             <>
