@@ -2,19 +2,45 @@
 
 [![Tests](https://github.com/maxprojects08-sys/actpath/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/maxprojects08-sys/actpath/actions/workflows/tests.yml)
 
-![ActPath evidence graph](submission/screenshots/01-recruitment-evidence-path.png)
+![ActPath: Is your AI legal in the EU?](submission/screenshots/web-01-landing.png)
 
-**ActPath follows graph paths from an AI use case to EU AI Act risks, role-specific duties, articles, and dates.**
+**Is your AI legal in the EU? ActPath answers with a path you can check: verdict, duties, dates and the exact paragraph of the AI Act, computed from one embedded Relate graph file.**
 
-ActPath is a local-first screening demo built with Python, Streamlit, and Relate. It returns an inspectable evidence graph and the Cypher that produced each conclusion. This is a curated legal-information prototype, not legal advice or a conformity assessment.
+**Live, zero install, no login:** https://actpath-eu.vercel.app — judge view with every Cypher query: https://actpath-eu.vercel.app/?mode=judge
 
-## Try it in under 30 seconds of reading
+The AI Act applies to any company whose AI system is used in the EU, US companies included. ActPath is legal information, not legal advice.
 
-1. Install Python 3.11 or newer (tested on 3.11.9; Python 3.13 is supported by the pinned packages, including Relate's stable-ABI wheel).
-2. From the project folder run `./run.sh` on macOS/Linux, or `powershell -ExecutionPolicy Bypass -File .\run.ps1` on Windows. The script creates `.venv`, installs the pinned dependencies when needed, and starts the app.
-3. Open [localhost:8501](http://localhost:8501), choose **Recruitment screening**, and follow the evidence graph.
+| Measured result | Value | Reproduce |
+|---|---|---|
+| Verdicts correct (authored set) | 30/30 | `python -m scripts.run_eval` |
+| Claims backed by a re-checked graph path | 808/808 | `python -m scripts.run_eval` |
+| Legal traps fallen into | 0/17 | `python -m scripts.run_eval` |
+| Parity with an independent Python engine | 45/45 | `python -m scripts.run_eval` |
+| Commission guidance examples | 9/10 | `python -m scripts.run_commission_examples` |
 
-The legal Relate file `data/ai_act.rl` is included, so the first run does not rebuild the graph. The optional OpenAI extraction is not needed to use the app.
+Sources: `submission/eval_results.md`, `submission/commission_examples.md`. A held-out set written by another model is reported honestly in `submission/heldout_eval.md`.
+
+## Run locally in 30 seconds
+
+```bash
+# 1. API (Python 3.11+): the legal graph data/ai_act.rl is already in the repo
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-api.txt
+uvicorn api.index:app --port 8000
+
+# 2. Web app (Node 20+), in a second terminal
+cd web && npm install
+ACTPATH_API_ORIGIN=http://localhost:8000 npm run build && npm start   # Windows PowerShell: $env:ACTPATH_API_ORIGIN="http://localhost:8000"
+# open http://localhost:3000/?mode=judge
+```
+
+## Architecture
+
+```
+Next.js app (web/, Vercel)  --/api/*-->  FastAPI (api/index.py, Vercel Python)  --read-only Cypher-->  data/ai_act.rl (Relate, single file)
+```
+
+The web app never contains legal text, articles or dates: everything on screen comes from the API, and every API answer comes from Cypher on the Relate file. The older Streamlit interface is kept as a legacy local UI (see "Legacy local UI (Streamlit) and full local setup" below).
 
 ## Inspect the graph in 10 seconds
 
@@ -159,7 +185,7 @@ The **Ask ActPath** tab routes common questions offline to screening, legal-grap
 
 For eligible deployers that are public authorities (and the other public bodies and persons acting on their behalf named in the provision), the graph includes the Article 49(3) duty to register the deployer, select the Annex III system, and register its use in the EU database before use. Annex III point 2 is excluded from that duty. This is a screening path, not a connection to the EU database.
 
-## Run locally
+## Legacy local UI (Streamlit) and full local setup
 
 Use the one-command launcher for your operating system:
 
