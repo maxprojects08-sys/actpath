@@ -23,7 +23,8 @@ def client(tmp_path_factory: pytest.TempPathFactory):
     api_dir = tmp_path_factory.mktemp("actpath-api-data")
     os.environ["ACTPATH_DATA_DIR"] = str(api_dir)
     api.legal_graph_snapshot.cache_clear()
-    yield TestClient(api.app, raise_server_exceptions=False)
+    with TestClient(api.app, raise_server_exceptions=False) as test_client:
+        yield test_client
     clear_read_connections()
     api.legal_graph_snapshot.cache_clear()
     api._graph_metadata.cache_clear()

@@ -18,10 +18,10 @@ from actpath.storage import save_audit
 from scripts import actpath_mcp
 
 
-@pytest.fixture
-def mcp_workspace(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legal_database: Path,
-) -> dict[str, Path]:
+@pytest.fixture(scope="module")
+def _seeded_mcp_workspace(tmp_path_factory: pytest.TempPathFactory, legal_database: Path) -> dict[str, Path]:
+    """Seed once per module: the tools below only read the audits and the portfolio."""
+    tmp_path = tmp_path_factory.mktemp("mcp-workspace")
     legal = legal_database
     audit_dir = tmp_path / "audits"
     portfolio = tmp_path / "portfolio.rl"
@@ -37,16 +37,17 @@ def mcp_workspace(
     )
     result = run_audit(profile, legal)
     audit_path = save_audit(profile, result, audit_dir)
-    monkeypatch.setattr(actpath_mcp, "LEGAL_DATABASE", legal)
-    monkeypatch.setattr(actpath_mcp, "AUDIT_DIRECTORY", audit_dir)
-    monkeypatch.setattr(actpath_mcp, "PORTFOLIO_DATABASE", portfolio)
-    return {
-        "legal": legal,
-        "audits": audit_dir,
-        "portfolio": portfolio,
-        "audit": audit_path,
-        "proposals": tmp_path / "proposals.rl",
-    }
+    return {"legal": legal, "audits": audit_dir, "portfolio": portfolio, "audit": audit_path}
+
+
+@pytest.fixture
+def mcp_workspace(
+    _seeded_mcp_workspace: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> dict[str, Path]:
+    monkeypatch.setattr(actpath_mcp, "LEGAL_DATABASE", _seeded_mcp_workspace["legal"])
+    monkeypatch.setattr(actpath_mcp, "AUDIT_DIRECTORY", _seeded_mcp_workspace["audits"])
+    monkeypatch.setattr(actpath_mcp, "PORTFOLIO_DATABASE", _seeded_mcp_workspace["portfolio"])
+    return {**_seeded_mcp_workspace, "proposals": tmp_path / "proposals.rl"}
 
 
 def test_mcp_registers_the_documented_tool_surface() -> None:

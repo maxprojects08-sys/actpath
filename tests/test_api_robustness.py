@@ -7,6 +7,13 @@ from api.index import app
 
 client = TestClient(app, raise_server_exceptions=False)
 
+
+@pytest.fixture(scope="module", autouse=True)
+def _keep_client_open():
+    """One portal and worker thread for the module, so pooled store connections are reused."""
+    with client:
+        yield
+
 ODD_TEXT = ["", " ", "a", "🙂" * 50, "x" * 5000, "<script>alert(1)</script>", "DROP TABLE x; MATCH (n) DETACH DELETE n",
             "Nuestra IA clasifica candidatos", "AND OR NOT ((", "\x00\x01"]
 

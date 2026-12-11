@@ -13,6 +13,7 @@ def _app() -> AppTest:
     return AppTest.from_file(APP_FILE, default_timeout=60).run(timeout=60)
 
 
+@pytest.mark.slow
 def test_internal_business_answer_needs_only_one_question_and_has_article_4():
     app = _app()
     app.text_area(key="intake_description").set_value("I built my own automation that picks which clients I take on.")
@@ -37,6 +38,7 @@ def test_internal_business_answer_needs_only_one_question_and_has_article_4():
     assert not app.exception
 
 
+@pytest.mark.slow
 def test_credit_screening_asks_at_most_two_multiple_choice_questions():
     app = _app()
     app.text_area(key="intake_description").set_value("Our tool scores loan applicants and decides who gets credit.")
@@ -56,6 +58,7 @@ def test_credit_screening_asks_at_most_two_multiple_choice_questions():
     assert any(item.value == "Evidence graph" for item in app.subheader)
 
 
+@pytest.mark.slow
 def test_chatbot_role_question_changes_provider_transparency_path():
     app = _app()
     app.text_area(key="intake_description").set_value("A bot on our website answers customer questions.")
