@@ -1,0 +1,362 @@
+"use client";
+
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { BadgeCheck, CalendarClock, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "@/lib/api";
+import { countdownLabel, daysBetween, formatDate, todayIso } from "@/lib/format";
+import type { AuditProfilePayload, DemoItem, DutyPayload, LawChangeResponse, ScreenResponse, TimelineResponse } from "@/lib/types";
+import type { Subject } from "./App";
+import Drawer, { type DrawerRequest } from "./Drawer";
+import EvidenceGraph from "./EvidenceGraph";
+import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
+import WhatIf from "./WhatIf";
+import { Button, CypherBlock, ErrorNote, Pill, Skeleton, cx, verdictStyle } from "./ui";
+
+function VerifiedBadge({ verified, onClick, label = "Verified" }: { verified: boolean; onClick: () => void; label?: string }) {
+  return (
+    <button onClick={onClick} disabled={!verified} className="inline-flex items-center gap-1 rounded-full bg-risk-ok-soft px-2.5 py-1 text-[12.5px] font-medium text-risk-ok ring-1 ring-risk-ok/20 hover:ring-risk-ok/60 disabled:opacity-50" title="Re-run the Cypher that proves this">
+      <BadgeCheck className="size-3.5" aria-hidden /> {label}
+    </button>
+  );
+}
+
+function Section({ id, title, lead, children, aside }: { id: string; title: string; lead?: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="print-break">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="max-w-2xl">
+          <h2 id={id} className="display text-[26px] font-semibold">{title}</h2>
+          {lead && <p className="mt-1 text-[15px] text-ink-2">{lead}</p>}
+        </div>
+        {aside}
+      </div>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+/** The signature control: move through the law's calendar and watch duties switch on. */
+function TimeTravel({ dates, value, onChange, total, active, loading }: {
+  dates: string[]; value: string; onChange: (d: string) => void; total: number; active: number; loading: boolean;
+}) {
+  const today = todayIso();
+  const stops = dates.length ? dates : [today];
+  const index = Math.max(0, stops.indexOf(value));
+  const custom = !stops.includes(value);
+  return (
+    <div className="rounded-3xl bg-ink p-6 text-white sm:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-[13px] text-white/60"><History className="size-4" aria-hidden /> Time travel</div>
+          <div className="display mt-1 text-[28px] font-semibold leading-tight sm:text-[34px]" aria-live="polite">
+            <span className="tabular-nums text-gold">{active}</span> of {total} duties apply on {formatDate(value, true)}
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-[13px] text-white/70">
+          Any date
+          <input type="date" value={value} min="2024-08-01" max="2031-12-31" onChange={(e) => e.target.value && onChange(e.target.value)} className="rounded-lg bg-white/10 px-2 py-1 text-white [color-scheme:dark]" />
+        </label>
+      </div>
+      <div className="relative mt-8 px-2" role="radiogroup" aria-label="Pick a date">
+        <div className="absolute left-2 right-2 top-[9px] h-[3px] rounded-full bg-white/15" aria-hidden />
+        <motion.div className="absolute left-2 top-[9px] h-[3px] rounded-full bg-gold" aria-hidden
+          animate={{ width: custom ? "0%" : `calc(${stops.length > 1 ? (index / (stops.length - 1)) * 100 : 0}% - ${index === stops.length - 1 ? 16 : 0}px)` }} transition={{ type: "spring", damping: 26, stiffness: 200 }} />
+        <div className="relative flex justify-between">
+          {stops.map((d, i) => {
+            const on = d === value;
+            const passed = !custom && i <= index;
+            return (
+              <button key={d} role="radio" aria-checked={on} onClick={() => onChange(d)} className="group flex w-16 flex-col items-center gap-2 sm:w-24">
+                <span className={cx("grid size-[21px] place-items-center rounded-full ring-4 ring-ink transition-colors", passed ? "bg-gold" : "bg-white/25 group-hover:bg-white/50")}>
+                  {on && <span className="size-2 rounded-full bg-ink" />}
+                </span>
+                <span className={cx("text-center text-[11.5px] leading-tight sm:text-[12.5px]", on ? "font-semibold text-white" : "text-white/60")}>
+                  {d === today ? "Today" : formatDate(d)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {loading && <div className="mt-4 h-0.5 overflow-hidden rounded bg-white/10"><div className="h-full w-1/3 animate-[pulse_1s_ease-in-out_infinite] bg-gold" /></div>}
+    </div>
+  );
+}
+
+function DutyRow({ duty, asOf, onVerify, onGround }: { duty: DutyPayload; asOf: string; onVerify: () => void; onGround: () => void }) {
+  const reduce = useReducedMotion();
+  const live = duty.in_force_on_as_of;
+  const days = duty.applies_from ? daysBetween(asOf, duty.applies_from) : null;
+  const moved = duty.original_applies_from && duty.original_applies_from !== duty.applies_from;
+  return (
+    <motion.li layout={!reduce} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: live ? 1 : 0.55, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+      className={cx("rounded-2xl bg-card p-4 ring-1 transition-shadow sm:p-5", live ? "ring-line" : "ring-line-2")}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={cx("size-2 rounded-full", live ? "bg-gold" : "bg-line")} aria-hidden />
+            <h3 className="text-[16px] font-medium">{duty.plain_title}</h3>
+          </div>
+          <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{duty.plain_summary}</p>
+        </div>
+        <Pill className={live ? "bg-gold-soft text-gold-ink" : "bg-line-2 text-ink-2"}>
+          <CalendarClock className="size-3.5" aria-hidden />{live ? "Applies" : countdownLabel(days)}
+        </Pill>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+        {duty.eurlex_url ? (
+          <a href={duty.eurlex_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 font-mono text-[12px] ring-1 ring-line hover:ring-ink-3">
+            {duty.article} <ExternalLink className="size-3" aria-hidden />
+          </a>
+        ) : <span className="font-mono text-[12px] text-ink-3">{duty.article}</span>}
+        <button onClick={onGround} className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[12.5px] ring-1 ring-line hover:ring-ink-3"><FileText className="size-3.5" aria-hidden /> Exact wording</button>
+        <VerifiedBadge verified={duty.verified} onClick={onVerify} />
+        <span className="ml-auto text-[12.5px] text-ink-3">
+          From {formatDate(duty.applies_from)}
+          {moved && <> · <span className="line-through">{formatDate(duty.original_applies_from)}</span></>}
+        </span>
+      </div>
+    </motion.li>
+  );
+}
+
+function LawChangePanel({ dutyIds, judge }: { dutyIds: string[]; judge: boolean }) {
+  const [data, setData] = useState<LawChangeResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const key = dutyIds.join(",");
+  useEffect(() => { api.lawChange("annex_iii", key ? key.split(",") : []).then(setData).catch((e: Error) => setError(e.message)); }, [key]);
+  if (error) return <ErrorNote message={error} />;
+  if (!data) return <Skeleton className="h-40" />;
+  const mine = data.affected_duties.filter((d) => d.in_your_result);
+  return (
+    <div className="rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div>
+          <div className="text-[13px] text-ink-3">{data.amending_act}</div>
+          <div className="mt-2 flex items-center gap-3">
+            <div className="rounded-xl bg-paper px-3 py-2 ring-1 ring-line">
+              <div className="text-[11.5px] text-ink-3">Before</div>
+              <div className="font-medium line-through decoration-risk-banned/60">{formatDate(data.original_date)}</div>
+            </div>
+            <span className="h-[2px] w-8 bg-gold" aria-hidden />
+            <div className="rounded-xl bg-gold-soft px-3 py-2 ring-1 ring-gold/40">
+              <div className="text-[11.5px] text-gold-ink">Now</div>
+              <div className="font-semibold">{formatDate(data.current_date)}</div>
+            </div>
+          </div>
+          <p className="mt-4 text-[14px] leading-relaxed text-ink-2">
+            The amendment replaced one date node with a newer one. Both stay in the graph, linked by SUPERSEDED_BY, so ActPath can answer for either version of the law. {data.affected_duties.length} duties hang off that date{mine.length ? `, ${mine.length} of them in your result` : ""}.
+          </p>
+          <p className="mt-3 text-[12px] text-ink-3">{data.current_source}</p>
+        </div>
+        <ul className="space-y-1.5">
+          {data.affected_duties.slice(0, 9).map((d) => (
+            <li key={d.id} className={cx("flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px]", d.in_your_result ? "bg-gold-soft ring-1 ring-gold/40" : "bg-paper")}>
+              <span className={cx("size-1.5 rounded-full", d.in_your_result ? "bg-gold" : "bg-line")} aria-hidden />
+              <span className="flex-1">{d.plain_title}</span>
+              <span className="font-mono text-[11.5px] text-ink-3">{d.article}</span>
+            </li>
+          ))}
+          {data.affected_duties.length > 9 && <li className="px-3 text-[12.5px] text-ink-3">and {data.affected_duties.length - 9} more</li>}
+        </ul>
+      </div>
+      {judge && <CypherBlock className="mt-6" cypher={data.path_cypher} params={data.steps[0]?.params} meta={`law change · ${data.steps[0]?.rows} row · ${data.steps[0]?.ms.toFixed(1)} ms`} />}
+    </div>
+  );
+}
+
+export default function Result({ judge, subject, onRestart, onSubject }: {
+  judge: boolean; subject: Subject; onRestart: () => void; onSubject: (s: Subject) => void;
+}) {
+  const [screen, setScreen] = useState<ScreenResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [timeline, setTimeline] = useState<TimelineResponse | null>(null);
+  const [asOf, setAsOf] = useState(todayIso());
+  const [travelling, setTravelling] = useState(false);
+  const [drawer, setDrawer] = useState<DrawerRequest | null>(null);
+  const [demo, setDemo] = useState<DemoItem | null>(null);
+  const [fullGraph, setFullGraph] = useState(false);
+  const [checklistBusy, setChecklistBusy] = useState(false);
+
+  const load = useCallback(async (date?: string) => {
+    setError(null);
+    try {
+      const result = await api.screen(subject.input, date);
+      setScreen(result);
+    } catch (e) { setError(e instanceof Error ? e.message : "The screening failed."); }
+  }, [subject.input]);
+
+  useEffect(() => {
+    setScreen(null); setAsOf(todayIso());
+    void load();
+    api.timeline(subject.input).then(setTimeline).catch(() => setTimeline(null));
+    if (subject.demoId) api.demos().then((d) => setDemo(d.demos.find((x) => x.id === subject.demoId) ?? null)).catch(() => undefined);
+  }, [subject, load]);
+
+  const travel = async (date: string) => {
+    setAsOf(date); setTravelling(true);
+    await load(date === todayIso() ? undefined : date);
+    setTravelling(false);
+  };
+
+  const answer = async (value: string) => {
+    if (!screen?.needs_more_fact) return;
+    const base: AuditProfilePayload = "profile" in subject.input ? subject.input.profile : ((demo?.profile ?? {}) as AuditProfilePayload);
+    const fact = screen.needs_more_fact.missing_fact;
+    const patch: Partial<AuditProfilePayload> = fact === "role" ? { role: value as "provider" | "deployer", role_unclear: false } : fact === "human_final_decision" ? { human_final_decision: value === "yes" } : {};
+    if (fact === "annex_iii_area") { onRestart(); return; }
+    onSubject({ ...subject, input: { profile: { ...base, ...patch } }, demoId: undefined, name: subject.name || demo?.title || "" });
+  };
+
+  const downloadChecklist = async () => {
+    setChecklistBusy(true);
+    try {
+      const text = await api.checklist(subject.input);
+      const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+      const a = document.createElement("a"); a.href = url; a.download = "actpath-checklist.md"; a.click(); URL.revokeObjectURL(url);
+    } catch (e) { setError(e instanceof Error ? e.message : "The checklist could not be created."); }
+    finally { setChecklistBusy(false); }
+  };
+
+  const name = subject.name || demo?.title || "Your AI system";
+  const description = subject.description || demo?.description || "";
+  const verdict = screen?.verdict;
+  const style = verdictStyle(verdict?.label);
+  const dates = useMemo(() => {
+    const set = new Set(timeline?.dates.map((d) => d.date) ?? []);
+    set.add(todayIso());
+    return [...set].filter((d) => d >= todayIso() || d === todayIso()).sort().slice(0, 5);
+  }, [timeline]);
+  const duties = screen?.duties ?? [];
+  const active = duties.filter((d) => d.in_force_on_as_of).length;
+  const groups = screen?.duties_by_deadline ?? [];
+  const dutyById = new Map(duties.map((d) => [d.id, d]));
+  const profiles = "profile" in subject.input ? Boolean(subject.input.profile.profiles_natural_persons) : Boolean((demo?.profile as Record<string, unknown> | undefined)?.profiles_natural_persons);
+  const graph = fullGraph ? screen?.evidence_graph.full : screen?.evidence_graph.main_chain;
+  const omnibus = screen?.omnibus_changes ?? [];
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 sm:px-8">
+      {/* Verdict */}
+      <section aria-labelledby="verdict-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[13px] text-ink-3">Screening result</div>
+            <h1 id="verdict-title" className="display mt-1 text-[30px] font-semibold leading-tight sm:text-[36px]">{name}</h1>
+            {description && <p className="mt-1 max-w-2xl text-[15px] text-ink-2">{description}</p>}
+          </div>
+          <div className="no-print flex gap-2">
+            <Button variant="secondary" onClick={downloadChecklist} disabled={!verdict || checklistBusy}><Download className="size-4" aria-hidden /> Checklist</Button>
+            <Button variant="secondary" onClick={() => window.print()} disabled={!verdict}><Printer className="size-4" aria-hidden /> PDF</Button>
+            <Button variant="ghost" onClick={onRestart}><RotateCcw className="size-4" aria-hidden /> New</Button>
+          </div>
+        </div>
+
+        {error && <div className="mt-6"><ErrorNote message={error} onRetry={() => void load()} /></div>}
+        {!screen && !error && <Skeleton className="mt-6 h-48 rounded-3xl" />}
+
+        {screen?.needs_more_fact && (
+          <div className="mt-6 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
+            <div className="text-[13px] text-ink-3">Needs one more fact</div>
+            <div className="display mt-1 text-[26px] font-semibold">{screen.needs_more_fact.question}</div>
+            <p className="mt-2 max-w-2xl text-[14.5px] text-ink-2">ActPath does not guess facts that change the legal answer. Pick one and the graph will finish the screening.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {screen.needs_more_fact.options.map((o) => <Button key={o} variant="secondary" onClick={() => void answer(o)}>{o.charAt(0).toUpperCase() + o.slice(1)}</Button>)}
+            </div>
+          </div>
+        )}
+
+        {verdict && (
+          <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
+            className={cx("relative mt-6 overflow-hidden rounded-3xl p-6 ring-1 sm:p-9", style.soft, style.ring)}>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-3xl">
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className={cx("display text-[46px] font-semibold leading-none sm:text-[64px]", style.fg)}>
+                  {style.word}
+                </motion.div>
+                <div className="mt-3 text-[16px] font-medium">{verdict.plain_label}</div>
+                <p className="mt-2 text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
+              </div>
+              <VerifiedBadge verified={verdict.verified} label="Verified path" onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}` })} />
+            </div>
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
+              <span><span className="display text-[22px] font-semibold">{duties.length}</span> <span className="text-ink-2">duties for you</span></span>
+              <span><span className="display text-[22px] font-semibold">{groups.filter((g) => g.status === "upcoming").length}</span> <span className="text-ink-2">deadlines ahead</span></span>
+              <span><span className="display text-[22px] font-semibold">{screen.provenance.query_count}</span> <span className="text-ink-2">graph queries, {Math.round(screen.provenance.total_ms)} ms</span></span>
+            </div>
+          </motion.div>
+        )}
+      </section>
+
+      {verdict && screen && (
+        <>
+          {/* Time travel + duties */}
+          <Section id="duties-title" title="Your duties, on the law's calendar" lead="Each duty starts on its own date. Move through time to see what applies when.">
+            <TimeTravel dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} />
+            <LayoutGroup>
+              <div className="mt-8 space-y-8">
+                {groups.map((group) => (
+                  <div key={group.date ?? "none"}>
+                    <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+                      <h3 className="text-[15px] font-semibold">{group.date ? formatDate(group.date, true) : "No fixed date"}</h3>
+                      <span className="text-[13px] text-ink-3">{group.heading}</span>
+                    </div>
+                    <ul className="mt-3 space-y-2.5">
+                      <AnimatePresence>
+                        {group.duty_ids.map((id) => dutyById.get(id)).filter(Boolean).map((duty) => (
+                          <DutyRow key={duty!.id} duty={duty!} asOf={asOf}
+                            onVerify={() => duty!.evidence && setDrawer({ kind: "verify", claimId: duty!.evidence.claim_id, title: duty!.plain_title })}
+                            onGround={() => setDrawer({ kind: "ground", dutyId: duty!.id, title: duty!.plain_title })} />
+                        ))}
+                      </AnimatePresence>
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </LayoutGroup>
+          </Section>
+
+          {omnibus.length > 0 && (
+            <Section id="law-title" title="When the law changes" lead="The EU moved some start dates after the Act was adopted. ActPath keeps both versions and tells you which duties moved.">
+              <LawChangePanel dutyIds={duties.map((d) => d.id)} judge={judge} />
+            </Section>
+          )}
+
+          {profiles ? (
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
+              <div className="max-w-xl">
+                <h2 className="display text-[24px] font-semibold">See one fact flip the verdict</h2>
+                <p className="mt-1 text-[15px] text-ink-2">This system profiles people, which keeps it in the high-risk class. Try a CV formatting tool that only reformats CVs, then switch on profiling.</p>
+              </div>
+              <Button variant="secondary" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if demo</Button>
+            </section>
+          ) : (
+            <WhatIf input={subject.input} currentlyProfiles={profiles} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+          )}
+
+          <Section id="graph-title" title="The evidence graph" lead={`Every box is a node in the graph and every line a relationship the answer walked. Faded boxes do not apply yet on ${formatDate(asOf)}.`}
+            aside={<Button variant="secondary" onClick={() => setFullGraph(!fullGraph)}>{fullGraph ? "Show the main chain" : "Show full graph"}</Button>}>
+            {graph && <EvidenceGraph nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={fullGraph ? 640 : 480} label="Evidence graph for this result" />}
+          </Section>
+
+          {judge && (
+            <div className="space-y-14 rounded-[28px] bg-line-2/60 p-5 ring-1 ring-line sm:p-8">
+              <div>
+                <Pill className="bg-ink text-white">Under the hood</Pill>
+                <h2 className="display mt-3 text-[30px] font-semibold">How this answer was computed</h2>
+                <p className="mt-1 max-w-2xl text-[15px] text-ink-2">Every step is a read-only Cypher query on the embedded store. Click a step to see its Cypher, parameters, row count and time.</p>
+                <div className="mt-5"><QueryList provenance={screen.provenance} /></div>
+              </div>
+              <Section id="store-title" title="The Relate store" lead="Live statistics from /api/graph/stats."><StorePanel /></Section>
+              <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
+              <Section id="res-title" title="Measured results"><Results /></Section>
+              <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
+            </div>
+          )}
+        </>
+      )}
+      <Drawer request={drawer} judge={judge} onClose={() => setDrawer(null)} />
+    </div>
+  );
+}

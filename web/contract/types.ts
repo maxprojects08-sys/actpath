@@ -110,7 +110,7 @@ export interface EvidenceEdge { from: string; to: string; type: string }
 export interface EvidenceGraphPart { nodes: EvidenceNode[]; edges: EvidenceEdge[] }
 export interface EvidenceGraphPayload { main_chain: EvidenceGraphPart; full: EvidenceGraphPart }
 export interface QueryProvenance { name: string; rows: number; ms: number; cypher: string }
-export interface ProvenancePayload { query_count: number; total_ms: number; queries: QueryProvenance[] }
+export interface ProvenancePayload { query_count: number; total_ms: number; queries: QueryProvenance[]; cached?: boolean }
 export interface MetaPayload {
   graph_version: string; nodes: number; relationships: number; as_of_date: string | null;
   as_known_on: string | null; relate_version: string;
