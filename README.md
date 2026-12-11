@@ -32,7 +32,7 @@ uvicorn api.index:app --port 8000
 
 # 2. Web app (Node 20+), in a second terminal
 cd web && npm install
-ACTPATH_API_ORIGIN=http://localhost:8000 npm run build && npm start   # Windows PowerShell: $env:ACTPATH_API_ORIGIN="http://localhost:8000"
+ACTPATH_API_ORIGIN=http://localhost:8000 npm run build && npm start   # Windows PowerShell: $env:ACTPATH_API_ORIGIN="http://localhost:8000"; npm run build; npm start
 # open http://localhost:3000/?mode=judge
 ```
 
@@ -246,14 +246,14 @@ Open the local URL printed by Streamlit, usually `http://localhost:8501`. Depend
 From a fresh Python 3.11 environment, the GitHub Actions job installs the same project dependencies, builds the legal graph from `data/ai_act.json`, runs the test suite, evaluation, and all-tab Streamlit AppTest. To repeat the checks locally from the repository root:
 
 ```powershell
-python -m pip install -r requirements.txt ruff==0.17.6 mypy==2.4.1
+python -m pip install -r requirements.txt -r requirements-api.txt ruff==0.17.6 mypy==2.4.1
 python -m pip check
 python -m scripts.check_cloud_readiness
 python scripts/build_graph.py
 python -m ruff check actpath scripts tests app.py
 python -m mypy --ignore-missing-imports actpath
-python -m pytest -q            # fast tests, about a minute and a half
-python -m pytest -q -m slow    # graph builds, all-tab AppTest, evaluation sweeps (about four minutes)
+python -m pytest -q            # fast tests, about a minute
+python -m pytest -q -m slow    # graph builds, Streamlit AppTest flows, evaluation sweeps (about five minutes)
 python -m scripts.run_eval
 python -m actpath.judge
 ```
@@ -394,9 +394,10 @@ Screenshots are stored in [`submission/screenshots/`](submission/screenshots/) a
 
 ## Reproducible tests
 
-From a clean Python 3.11 environment, follow the setup above, then build the graph and run all tests:
+From a clean Python 3.11 environment, follow the setup above, then install the API test dependencies, build the graph and run all tests:
 
 ```powershell
+python -m pip install -r requirements.txt -r requirements-api.txt
 python scripts/build_graph.py
 python -m pytest -q && python -m pytest -q -m slow
 ```
