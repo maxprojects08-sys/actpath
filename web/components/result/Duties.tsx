@@ -112,7 +112,7 @@ export function DutyLedger({ groups, duties, asOf, onVerify, onGround }: {
   return (
     <div>
     <p className="no-print mb-3 text-[14px] text-ink-3">Open a duty for a short summary, its exact wording and the path that proves it.</p>
-    <div className="border-t border-ink">
+    <div className="border-t border-white/20">
       {groups.map((group) => {
         const list = group.duty_ids.map((id) => byId.get(id)).filter((d): d is DutyPayload => Boolean(d));
         const moved = [...new Set(list.map((d) => d.original_applies_from).filter((o): o is string => Boolean(o) && o !== group.date))];

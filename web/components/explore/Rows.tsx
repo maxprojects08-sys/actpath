@@ -21,7 +21,7 @@ export default function Rows({ columns, rows, limit = 20, mono = false }: {
   return (
     <div>
       <table className="hidden w-full text-left text-[13.5px] sm:table">
-        <thead className="border-b border-ink text-[12.5px] text-ink-3"><tr>{columns.map((c) => <th key={c} className="py-2 pr-4 font-mono font-medium">{c}</th>)}</tr></thead>
+        <thead className="border-b border-white/20 text-[12.5px] text-ink-3"><tr>{columns.map((c) => <th key={c} className="py-2 pr-4 font-mono font-medium">{c}</th>)}</tr></thead>
         <tbody>
           {shown.map((row, i) => (
             <tr key={i} className="border-b border-line">
@@ -30,7 +30,7 @@ export default function Rows({ columns, rows, limit = 20, mono = false }: {
           ))}
         </tbody>
       </table>
-      <ol className="border-t border-ink sm:hidden">
+      <ol className="border-t border-white/20 sm:hidden">
         {shown.map((row, i) => (
           <li key={i} className="border-b border-line py-2.5">
             <dl className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-x-3 gap-y-1 text-[14px]">

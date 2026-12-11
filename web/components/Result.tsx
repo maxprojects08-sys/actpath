@@ -33,11 +33,11 @@ function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButto
 
 function Section({ id, title, lead, children, aside }: { id: string; title: string; lead?: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="print-break">
+    <section aria-labelledby={id} className="print-break glass min-w-0 rounded-[36px] p-6 sm:p-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
-          <h2 id={id} className="display text-[26px] font-semibold">{title}</h2>
-          {lead && <p className="mt-1 text-[15px] text-ink-2">{lead}</p>}
+          <h2 id={id} className="display text-[28px] leading-tight text-ink sm:text-[36px]">{title}</h2>
+          {lead && <p className="mt-2 text-[16px] text-ink-2">{lead}</p>}
         </div>
         {aside}
       </div>
@@ -325,7 +325,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
       {verdict && screen && openDuty === null && (
         <>
           <div ref={sections} className="no-print sticky top-[88px] z-20 -mx-5 mt-14 scroll-mt-28 bg-paper/75 px-5 backdrop-blur-md lg:top-[144px] pt-2 sm:-mx-8 sm:px-8">
-            <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
+            <Tabs variant="bar" className="[&_button]:min-h-11 [&_button]:min-w-11" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
           </div>
 
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
@@ -362,21 +362,21 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
               <p className="mb-5 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
                 Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
               </p>
-              <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
+              <Tabs className="mb-4 [&_button]:min-h-11" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
               {graph && <EvidenceGraph key={graphView} group={graphView === "full"} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
             </div>
           )}
 
           {judge && tab === "hood" && (
-            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-14">
+            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-8">
               <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
                 <QueryList provenance={screen.provenance} />
               </Section>
               <Section id="store-title" title="The Relate store"><StorePanel /></Section>
               <Section id="cap-title" title="Relate capabilities used"><Capabilities /></Section>
               <Section id="res-title" title="Measured results"><Results /></Section>
-              <div className="-mx-5 sm:-mx-8 [&>section]:pt-0"><LlmBaseline /></div>
+              <div className="py-10"><LlmBaseline /></div>
               <Section id="mcp-title" title="Ask the graph with an agent (MCP)"><AgentPanel /></Section>
             </div>
           )}

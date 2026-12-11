@@ -34,7 +34,7 @@ function title(node: EvidenceNode) {
 function Citation({ node, className }: { node: EvidenceNode; className?: string }) {
   if (!node.article || node.type === "Article" || node.article === title(node)) return null;
   return node.eurlex_url ? (
-    <a href={node.eurlex_url} target="_blank" rel="noreferrer" className={cx("relative underline decoration-line-2 decoration-1 underline-offset-[3px] after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:text-ink hover:decoration-ink-3", className)}>
+    <a href={node.eurlex_url} target="_blank" rel="noreferrer" className={cx("relative -my-[13px] inline-block py-[13px] underline decoration-line-2 decoration-1 underline-offset-[3px] hover:text-ink hover:decoration-ink-3", className)}>
       {node.article}
     </a>
   ) : <span className={className}>{node.article}</span>;

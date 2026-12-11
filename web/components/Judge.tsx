@@ -17,11 +17,11 @@ export function QueryList({ provenance }: { provenance: ProvenancePayload }) {
         <span className="font-semibold text-ink">{provenance.query_count} parameterised Cypher queries</span>, {ms(provenance.total_ms)} in the engine.
         {provenance.cached && " Served from the demo cache: the original queries and timings are shown."}
       </p>
-      <ol className="mt-4 border-t border-ink">
+      <ol className="mt-4 border-t border-line">
         {provenance.queries.map((q, i) => (
           <li key={q.name + i} className="border-b border-line">
             <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-3 text-left hover:bg-card sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
+              className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto_1rem] items-center gap-x-3 py-3 text-left hover:bg-white/[0.04] sm:grid-cols-[1.75rem_minmax(0,1fr)_7rem_4.5rem_4.5rem_1rem]">
               <span className="text-right text-[12.5px] tabular-nums text-ink-3">{i + 1}</span>
               <span className="min-w-0 truncate font-mono text-[13px]">{q.name}</span>
               <span className="hidden sm:block" aria-hidden><span className="block h-1 bg-ink-3/60" style={{ width: `${Math.max(4, (q.ms / max) * 100)}%` }} /></span>
@@ -74,7 +74,7 @@ export function StorePanel({ compact = false }: { compact?: boolean }) {
     <div className="space-y-10">
       <div>
         <p className="text-[15px] text-ink-2">The whole store is one file, opened read-only.</p>
-        <dl className="mt-3 border-t border-ink text-[14px]">
+        <dl className="mt-3 border-t border-line text-[14px]">
           <div className={row}><dt className="text-ink-3">File</dt><dd className="font-mono text-[13px]">data/ai_act.rl, {bytes(stats.store.store_bytes)}</dd></div>
           <div className={row}><dt className="text-ink-3">Engine</dt><dd>Relate {stats.store.relate_version}</dd></div>
           <div className={row}><dt className="text-ink-3">Nodes</dt><dd className="tabular-nums">{totalNodes.toLocaleString("en")}</dd></div>
@@ -158,7 +158,7 @@ export function Results() {
     <div>
       <table className="w-full text-left text-[14px]">
         <caption className="sr-only">Measured results with reproduce commands</caption>
-        <thead className="border-b border-ink text-[13px] text-ink-3"><tr><th className="py-2 pr-4 font-medium">Measure</th><th className="py-2 pr-4 font-medium">Result</th><th className="hidden py-2 font-medium md:table-cell">Reproduce</th></tr></thead>
+        <thead className="border-b border-white/20 text-[13px] text-ink-3"><tr><th className="py-2 pr-4 font-medium">Measure</th><th className="py-2 pr-4 font-medium">Result</th><th className="hidden py-2 font-medium md:table-cell">Reproduce</th></tr></thead>
         <tbody>
           {rows.map(([label, value, cmd]) => (
             <tr key={label} className="border-b border-line"><td className="py-2.5 pr-4">{label}</td><td className="py-2.5 pr-4 font-semibold tabular-nums">{value}</td><td className="hidden py-2.5 font-mono text-[12.5px] text-ink-3 md:table-cell">{cmd}</td></tr>

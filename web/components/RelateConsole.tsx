@@ -99,8 +99,8 @@ export default function RelateConsole({ judge = false }: { judge?: boolean }) {
   }
 
   return (
-    <section className="max-w-4xl" aria-labelledby="console-title">
-      <h2 id="console-title" className="display text-[26px] font-semibold leading-tight">Query the decision layer in your browser</h2>
+    <section className="glass max-w-5xl rounded-[36px] p-6 sm:p-10" aria-labelledby="console-title">
+      <h2 id="console-title" className="display text-[28px] leading-tight text-ink sm:text-[36px]">Query the decision layer in your browser</h2>
       <p className="mt-2 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2">
         The Relate engine runs here as WebAssembly on a copy of the legal rules. Nothing you type is sent to a server.
       </p>

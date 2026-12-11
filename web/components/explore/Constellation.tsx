@@ -120,9 +120,9 @@ export default function Constellation({ highlight, className }: { highlight?: Se
   if (failed) return <p className={cx2("text-[15px] text-white/60", className)}>The graph picture could not be loaded. The questions on the left still run against the full store.</p>;
 
   return (
-    <div className={cx2("relative", className)}>
+    <div className={cx2("relative flex flex-col", className)}>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The decision layer of the Act as a graph: ${graph?.stars.length ?? 0} nodes and ${graph?.links.length ?? 0} relationships. Drag to pan, use the wheel or the buttons to zoom.`}
-        className="h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
+        className="min-h-0 w-full flex-1 cursor-grab touch-none select-none active:cursor-grabbing"
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; }}
         onPointerMove={(e) => {
           if (!drag.current || !svg.current) return;
@@ -154,7 +154,7 @@ export default function Constellation({ highlight, className }: { highlight?: Se
           {hover.title}
         </p>
       )}
-      <div className="absolute bottom-4 right-4 flex gap-2">
+      <div className="flex shrink-0 justify-end gap-3 pt-3 md:absolute md:bottom-4 md:right-4 md:gap-2 md:pt-0">
         {[["Zoom in", 1.3, "+"], ["Zoom out", 1 / 1.3, "−"]].map(([label, f, sign]) => (
           <button key={label as string} onClick={() => zoom(f as number)} aria-label={label as string}
             className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-[20px] text-white/80 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#f5b915]">{sign as string}</button>

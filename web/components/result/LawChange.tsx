@@ -13,7 +13,7 @@ function Source({ text, label }: { text: string; label: string }) {
   return (
     <p className="text-[13px] leading-relaxed text-ink-3">
       <span className="text-ink-2">{label}</span> {match ? match[1] : text}
-      {match && <>{" "}<a href={match[2]} target="_blank" rel="noreferrer" className="relative underline decoration-line underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:text-ink hover:decoration-ink">EUR-Lex</a></>}
+      {match && <>{" "}<a href={match[2]} target="_blank" rel="noreferrer" className="relative -mx-2 -my-[13px] inline-block px-2 py-[13px] underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">EUR-Lex</a></>}
     </p>
   );
 }
@@ -65,7 +65,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
         </div>
       </div>
       <div>
-        <ul className="border-t border-ink">
+        <ul className="border-t border-white/20">
           {(mine.length ? mine : others).map((d) => (
             <li key={d.id} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-[15px]">
               <span className="text-ink">{d.plain_title}</span>

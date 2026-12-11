@@ -15,31 +15,33 @@ export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject)
   ];
   return (
     <>
-      <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="judge-intro">
-        <div className="lg:col-span-5">
-          <h2 id="judge-intro" className="display text-[22px] font-semibold">Where to look</h2>
-          <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">Under the hood is on, so every screen also shows its queries and the store that answered.</p>
-        </div>
-        <ul className="mt-4 lg:col-span-7 lg:mt-0">
-          {tours.map(([title, body, go]) => (
-            <li key={title} className="border-b border-line first:border-t first:lg:border-t-0">
-              <button onClick={go} className="group block w-full py-4 text-left">
-                <span className="block text-[17px] font-semibold text-ink underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-gold">{title}</span>
-                <span className="mt-1 block max-w-[62ch] text-[15px] leading-relaxed text-ink-2">{body}</span>
+      <section className="mt-20" aria-labelledby="judge-intro">
+        <p className="label">Under the hood is on</p>
+        <h2 id="judge-intro" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">Where to <span className="text-gold">look</span></h2>
+        <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">Every screen now also shows its queries and the store that answered.</p>
+        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {tours.map(([title, body, go], i) => (
+            <li key={title} className="flex">
+              <button onClick={go} className="glass group flex w-full flex-col rounded-[24px] p-6 text-left transition-colors hover:bg-white/[0.05] sm:p-7">
+                <span className="cite text-[13px] text-gold">0{i + 1}</span>
+                <span className="mt-3 block text-[20px] font-semibold leading-snug text-ink">{title}</span>
+                <span className="mt-2 block text-[15px] leading-relaxed text-ink-2">{body}</span>
+                <span aria-hidden className="mt-auto pt-5 text-[15px] font-medium text-gold transition-transform duration-300 group-hover:translate-x-1">Open &rarr;</span>
               </button>
             </li>
           ))}
         </ul>
       </section>
-      <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="judge-store">
-        <div className="lg:col-span-5">
-          <h2 id="judge-store" className="display text-[22px] font-semibold">The Relate store</h2>
-          <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">Every answer is read from this one file. Its layers, bridges and indexes are under the hood of any result.</p>
+      <section className="glass mt-16 grid grid-cols-1 gap-x-12 gap-y-6 rounded-[36px] p-6 sm:p-10 lg:grid-cols-12" aria-labelledby="judge-store">
+        <div className="lg:col-span-4">
+          <p className="label">One file</p>
+          <h2 id="judge-store" className="display mt-3 text-[30px] leading-tight text-ink sm:text-[40px]">The Relate store</h2>
+          <p className="mt-3 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">Every answer is read from this one file. Its layers, bridges and indexes are under the hood of any result.</p>
         </div>
-        <div className="mt-4 lg:col-span-7 lg:mt-0"><StorePanel compact /></div>
+        <div className="min-w-0 lg:col-span-8"><StorePanel compact /></div>
       </section>
       {/* Measured results only: the same cases answered by general-purpose models alone. */}
-      <div className="-mx-5 mt-16 sm:-mx-8 [&>section]:pt-0"><LlmBaseline /></div>
+      <div className="mt-20"><LlmBaseline /></div>
     </>
   );
 }
