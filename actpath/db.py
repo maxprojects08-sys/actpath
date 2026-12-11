@@ -15,6 +15,18 @@ _LOCK = RLock()
 _CONNECTIONS: list[Any] = []
 _LOCAL = local()
 _CACHE_READS: ContextVar[bool] = ContextVar("actpath_cache_reads", default=False)
+# A connection with an open (to-be-rolled-back) transaction that serves every read of one store path.
+_ROUTED: ContextVar[tuple[str, Any] | None] = ContextVar("actpath_routed_connection", default=None)
+
+
+@contextmanager
+def route_reads(database: str | Path, connection: Any) -> Iterator[None]:
+    """Serve every read_connection() of `database` from `connection` in this context."""
+    token = _ROUTED.set((str(Path(database).resolve()), connection))
+    try:
+        yield
+    finally:
+        _ROUTED.reset(token)
 
 
 @contextmanager
@@ -48,6 +60,10 @@ def read_preview() -> str | None:
 def read_connection(database: str | Path) -> Iterator[Any]:
     """Reuse API read connections; close ad-hoc/test connections at context exit."""
     key = str(Path(database).resolve())
+    routed = _ROUTED.get()
+    if routed is not None and routed[0] == key:
+        yield routed[1]
+        return
     if not _CACHE_READS.get():
         with relate.connect(key, read_only=True, preview=read_preview()) as connection:
             yield connection

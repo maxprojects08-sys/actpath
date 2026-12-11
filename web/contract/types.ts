@@ -138,6 +138,11 @@ export interface DiffGraph {
 }
 export interface WhatIfResponse {
   before: ScreenResponse; after: ScreenResponse; delta: DutyDelta; diff_graph: DiffGraph; cypher_queries: number;
+  execution: WhatIfExecution;
+}
+/** How the what-if ran: a disposable copy of the store, one Relate transaction, always rolled back. */
+export interface WhatIfExecution {
+  transaction: "rolled_back"; store: "disposable copy"; write_probe: "discarded" | "not_run";
 }
 export interface ExploreQuery {
   id: string; title: string; description: string; cypher: string; params: Record<string, unknown>;

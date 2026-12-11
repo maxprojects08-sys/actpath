@@ -1,6 +1,7 @@
 """The 'What if...?' panel: change one fact and watch the legal chain rewire.
 
-Every comparison is executed by actpath.what_if.compare_what_if, which reruns
+Every comparison is executed by actpath.what_if.compare_what_if (inside a rolled-back
+Relate transaction on a disposable copy, see compare_what_if_rolled_back), which reruns
 the real graph-backed audit. Nothing here recomputes a verdict, a duty or a
 date; the panel only renders what Relate returned for the two fact sets.
 """
@@ -20,7 +21,7 @@ from actpath.audit_types import AuditProfile, AuditResult
 from actpath.presentation import verdict_for_result
 from actpath.ui.common import ensure_legal_database, friendly_error_message
 from actpath.visualization import combine_paths, graphviz_diff, graphviz_for_path
-from actpath.what_if import compare_what_if
+from actpath.what_if import compare_what_if_rolled_back
 
 NARROW_TASK = "narrow_procedural"
 
@@ -246,8 +247,9 @@ def render_what_if_panel(
         if st.button("Rewire the graph", type="primary", key=f"{key}_run"):
             try:
                 ensure_legal_database()
-                before, after, delta = compare_what_if(profile, changes, Path(database))
-            except (FileNotFoundError, relate.Error, ValueError, OSError) as exc:
+                # Same envelope as the API: a /tmp copy, one Relate transaction, rolled back.
+                before, after, delta, _execution = compare_what_if_rolled_back(profile, changes, Path(database))
+            except (FileNotFoundError, relate.Error, ValueError, OSError, RuntimeError) as exc:
                 st.error(friendly_error_message(exc))
             else:
                 st.session_state[f"{key}_comparison"] = {

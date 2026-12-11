@@ -46,25 +46,25 @@ export default function LlmBaseline() {
   useEffect(load, [load]);
 
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="llm-baseline">
-      <div className="grid grid-cols-1 gap-x-12 gap-y-6 border-t border-line pt-8 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id="llm-baseline" className="display text-[28px] font-semibold leading-tight">AI alone vs ActPath</h2>
-          <p className="mt-2 max-w-[40ch] text-[16px] text-ink-2">
+    <section aria-labelledby="llm-baseline">
+      <div className="grid grid-cols-1 items-end gap-x-12 gap-y-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <p className="label">Measured on our test set</p>
+          <h2 id="llm-baseline" className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">AI alone vs <span className="text-gold">ActPath</span></h2>
+          <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
             The same {data?.cases ?? 30} screening cases, answered by general-purpose models in a fresh chat with tools off, and scored against the same expected answers as ActPath.
           </p>
-          {data && (
-            <p className="mt-4 max-w-[40ch] border-l-2 border-ink pl-3 text-[14.5px] leading-relaxed text-ink-2">
-              We wrote this test set and it is small: {data.cases} cases, {data.traps} of them traps. One run per model, except {data.consistency.map((c) => c.model).join(", ") || "none"} (two runs). These are results on this set only.
-            </p>
-          )}
         </div>
-
-        <div className="min-w-0 lg:col-span-7">
-          {failed && <ErrorNote message="The baseline numbers could not be loaded." onRetry={load} />}
-          {!data && !failed && <Skeleton className="h-96" />}
-          {data && <Body data={data} />}
-        </div>
+        {data && (
+          <p className="glass rounded-[24px] border-l-4 !border-l-gold px-6 py-5 text-[15px] leading-relaxed text-ink-2 lg:col-span-5">
+            We wrote this test set and it is small: {data.cases} cases, {data.traps} of them traps. One run per model, except {data.consistency.map((c) => c.model).join(", ") || "none"} (two runs). These are results on this set only.
+          </p>
+        )}
+      </div>
+      <div className="mt-10 min-w-0">
+        {failed && <ErrorNote message="The baseline numbers could not be loaded." onRetry={load} />}
+        {!data && !failed && <Skeleton className="h-96" />}
+        {data && <Body data={data} />}
       </div>
     </section>
   );
@@ -83,14 +83,14 @@ function Body({ data }: { data: Baseline }) {
   const listed = data.actpath_listed_duties.totals;
 
   return (
-    <div className="space-y-10">
-      <div>
-        <h3 className="text-[17px] font-semibold">Correct cases</h3>
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className={panel}>
+        <h3 className={h3}>Correct cases</h3>
         <p className="mt-1 max-w-[62ch] text-[14.5px] text-ink-2">
           Strict: verdict, the exact required provisions with no forbidden one, and the key date. Lenient: the whole article counts, and the date is checked on the {data.dated_cases} dated cases.
         </p>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-t border-ink text-[14.5px]">
+          <table className="w-full min-w-[34rem] border-t border-line text-[14.5px]">
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className={th}>System</th>
@@ -103,7 +103,7 @@ function Body({ data }: { data: Baseline }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.name} className="border-b border-line">
+                <tr key={r.name} className={cx("border-b border-line", r.ours && "text-gold")}>
                   <th scope="row" className={cx(td, "text-left font-normal", r.ours && "font-semibold")}>{r.name}</th>
                   <td className={cx(td, "text-right")}>{r.totals.verdict}/{n}</td>
                   <td className={cx(td, "text-right")}>{r.totals.all_strict}/{n}</td>
@@ -125,13 +125,13 @@ function Body({ data }: { data: Baseline }) {
         </p>
       </div>
 
-      <div>
-        <h3 className="text-[17px] font-semibold">Exact McNemar test, case by case</h3>
+      <div className={panel}>
+        <h3 className={h3}>Exact McNemar test, case by case</h3>
         <p className="mt-1 max-w-[62ch] text-[14.5px] text-ink-2">
           b: cases ActPath gets right and the model run does not. c: the reverse. Two-sided exact binomial p-value; below {data.alpha} is marked significant.
         </p>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-t border-ink text-[14.5px]">
+          <table className="w-full min-w-[34rem] border-t border-line text-[14.5px]">
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className={th}>Model run</th>
@@ -164,8 +164,8 @@ function Body({ data }: { data: Baseline }) {
         </p>
       </div>
 
-      <div>
-        <h3 className="text-[17px] font-semibold">What differed on this set</h3>
+      <div className={panel}>
+        <h3 className={h3}>What differed on this set</h3>
         <ul className="mt-3 border-t border-line text-[14.5px] text-ink-2">
           <li className="border-b border-line py-2.5">
             Every model run returned the expected verdict in {range(data.runs.map((r) => r.totals.verdict))}/{n} cases.
@@ -188,8 +188,8 @@ function Body({ data }: { data: Baseline }) {
         </ul>
       </div>
 
-      <div>
-        <h3 className="text-[17px] font-semibold">Caveats</h3>
+      <div className={panel}>
+        <h3 className={h3}>Caveats</h3>
         <ul className="mt-3 border-t border-line text-[14px] leading-relaxed text-ink-2">
           {data.caveats.map((c) => <li key={c} className="border-b border-line py-2.5">{c}</li>)}
         </ul>
@@ -200,6 +200,9 @@ function Body({ data }: { data: Baseline }) {
     </div>
   );
 }
+
+const panel = "glass min-w-0 rounded-[24px] p-6 sm:p-8";
+const h3 = "display text-[22px] leading-tight text-ink";
 
 function Cells({ test, last }: { test: Test; last: boolean }) {
   return (

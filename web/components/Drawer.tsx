@@ -37,7 +37,7 @@ function Shell({ title, onClose, children }: { title: string; onClose: () => voi
   }, [onClose]);
   return (
     <>
-      <motion.div className="fixed inset-0 z-50 bg-ink/35" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} aria-hidden />
+      <motion.div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} aria-hidden />
       <motion.div
         ref={ref}
         tabIndex={-1}
@@ -46,11 +46,11 @@ function Shell({ title, onClose, children }: { title: string; onClose: () => voi
         aria-labelledby="drawer-title"
         initial={reduce ? { opacity: 0 } : { x: "100%" }} animate={reduce ? { opacity: 1 } : { x: 0 }} exit={reduce ? { opacity: 0 } : { x: "100%" }}
         transition={{ type: "tween", duration: 0.24, ease: [0.2, 0.7, 0.2, 1] }}
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col overflow-y-auto border-l border-line bg-paper shadow-[0_24px_60px_-24px_rgb(20_35_75/0.35)] focus:outline-none"
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col overflow-y-auto border-l border-line bg-[#0b0f1a] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.8)] focus:outline-none"
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-paper px-6 py-4">
           <h2 id="drawer-title" className="display min-w-0 text-[20px] font-semibold leading-snug">{title}</h2>
-          <button onClick={onClose} className="-mr-2 shrink-0 rounded-control p-2 text-ink-2 hover:bg-line-2 hover:text-ink" aria-label="Close"><X className="size-5" aria-hidden /></button>
+          <button onClick={onClose} className="-mr-3 shrink-0 rounded-control p-3 text-ink-2 hover:bg-line-2 hover:text-ink" aria-label="Close"><X className="size-5" aria-hidden /></button>
         </div>
         <div className="px-6 pb-10 pt-6">{children}</div>
       </motion.div>
@@ -123,7 +123,7 @@ function GroundBody({ dutyId, judge }: { dutyId: string; judge: boolean }) {
         <figure key={p.id} className="mb-8">
           <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <span className="cite text-[15px] font-semibold text-ink">{p.reference}</span>
-            {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Official text on EUR-Lex</a>}
+            {p.source_url && <a href={p.source_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink sm:min-h-0">Official text on EUR-Lex</a>}
           </figcaption>
           <blockquote className="display mt-3 max-w-[68ch] border-l-[3px] border-gold pl-4 text-[17px] font-normal leading-[1.6] text-ink">
             {p.wording}
