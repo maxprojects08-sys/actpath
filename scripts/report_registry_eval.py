@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from collections import Counter
 from typing import Any
 
 from actpath.stats import format_ci
@@ -59,7 +60,9 @@ def bucket(case: dict[str, Any], row: dict[str, Any]) -> str:
 
 def explain(case: dict[str, Any], row: dict[str, Any]) -> str:
     agent = _agent(case) or {}
-    if row["verdict"] == "HIGH_RISK":
+    if row["verdict"] == "ERROR":
+        said = f"ActPath's screen raised {str(row.get('error') or '').split(':')[0]} (full-text query too long)"
+    elif row["verdict"] == "HIGH_RISK":
         said = f"ActPath screened Annex III {', '.join(row['screen_points']) or '?'}"
     elif row["verdict"] == "PROHIBITED":
         said = f"ActPath flagged Article 5 {', '.join(row['practices']) or ''}".rstrip()
@@ -89,6 +92,40 @@ def discrepancies(cases: dict[str, dict[str, Any]], rows: list[dict[str, Any]]) 
     return out
 
 
+def analysis(rows: list[dict[str, Any]], cases: list[dict[str, Any]]) -> list[str]:
+    """Counts behind the reading of the result; the prose was written after the run, the numbers are computed."""
+    false_hr = [r for r in rows if r["verdict"] == "HIGH_RISK" and r["expected"] != "HIGH_RISK"]
+    by_point = Counter(point for r in false_hr for point in r["screen_points"])
+    missed = [r for r in rows if r["expected"] == "HIGH_RISK" and r["verdict"] != "HIGH_RISK"]
+    missed_nl_dutch = sum(r["track"] == "published" and r["register"] != "UK ATRS" for r in missed)
+    errors = [r for r in rows if r["verdict"] == "ERROR"]
+    filed = [c for c in cases if c.get("register_label") == "Hoog-risico AI-systeem"]
+    agent_agrees = sum((c.get("agent_second_opinion") or {}).get("label") == "HIGH_RISK" for c in filed)
+    top = ", ".join(f"{point} {count}" for point, count in by_point.most_common(4))
+    return [
+        "## Reading the result (written after the run)",
+        "",
+        f"- **Over-flagging.** Across both tracks ActPath screened {len(false_hr)} entries as high-risk that the expected "
+        f"answer calls not high-risk. Annex III points involved: {top}. Point 4(b) (decisions on workers: task allocation, "
+        "monitoring, evaluation) is often triggered by workplace vocabulary (for example the word \"employee\") in tools "
+        "that are internal chatbots, triage or document search; the screen has no way to tell that the tool's output concerns "
+        "documents or companies rather than decisions about natural persons.",
+        f"- **Under-flagging.** {len(missed)} expected high-risk verdicts were missed ({missed_nl_dutch} of them on the Dutch "
+        "text as published, where the English keyword intake mostly finds no use and asks). Translating the Dutch entries raises "
+        "high-risk recall on the NL entries, as the results table shows, but most Dutch register entries filed as high-risk "
+        "are still not recognised.",
+        f"- **Crashes.** {len(errors)} screens raised a Relate full-text error on long descriptions "
+        "(\"more than 1024 clauses\"); a real user pasting the same text would get an error. Not fixed here (engine code).",
+        f"- **Labels.** The blind agent read only {agent_agrees} of the {len(filed)} Dutch entries filed as \"Hoog-risico "
+        "AI-systeem\" as high-risk (see `agent_second_opinion` in the cases file): many filed entries are fixed-rule calculators, office "
+        "copilots, translation or redaction tools, or 1:1 face verification, which Annex III point 1(a) excludes. Register "
+        "labels are therefore a noisy target for HIGH_RISK.",
+        "- **Code under test.** The run used the intake on this branch at the commit above; later intake work on other "
+        "branches is not reflected. Re-running needs only `python -m scripts.run_registry_eval` and the report script.",
+        "",
+    ]
+
+
 def _pct(item: dict[str, Any]) -> str:
     return f"{item['k']}/{item['n']} ({item['ci']})" if item["n"] else "0/0"
 
@@ -112,6 +149,12 @@ def render(run: dict[str, Any], data: dict[str, Any], found: list[dict[str, Any]
         "- Raw snapshots and their SHA-256: `submission/scale_eval/registry_raw/` (official hosts were refused by the "
         "container's proxy; the snapshots are byte-for-byte copies of the official downloads from public GitHub mirrors, "
         "see `SOURCES.json`). The Amsterdam and Helsinki registers could not be reached and are not included.",
+        "",
+        "**Invocation history.** The first invocation of the runner (code commit 7473ac6) aborted on a long UK entry: the "
+        "screen's full-text search raised a Relate error (\"more than 1024 clauses\") and the script wrote no output, so no "
+        "result was seen. The runner was changed only to record a failing screen as verdict ERROR (commit ca12d21) and run "
+        "again; this page is that run. ERROR verdicts count as disagreements. "
+        f"Screens that raised in this run: {sum(row['verdict'] == 'ERROR' for row in run['rows'])}.",
         "",
         "## Expected answers",
         "",
@@ -162,6 +205,9 @@ def render(run: dict[str, Any], data: dict[str, Any], found: list[dict[str, Any]
             f"{name} " + ", ".join(f"{kind} {count}" for kind, count in summary[name]["readings"].items())
             for name in ("published_all", "best_text_all")) + ".",
         "",
+    ]
+    lines += analysis(run["rows"], cases)
+    lines += [
         "## Discrepancies",
         "",
         "Sorted by fixed rules written before the run (see the script's docstring): NL register filing and the blind "
