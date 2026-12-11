@@ -10,7 +10,8 @@ import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
 import LlmBaseline from "./judge/LlmBaseline";
-import VerdictPath from "./result/VerdictPath";
+import Overview from "./result/Overview";
+import DutyDetail from "./result/DutyDetail";
 import YourWords from "./result/YourWords";
 import Checking, { midSentence } from "./result/Checking";
 import { linkUnderstood } from "./result/understood";
@@ -148,18 +149,6 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     ...(judge ? [{ id: "hood" as Tab, label: "Under the hood" }] : []),
   ];
 
-  const upcoming = groups.filter((g) => g.status === "upcoming" && g.date);
-  const nowCount = groups.filter((g) => g.status === "in_force").reduce((n, g) => n + g.duty_ids.length, 0);
-  const summary = (() => {
-    if (!duties.length) return "No duties were found for these facts.";
-    const parts = [
-      ...(nowCount ? [`${nowCount} ${nowCount === 1 ? "applies" : "apply"} now`] : []),
-      ...upcoming.map((g) => `${g.duty_ids.length} from ${formatDate(g.date, true)}`),
-    ];
-    if (nowCount === duties.length) return `${duties.length === 1 ? "Your 1 duty applies" : `All ${duties.length} of your duties apply`} now.`;
-    const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] ?? "";
-    return `${duties.length} ${duties.length === 1 ? "duty" : "duties"} for you${list ? `: ${list}` : ""}.`;
-  })();
   const pathPart = useMemo(() => {
     if (!screen || !verdict?.evidence) return null;
     const ids = new Set(verdict.evidence.path_node_ids);
@@ -175,8 +164,20 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const showWords = sources.some((s) => s.at || s.nodeId);
   const [hot, setHot] = useState<number | null>(null);
 
+  // The duty open in the detail view, and the one last opened (it keeps the spectrum border in the list).
+  const [openDuty, setOpenDuty] = useState<number | null>(null);
+  const [lastDuty, setLastDuty] = useState<string | null>(null);
+  const openDutyAt = (i: number) => {
+    if (i < 0 || !duties[i]) return;
+    setOpenDuty(i); setLastDuty(duties[i].id);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  useEffect(() => { setOpenDuty(null); setLastDuty(null); }, [subject]);
+  const profileRole = "profile" in subject.input ? subject.input.profile.role : (demo?.profile as Record<string, unknown> | undefined)?.role;
+  const roleLabel = typeof profileRole === "string" && profileRole ? profileRole : null;
+
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 max-w-2xl">
@@ -229,44 +230,27 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           </div>
         )}
 
-        {verdict && (
-          <>
-            <div className="mt-8 sm:mt-10">
-              <h1 id="verdict-title" className={cx("display text-[40px] font-semibold leading-[1.05] sm:text-[48px]", style.fg)}>
-                {style.word}
-              </h1>
-              <p className="mt-4 max-w-3xl text-[18px] font-medium leading-snug text-ink sm:text-[20px]">{verdict.plain_label}</p>
-              <p className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
-              <p className="mt-3 max-w-[62ch] text-[16px] font-medium leading-relaxed text-ink">{summary}</p>
-              {judge && (
-                <button onClick={() => setTab("hood")} className="no-print mt-3 inline-flex min-h-11 items-center sm:min-h-0 text-left text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
-                  See the {screen.provenance.query_count} Cypher queries behind this answer
-                </button>
-              )}
-            </div>
-
-            {pathPart && pathPart.nodes.length > 0 && (
-              <div className="mt-10 border-t border-line pt-6 sm:mt-12">
-                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h2 className="text-[15px] font-semibold text-ink">The path through the Act</h2>
-                  <p className="text-[13.5px] text-ink-3">
-                    {verdict.verified ? "Each step is a relationship stored in the legal graph." : "This path could not be confirmed in the graph."}{" "}
-                    <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges })}
-                      className="no-print relative font-medium text-ink underline decoration-line underline-offset-4 after:absolute after:-inset-3 after:content-[''] hover:decoration-ink">
-                      Re-check it
-                    </button>
-                  </p>
-                </div>
-                {showWords && <YourWords text={subject.description} sources={sources} hot={hot} onHot={setHot} />}
-                <VerdictPath nodes={pathPart.nodes} edges={pathPart.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge}
-                  sources={sources} hot={hot} onHot={setHot} />
-              </div>
-            )}
-          </>
+        {verdict && screen && openDuty === null && (
+          <div className="mt-8 sm:mt-12">
+            <Overview verdict={verdict} duties={duties} role={roleLabel}
+              nodes={pathPart?.nodes ?? []} edges={pathPart?.edges ?? []} order={verdict.evidence?.path_node_ids}
+              sources={sources} opened={lastDuty} onOpen={(d) => openDutyAt(duties.indexOf(d))} asOf={asOf} today={asOf === todayIso()}
+              onRecheck={verdict.evidence ? () => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges }) : undefined}>
+              {showWords && <div className="mt-10"><YourWords text={subject.description} sources={sources} hot={hot} onHot={setHot} /></div>}
+            </Overview>
+          </div>
+        )}
+        {verdict && openDuty !== null && duties[openDuty] && (
+          <div className="mt-6 sm:mt-10">
+            <DutyDetail duty={duties[openDuty]} index={openDuty} total={duties.length} verdict={verdict} judge={judge}
+              onBack={() => setOpenDuty(null)}
+              onPrev={openDuty > 0 ? () => openDutyAt(openDuty - 1) : undefined}
+              onNext={openDuty < duties.length - 1 ? () => openDutyAt(openDuty + 1) : undefined} />
+          </div>
         )}
       </section>
 
-      {verdict && screen && (
+      {verdict && screen && openDuty === null && (
         <>
           <div className="no-print sticky top-16 z-20 -mx-5 mt-14 bg-paper px-5 pt-2 sm:-mx-8 sm:px-8">
             <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={setTab} />
