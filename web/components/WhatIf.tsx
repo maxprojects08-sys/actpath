@@ -58,7 +58,7 @@ function Engine({ colour }: { colour: string }) {
           <motion.circle key={i} cx={x} cy={y} r={last ? 9 : 7} fill={at >= 0 ? (last ? colour : GOLD) : "#3a4258"}
             stroke={at >= 0 ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.18)"} strokeWidth="1.5"
             animate={reduce || at < 0 ? undefined : { opacity: [0.55, 1, 1, 0.55], scale: [0.9, 1.25, 1, 0.9] }}
-            style={{ transformOrigin: `${x}px ${y}px` }}
+            style={{ transformBox: "fill-box", transformOrigin: "center" }}
             transition={reduce || at < 0 ? undefined : { duration: cycle, times: [0, 0.12, 0.8, 1], delay: at * STEP, repeat: Infinity }} />
         );
       })}
