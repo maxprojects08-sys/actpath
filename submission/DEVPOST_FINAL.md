@@ -36,15 +36,18 @@ A FastAPI layer serves the engine on Vercel; the Next.js app calls it through on
 
 | Measure | Result | Source |
 |---|---|---|
-| Verdicts correct (authored set) | 30/30 | `submission/eval_results.md` |
-| Claims backed by a graph path | 808/808 | `submission/eval_results.md` |
-| Legal traps fallen into | 0/17 | `submission/eval_results.md` |
-| Parity with an independent Python engine | 45/45 | `submission/eval_results.md` |
-| Commission guidance examples | 9/10 | `submission/commission_examples.md` |
-| Keyword baseline, verdicts | 17/30 | `submission/eval_results.md` |
-| Held-out descriptions written by another model, exact Annex III point set | 22/29 | `submission/heldout_eval.md` |
+| Verdicts correct (authored set) | 30/30 (95% CI 88.6–100%) | `submission/eval_results.md` |
+| Claims backed by a graph path | 808/808 (95% CI 99.5–100%) | `submission/eval_results.md` |
+| Legal traps fallen into | 0/17 (95% CI 0–18.4%) | `submission/eval_results.md` |
+| Parity with an independent Python engine | 45/45 (95% CI 92.1–100%) | `submission/eval_results.md` |
+| Exhaustive engine parity, every valid input combination | 17776/17776 | `submission/exhaustive_parity.md` |
+| Commission guidance examples | 9/10 (95% CI 59.6–98.2%) | `submission/commission_examples.md` |
+| Keyword baseline, verdicts | 17/30 (95% CI 39.2–72.6%) | `submission/eval_results.md` |
+| Held-out descriptions written by another model, exact Annex III point set | 22/29 (95% CI 57.9–87.8%) | `submission/heldout_eval.md` |
 
-Reproduce: `python -m scripts.run_eval`, `python -m scripts.run_commission_examples`, `python scripts/verify_store.py`.
+95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The case sets are small and were chosen by us (most were written by us), so an interval describes uncertainty on cases like these only, not accuracy on real-world systems.
+
+Reproduce: `python -m scripts.run_eval`, `python -m scripts.run_commission_examples`, `python -m scripts.exhaustive_parity`, `python scripts/verify_store.py`.
 
 ## Challenges
 

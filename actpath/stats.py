@@ -17,8 +17,8 @@ Z_95 = 1.959963984540054  # two-sided 95% standard normal quantile
 
 INTERVAL_NOTE = (
     "95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. "
-    "The cases are our own small, self-written set, so the intervals describe sampling uncertainty on "
-    "these cases only, not accuracy on real-world systems."
+    "The case sets are small and were chosen by us (most were written by us), so an interval describes "
+    "uncertainty on cases like these only, not accuracy on real-world systems."
 )
 
 

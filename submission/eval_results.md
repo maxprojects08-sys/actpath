@@ -9,7 +9,7 @@ This script runs no LLM. Answers collected by hand from general-purpose models (
 | ActPath (Relate) | 100.0% (30/30), 95% CI 88.6–100% | 100.0% (30/30), 95% CI 88.6–100% | 100.0% (30/30), 95% CI 88.6–100% | 0/17 (95% CI 0–18.4%) | 100.0% (808/808), 95% CI 99.5–100% |
 | Keyword JSON baseline | 56.7% (17/30), 95% CI 39.2–72.6% | 13.3% (4/30), 95% CI 5.3–29.7% | 0.0% (0/30), 95% CI 0–11.4% | n/a | 0.0% (0/30), 95% CI 0–11.4% |
 
-95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The cases are our own small, self-written set, so the intervals describe sampling uncertainty on these cases only, not accuracy on real-world systems.
+95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The case sets are small and were chosen by us (most were written by us), so an interval describes uncertainty on cases like these only, not accuracy on real-world systems.
 
 ## Independent rule-engine parity
 
