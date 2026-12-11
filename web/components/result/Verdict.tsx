@@ -28,7 +28,7 @@ export function VerdictHero({ verdict, context, role, play, onDuties }: {
   const from = <T,>(v: T) => (animate ? v : false);
 
   return (
-    <section aria-labelledby="verdict-title" className="relative flex min-h-[min(600px,calc(100svh-180px))] flex-col items-center justify-center py-10 text-center">
+    <section aria-labelledby="verdict-title" className="relative flex min-h-[min(480px,calc(100svh-240px))] flex-col items-center justify-center overflow-x-clip py-8 text-center sm:min-h-[min(600px,calc(100svh-180px))] sm:py-10">
       {/* The glow behind the verdict: one burst when revealed, then a soft steady light. */}
       <motion.span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-[min(520px,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{ background: `radial-gradient(circle, ${colour}2e 0%, ${colour}10 40%, transparent 70%)` }}
@@ -101,14 +101,14 @@ export function DutyList({ duties, onOpen, opened, asOf, today }: {
             <li key={duty.id}>
               <button onClick={() => onOpen(duty)}
                 aria-label={`${duty.plain_title}, ${duty.article}, ${duty.in_force_on_as_of ? "in force" : duty.applies_from ? `from ${formatDate(duty.applies_from, true)}` : "no fixed date"}. Open the duty`}
-                className={cx("group grid w-full grid-cols-[10px_minmax(0,1fr)_auto] items-baseline gap-x-4 px-1 py-4 text-left transition-colors hover:bg-white/[0.03] sm:px-3",
+                className={cx("group grid w-full grid-cols-[10px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 px-1 py-4 sm:grid-cols-[10px_minmax(0,1fr)_auto] text-left transition-colors hover:bg-white/[0.03] sm:px-3",
                   opened === duty.id && "bg-white/[0.04]")}>
                 <span aria-hidden className={cx("size-2 translate-y-[-1px] rounded-full", duty.in_force_on_as_of ? "bg-gold shadow-[0_0_10px_rgba(245,185,21,0.6)]" : "bg-white/25")} />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-semibold leading-snug text-ink group-hover:underline group-hover:decoration-white/30 group-hover:underline-offset-4">{duty.plain_title}</span>
                   <span className="mt-0.5 block font-mono text-[12.5px] text-ink-3">{shortArticle(duty.article)}</span>
                 </span>
-                <span className="whitespace-nowrap text-right text-[14px]"><When duty={duty} /></span>
+                <span className="col-start-2 whitespace-nowrap text-[14px] sm:col-start-auto sm:text-right"><When duty={duty} /></span>
               </button>
             </li>
           ))}

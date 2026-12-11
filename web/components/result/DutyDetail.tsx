@@ -59,7 +59,7 @@ export default function DutyDetail({ duty, index, total, verdict, judge, onBack,
   const eurlex = paragraph?.source_url ?? duty.eurlex_url;
 
   return (
-    <article aria-labelledby="duty-title" className="mx-auto max-w-[1320px]">
+    <article aria-labelledby="duty-title" className="mx-auto max-w-[1000px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button onClick={onBack} className="min-h-11 rounded-full px-1 text-[15px] font-medium text-white/70 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f5b915]">
           <span aria-hidden>&larr;</span> All {total} duties
@@ -72,13 +72,13 @@ export default function DutyDetail({ duty, index, total, verdict, judge, onBack,
 
       <motion.p {...rise(0)} className={cx(monoLabel, "mt-4 text-center")}>Duty {index + 1} of {total}</motion.p>
       <motion.h1 {...rise(1)} id="duty-title" ref={heading} tabIndex={-1}
-        className={cx(displayType, "mx-auto mt-4 max-w-[22ch] text-center text-[36px] leading-[1.05] text-white outline-none sm:text-[56px] 2xl:text-[64px]")}>
+        className={cx(displayType, "mx-auto mt-4 max-w-[22ch] text-center text-[30px] leading-[1.1] text-white outline-none sm:text-[40px]")}>
         {duty.plain_title}
       </motion.h1>
       <motion.div {...rise(2)} className="mt-4 flex justify-center"><DutyStatus duty={duty} /></motion.div>
 
-      <div className="mx-auto mt-12 max-w-[1500px] sm:mt-16">
-        <OrbPath size={44} labelClassName="sm:!text-[22px]"
+      <div className="mx-auto mt-10 max-w-[760px] sm:mt-12">
+        <OrbPath size={26} labelClassName="sm:!text-[15px]"
           stops={[
             { label: style.word, tone: toneFor(verdict.label) },
             { label: "This duty", sub: duty.article },
@@ -87,18 +87,18 @@ export default function DutyDetail({ duty, index, total, verdict, judge, onBack,
           ]} />
       </div>
 
-      <motion.section {...rise(4)} aria-label="The exact wording" className="mx-auto mt-14 max-w-[1320px] rounded-[28px] bg-[#f4f6fa] px-6 py-7 text-[#0b1220] sm:rounded-[36px] sm:px-14 sm:py-12">
+      <motion.section {...rise(4)} aria-label="The exact wording" className="mx-auto mt-10 max-w-[1000px] rounded-[20px] bg-[#f4f6fa] px-5 py-6 text-[#0b1220] sm:rounded-[24px] sm:px-10 sm:py-9">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <p className="font-mono text-[13px] uppercase tracking-[0.16em] text-[#4a5468] sm:text-[15px]">
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#4a5468] sm:text-[13px]">
             AI Act · {ref.article}{ref.paragraph ? ` · ${ref.paragraph}` : ""}
           </p>
-          {duty.verified && <p className="text-[15px] font-semibold text-[#0b7a6d] sm:text-[17px]"><span aria-hidden>&#10003;</span> Verified in the graph</p>}
+          {duty.verified && <p className="text-[14px] font-semibold text-[#0b7a6d]"><span aria-hidden>&#10003;</span> Verified in the graph</p>}
         </div>
         {error && <div className="mt-5"><ErrorNote message={error} /></div>}
         {!data && !error && <div className="mt-6 space-y-3"><Skeleton className="h-7" /><Skeleton className="h-7 w-4/5" /></div>}
-        {data && !paragraph && <p className="mt-5 text-[18px] text-[#3a4458]">The graph links this duty to {duty.article}, but holds no paragraph text for it.</p>}
+        {data && !paragraph && <p className="mt-5 text-[16px] text-[#3a4458]">The graph links this duty to {duty.article}, but holds no paragraph text for it.</p>}
         {marked && (
-          <blockquote className="mt-5 font-sans text-[20px] leading-[1.6] sm:text-[30px] sm:leading-[1.55]">
+          <blockquote className="mt-4 font-sans text-[17px] leading-[1.65] sm:text-[20px]">
             {marked.number && <span className="mr-2 text-[#4a5468]">{marked.number}</span>}
             {marked.before}
             {marked.binding && <mark className="bg-[#f5b915]/45 text-inherit [box-decoration-break:clone]">{marked.binding}</mark>}
@@ -118,7 +118,7 @@ export default function DutyDetail({ duty, index, total, verdict, judge, onBack,
       <AnimatePresence initial={false}>
         {showQuery && data && (
           <motion.div id="duty-query" key="q" initial={reduce ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={reduce ? undefined : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.4, ease: EASE }} className="mx-auto mt-6 max-w-[1320px] space-y-4 overflow-hidden">
+            transition={{ duration: 0.4, ease: EASE }} className="mx-auto mt-6 max-w-[1000px] space-y-4 overflow-hidden">
             {data.steps.map((s, i) => <CypherBlock key={i} cypher={s.cypher} params={s.params} meta={`${s.rows} ${s.rows === 1 ? "row" : "rows"} in ${s.ms.toFixed(1)} ms, read-only`} />)}
           </motion.div>
         )}

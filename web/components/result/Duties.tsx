@@ -23,7 +23,7 @@ export function TimeRail({ dates, starts = {}, value, onChange, total, active, l
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <p className="text-[17px] text-ink-2 sm:text-[19px]" aria-live="polite">
+        <p className="text-[16px] text-ink-2" aria-live="polite">
           {value === today && active < total ? (
             <>Today <span className="display font-semibold tabular-nums text-ink">{active}</span> of {total} apply. Move along the dates to see the rest start.</>
           ) : (

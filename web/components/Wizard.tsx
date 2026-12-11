@@ -273,13 +273,13 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
                   className={cx("grid grid-cols-[22px_1fr_auto] items-baseline gap-x-3 rounded-control border px-4 py-3 transition-colors duration-300",
                     f.kind === "topic" ? "border-gold/40 bg-gold/[0.08]" : "border-line bg-white/[0.03]", hot === n && "bg-gold/15")}>
                   <span className="tnum font-mono text-[13px] font-medium text-gold">{marked.has(n) ? n : ""}</span>
-                  <span className="min-w-0 text-[15.5px] leading-snug sm:text-[16.5px]">
+                  <span className="min-w-0 text-[15px] leading-snug sm:text-[16px]">
                     {f.kind === "topic"
                       ? <span className="text-ink-2">{f === topic ? <>You&rsquo;re talking about </> : <>Also </>}
                           <span className="font-semibold text-gold">{midSentence(f.label)}</span>
                           {f.phrase && <span className="text-ink-3"> (&ldquo;{f.phrase}&rdquo;)</span>}</span>
                       : <span className="font-medium text-ink">{f.label}</span>}
-                    {f.cite && <span className="cite ml-1.5 whitespace-nowrap text-[14px] text-ink-3">{f.cite}</span>}
+                    {f.cite && <span className="cite ml-1.5 inline-block text-[13px] text-ink-3">{f.cite}</span>}
                     {f.detail && <span className="block text-[13.5px] text-ink-2">{f.detail}</span>}
                     {!marked.has(n) && f.phrase && f.kind !== "topic" && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
                     {judge && c !== undefined && <span className="block font-mono text-[11.5px] text-ink-3 sm:ml-1.5 sm:inline">{c.toFixed(2)}</span>}

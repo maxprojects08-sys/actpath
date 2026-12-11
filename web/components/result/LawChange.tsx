@@ -42,7 +42,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
       <div>
         <p className="text-[14px] text-ink-3">{data.amending_act}</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-0">
-          <div className="display whitespace-nowrap text-[26px] font-semibold text-ink-3 sm:text-[28px]">
+          <div className="display whitespace-nowrap text-[22px] font-semibold text-ink-3">
             <s className="decoration-risk-banned/70 decoration-2">{formatDate(data.original_date, true)}</s>
           </div>
           <span aria-hidden className="hidden shrink-0 items-center sm:mx-4 sm:flex">
@@ -51,7 +51,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
               style={{ originX: 0 }} className="h-[3px] w-12 bg-gold" />
             <span className="size-[14px] rounded-full bg-gold" />
           </span>
-          <div className="display whitespace-nowrap text-[26px] font-semibold text-ink sm:text-[28px]">{formatDate(data.current_date, true)}</div>
+          <div className="display whitespace-nowrap text-[22px] font-semibold text-ink">{formatDate(data.current_date, true)}</div>
         </div>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-2">
           {mine.length

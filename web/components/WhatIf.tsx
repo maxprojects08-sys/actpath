@@ -245,7 +245,12 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
     return () => { if (timer) clearTimeout(timer); };
   }, [changes, changed, input, asOf, reduce]);
 
-  const flip = (key: string) => { setFacts((f) => ({ ...f, [key]: !f[key] })); setLastFlip(key); };
+  // On a narrow screen the stage sits under the switches: bring it into view so the engine is seen at work.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const flip = (key: string) => {
+    setFacts((f) => ({ ...f, [key]: !f[key] })); setLastFlip(key);
+    if (window.innerWidth < 1024) stageRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
 
   const focus = useMemo(() => {
     if (!data) return { nodes: [], edges: [] };
@@ -290,7 +295,7 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
         {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       </div>
 
-      <motion.div {...rise(2)} className={cx(glass, "min-w-0 rounded-[24px] px-5 py-8 sm:px-10 sm:py-10")} aria-live="polite">
+      <motion.div ref={stageRef} {...rise(2)} className={cx(glass, "min-w-0 scroll-mt-20 rounded-[24px] px-5 py-8 sm:px-10 sm:py-10")} aria-live="polite">
         <Stage current={current} shown={shown} thinking={thinking} run={run} titles={titles} />
         {shown?.after.verdict && (
           <p className="mx-auto mt-8 max-w-[60ch] text-center text-[15px] leading-relaxed text-white/65">{shown.after.verdict.why}</p>
