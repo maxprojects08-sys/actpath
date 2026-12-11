@@ -43,7 +43,7 @@ const LegalNodeCard = memo(function LegalNodeCard({ data }: NodeProps<Node<Data>
     <button
       onClick={() => onSelect(node)}
       className={cx(
-        "w-[188px] rounded-xl border bg-card px-3 py-2 text-left shadow-sm transition-all",
+        "w-[204px] rounded-xl border bg-card px-3 py-2 text-left shadow-sm transition-all hover:shadow-md",
         highlight ? "border-gold ring-2 ring-gold/40" : "border-line",
         node.type === "Obligation" && !status && "border-l-[3px] border-l-gold",
         status === "added" && "border-risk-ok bg-risk-ok-soft",
@@ -56,7 +56,7 @@ const LegalNodeCard = memo(function LegalNodeCard({ data }: NodeProps<Node<Data>
         <span>{TYPE_LABEL[node.type] ?? node.type}</span>
         {status && status !== "unchanged" && <span className={status === "added" ? "text-risk-ok" : "text-risk-banned"}>{status}</span>}
       </div>
-      <div className={cx("line-clamp-2 text-[12.5px] font-medium leading-snug", status === "removed" && "line-through")}>
+      <div className={cx("line-clamp-2 text-[13px] font-medium leading-snug", status === "removed" && "line-through")}>
         {node.type === "ApplicationDate" ? formatDate(node.effective_date) : node.plain_title || node.title}
       </div>
       {node.article && node.type !== "ApplicationDate" && <div className="truncate font-mono text-[10.5px] text-ink-3">{node.article}</div>}
@@ -78,7 +78,7 @@ export default function EvidenceGraph({ nodes, edges, asOf, highlightIds, height
       byColumn.set(col, [...(byColumn.get(col) ?? []), node]);
     }
     const tallest = Math.max(1, ...[...byColumn.values()].map((c) => c.length));
-    const ROW = 78;
+    const ROW = 92;
     const flowNodes: Node<Data>[] = [];
     for (const [col, list] of byColumn) {
       const sorted = [...list].sort((a, b) => (a.article || a.id).localeCompare(b.article || b.id));
@@ -86,7 +86,7 @@ export default function EvidenceGraph({ nodes, edges, asOf, highlightIds, height
       sorted.forEach((node, row) => {
         const future = Boolean(asOf && node.effective_date && node.effective_date > asOf);
         flowNodes.push({
-          id: node.id, type: "legal", position: { x: col * 236, y: offset + row * ROW },
+          id: node.id, type: "legal", position: { x: col * 262, y: offset + row * ROW },
           data: { node, dim: future, highlight: Boolean(highlightIds?.includes(node.id)), onSelect: setSelected },
           draggable: false,
         });
@@ -97,7 +97,7 @@ export default function EvidenceGraph({ nodes, edges, asOf, highlightIds, height
       const hot = highlightIds?.includes(edge.from) && highlightIds?.includes(edge.to);
       const color = edge.status === "added" ? "#0f6e66" : edge.status === "removed" ? "#9b1c3a" : hot ? "#d99a06" : "#b7bfcd";
       return {
-        id: `${edge.from}-${edge.type}-${edge.to}-${i}`, source: edge.from, target: edge.to, label: edge.type,
+        id: `${edge.from}-${edge.type}-${edge.to}-${i}`, source: edge.from, target: edge.to, label: hot || (edge.status && edge.status !== "unchanged") ? edge.type : undefined,
         type: "smoothstep", animated: edge.status === "added",
         className: "edge-draw",
         style: { stroke: color, strokeWidth: hot || edge.status === "added" ? 2.2 : 1.3, strokeDasharray: edge.status === "removed" ? "4 4" : undefined },

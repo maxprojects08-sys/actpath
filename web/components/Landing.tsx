@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { BenchmarkResponse, DemoItem, EvidenceNode, ScreenResponse } from "@/lib/types";
 import type { Subject } from "./App";
+import Backdrop from "./Backdrop";
 import { DemoIcon } from "./icons";
 import { Button, Skeleton, cx, verdictStyle } from "./ui";
 
@@ -116,7 +117,7 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
   return (
     <div>
       <section className="relative overflow-hidden">
-        <div className="grain pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" aria-hidden />
+        <Backdrop />
         <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:pt-20">
           <div>
             <h1 className="display text-[44px] font-semibold leading-[1.02] sm:text-[64px] lg:text-[72px]">
@@ -156,6 +157,22 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
             Also: {ev.traps_fallen.count}/{ev.traps_fallen.total} legal traps fallen into, {ev.independent_engine_parity.count}/{ev.independent_engine_parity.total} parity with an independent engine. Numbers come live from <code className="font-mono">/api/benchmark</code>, parsed from the generated reports in the repository.
           </p>
         )}
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="how-title">
+        <h2 id="how-title" className="display text-[30px] font-semibold">How an answer is made</h2>
+        <ol className="mt-6 grid gap-6 md:grid-cols-3">
+          {[
+            ["Describe it", "Plain words in. A local search suggests which use listed in the Act matches, and asks only the facts that change the answer."],
+            ["Walk the graph", "Cypher rules walk a hand-checked graph of the Act: your use, its risk class, every duty for your role and the date each one starts."],
+            ["Check the path", "Every verdict and duty carries the path that proves it. One click re-runs it and shows the exact paragraph of the official text."],
+          ].map(([title, body], i) => (
+            <li key={title} className="flex gap-4">
+              <span className="display grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-semibold text-white">{i + 1}</span>
+              <span><span className="block text-[16px] font-medium">{title}</span><span className="mt-1 block text-[14.5px] leading-relaxed text-ink-2">{body}</span></span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8">

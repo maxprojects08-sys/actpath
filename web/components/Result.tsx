@@ -282,7 +282,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             </div>
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
               <span><span className="display text-[22px] font-semibold">{duties.length}</span> <span className="text-ink-2">duties for you</span></span>
-              <span><span className="display text-[22px] font-semibold">{groups.filter((g) => g.status === "upcoming").length}</span> <span className="text-ink-2">deadlines ahead</span></span>
+              <span><span className="display text-[22px] font-semibold">{groups.filter((g) => g.status === "upcoming").length}</span> <span className="text-ink-2">{groups.filter((g) => g.status === "upcoming").length === 1 ? "deadline" : "deadlines"} ahead</span></span>
               <span><span className="display text-[22px] font-semibold">{screen.provenance.query_count}</span> <span className="text-ink-2">graph queries, {Math.round(screen.provenance.total_ms)} ms</span></span>
             </div>
           </motion.div>

@@ -121,7 +121,7 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
     };
   }, [intake, text, role, points, profiles, humanDecides]);
 
-  const finish = () => onDone({ input: { profile }, name: profile.system_name ?? "My AI system", description: text.trim() });
+  const finish = () => onDone({ input: { profile }, name: "Your AI system", description: text.trim() });
   const suggestions = intake?.annex_iii_points ?? [];
   const why = intake?.why_we_ask ?? [];
 
