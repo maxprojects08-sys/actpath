@@ -29,6 +29,25 @@ from actpath.intake import suggest_analysis_facts
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "tests" / "eval_commission_extra.json"
 DEFAULT_OUTPUT = ROOT / "submission" / "commission_extra.md"
+# Verbatim copy of the first published pass (commit 3f7d09a), produced by scorer v1.
+FIRST_PASS = ROOT / "submission" / "commission_extra_first_pass.md"
+SUMMARY_PREFIXES = ("Screen track", "Intake track", "Secondary")
+# Written after the first pass, from its output; it explains misses and changes no result.
+ANALYSIS = """## Reading the misses (written after the run)
+
+**Screen track.** Every example the Commission calls prohibited came back prohibited under the expected point (17/17).
+All five screen misses are examples the Commission calls not prohibited where the structured form has no field for
+the fact the Commission relies on, so the profile (translated literally from the wizard labels before any run) ticks the practice:
+
+- No field for the Article 5(1)(f) medical-or-safety exception: `pp263_autism_accessibility_medical`.
+- No field for the Article 5(1)(d) exclusion for AI that supports a human assessment based on objective and verifiable facts: `pp214_early_release_support`.
+- The live remote-identification option does not ask whether the use is for law enforcement, so private live identification (supermarket, hotel) is screened as Article 5(1)(h): `pp426_supermarket_live_frt_private`, `pp10_8_hotel_vip_rbi`. The supermarket case is also the secondary high-risk miss: the Commission places it in Annex III point 1(a); ActPath stops at the potential prohibition.
+- Marked ambiguous before the run: `pp235_fictitious_face_generation` (faces harvested indiscriminately, but to train an image generator, not a recognition database).
+
+These are over-inclusive screening results (urgent legal review recommended) rather than missed prohibitions. They are left as they are: closing them needs new intake questions about law-enforcement purpose and the statutory exceptions, which is a change to legal rules and graph data outside this task.
+
+**Intake track.** The local keyword intake reads the Commission's factual excerpts without the conclusion sentence. It misses most prohibitions phrased in the guidance's own vocabulary (for example `RBI`, `hybrid work teams`, `recruitment process`, `unrelated personal characteristics`, older-people scams), and its composite phrase rules fire on wording that describes an exclusion: `the untargeted scraping of biometric data other than facial images` matches the facial-scraping rule, and `only support the human assessment` satisfies the word `only` in the crime-risk rule. These are limits of keyword matching rather than isolated defects; no intake rule was changed, so the 30/30, 0/17, 808/808 and 45/45 evaluation results are untouched.
+"""
 AS_OF = "2026-12-11"
 PROHIBITED = "PROHIBITED"
 NOT_PROHIBITED = "NOT_PROHIBITED"
@@ -39,13 +58,23 @@ def load_cases(path: Path = CASES_PATH) -> dict[str, Any]:
 
 
 def _points(result: AuditResult) -> list[str]:
-    """Article 5(1) points of the prohibitions the screen returned, e.g. ['5(1)(f)']."""
+    """Article 5(1) points of the prohibitions the screen returned, e.g. ['5(1)(f)'].
+
+    Only the screen's own prohibition matches count. ``related_sources`` also holds
+    text-retrieval hits, which can include ProhibitedPractice nodes that the screen
+    did not select; the first published pass counted those by mistake (scorer v1).
+    Prohibition matches are the entries carrying the practice's application date.
+    """
+    if not any(category.startswith("Potentially prohibited practice") for category in result.risk_categories):
+        return []
     points = []
     for source in result.related_sources:
         node_id = str(source.get("id", ""))
-        if source.get("label") == "ProhibitedPractice" and node_id.startswith("prohibited_article5_"):
+        if source.get("label") != "ProhibitedPractice" or "date_id" not in source:
+            continue
+        if node_id.startswith("prohibited_article5_"):
             points.append(f"5(1)({node_id.removeprefix('prohibited_article5_')})")
-        elif source.get("label") == "ProhibitedPractice":
+        else:
             points.append(node_id)
     return sorted(set(points))
 
@@ -106,7 +135,53 @@ def _cell(value: object) -> str:
     return str(value).replace("|", "&#124;").replace("\n", " ")
 
 
-def render(rows: list[dict[str, Any]], data: dict[str, Any]) -> str:
+def _first_pass_summary(text: str) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    """Summary numbers and per-case (screen, intake) match cells of the first published pass."""
+    numbers = {}
+    for line in text.splitlines():
+        if line.startswith(SUMMARY_PREFIXES) and ":" in line:
+            label, value = line.rsplit(":", 1)
+            numbers[label.strip()] = value.strip()
+    matches = {}
+    for line in text.splitlines():
+        if line.startswith("| `pp"):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            matches[cells[0].strip("`")] = (cells[4], cells[6])
+    return numbers, matches
+
+
+def _history(rows: list[dict[str, Any]], current: list[str], first_pass_text: str) -> list[str]:
+    numbers, matches = _first_pass_summary(first_pass_text)
+    lines = [
+        "## First pass and scorer correction",
+        "",
+        "The one blind pass was published unedited in commit 3f7d09a; a verbatim copy is in "
+        "`submission/commission_extra_first_pass.md`. Its scorer (v1) read Article 5 points from every "
+        "`ProhibitedPractice` node in the result's `related_sources`. That list also contains free-text retrieval "
+        "hits, so a case whose screen selected no prohibition could be counted as prohibited (for example, "
+        "the voice-sample case retrieved the Article 5(1)(e) node while the screen returned the minimum-risk baseline). "
+        "Scorer v2 counts only the prohibitions the screen itself matched. No case, profile, expectation, legal rule, "
+        "graph data or engine code changed between the two runs.",
+        "",
+        "| Metric | First pass (scorer v1) | Scorer v2 (this page) |",
+        "|---|---|---|",
+    ]
+    for line in current:
+        label, value = line.rsplit(":", 1)
+        lines.append(f"| {label.strip()} | {numbers.get(label.strip(), 'n/a')} | {value.strip()} |")
+    changed = []
+    for row in rows:
+        before = matches.get(row["id"])
+        after = ("yes" if row["screen_match"] else "no", "yes" if row["intake_match"] else "no")
+        if before and before != after:
+            changed.append(f"- `{row['id']}`: screen match {before[0]} -> {after[0]}, intake match {before[1]} -> {after[1]}.")
+    lines.extend(["", "Cases whose match changed between scorer v1 and v2:", ""])
+    lines.extend(changed or ["None."])
+    lines.append("")
+    return lines
+
+
+def render(rows: list[dict[str, Any]], data: dict[str, Any], first_pass_text: str | None = None) -> str:
     total = len(rows)
     screen_ok = sum(row["screen_match"] for row in rows)
     intake_ok = sum(row["intake_match"] for row in rows)
@@ -155,7 +230,10 @@ def render(rows: list[dict[str, Any]], data: dict[str, Any]) -> str:
             f"{'yes' if row['screen_match'] else 'no'} | {_cell(row['intake'])} | {'yes' if row['intake_match'] else 'no'} | "
             f"{_cell(' '.join(note))} |"
         )
-    lines.extend(["", "## Screen-track misses", ""])
+    if first_pass_text:
+        current = [line for line in lines if line.startswith(SUMMARY_PREFIXES)]
+        lines.extend([""] + _history(rows, current, first_pass_text)[:-1])
+    lines.extend(["", ANALYSIS.rstrip(), "", "## Screen-track misses", ""])
     misses = [row for row in rows if not row["screen_match"]]
     if not misses:
         lines.append("None.")
@@ -176,7 +254,8 @@ def run(output: Path = DEFAULT_OUTPUT, cases_path: Path = CASES_PATH) -> str:
     if os.environ.get("VERCEL") == "1" and output.resolve() == DEFAULT_OUTPUT.resolve():
         raise RuntimeError("Refusing to write benchmark output into the repository on Vercel.")
     data = load_cases(cases_path)
-    content = render(run_cases(cases_path), data)
+    first_pass = FIRST_PASS.read_text(encoding="utf-8") if FIRST_PASS.is_file() else None
+    content = render(run_cases(cases_path), data, first_pass)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(content, encoding="utf-8")
     return content
@@ -188,7 +267,7 @@ def main() -> None:
     args = parser.parse_args()
     content = run(args.output)
     for line in content.splitlines():
-        if line.startswith(("Screen track", "Intake track", "Secondary")):
+        if line.startswith(SUMMARY_PREFIXES):
             print(line)
     print(f"Wrote {args.output}")
 
