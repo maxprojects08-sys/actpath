@@ -112,13 +112,13 @@ function ActSearch({ judge }: { judge: boolean }) {
       </div>
       {error && <div className="mt-4"><ErrorNote message={error} /></div>}
       {result && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
             <div className="text-[13px] text-ink-3">{result.hits.length} passages{judge && ` · ${ms(result.steps[0].ms)} full-text index`}</div>
             <ul className="mt-2 space-y-2">
               {result.hits.map((hit) => (
                 <li key={hit.id}>
-                  <button onClick={() => setTrail([hit.id])} aria-current={trail[0] === hit.id}
+                  <button onClick={() => { setTrail([hit.id]); if (window.innerWidth < 1024) setTimeout(() => document.getElementById("act-reader")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }} aria-current={trail[0] === hit.id}
                     className={cx("w-full rounded-2xl bg-card p-4 text-left ring-1 transition-shadow", trail[0] === hit.id ? "ring-2 ring-ink" : "ring-line hover:ring-ink-3")}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[12.5px] font-medium">{hit.reference}</span>
@@ -131,7 +131,7 @@ function ActSearch({ judge }: { judge: boolean }) {
             </ul>
             {judge && <CypherBlock className="mt-4" cypher={result.steps[0].cypher} params={result.steps[0].params} meta={`full-text · ${result.steps[0].rows} rows · ${ms(result.steps[0].ms)}`} />}
           </div>
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <div id="act-reader" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
             {trail.length > 1 && <button onClick={() => setTrail(trail.slice(0, -1))} className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink"><ArrowLeft className="size-3.5" aria-hidden /> Back</button>}
             {current ? <ActReader id={current} judge={judge} onOpen={open} /> : (
               <div className="grid h-full min-h-48 place-items-center rounded-3xl border border-dashed border-line p-8 text-center text-[14px] text-ink-3">Pick a passage to read it in context and follow its references.</div>
@@ -176,7 +176,7 @@ function SavedQuestions() {
   const query = queries?.find((q) => q.id === selected);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <ul className="space-y-2">
         {!queries && [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}
         {queries?.map((q) => (
