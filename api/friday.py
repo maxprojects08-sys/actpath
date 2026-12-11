@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import time
+from functools import lru_cache
 from typing import Any
 
 from fastapi import APIRouter, Query
@@ -102,6 +103,61 @@ def act_search(q: str = Query(min_length=2, max_length=200), limit: int = Query(
                    title=row["title"] or "", snippet=row["snippet"] or "", score=round(float(row["score"]), 3),
                    source_url=row["source_url"]) for row in rows]
     return ActSearchResponse(query=query, hits=hits, steps=[QueryStep(**step)], cypher_queries=1)
+
+
+class DecisionNode(BaseModel):
+    id: str
+    label: str
+    title: str
+
+
+class DecisionLayerResponse(BaseModel):
+    graph_version: str | None
+    nodes: list[DecisionNode]
+    links: list[tuple[str, str, str]] = Field(description="[from id, to id, relationship type]")
+    steps: list[QueryStep]
+    cypher_queries: int
+
+
+DECISION_NODES_CYPHER = (
+    "MATCH (n:LegalNode)\n"
+    "WITH n, [l IN labels(n) WHERE l <> 'LegalNode'][0] AS label\n"
+    "WHERE NOT (label STARTS WITH 'Text' OR label IN $text_labels)\n"
+    "RETURN n.id AS id, label, coalesce(n.title, n.plain_title, n.id) AS title ORDER BY id"
+)
+DECISION_LINKS_CYPHER = (
+    "MATCH (a:LegalNode)-[r]->(b:LegalNode)\n"
+    "WHERE a.id IN $ids AND b.id IN $ids\n"
+    "RETURN a.id AS source, b.id AS target, type(r) AS type ORDER BY source, target, type"
+)
+
+
+@lru_cache(maxsize=2)
+def _decision_layer(database: str, fingerprint: str) -> DecisionLayerResponse:
+    """Read once per immutable, fingerprinted store snapshot: the store is opened read-only."""
+    del database, fingerprint  # Cache key only; _run reads the current snapshot.
+    from actpath.verify import TEXT_LABELS as VERIFY_TEXT_LABELS
+
+    nodes, step_nodes = _run(DECISION_NODES_CYPHER, {"text_labels": sorted(VERIFY_TEXT_LABELS)})
+    ids = [str(row["id"]) for row in nodes if row.get("id")]
+    links, step_links = _run(DECISION_LINKS_CYPHER, {"ids": ids})
+    version_rows, step_version = _run("MATCH (law:Law {id: 'ai_act'}) RETURN law.graph_version AS graph_version", {})
+    step_links["params"] = {"ids": f"<the {len(ids)} ids returned by the first query>"}
+    return DecisionLayerResponse(
+        graph_version=(str(version_rows[0]["graph_version"]) if version_rows else None),
+        nodes=[DecisionNode(id=str(row["id"]), label=str(row["label"]), title=str(row["title"] or row["id"])) for row in nodes],
+        links=[(str(row["source"]), str(row["target"]), str(row["type"])) for row in links],
+        steps=[QueryStep(**step) for step in (step_nodes, step_links, step_version)], cypher_queries=3,
+    )
+
+
+@router.get("/api/graph/decision-layer", response_model=DecisionLayerResponse)
+def decision_layer() -> DecisionLayerResponse:
+    """The decision layer read live from the store: every node outside the official-text layer and the links between them."""
+    from api.index import legal_graph_snapshot
+
+    database, fingerprint = legal_graph_snapshot()
+    return _decision_layer(str(database), fingerprint)
 
 
 class ActNodeRef(BaseModel):

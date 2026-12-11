@@ -140,7 +140,7 @@ function Body({ data }: { data: CoverageData }) {
           ))}
         </ul>
         <p className="mt-3 text-[13px] text-ink-3">
-          Graph version <span className="font-mono">{data.graph_version}</span>. Reproduce: <span className="font-mono">{data.generated_by}</span>.
+          Recorded run for graph version <span className="font-mono">{data.graph_version}</span> (<span className="font-mono">public/coverage.json</span>). Reproduce: <span className="font-mono">{data.generated_by}</span>.
         </p>
       </div>
     </div>

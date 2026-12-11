@@ -8,7 +8,10 @@
  * /decision.cypher.json, loads the 168-node decision layer into an in-memory database and runs the
  * visitor's Cypher locally. Nothing is sent to the API. Writes only change this tab's copy.
  *
- * Mount it anywhere client-side, e.g. `<RelateConsole />` inside the judge view.
+ * r4: no longer mounted in Explore. A heavy query (e.g. an unbounded variable-length path) runs
+ * synchronously on the main thread, grew the tab past 4 GB and trapped the engine ("unreachable"); every
+ * later call then threw. It is kept because the WASM parity record (scripts/parity_wasm.py) cites it, and
+ * a trap now ends in a short message instead of an uncaught error.
  */
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -96,8 +99,14 @@ export default function RelateConsole({ judge = false, bare = false }: { judge?:
   function run(event?: FormEvent) {
     event?.preventDefault();
     if (!db.current) return;
-    const envelope = JSON.parse(db.current.execute(query, null)) as Envelope;
-    setResult(envelope);
+    try {
+      setResult(JSON.parse(db.current.execute(query, null)) as Envelope);
+    } catch {
+      // A WebAssembly trap leaves the engine unusable: drop it rather than throw on every later run.
+      db.current = null;
+      setResult(null);
+      setError("The in-browser engine stopped on that query. Reload the page to start it again.");
+    }
   }
 
   return (
