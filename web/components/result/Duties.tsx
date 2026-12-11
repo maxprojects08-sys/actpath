@@ -24,8 +24,12 @@ export function TimeRail({ dates, starts = {}, value, onChange, total, active, l
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className="text-[17px] text-ink-2 sm:text-[19px]" aria-live="polite">
-          On <span className="font-semibold text-ink">{value === today ? "today" : formatDate(value, true)}</span>,{" "}
-          <span className="display font-semibold tabular-nums text-ink">{active}</span> of {total} {total === 1 ? "duty applies" : "duties apply"}.
+          {value === today && active < total ? (
+            <>Today <span className="display font-semibold tabular-nums text-ink">{active}</span> of {total} apply. Move along the dates to see the rest start.</>
+          ) : (
+            <>On <span className="font-semibold text-ink">{value === today ? "today" : formatDate(value, true)}</span>,{" "}
+            <span className="display font-semibold tabular-nums text-ink">{active}</span> of {total} {total === 1 ? "duty applies" : "duties apply"}.</>
+          )}
           {loading && <span className="ml-2 text-[13px] text-ink-3">Updating</span>}
         </p>
         <label className="flex items-center gap-2 text-[13.5px] text-ink-3">
@@ -106,6 +110,8 @@ export function DutyLedger({ groups, duties, asOf, onVerify, onGround }: {
 }) {
   const byId = new Map(duties.map((d) => [d.id, d]));
   return (
+    <div>
+    <p className="no-print mb-3 text-[14px] text-ink-3">Open a duty for a short summary, its exact wording and the path that proves it.</p>
     <div className="border-t border-ink">
       {groups.map((group) => {
         const list = group.duty_ids.map((id) => byId.get(id)).filter((d): d is DutyPayload => Boolean(d));
@@ -130,6 +136,7 @@ export function DutyLedger({ groups, duties, asOf, onVerify, onGround }: {
           </section>
         );
       })}
+    </div>
     </div>
   );
 }

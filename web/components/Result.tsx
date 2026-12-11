@@ -184,7 +184,10 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                 <p className="text-[15px] text-ink-2">You described <span className="font-semibold text-ink">{midSentence(topic)}</span>.</p>
                 {description && !showWords && screen && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>&ldquo;{description}&rdquo;</p>}
               </>
-            ) : (showWords && verdict) || !screen ? (
+            ) : showWords && verdict ? (
+              // The description is read back under the path, so only a real system name is worth repeating here.
+              demo?.title ? <p className="text-[15px] font-medium text-ink">{demo.title}</p> : null
+            ) : !screen ? (
               <p className="text-[15px] font-medium text-ink">{name}</p>
             ) : titled || !description ? (
               <>
@@ -196,8 +199,10 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             )}
           </div>
           <div className="no-print -ml-2 flex shrink-0 items-center gap-1 text-[14px] sm:ml-0 sm:-mr-2">
-            {verdict && <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>}
-            {verdict && <TextButton onClick={() => window.print()}>Save as PDF</TextButton>}
+            {verdict && <span className="hidden sm:contents">
+              <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>
+              <TextButton onClick={() => window.print()}>Save as PDF</TextButton>
+            </span>}
             <TextButton onClick={onRestart}>New check</TextButton>
           </div>
         </div>
@@ -275,6 +280,13 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               <DutyLedger groups={groups} duties={duties} asOf={asOf}
                 onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title, edges: screen.evidence_graph.full.edges })}
                 onGround={(duty) => setDrawer({ kind: "ground", dutyId: duty.id, title: duty.plain_title })} />
+            </div>
+            <div className="no-print mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <p className="text-[15px] text-ink-2">Take these {duties.length === 1 ? "duty" : `${duties.length} duties`} with you:</p>
+              <div className="-ml-2 flex items-center gap-1 text-[14.5px]">
+                <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Download the checklist"}</TextButton>
+                <TextButton onClick={() => window.print()}>Save as PDF</TextButton>
+              </div>
             </div>
           </div>
 
