@@ -7,8 +7,8 @@
 **Tagline (≤200 chars):** Is your AI legal in the EU? ActPath answers with a path you can re-run: verdict, duties, dates and the exact paragraph of the AI Act, from one embedded Relate file.
 
 **Try it out:**
-- Live app, judge view (no login, no install, no API key): https://actpath-eu.vercel.app/?mode=judge
-- What-if demo, one click: https://actpath-eu.vercel.app/?demo=cv-formatting-tool&mode=judge
+- Live app, Expert mode on (no login, no install, no API key): https://actpath-eu.vercel.app/?mode=judge
+- What-if demo, one click: https://actpath-eu.vercel.app/?demo=cv-formatting-tool&tab=whatif&mode=judge
 - Source: https://github.com/maxprojects08-sys/actpath
 
 ---
@@ -31,8 +31,8 @@ You describe your AI system in plain words. ActPath reads it back under **What w
 - **what-if**: a CV formatting tool is not high-risk under the Article 6(3) exception. Switch on "It profiles people" and it becomes high-risk: 19 duties appear and 2 exemption duties fall away, shown as a diff graph;
 - **explore the whole Act**: full-text search over the official wording and navigation through the paragraphs and their cross-references;
 - **AI alone vs ActPath**: the same 30 questions answered by frontier models with no tools, scored the same way (see below);
-- **under the hood** (judge view): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
-- **Relate compiled to WebAssembly**: the decision layer also runs in the browser build of Relate; it is verified by parity (863/863 queries identical to native Relate) and is not shown in the app;
+- **Expert mode** (header switch; on a result, Go deeper → Expert mode): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
+- **Relate compiled to WebAssembly**: the decision layer also runs in the WebAssembly build of Relate; it is verified by parity (863/863 queries identical to native Relate) and is not shown in the app;
 - **a plain answer for everyday AI**: ActPath names 92 everyday uses, from spam filtering to credit scoring. When nothing in your text is something the Act looks at, it says so: "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act."
 
 **Worked example you can check in 30 seconds:** open the what-if link above. The CV formatting tool starts at *not high-risk*. Toggle profiling: the verdict flips to *high-risk*, and the diff graph shows why: profiling overrides the Article 6(3) exception, so the Annex III risk class and its 19 duties apply.
@@ -43,12 +43,12 @@ The legal graph is **one embedded file**, `data/ai_act.rl` (2,938 nodes, 5,350 r
 
 | Relate capability | Where it is used | How to check |
 |---|---|---|
-| Single-file embedded store, read-only | Whole app and API open `data/ai_act.rl` read-only; SHA-256 shown in judge view | `python scripts/verify_store.py` |
+| Single-file embedded store, read-only | Whole app and API open `data/ai_act.rl` read-only; SHA-256 shown in Expert mode | `python scripts/verify_store.py` |
 | Cypher paths as evidence | Each conclusion returns its path; "Re-check this path in the graph" re-runs it and compares | 808/808 claims backed, `python -m scripts.run_eval` |
 | Quantified path patterns, ANY SHORTEST, COUNT { }, EXISTS { } | Ready-made questions in Explore | Explore |
 | Full-text + vector indexes, hybrid retrieval (one native `SEARCH ... COMBINE ... USING WRRF`) | Suggesting the Annex III point from a plain description; search over the official text | `actpath/retrieval.py` |
-| Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | Duties → Pick any date |
-| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | `submission/parity_wasm.md` (not shown in the app) |
+| Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | High-risk result → Dates and evidence → Pick any date |
+| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded into Relate WASM under Node.js, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | `submission/parity_wasm.md` (not shown in the app) |
 | MCP | Relate's read-only MCP server plus `scripts/actpath_mcp.py`, so an agent queries the same file | README → MCP |
 
 **Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it. Coverage, checked by `python -m scripts.coverage_report`, is two separate measures. Full text, identical to the official text: 14/14 annexes, 119/119 articles, 552/552 numbered paragraphs and 180/180 recitals. Annex points as their own nodes: 187/187; the wording of all 187 is inside the full annex text, and each point node matches the official wording.
@@ -70,7 +70,7 @@ Every number links to a generated file in the repo and is re-checked in CI.
 | Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 on the structured screen (17/17 expected prohibitions caught); 25/41 from the raw text | `submission/commission_extra.md` |
 | Held-out descriptions written by another model (Qwen): right verdict before any question | 7/30 (95% CI 11.8–40.9%) (22 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
 | Same 30, answering the questions only from each case's own text | 22/30 (95% CI 55.6–85.8%) (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
-| Same Cypher, native Relate vs Relate WASM in the browser | 863/863 (95% CI 99.6–100%) identical | `submission/parity_wasm.md` |
+| Same Cypher, native Relate vs Relate WASM (run under Node.js) | 863/863 (95% CI 99.6–100%) identical | `submission/parity_wasm.md` |
 
 95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The case sets are small and were chosen by us (most were written by us), so an interval describes uncertainty on cases like these only, not accuracy on real-world systems.
 
@@ -91,9 +91,9 @@ The models mostly get the *verdict* right. Where they differ from ActPath is the
 
 | Criterion | Look here | One action |
 |---|---|---|
-| Relate and connected context (30) | Judge view → Under the hood; table above | Click "Re-check this path in the graph" on any verdict |
+| Relate and connected context (30) | Expert mode → a result → Go deeper → Expert mode; table above | On any verdict: See the graph path → "Re-check this path in the graph" |
 | Functionality and completeness (25) | Live app, 10 demos | Open the what-if link and toggle profiling |
-| Usefulness (20) | Duties by date, linked to EUR-Lex | Duties → Pick any date |
+| Usefulness (20) | Duties by date, linked to EUR-Lex | High-risk result → Dates and evidence → Pick any date |
 | Documentation and reproducibility (15) | README "Run locally in 30 seconds" | `python -m scripts.run_eval` |
 | Creativity (10) | Bitemporal law, what-if diff graph, Relate WASM parity (863/863) | What-if; `submission/parity_wasm.md` |
 
@@ -117,7 +117,7 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 ## What's next
 
 - Expert legal review of every decision-layer node.
-- Load the full `.rl` file in the browser. Support for this has landed upstream (#1382) and ships in the next `relate-wasm` release; today we ship the decision layer as a Cypher script.
+- Load the full `.rl` file in the browser. Support for this has landed upstream (#1382) and ships in the next `relate-wasm` release; today the WebAssembly build is only parity-checked, on the decision layer exported as a Cypher script.
 - Add delegated acts and new Commission guidance as new graph versions.
 
 ## Honest limits
@@ -129,7 +129,7 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 
 ## Relate capabilities, tools and AI use
 
-**Relate:** single-file embedded store (`relate-db` 1.5.0, read-only), Cypher with native paths, quantified path patterns, ANY SHORTEST, full-text and vector indexes with native hybrid search, Relate WASM in the browser, Relate MCP server.
+**Relate:** single-file embedded store (`relate-db` 1.5.0, read-only), Cypher with native paths, quantified path patterns, ANY SHORTEST, full-text and vector indexes with native hybrid search, Relate WASM (parity-checked build, not shown in the app), Relate MCP server.
 
 **Other tools:** Python, FastAPI, Next.js, React, TypeScript, React Flow, Vercel, Remotion (video).
 
@@ -152,6 +152,6 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 5. `web-02-verdict.png`: A hiring screener is high-risk under Annex III 4(a). One sentence why, one click to re-run the proof.
 6. `web-09-what-if-graph.png`: Why it flipped: profiling overrides Article 6(3), so the Annex III class and its duties apply.
 7. `web-07-explore-act.png`: The whole official Act is in the graph: search a paragraph and see which duties it creates.
-8. `web-06-under-the-hood.png`: Under the hood: every Cypher query with its rows and milliseconds, from one Relate file.
+8. `web-06-under-the-hood.png`: Expert mode: every Cypher query with its rows and milliseconds, from one Relate file.
 9. `web-10-one-question.png`: One plain question per screen, only for the facts that change the answer. ActPath asks instead of guessing.
-10. `web-08-judge-tour.png`: Judge view: where to look first, and the live store's SHA-256, integrity check and native-vs-browser parity.
+10. `web-08-judge-tour.png`: Expert mode: one answer drawn as its graph, and the live store's SHA-256, integrity check and native-vs-WASM parity.
