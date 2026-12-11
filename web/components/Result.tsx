@@ -60,6 +60,25 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const [checklistBusy, setChecklistBusy] = useState(false);
   type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
   const [tab, setTab] = useState<Tab>("duties");
+  const sections = useRef<HTMLDivElement>(null);
+  const [pendingScroll, setPendingScroll] = useState(false);
+
+  // The header's What-if view opens this screen on its What-if section: by ?tab= on arrival and by an
+  // "actpath:tab" event while the result is already showing.
+  useEffect(() => {
+    const valid = (t: unknown): t is Tab => t === "duties" || t === "law" || t === "whatif" || t === "graph" || (t === "hood" && judge);
+    const select = (t: unknown) => { if (!valid(t)) return; setTab(t); setOpenDuty(null); if (t !== "duties") setPendingScroll(true); };
+    select(new URLSearchParams(window.location.search).get("tab"));
+    const onTab = (e: Event) => select((e as CustomEvent).detail);
+    window.addEventListener("actpath:tab", onTab);
+    return () => window.removeEventListener("actpath:tab", onTab);
+  }, [judge]);
+  const chooseTab = (t: Tab) => {
+    setTab(t);
+    const url = new URL(window.location.href);
+    if (t === "duties") url.searchParams.delete("tab"); else url.searchParams.set("tab", t);
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   // Only the newest request may update the screen: fast clicks through dates must not leave an older answer on top.
   const latest = useRef(0);
@@ -170,6 +189,13 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
   // The duty open in the detail view, and the one last opened (it keeps the spectrum border in the list).
   const [openDuty, setOpenDuty] = useState<number | null>(null);
+  // Bring the chosen section into view once the result is on screen.
+  useEffect(() => {
+    if (!pendingScroll || !screen || openDuty !== null || !sections.current) return;
+    setPendingScroll(false);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => sections.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  }, [pendingScroll, screen, openDuty]);
   const [lastDuty, setLastDuty] = useState<string | null>(null);
   const openDutyAt = (i: number) => {
     if (i < 0 || !duties[i]) return;
@@ -259,8 +285,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
       {verdict && screen && openDuty === null && (
         <>
-          <div className="no-print sticky top-16 z-20 -mx-5 mt-14 bg-paper px-5 pt-2 sm:-mx-8 sm:px-8">
-            <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={setTab} />
+          <div ref={sections} className="no-print sticky top-16 z-20 -mx-5 mt-14 scroll-mt-20 bg-paper px-5 pt-2 sm:-mx-8 sm:px-8">
+            <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
           </div>
 
           <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>

@@ -327,7 +327,7 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
         </ReactFlow>
 
         {selected && (
-          <div className="absolute bottom-3 left-3 right-3 z-10 rounded-panel border border-line bg-card p-4 shadow-[0_24px_60px_-24px_rgb(20_35_75/0.35)] sm:left-auto sm:w-80" role="dialog" aria-label="Node details">
+          <div className="absolute bottom-3 left-3 right-3 z-10 rounded-panel border border-line bg-card p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] sm:left-auto sm:w-80" role="dialog" aria-label="Node details">
             <div className="flex items-start justify-between gap-3">
               <div className="text-[12.5px] text-ink-3">{kindOf(selected.type)}</div>
               <button onClick={() => setSelected(null)} className="text-[12px] text-ink-3 hover:text-ink" aria-label="Close details">Close</button>

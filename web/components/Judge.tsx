@@ -41,7 +41,7 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
   return (
     <div className="grid grid-cols-[minmax(0,10rem)_1fr_3.5rem] items-center gap-3 text-[13px]">
       <span className="truncate font-mono text-[12.5px] text-ink-2">{label}</span>
-      <span className="h-1 bg-line-2"><span className="block h-1 bg-ink" style={{ width: `${(value / max) * 100}%` }} /></span>
+      <span className="h-1 bg-line-2"><span className="block h-1 bg-gold" style={{ width: `${(value / max) * 100}%` }} /></span>
       <span className="text-right tabular-nums">{value.toLocaleString("en")}</span>
     </div>
   );
