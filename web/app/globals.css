@@ -110,3 +110,4 @@ body {
 .react-flow__edge-path { stroke-linecap: round; }
 @keyframes dash { to { stroke-dashoffset: 0; } }
 .edge-draw { stroke-dasharray: 400; stroke-dashoffset: 400; animation: dash 0.9s ease-out forwards; }
+@keyframes thread { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
