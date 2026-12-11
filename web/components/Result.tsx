@@ -46,8 +46,11 @@ function Section({ id, title, lead, children, aside }: { id: string; title: stri
   );
 }
 
-export default function Result({ judge, subject, onRestart, onSubject }: {
+export default function Result({ judge, subject, onRestart, onSubject, page, onPage }: {
   judge: boolean; subject: Subject; onRestart: () => void; onSubject: (s: Subject) => void;
+  /** Which page to show: the full result, or What-if on its own (the header's What-if). Optional: without it the
+   *  result follows ?tab=whatif and the "actpath:tab" event itself. */
+  page?: "result" | "whatif"; onPage?: (p: "result" | "whatif") => void;
 }) {
   const [screen, setScreen] = useState<ScreenResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,13 +64,30 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
   const [tab, setTab] = useState<Tab>("duties");
   const sections = useRef<HTMLDivElement>(null);
+  const [ownPage, setOwnPage] = useState<"result" | "whatif">("result");
+  const whatifPage = (page ?? ownPage) === "whatif";
+  // Leaving the What-if page: the app is told (prop, or the "actpath:view" event for the header), the URL drops ?tab=.
+  const leaveWhatIf = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url);
+    if (onPage) onPage("result");
+    else { setOwnPage("result"); window.dispatchEvent(new CustomEvent("actpath:view", { detail: "result" })); }
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const [pendingScroll, setPendingScroll] = useState(false);
 
   // The header's What-if view opens this screen on its What-if section: by ?tab= on arrival and by an
   // "actpath:tab" event while the result is already showing.
   useEffect(() => {
     const valid = (t: unknown): t is Tab => t === "duties" || t === "law" || t === "whatif" || t === "graph" || (t === "hood" && judge);
-    const select = (t: unknown) => { if (!valid(t)) return; setTab(t); setOpenDuty(null); if (t !== "duties") setPendingScroll(true); };
+    // "whatif" opens What-if as its own page; any other section returns to the full result on that section.
+    const select = (t: unknown) => {
+      if (!valid(t)) return;
+      setOpenDuty(null);
+      if (t === "whatif") { setOwnPage("whatif"); return; }
+      setOwnPage("result"); setTab(t); if (t !== "duties") setPendingScroll(true);
+    };
     select(new URLSearchParams(window.location.search).get("tab"));
     const onTab = (e: Event) => select((e as CustomEvent).detail);
     window.addEventListener("actpath:tab", onTab);
@@ -208,6 +228,25 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   // "CV formatting tool, used by you": the system's name or topic and the role, for the what-if heading.
   const subjectLine = [demo?.title ?? (topic ? topic : subject.name && subject.name !== "Your AI system" ? subject.name : null),
     roleLabel === "deployer" ? "used by you" : roleLabel === "provider" ? "built by you" : null].filter(Boolean).join(", ") || undefined;
+
+  // What-if as its own page (the header's What-if): only the switches and the before/after panel.
+  if (whatifPage && !screen?.needs_more_fact) {
+    return (
+      <div className="mx-auto max-w-[1800px] px-5 pt-4 sm:px-8 2xl:px-16">
+        <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+          <button onClick={leaveWhatIf} className="inline-flex min-h-11 items-center gap-2 rounded-full text-[16px] font-medium text-ink-2 hover:text-ink">
+            <span aria-hidden>&larr;</span> {verdict ? `Full result: ${style.word}` : "Full result"}
+          </button>
+          <TextButton onClick={onRestart}>New check</TextButton>
+        </div>
+        {error && <ErrorNote message={error} onRetry={() => void load()} />}
+        {!screen && !error && <Checking subject={topic ?? (titled || undefined)} description={description || undefined} />}
+        {verdict && screen && (
+          <WhatIf page input={subject.input} current={screen} baseFacts={baseFacts} subjectLine={subjectLine} asOf={asOf === todayIso() ? undefined : asOf} judge={judge} />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1800px] px-5 pt-8 sm:px-8 sm:pt-10 2xl:px-16">

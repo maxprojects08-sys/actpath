@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "@/lib/format";
 import type { DutyPayload, EvidenceEdge, EvidenceNode, VerdictPayload } from "@/lib/types";
 import { cx, verdictStyle } from "../ui";
@@ -35,10 +35,42 @@ function VerdictPill({ verdict }: { verdict: VerdictPayload }) {
       <Ring radius={999} width={3} colors={[colour, `${colour}66`, colour, `${colour}99`, colour]}>
         <div className="flex items-center gap-5 px-7 py-6 sm:gap-7 sm:px-10 sm:py-8 xl:py-10">
           <Orb tone={tone} size={64} className="max-sm:!size-12" />
-          <h1 id="verdict-title" className={cx(displayType, "text-[48px] leading-none text-white sm:text-[72px] 2xl:text-[92px]")}>{style.word}</h1>
+          <FitLine id="verdict-title" max={92} min={30} className={cx(displayType, "leading-none text-white")}>{style.word}</FitLine>
         </div>
       </Ring>
     </motion.div>
+  );
+}
+
+/**
+ * A one-line heading whose type shrinks to fit its column, between min and max pixels, so a long
+ * verdict ("Not high-risk") stays on one line instead of wrapping the pill into two.
+ */
+function FitLine({ children, id, max, min, className }: { children: string; id?: string; max: number; min: number; className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLHeadingElement>(null);
+  const [size, setSize] = useState(max);
+  useLayoutEffect(() => {
+    const fit = () => {
+      if (!box.current || !text.current) return;
+      const t = text.current;
+      t.style.fontSize = `${max}px`; t.style.whiteSpace = "nowrap"; t.style.width = "max-content";
+      const ratio = box.current.clientWidth / Math.max(1, t.scrollWidth);
+      t.style.whiteSpace = ""; t.style.width = "";
+      const next = Math.max(min, Math.min(max, Math.floor(max * Math.min(1, ratio))));
+      text.current.style.fontSize = `${next}px`;
+      setSize(next);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (box.current) ro.observe(box.current);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [children, max, min]);
+  return (
+    <div ref={box} className="min-w-0 flex-1">
+      <h1 ref={text} id={id} className={cx(size <= min ? "whitespace-normal" : "w-max whitespace-nowrap", className)} style={{ fontSize: size }}>{children}</h1>
+    </div>
   );
 }
 

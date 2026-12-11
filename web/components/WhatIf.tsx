@@ -71,10 +71,13 @@ function DutyRing({ count, children }: { count: number; children: React.ReactNod
  * Change one fact: the engine walks the graph again and the panel shows the verdict before and after,
  * the duties the change adds as orbs, and the counts from the API's delta.
  */
-export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, judge }: {
+export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, judge, page = false }: {
   input: ScreenInput; current: ScreenResponse; baseFacts: Record<string, boolean>; subjectLine?: string; asOf?: string; judge: boolean;
+  /** Shown as its own page (from the header), so its title is the page's h1. */
+  page?: boolean;
 }) {
   const rise = useRise();
+  const Title = page ? motion.h1 : motion.h2;
   const [facts, setFacts] = useState<Record<string, boolean>>(baseFacts);
   const [data, setData] = useState<WhatIfResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -119,9 +122,9 @@ export default function WhatIf({ input, current, baseFacts, subjectLine, asOf, j
   return (
     <section aria-labelledby="whatif-title" className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
       <div className="min-w-0">
-        <motion.h2 {...rise(0)} id="whatif-title" className={cx(displayType, "text-[44px] leading-[1.02] text-white sm:text-[64px]")}>
+        <Title {...rise(0)} id="whatif-title" className={cx(displayType, "text-[44px] leading-[1.02] text-white sm:text-[64px]", page && "2xl:text-[80px]")}>
           Change <span className="text-[#f5b915]">one fact.</span>
-        </motion.h2>
+        </Title>
         {subjectLine && <motion.p {...rise(1)} className="mt-4 text-[18px] text-white/65 sm:text-[20px]">{subjectLine}</motion.p>}
         <ul className="mt-8 space-y-3">
           {FACTS.map(([key, label], i) => {
