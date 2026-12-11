@@ -482,6 +482,11 @@ Point a compatible MCP client at that command to inspect the saved snapshot with
 
 To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (risk:RiskCategory {id: 'high_risk_annex_iii'})-[:APPLIES_FROM]->(current:ApplicationDate) OPTIONAL MATCH (old:ApplicationDate)-[:SUPERSEDED_BY]->(current) RETURN old.date AS original_date, current.date AS current_date, current.title AS source"` from the project root. Other example query text is in `submission/DEVPOST_DRAFT.md` and the graph audit module.
 
+## Upstream contributions
+
+- **Shutdown panic in the Python binding:** [relatedb/relate#1803](https://github.com/relatedb/relate/issues/1803). relate-db panics during interpreter shutdown when a connection opened on a worker thread is finalised on the main thread. Reproduced on relate-db 1.5.0 and 1.6.0. Our workaround: every connection is closed on the thread that opened it. The what-if transaction worker drops its store on its own thread from an `atexit` hook, and cached read connections are closed explicitly.
+- **Opening `.rl` files in the browser:** support for opening an `.rl` store in WASM has landed upstream (#1382) and will ship in the next `relate-wasm` release. Until then the browser loads the decision layer as a Cypher script (see `submission/parity_wasm.md`).
+
 ## Limitations
 
 - **Not legal advice:** ActPath is a curated legal-information screening prototype, not legal advice or a formal conformity assessment. Always verify applicability and deadlines against the official EU Official Journal text.

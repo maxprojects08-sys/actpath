@@ -108,6 +108,7 @@ Relate first: we modelled the legal reasoning as nodes and relationships before 
 - **A law that changes its own dates.** The Digital Omnibus moved Annex III duties to 2 December 2027 and Annex I to 2 August 2028 while other dates stayed. Overwriting would lose history, so we keep both versions as linked date nodes.
 - **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (5/30) and the wrong-answer count stays small.
 - **Two layers without breaking either.** Importing the full official text without touching the hand-checked decision layer needed its own bridge relationships and tests.
+- **Giving back to Relate.** We hit a panic in the Python binding at interpreter shutdown, when a connection opened on a worker thread is finalised. We reproduced it on relate-db 1.5.0 and 1.6.0 and reported it upstream: [relatedb/relate#1803](https://github.com/relatedb/relate/issues/1803). Until a fix ships, we close each connection on the thread that opened it.
 
 ## What we learned
 
@@ -116,7 +117,7 @@ A frontier model alone gets most verdicts right. What a graph adds is the exact 
 ## What's next
 
 - Expert legal review of every decision-layer node.
-- Load the full `.rl` file in the browser once Relate WASM can open file bundles (today it opens in-memory and OPFS stores only, so we ship the decision layer as a Cypher script).
+- Load the full `.rl` file in the browser. Support for this has landed upstream (#1382) and ships in the next `relate-wasm` release; today we ship the decision layer as a Cypher script.
 - Add delegated acts and new Commission guidance as new graph versions.
 
 ## Honest limits
