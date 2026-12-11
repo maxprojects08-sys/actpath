@@ -2,7 +2,7 @@
 # Assemble the ActPath API from a pinned public GitHub commit (the repository is public, so no token is needed).
 # Set ACTPATH_SHA, or edit the default below, to ship a new commit. Optional overlay/*.diff patches still apply on top.
 set -eu
-SHA="${ACTPATH_SHA:-303d75adc136f6ab32a6f3ceffe27481df143de2}"
+SHA="${ACTPATH_SHA:-c14dad5f754674ed976c0be0045b6e42629efa9c}"
 echo "Fetching maxprojects08-sys/actpath@$SHA"
 curl -fsSL "https://codeload.github.com/maxprojects08-sys/actpath/tar.gz/$SHA" -o /tmp/actpath.tgz
 tar -xzf /tmp/actpath.tgz --strip-components=1 --exclude='*/tests' --exclude='*/web' --exclude='*/data/sources' --exclude='*/data/commission_benchmarks' --exclude='*/vercel.json' --exclude='*/pyproject.toml' --exclude='*/build.sh'

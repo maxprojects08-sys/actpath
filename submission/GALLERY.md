@@ -6,6 +6,7 @@ Upload in this order. All images are 2880x1800 (1440x900 at 2x) except the 3:2 t
 |---|---|
 | `screenshots/web-00-thumbnail-3x2.png` | Thumbnail (3:2): Is your AI legal in the EU? |
 | `screenshots/web-02-verdict.png` | A hiring screener is high-risk. One sentence why, and a "Verified path" that re-runs the Cypher. |
+| `screenshots/web-10-one-question.png` | Screening your own AI: one plain question per screen, three at most. Uses come from the graph's own summaries. |
 | `screenshots/web-03-time-travel.png` | Time travel: pick a date and watch duties switch on. The Digital Omnibus moved them to 2 December 2027. |
 | `screenshots/web-05-what-if.png` | What-if: a CV formatting tool is not high-risk; switch on profiling and 19 duties appear. |
 | `screenshots/web-09-what-if-graph.png` | The what-if as a graph: profiling overrides the Article 6(3) exception, the Annex III risk class requires 19 new duties (green) and two exemption duties fall away (red). |
