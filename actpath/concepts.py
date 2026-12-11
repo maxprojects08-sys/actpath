@@ -69,7 +69,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
     "CV": ("cv", "cvs", "resume", "résumé", "curriculum vitae", "cover letter", "linkedin profile", "work history", "job application"),
     "SCREEN": (
         "screen", "filter out", "shortlist", "sift", "weed out", "reject", "rank", "ranking", "sort", "triage",
-        "pre-select", "preselect", "knock out", "auto reject", "rule out", "bin", "toss", "discard", "throw out",
+        "pre-select", "preselect", "knock out", "auto reject", "rule out", "bin", "toss", "discard", "throw out", "say no", "turn down", "decline",
     ),
     "INTERVIEW": ("interview", "video interview", "one-way interview", "assessment centre", "psychometric"),
     "WORKER": (
@@ -282,7 +282,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
     # --- children / vulnerable people ---
     "MINOR": ("kid", "child", "children", "minor", "teen", "teenager", "toddler", "baby", "young people", "youngster", "boy", "girl"),
     "VULNERABLE": (
-        "elderly", "old people", "older people", "pensioner", "senior", "grandparent", "dementia", "disabled",
+        "elderly", "granny", "grandma", "grandpa", "nan", "old folk", "old people", "older people", "pensioner", "senior", "grandparent", "dementia", "disabled",
         "disability", "lonely", "loneliness", "vulnerable", "poor", "poverty", "debt", "in debt", "broke",
         "low income", "desperate", "addict", "addiction", "gambler", "gambling", "problem gambler", "depressed",
         "depression", "grieving", "isolated", "struggling", "financial hardship", "mental health", "cognitive decline",
