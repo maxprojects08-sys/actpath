@@ -31,9 +31,11 @@
 
 ## Deployment notes
 
-- `actpath-api` is deployed from a small bundle (`deploy/vercel-api/`): `build.sh` downloads a pinned public commit (with the 31 MB `.rl`) and applies the API changes. The project's Ignored Build Step skips Git pushes without `build.sh` at the root, so pushes to main cannot replace the working API.
-- `actpath` (web) is deployed from files, not Git: the base `web/` files plus `patches/01.diff`..`07.diff` applied by the build command. A Git deployment of this branch was tried and failed: the project is not linked to the repo, so the Root Directory `web` is not honoured for Git sources and the root `vercel.json` (Python API) took over. To ship a new web change: add `patches/NN.diff` (`git diff <prev> <new> --relative=web`) and redeploy.
-- `actpath` (web) rewrites `/api/*` to `https://actpath-api.vercel.app`, so the browser sees one domain.
+Both Vercel projects build from a pinned commit of this public repository (no Git link, no token):
+
+- `actpath-api`: `deploy/vercel-api/build.sh` downloads `codeload.github.com/.../tar.gz/<sha>` (with the 31 MB `.rl`) and assembles the API. To ship a new commit, change the SHA in `build.sh` (or set `ACTPATH_SHA`) and redeploy the bundle. The project's Ignored Build Step skips Git pushes without a root `build.sh`, so pushes to main cannot replace the working API.
+- `actpath` (web): the project's build command downloads the same tarball, copies `web/` into place and runs `next build`; the SHA sits in the build command. A Git deployment was tried and failed: the project is not linked to the repo, so the Root Directory `web` was not honoured and the root `vercel.json` (Python API) took over.
+- `actpath` rewrites `/api/*` to `https://actpath-api.vercel.app`, so the browser sees one domain.
 
 ## Visual critique log
 
@@ -46,6 +48,10 @@
 **Round 4** (judge lens): judges land on `?mode=judge` at the landing page and saw nothing judge-specific above the fold; added "For judges: three places to look" with the live store panel; the Cypher panel sat at the bottom of a long result, so the verdict now links straight to it; Explore opened empty, now it opens on a live search; added an Open Graph image for link previews.
 
 **Round 5**: the one-more-fact answers read "Provider"/"Deployer" (jargon), now plain words; the description disappeared after answering; the held-out evaluation was only a file path, now shown in judge mode from `/api/heldout`, honestly (3/30 exact verdicts without answering the follow-up question, 22/29 point sets).
+
+**Round 6** (graphs, Friday morning): the what-if diff graph and the full evidence graph were clipped and unreadable (40 nodes in two columns at 30% zoom). Root cause of the clipping: this React Flow version reads `fitView` padding `0.12` as pixels, not a fraction. Now dense graphs switch to a top-to-bottom layout with the duties in a grid, Article nodes that only repeat a duty's citation are folded into the card (and the graph says so), the frame is sized to the cards, page scroll is no longer captured, and zoom buttons are added.
+
+**Strict-judge review** (a separate reviewer read the diff): fixed hard-coded legal text in the wizard and result page (the "Why we ask" text now comes from the graph node each answer feeds), the law-change panel always using the Annex III schedule, string-sorted article lists, a redundant `EXISTS { }`, node types guessed from ids, a verify drawer that claimed success on failure, and a what-if that ignored time travel. The US-scope sentence now cites Article 2(1)(c).
 
 ## Checks
 

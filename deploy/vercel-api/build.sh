@@ -1,11 +1,13 @@
 #!/bin/sh
-# Assemble the ActPath API from a pinned public GitHub commit plus small overlay patches.
+# Assemble the ActPath API from a pinned public GitHub commit (the repository is public, so no token is needed).
+# Set ACTPATH_SHA, or edit the default below, to ship a new commit. Optional overlay/*.diff patches still apply on top.
 set -eu
-SHA="${ACTPATH_SHA:-71bbc24057a1f55bd6f54245040047d5f46e25ff}"
+SHA="${ACTPATH_SHA:-303d75adc136f6ab32a6f3ceffe27481df143de2}"
 echo "Fetching maxprojects08-sys/actpath@$SHA"
-curl -sSL "https://codeload.github.com/maxprojects08-sys/actpath/tar.gz/$SHA" -o /tmp/actpath.tgz
+curl -fsSL "https://codeload.github.com/maxprojects08-sys/actpath/tar.gz/$SHA" -o /tmp/actpath.tgz
 tar -xzf /tmp/actpath.tgz --strip-components=1 --exclude='*/tests' --exclude='*/web' --exclude='*/data/sources' --exclude='*/data/commission_benchmarks' --exclude='*/vercel.json' --exclude='*/pyproject.toml' --exclude='*/build.sh'
 for p in overlay/*.diff; do
+  [ -f "$p" ] || continue
   git apply --recount --whitespace=nowarn "$p"
   echo "Applied $p"
 done
