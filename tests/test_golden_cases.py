@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from actpath.audit import run_audit
 from actpath.audit_types import AuditProfile
 def _verdict(result) -> str:
@@ -18,6 +20,7 @@ def _verdict(result) -> str:
     return "MINIMAL"
 
 
+@pytest.mark.slow
 def test_golden_screening_cases(legal_database):
     path = Path(__file__).with_name("golden_cases.json")
     cases = json.loads(path.read_text(encoding="utf-8"))

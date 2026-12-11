@@ -9,7 +9,6 @@ import relate
 from streamlit.testing.v1 import AppTest
 
 from actpath.agent import ask_actpath, plan_with_optional_llm, read_agent_session
-from actpath.demo_workspace import seed_demo_workspace
 
 SOURCE = Path(__file__).resolve().parents[1] / "data" / "ai_act.json"
 APP_FILE = SOURCE.parents[1] / "app.py"
@@ -17,14 +16,14 @@ APP_FILE = SOURCE.parents[1] / "app.py"
 
 def test_ask_actpath_routes_offline_and_persists_session_trajectory(
     legal_database: Path,
+    demo_workspace: dict[str, Path],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    audit_dir = tmp_path / "audits"
-    portfolio_db = tmp_path / "portfolio.rl"
+    audit_dir = demo_workspace["audits"]
+    portfolio_db = demo_workspace["portfolio"]
     sessions_dir = tmp_path / "sessions"
-    seed_demo_workspace(audit_dir, portfolio_db, legal_database)
 
     step1 = ask_actpath(
         "Which saved audits used Article 26?",
