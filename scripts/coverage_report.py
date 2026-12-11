@@ -413,6 +413,7 @@ def web_summary(report: dict[str, Any]) -> dict[str, Any]:
         "kinds": [
             {"key": key, "kind": value["kind"], "present": value["present"], "official": value["official"],
              "wording_exact": value["wording_exact"], "missing": value["missing"]}
+            | ({"present_in_annex_text": value["present_in_annex_text"]} if "present_in_annex_text" in value else {})
             for key, value in kinds.items()
         ],
         "paragraph_hashes": {k: report["paragraph_hashes"][k]
@@ -424,6 +425,25 @@ def web_summary(report: dict[str, Any]) -> dict[str, Any]:
             for key, value in report["grounding"].items() if isinstance(value, dict)
         },
     }
+
+
+def reading_lines(report: dict[str, Any]) -> list[str]:
+    """Two separate measures: full text present and identical, and annex points split out as their own nodes."""
+    kinds = report["kinds"]
+    points = kinds["annex_points"]
+    return [
+        "- **Full text, identical to the official text:** "
+        + ", ".join(f"{kinds[key]['wording_exact']} of {kinds[key]['official']} {noun}" for key, noun in (
+            ("annexes", "annexes"), ("articles", "articles"), ("paragraphs", "numbered paragraphs"),
+            ("recitals", "recitals")))
+        + ". \"Identical\" is what this "
+        "script checks: the graph node's text equals the official text character for character after the "
+        "normalisation described under Wording (whitespace runs collapsed, trimmed).",
+        f"- **Annex points as their own nodes:** {points['present']} of {points['official']}. This counts how "
+        "far the annexes are split into separate point nodes, not how much text is there: the wording of "
+        f"{points['present_in_annex_text']} of {points['official']} official annex points is contained in the "
+        "full text of its annex node, so no annex text is missing.",
+    ]
 
 
 def render_markdown(report: dict[str, Any]) -> str:
@@ -457,10 +477,12 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("")
     for value in kinds.values():
         lines.append(f"- {value['present']} of {value['official']} {value['kind']} present.")
-    lines += ["", "## Missing items", ""]
+    lines += ["", "## Reading these numbers", "", *reading_lines(report), "", "## Missing items", ""]
     for value in kinds.values():
         if value["missing"]:
-            lines.append(f"{value['kind'].capitalize()} missing ({len(value['missing'])}):")
+            lines.append(f"Annex points not split out as their own nodes ({len(value['missing'])}); the wording of "
+                         "each is in the full text of its annex node:" if value is kinds["annex_points"]
+                         else f"{value['kind'].capitalize()} missing ({len(value['missing'])}):")
             lines.append("")
             lines += [f"- {m}" for m in value["missing"]]
             lines.append("")

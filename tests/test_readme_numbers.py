@@ -295,6 +295,33 @@ def test_official_text_coverage_numbers() -> None:
         assert f"- {value['present']} of {value['official']} {value['kind']} present." in report
     assert coverage["paragraph_hashes"]["graph_list_sha256"] in report
 
+def test_coverage_wording_separates_full_text_from_point_nodes() -> None:
+    """'Identical full text' and 'annex points as their own nodes' are two measures, both from coverage.json."""
+    from scripts.coverage_report import reading_lines
+
+    coverage = json.loads((SUBMISSION / "coverage.json").read_text(encoding="utf-8"))
+    annexes, points = coverage["kinds"]["annexes"], coverage["kinds"]["annex_points"]
+    # "Identical" is backed by the script's exact comparison, not only by presence.
+    assert annexes["wording_exact"] == annexes["present"] == annexes["official"] == 14
+    assert not annexes["wording_mismatches"] and "whitespace runs collapsed" in coverage["normalisation"]
+    assert (points["present"], points["official"], points["present_in_annex_text"]) == (125, 187, 187)
+    line = next(text for text in README.splitlines() if text.startswith("Official text coverage"))
+    assert "**Full text, identical to the official text:**" in line
+    assert f"**Annex points as their own nodes:** {points['present']} of {points['official']} annex points" in line
+    assert f"the wording of {points['present_in_annex_text']} of {points['official']} official annex points" in line
+    assert f"the {points['official'] - points['present']} not split out" in line
+    report = (SUBMISSION / "coverage.md").read_text(encoding="utf-8")
+    assert "\n".join(reading_lines(coverage)) in report
+    assert f"Annex points not split out as their own nodes ({len(points['missing'])})" in report
+    assert "Annex points missing" not in report
+    assert (f"Full text, identical to the official text: {annexes['wording_exact']}/{annexes['official']} annexes"
+            in DEVPOST)
+    assert (f"Annex points as their own nodes: {points['present']}/{points['official']}; the wording of all "
+            f"{points['present_in_annex_text']} is inside the full annex text") in DEVPOST
+    panel = (ROOT / "web" / "components" / "judge" / "Coverage.tsx").read_text(encoding="utf-8")
+    assert "present_in_annex_text" in panel and "Annexes with their full text, identical to the official text" in panel
+
+
 # --- Wilson intervals and exhaustive parity ---------------------------------------------------
 
 EXHAUSTIVE: dict[str, Any] = json.loads((SUBMISSION / "exhaustive_parity.json").read_text(encoding="utf-8"))
