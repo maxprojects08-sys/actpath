@@ -175,7 +175,7 @@ short UI labels, use names come from the graph. The wizard passes `understood` o
 result page.
 
 When the intake names an everyday topic (`suggested_facts.topics`, e.g. "Email spam filtering"),
-the list leads with "You're describing email spam filtering" and its phrase is mark 1. If nothing
+the list leads with "You're talking about email spam filtering (\"spam\")" and its phrase is underlined; up to three topics are listed, most specific first. If nothing
 the Act looks at was found (no Article 5 practice, Annex III use, Annex I product, Article 50 or
 general-purpose AI signal), a short note with a green rule says it is likely minimal risk unless the
 questions change that, and the area question comes with "None of these" first and pre-selected, so

@@ -212,8 +212,11 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
   useEffect(() => { const t = setTimeout(() => setShown(true), 30); return () => clearTimeout(t); }, []);
   // Number the notes in reading order: facts found in the sentence first, by where they appear.
   const firstAt = new Map(locate(text, given).filter((m) => m.first).map((m) => [given[m.n - 1].key, m.start]));
+  // Topics lead, in the engine's order (most specific first); then facts in reading order.
   const facts = [...given].sort((a, b) => Number(b.kind === "topic") - Number(a.kind === "topic")
+    || (a.kind === "topic" && b.kind === "topic" ? given.indexOf(a) - given.indexOf(b) : 0)
     || (firstAt.get(a.key) ?? Infinity) - (firstAt.get(b.key) ?? Infinity));
+  const topic = facts.find((f) => f.kind === "topic");
   const marks = locate(text, facts);
   const marked = new Set(marks.map((m) => m.n));
   const [hot, setHot] = useState<number | null>(null);
@@ -257,11 +260,13 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
                   <span className="tnum text-[12px] font-semibold text-gold-ink">{marked.has(n) ? n : ""}</span>
                   <span className="min-w-0 text-[15px] leading-snug">
                     {f.kind === "topic"
-                      ? <span className="text-ink-2">You&rsquo;re describing <span className="font-semibold text-ink">{midSentence(f.label)}</span></span>
+                      ? <span className="text-ink-2">{f === topic ? <>You&rsquo;re talking about </> : <>Also </>}
+                          <span className="font-semibold text-ink">{midSentence(f.label)}</span>
+                          {f.phrase && <span className="text-ink-3"> (&ldquo;{f.phrase}&rdquo;)</span>}</span>
                       : <span className="font-medium text-ink">{f.label}</span>}
                     {f.cite && <span className="cite ml-1.5 whitespace-nowrap text-[14px] text-ink-3">{f.cite}</span>}
                     {f.detail && <span className="block text-[13.5px] text-ink-2">{f.detail}</span>}
-                    {!marked.has(n) && f.phrase && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
+                    {!marked.has(n) && f.phrase && f.kind !== "topic" && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
                     {judge && c !== undefined && <span className="ml-1.5 font-mono text-[11.5px] text-ink-3">{c.toFixed(2)}</span>}
                   </span>
                   {f.edit ? (
@@ -274,7 +279,9 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
           </ol>
           {clear && (
             <p className="mt-4 max-w-[48ch] border-l-2 border-risk-ok pl-3 text-[15px] leading-relaxed text-ink">
-              Nothing in this matches a banned practice or a use the Act lists as high-risk. Unless the questions change that, it is likely minimal risk.
+              In principle, {topic ? midSentence(topic.label) : "this"} raises no problem under the AI Act: nothing here matches a banned
+              practice or a use the Act lists as high-risk. Unless your answers change that, it is likely minimal risk.
+              <span className="mt-1 block text-[13.5px] text-ink-3">Legal information, not legal advice.</span>
             </p>
           )}
           <p className="mt-3 text-[14px] text-ink-3">
@@ -360,7 +367,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   // Everything the text settled, in reading order of importance, with the phrase that settled it.
   const understood = useMemo<Understood[]>(() => {
     if (!intake) return [];
-    const out: Understood[] = readTopics(facts, reasons).slice(0, 1)
+    const out: Understood[] = readTopics(facts, reasons).slice(0, 3)
       .map((t) => ({ key: `topic-${t.id}`, label: t.label, phrase: t.phrase, kind: "topic" as const }));
     if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: phraseOf(reasons.role), edit: "role" });
     for (const code of detected) {
