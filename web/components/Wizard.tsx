@@ -58,7 +58,7 @@ function Choices({ choices, value, onPick, labelledBy }: { choices: Choice[]; va
     refs.current[(i + d + choices.length) % choices.length]?.focus();
   };
   return (
-    <div className="mt-8 grid grid-cols-1 gap-2.5" role="radiogroup" aria-labelledby={labelledBy}>
+    <div className="mt-8 grid grid-cols-1 gap-2.5 lg:mt-1" role="radiogroup" aria-labelledby={labelledBy}>
       {choices.map(({ value: v, label, hint }, i) => {
         const on = value === v;
         return (
@@ -244,7 +244,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   const describing = step === 0 && !(loading && initialText);
 
   return (
-    <div className="mx-auto max-w-[760px] px-5 pt-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
       <div className="flex min-h-8 items-center justify-between gap-4">
         {step === 1 && queue.length > 0 ? <Progress count={queue.length} at={at} /> : <span />}
         <button onClick={onCancel} className="rounded-tag text-[14.5px] text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink-3">Cancel</button>
@@ -255,7 +255,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
           initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -12 }}
           transition={{ duration: 0.18, ease: [0.2, 0.7, 0.2, 1] }} className="mt-8 sm:mt-12">
           {step === 0 && loading && initialText && (
-            <section aria-live="polite" aria-busy="true">
+            <section aria-live="polite" aria-busy="true" className="max-w-[760px]">
               <p className="text-[15px] text-ink-2">Reading your description</p>
               <blockquote className="relative mt-4 max-w-[62ch] pl-6">
                 <span aria-hidden className="absolute inset-y-1 left-0 w-[2px] overflow-hidden bg-line">
@@ -266,9 +266,9 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
             </section>
           )}
           {describing && (
-            <section>
-              <h1 className="display text-[34px] font-semibold leading-[1.08] sm:text-[44px]">What does your AI do?</h1>
-              <div className="mt-7"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Continue" /></div>
+            <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
+              <h1 className="display text-[36px] font-semibold leading-[1.04] tracking-[-0.015em] sm:text-[52px] lg:col-span-5">What does your AI do?</h1>
+              <div className="mt-7 lg:col-span-7 lg:mt-2"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Continue" />
               {examples.length > 0 && (
                 <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
                   <span className="text-ink-3">Start from an example: </span>
@@ -282,12 +282,21 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
                 </p>
               )}
               {error && <div className="mt-6"><ErrorNote message={error} onRetry={() => void analyse()} /></div>}
+              </div>
             </section>
           )}
 
           {step === 1 && question && (
-            <section>
-              <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[32px] focus-visible:outline-none font-semibold leading-[1.1] sm:text-[42px]">{question.title}</h1>
+            <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[32px] font-semibold leading-[1.06] tracking-[-0.015em] focus-visible:outline-none sm:text-[46px]">{question.title}</h1>
+                {text && (
+                  <blockquote className="display mt-6 hidden max-w-[40ch] border-l-2 border-gold pl-4 text-[17px] leading-relaxed text-ink-2 lg:block">
+                    <span className="sr-only">Your description: </span>{text}
+                  </blockquote>
+                )}
+              </div>
+              <div className="lg:col-span-7">
               <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} onPick={(v) => { question.pick(v); advance(); }} />
               {judge && current === "use" && intake && (
                 <p className="mt-3 font-mono text-[12px] leading-relaxed text-ink-3">
@@ -300,6 +309,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
                 {question.value !== null && (
                   <Button onClick={() => (at + 1 < queue.length ? setAt(at + 1) : finish())}>{at + 1 < queue.length ? "Next" : "See result"}</Button>
                 )}
+              </div>
               </div>
             </section>
           )}
