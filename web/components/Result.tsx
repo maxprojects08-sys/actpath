@@ -99,7 +99,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
     finally { setChecklistBusy(false); }
   };
 
-  const name = subject.name || demo?.title || "Your AI system";
+  const titled = subject.name || demo?.title || "";
+  const name = titled || "Your AI system";
   const description = subject.description || demo?.description || "";
   const verdict = screen?.verdict;
   const style = verdictStyle(verdict?.label);
@@ -155,8 +156,14 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
       <section aria-labelledby="verdict-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 max-w-2xl">
-            <p className="text-[15px] font-medium text-ink">{name}</p>
-            {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
+            {titled || !description ? (
+              <>
+                <p className="text-[15px] font-medium text-ink">{name}</p>
+                {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
+              </>
+            ) : (
+              <p className="line-clamp-2 text-[15px] text-ink-2" title={description}>&ldquo;{description}&rdquo;</p>
+            )}
           </div>
           <div className="no-print -ml-2 flex shrink-0 items-center gap-1 text-[14px] sm:ml-0 sm:-mr-2">
             {verdict && <TextButton onClick={downloadChecklist} disabled={checklistBusy}>{checklistBusy ? "Preparing checklist" : "Checklist"}</TextButton>}
@@ -195,7 +202,8 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                 {style.word}
               </h1>
               <p className="mt-4 max-w-3xl text-[18px] font-medium leading-snug text-ink sm:text-[20px]">{verdict.plain_label}</p>
-              <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-2">{verdict.why} {summary}</p>
+              <p className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
+              <p className="mt-3 max-w-[62ch] text-[16px] font-medium leading-relaxed text-ink">{summary}</p>
               {judge && (
                 <button onClick={() => setTab("hood")} className="no-print mt-3 text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
                   See the {screen.provenance.query_count} Cypher queries behind this answer
@@ -262,6 +270,9 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
           {tab === "graph" && (
             <div id="panel-graph" role="tabpanel" className="mt-8 no-print">
+              <p className="mb-5 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
+                Every box is a node in the Relate store and every line a stored relationship. Select a node to see its citation.
+              </p>
               <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
               {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
