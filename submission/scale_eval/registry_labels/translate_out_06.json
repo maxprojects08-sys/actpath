@@ -1,0 +1,82 @@
+[
+ {
+  "id": "nl-58388121",
+  "text_en": "Zivver. Zivver helps email users determine when an email contains sensitive information and should be sent securely. Zivver secures emails by means of an algorithm. The purpose of this algorithm is to contribute to ensuring that information sent by email is secured in the correct way. In other words: not with too few security measures, but also not with too many. The algorithm contributes to this by alerting senders of an email to sensitive information and encouraging them to then send this information securely. If they choose to do so, the email is secured with encryption, two-factor authentication for the recipient, the ability to revoke, and logging. This ensures that sensitive information is secured, while non-sensitive information is accessible without extra friction for the recipient. The algorithm only has an impact on the process of sending emails and does not affect the substantive legal position of citizens or businesses."
+ },
+ {
+  "id": "nl-76186383",
+  "text_en": "Face comparison – tool for establishing identity at the municipal counter. Tool that supports counter staff in establishing identity by comparing the face of the person reporting with the photo on an identity document. Helps prevent look-alike fraud. The algorithm supports the employee at the counter in comparing a live-captured facial image with the image on an identity document. The employee is shown an indication and possibly a comparison score, on the basis of which he or she can make the assessment that the person and the document belong together. The aim is to prevent identity fraud (such as look-alike fraud) and to strengthen the reliability of data in the BRP."
+ },
+ {
+  "id": "nl-22598934",
+  "text_en": "Anonymisation software. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all marked information and it is blacked out. The documents can then be published, for example on the basis of the Wet Open Overheid. The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-31997599",
+  "text_en": "Anonymisation tool. The algorithm recognises and anonymises, among other things, (personal) data and confidential financial data in documents before they are published. The anonymisation software is used to give effect to transparency on the one hand and, on the other, to the necessary protection of the persons and businesses to whom documents relate."
+ },
+ {
+  "id": "nl-84651440",
+  "text_en": "Anonymising. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all marked information and it is blacked out. The documents can then be published, for example on the basis of the Wet Open Overheid (WOO). The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-85163326",
+  "text_en": "Datamask. Algorithm recognises and anonymises (personal) data and confidential data in documents before they are published. The anonymisation software is used to give effect to transparency on the one hand and, on the other, to the necessary protection of the persons and businesses to whom the documents relate."
+ },
+ {
+  "id": "nl-92648252",
+  "text_en": "Microsoft 365 Copilot. Supports employees in drafting texts, analysing information and carrying out tasks within Microsoft 365. The Omgevingsdienst Midden-Holland (ODMH) uses Microsoft 365 Copilot, among other things, to simplify complicated texts, such as standard letters, policy documents and texts on the website. Copilot functions exclusively on the basis of user input and has no access to internal data or systems within ODMH's Microsoft 365 environment. No automated decisions are made and the application is not used for processes that have direct consequences for residents, businesses or policy-making."
+ },
+ {
+  "id": "nl-23657322",
+  "text_en": "KiM Explorer. Scientific search and chatbot of the KiM. The Kennisinstituut voor Mobiliteitsbeleid (KiM) has a large archive of publications. This archive keeps growing. This makes it increasingly difficult to search it properly. The KiM Explorer is an AI chatbot that helps with this. With it, users can first find documents that are important for their question. They can then chat about these documents. This makes it easier for them to reach the right knowledge. They are always referred to the source from which an answer comes."
+ },
+ {
+  "id": "nl-43788473",
+  "text_en": "Secure emailing on the basis of business rules, DLP algorithm. This algorithm supports users in sending emails securely and encrypted on the basis of automatically detected, predefined information. The algorithm contributes to preventing data breaches. This algorithm is designed to support users in sending sensitive information securely and efficiently. This is done in encrypted form with high-quality modern encryption in combination with additional security options such as multifactor authentication or a password. The algorithm exclusively affects the process of sending the email in question and attachment(s) in which the algorithm detects various types of sensitive information as configured in the management portal."
+ },
+ {
+  "id": "nl-45419166",
+  "text_en": "Microsoft CoPilot. A group of employees is experimenting with Microsoft 365 Copilot to gain practical experience with generative AI. This pilot aims to gather knowledge and experience and, by means of cases, to investigate how it can help with overview, analysis, speed and cost savings. ICTU sees AI as the beginning of a system change. Various fields of knowledge come together in this technology, which means a multidisciplinary approach is needed to deal responsibly with both the enormous opportunities and the risks of this technology. Because of the various angles, it was decided to explore 6 perspectives further. One of the perspectives is experimenting with generative AI using copilot to support employees with, among other things, document creation, minute-taking and information analysis. The aim is to gain experience with genAI and gain insight into its impact and possibilities in the workplace. Awareness of the risks of AI is also emphasised for responsible use."
+ },
+ {
+  "id": "nl-43639915",
+  "text_en": "SafeGPT (AI). AI platform with various components aimed at office automation, namely: text translation, text improvement, audio transcription, Quick actions: Creates standardised AI messages, knowledge base: Creates and queries self-built databases. Improving business operations (working efficiently and effectively) and ultimately thereby the services to residents and businesses"
+ },
+ {
+  "id": "nl-63235210",
+  "text_en": "Microsoft CoPilot. Employees may use Microsoft 365 CoPilot as a smart chatbot. They can use it to have texts created and to get extensive answers to questions. Our rules state that employees may not use secret or confidential information. The employee must also always check carefully whether the information is correct. We see AI as the beginning of a major change in how we work. Many different disciplines come together in this technology. That is why it is important that people with different knowledge work together, such as in the fields of security, information, privacy and communication. In this way we can deal with the great opportunities and the risks of AI in a good and safe way."
+ },
+ {
+  "id": "nl-89734663",
+  "text_en": "Anonymising. Identifying and anonymising privacy-sensitive information in information objects (in many cases documents). The purpose of the algorithm is to anonymise privacy-sensitive information in information objects. This protects personal information and safeguards the privacy of individuals."
+ },
+ {
+  "id": "nl-91681267",
+  "text_en": "Algolia AI Search - Retrieving search results website(s). This algorithm ensures that users can search the website(s) quickly and easily with the help of Algolia. It offers functions such as a search field, filters, infinite scrolling, search suggestions and sorting of results. This way users easily find what they are looking for and discover new products and information. The purpose of this algorithm is to let users search Arnhem.nl and the associated sub-sites quickly and easily. Algolia is a cloud service that is used for this and searches in an index that the municipality of Arnhem can set up itself and adapt to its needs. Citizens and businesses come into contact with the algorithm when they search for information, products or services on the website; they are then quickly shown relevant and clearly organised search results."
+ },
+ {
+  "id": "nl-37694526",
+  "text_en": "Dashboard overview of demonstrations. Data analysis for the purpose of preparations and analysis of demonstrations. The purpose of the demonstrations dashboard is to create an overview of all registered demonstrations. This is used for preparing the facilitation of demonstrations and for identifying developments that the municipality must anticipate. This enables the municipality to better facilitate demonstrations while taking public order into account."
+ },
+ {
+  "id": "nl-98512759",
+  "text_en": "Chatbot Do (AI version). Someone asks Bot a question. Bot sends question to OpenAI for analysis. OpenAI sends answer back to bot for further processing. Answer is only with sources specified by the owner. In this case URLs of doetinchem.nl. Helping residents in an inclusive way with their government questions on the basis of information on the website."
+ },
+ {
+  "id": "nl-93257695",
+  "text_en": "Anonymisation software. The algorithm shows which (personal) data in documents an organisation should redact. So that personal or confidential data can no longer be seen in those documents. The anonymisation software is used to anonymise documents that the AP publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-41271357",
+  "text_en": "iBurgerzaken e-services. Residents and businesses can request various e-services via the online portals of iBurgerzaken. The system has automatic (green) processing for various processes. To make this possible, various data are checked. The purpose of the e-services with the underlying algorithm is to support/guide residents and entrepreneurs as much as possible with a digital application. As a result, this application can be submitted correctly and completely. The algorithm checks various data of the resident. If no particularities are found in the application or notification, it can be processed without the intervention of a civil affairs employee. If one or more particularities are found, the application/notification always ends up in a work list. There it is checked by a civil affairs employee. The algorithm can only automatically approve an application/notification. Only the civil affairs employee can reject an application/notification. Impact The impact is that such an application can be handled efficiently by the municipality; the citizen/business has after all already carried out various steps (tasks), so that the civil servant has more time left for the special and/or complicated notifications/applications that the municipality receives. In a number of cases this application can even be processed fully automatically. The quality of the services increases as a result of these services, as does the quality of the data in the BRP."
+ },
+ {
+  "id": "nl-38969658",
+  "text_en": "Anonymising. The algorithm marks personal data in documents. An employee then manually checks all pages to verify whether the anonymisation is complete and correct. After this check, the software removes the marked data, after which they are blacked out. The documents can then be published, for example in the context of the Wet open overheid (Woo). The anonymisation software is used to anonymise documents that the municipality publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ },
+ {
+  "id": "nl-94283899",
+  "text_en": "Anonymising. The algorithm underlines the personal data in documents. An employee must review all pages and check whether the document has been properly anonymised. The software then removes all marked information and it is blacked out. The documents can then be published, for example on the basis of the Wet Open Overheid (WOO). The anonymisation software is used to anonymise documents that Wetterskip Fryslân publishes faster and better. In this way we prevent data breaches and contribute to better protection of the AVG rights of data subjects."
+ }
+]
