@@ -374,7 +374,7 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 - **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.
 - **Evaluation scope:** The 15 golden scenarios and 44 natural-language cases verify prototype regression behavior, not legal completeness.
 - **Dual-schedule dates:** When one duty is reached through both Annex I and Annex III, the current result presents one effective date; it does not yet expose both applicable schedules side by side.
-- **Browser WASM storage:** `@relate/relate-wasm@1.5.0` is published, but its browser API opens only in-memory stores or `opfs://` stores; it cannot load this project's `data/ai_act.rl` bundle. ActPath therefore has no GitHub Pages graph explorer. See the [Relate browser guide](https://relatedb.ai/docs/get-started/browser/) and [WASM package](https://www.npmjs.com/package/@relate/relate-wasm).
+- **Browser (WASM) scope:** the in-browser console (Explore → "Run it in your browser") runs Relate compiled to WebAssembly (`@relate/relate-wasm` 1.5.0) over the **decision layer** (168 nodes, 498 relationships), loaded from a hash-checked `decision.cypher`; 863/863 read-only queries match native `relate-db` ([`submission/parity_wasm.md`](submission/parity_wasm.md)). The WASM build opens only in-memory or OPFS stores, so it cannot yet open the full `data/ai_act.rl` file: the official-text layer, embeddings and the screening engine stay on the API.
 
 ## Legal source and dates
 
@@ -382,17 +382,28 @@ The curated source is the [EUR-Lex consolidated Regulation (EU) 2024/1689 text d
 
 ## Screenshots
 
-Screenshots are stored in [`submission/screenshots/`](submission/screenshots/) and generated with Playwright against the local Streamlit app.
+Screenshots of the web app are stored in [`submission/screenshots/`](submission/screenshots/) (`web-*.png`), generated with Playwright against the local Next.js app; see [`submission/GALLERY.md`](submission/GALLERY.md).
 
-![Recruitment result and evidence graph](submission/screenshots/01-recruitment-evidence-path.png)
+![Home: one box to describe your AI](submission/screenshots/web-01-landing.png)
 
-![Article 6(3) what-if](submission/screenshots/02-article-6-3-what-if.png)
+![Verdict with its path through the Act](submission/screenshots/web-02-verdict.png)
 
-![Explore the graph](submission/screenshots/03-explore-graph.png)
+![Duties on a time rail](submission/screenshots/web-03-time-travel.png)
+
+![What-if: change one fact, see the path change](submission/screenshots/web-05-what-if.png)
+
+![Explore the Act](submission/screenshots/web-07-explore-act.png)
 
 ## AI tools used
 
-- OpenAI Codex — project development.
+- **OpenAI Codex**: code, until 10 December 2026.
+- **Claude** (Anthropic): planning and documentation throughout the project; code from 11 December 2026.
+- **Qwen**: wrote the unseen held-out test descriptions (`tests/heldout_nl_cases.json`).
+- **Perplexity**: searching for legal sources.
+- **GPT-6 Astra and Claude Haiku / Sonnet / Opus 5.5**: answers for the AI-alone comparison ([`submission/llm_baseline.md`](submission/llm_baseline.md)), collected by hand with tools off.
+- **Video**: made with Remotion, with help from Claude.
+
+No LLM decides any verdict: every verdict, duty and date comes from Cypher over the Relate graph. The optional OpenAI extraction only suggests form facts after explicit opt-in.
 
 ## Reproducible tests
 
