@@ -68,7 +68,7 @@ Relate (single file, read-only, Cypher paths, vector and full-text indexes, MCP)
 
 ## Limitations
 
-Legal information, not legal advice. The decision layer covers the provisions modelled and hand-checked, not every situation. The offline intake is keyword and vector based; on the held-out set it asks for one more fact in most cases instead of guessing (3/30 exact verdicts without answering those questions).
+Legal information, not legal advice. The decision layer covers the provisions modelled and hand-checked, not every situation. The offline intake is keyword and vector based; on the held-out set it asks for one more fact in most cases instead of guessing (5/30 exact verdicts without answering those questions).
 
 ---
 

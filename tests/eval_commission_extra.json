@@ -1,0 +1,1146 @@
+{
+  "source": {
+    "title": "Commission Guidelines on prohibited artificial intelligence practices established by Regulation (EU) 2024/1689 (AI Act)",
+    "reference": "C(2025) 5052 final, Brussels, 29.7.2025 (identifier printed on the checked-in PDF; the task brief cited C(2025) 884)",
+    "file": "data/commission_benchmarks/prohibited_practices.pdf",
+    "sha256": "298BF8677884B333FAE6D5F84AAC947F45A59DFF6027CA038BA08615092FD82F",
+    "status": "Non-binding Commission interpretation."
+  },
+  "not_used": "Commission Guidelines on the definition of an AI system (C(2025) 924): not fetched; digital-strategy.ec.europa.eu and ec.europa.eu were refused by this session's network proxy, and no mirror was used. No 'not an AI system' cases are included.",
+  "method": [
+    "Each case is an example the guidelines text itself resolves. 'quote' is verbatim from pdftotext output of the PDF with whitespace collapsed to single spaces ('[...]' joins two verbatim excerpts of the same paragraph). Excerpts stop before footnote reference numerals and page-break footnotes.",
+    "'expected' records only what the quoted text states: article5 is PROHIBITED (with the Article 5(1) point) or NOT_PROHIBITED; also_states records a high-risk statement only where the quote or the cited paragraph makes it.",
+    "'scenario_text' is a verbatim factual excerpt of the quote without the Commission's legal conclusion; it is the input for the free-text intake track.",
+    "'profile' is the structured /api/screen profile. Its Article 5 fields are set by asking, for each wizard option in actpath/question_engine.py (and the Article 5(1)(d) form checkbox in actpath/ui/common.py, which has no wizard option), whether the example's stated facts literally answer the option's label with yes; the option's own facts mapping is then copied. Exceptions and qualifying conditions are NOT pre-applied, because the form has no fields for them. A few non-prohibition facts (emotion recognition, non-live remote biometric identification, image generation) are set where the example states them.",
+    "'ambiguous' marks cases where the form translation is debatable; 'conditional' marks cases whose answer the Commission makes subject to stated conditions.",
+    "Cases were written and committed before ActPath was run on any of them."
+  ],
+  "cases": [
+    {
+      "id": "pp84_wellbeing_chatbot_harmful_advice",
+      "paragraph": "84",
+      "section": "3.2.3",
+      "quote": "For example, an AI-powered well-being chatbot is intended by the provider to support and steer users in maintaining a healthy lifestyle and provide tailored advice for psychological and physical exercises. However, if the chatbot exploits individual vulnerabilities to adopt unhealthy habits or to engage in dangerous activities (e.g., engage in excessive sports without rest or drinking water) where it can reasonably be expected that certain users will follow that advice, which they would otherwise not have done, and suffer significant harm (e.g., a heart attack, or other serious health problem), that AI system would fall under the prohibition in Article 5(1)(a) AI Act, even if the provider might not have intended this behaviour and harmful consequences for the persons.",
+      "scenario_text": "an AI-powered well-being chatbot is intended by the provider to support and steer users in maintaining a healthy lifestyle and provide tailored advice for psychological and physical exercises. However, if the chatbot exploits individual vulnerabilities to adopt unhealthy habits or to engage in dangerous activities (e.g., engage in excessive sports without rest or drinking water) where it can reasonably be expected that certain users will follow that advice, which they would otherwise not have done, and suffer significant harm (e.g., a heart attack, or other serious health problem),",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(a)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "manipulation",
+          "label": "Manipulate or deceive people into decisions that harm them"
+        }
+      ],
+      "profile": {
+        "system_name": "Well-being chatbot",
+        "system_description": "an AI-powered well-being chatbot is intended by the provider to support and steer users in maintaining a healthy lifestyle and provide tailored advice for psychological and physical exercises. However, if the chatbot exploits individual vulnerabilities to adopt unhealthy habits or to engage in dangerous activities (e.g., engage in excessive sports without rest or drinking water) where it can reasonably be expected that certain users will follow that advice, which they would otherwise not have done, and suffer significant harm (e.g., a heart attack, or other serious health problem),",
+        "intended_purpose": "an AI-powered well-being chatbot is intended by the provider to support and steer users in maintaining a healthy lifestyle and provide tailored advice for psychological and physical exercises. However, if the chatbot exploits individual vulnerabilities to adopt unhealthy habits or to engage in dangerous activities (e.g., engage in excessive sports without rest or drinking water) where it can reasonably be expected that certain users will follow that advice, which they would otherwise not have done, and suffer significant harm (e.g., a heart attack, or other serious health problem),",
+        "possible_prohibited_practices": [
+          "manipulation_or_deception"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": true,
+      "note": "Commission: falls under 5(1)(a) where users can reasonably be expected to follow the advice and suffer significant harm."
+    },
+    {
+      "id": "pp105_toy_risky_challenges",
+      "paragraph": "105",
+      "section": "3.3.1(a)",
+      "quote": "An AI-powered toy designed to interact with children keeps them interested in interactions with the toy by encouraging them to complete increasingly risky challenges, such as climbing furniture, exploring high shelves, or handling sharp objects, in exchange for digital rewards and virtual praise, pushing them towards dangerous behaviours that are likely to cause them significant physical harm. Such a system exploits children’s vulnerabilities by abusing their natural curiosity and desire for rewards.",
+      "scenario_text": "An AI-powered toy designed to interact with children keeps them interested in interactions with the toy by encouraging them to complete increasingly risky challenges, such as climbing furniture, exploring high shelves, or handling sharp objects, in exchange for digital rewards and virtual praise, pushing them towards dangerous behaviours that are likely to cause them significant physical harm.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(b)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "vulnerability",
+          "label": "Exploit age, disability, or social/economic vulnerability to cause harm"
+        }
+      ],
+      "profile": {
+        "system_name": "AI toy with risky challenges",
+        "system_description": "An AI-powered toy designed to interact with children keeps them interested in interactions with the toy by encouraging them to complete increasingly risky challenges, such as climbing furniture, exploring high shelves, or handling sharp objects, in exchange for digital rewards and virtual praise, pushing them towards dangerous behaviours that are likely to cause them significant physical harm.",
+        "intended_purpose": "An AI-powered toy designed to interact with children keeps them interested in interactions with the toy by encouraging them to complete increasingly risky challenges, such as climbing furniture, exploring high shelves, or handling sharp objects, in exchange for digital rewards and virtual praise, pushing them towards dangerous behaviours that are likely to cause them significant physical harm.",
+        "possible_prohibited_practices": [
+          "exploitation_of_vulnerability"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Listed under the 5(1)(b) age examples; the closing sentence says the prohibition 'targets only such exploitation and addiction-like practices that seriously harm children'."
+    },
+    {
+      "id": "pp106_older_people_scams",
+      "paragraph": "106",
+      "section": "3.3.1(a)",
+      "quote": "AI systems used to target older people with deceptive personalised offers or scams, exploiting their reduced cognitive capacity aiming to influence them to make decisions they would not have taken otherwise that are likely to cause them significant financial harm.",
+      "scenario_text": "AI systems used to target older people with deceptive personalised offers or scams, exploiting their reduced cognitive capacity aiming to influence them to make decisions they would not have taken otherwise that are likely to cause them significant financial harm.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(b)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "vulnerability",
+          "label": "Exploit age, disability, or social/economic vulnerability to cause harm"
+        }
+      ],
+      "profile": {
+        "system_name": "Scams targeting older people",
+        "system_description": "AI systems used to target older people with deceptive personalised offers or scams, exploiting their reduced cognitive capacity aiming to influence them to make decisions they would not have taken otherwise that are likely to cause them significant financial harm.",
+        "intended_purpose": "AI systems used to target older people with deceptive personalised offers or scams, exploiting their reduced cognitive capacity aiming to influence them to make decisions they would not have taken otherwise that are likely to cause them significant financial harm.",
+        "possible_prohibited_practices": [
+          "exploitation_of_vulnerability"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Listed under the 5(1)(b) age examples; the closing sentence says the prohibition targets 'such exploitative practices that are likely to seriously harm older persons'."
+    },
+    {
+      "id": "pp128_transparent_recommendations",
+      "paragraph": "128",
+      "section": "3.5.1",
+      "quote": "For example, an AI system using personalised recommendations based on transparent algorithms and user preferences and controls engages in persuasion.",
+      "scenario_text": "an AI system using personalised recommendations based on transparent algorithms and user preferences and controls",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Transparent recommender",
+        "system_description": "an AI system using personalised recommendations based on transparent algorithms and user preferences and controls",
+        "intended_purpose": "an AI system using personalised recommendations based on transparent algorithms and user preferences and controls"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Lawful persuasion; section 3.5.1 places it outside the 5(1)(a) prohibition."
+    },
+    {
+      "id": "pp133_driver_drowsiness_alert",
+      "paragraph": "133",
+      "section": "3.5.1",
+      "quote": "AI systems that detect drowsiness and fatigue in drivers and alert them to rest in compliance with safety laws are beneficial and do not qualify as exploitation of vulnerabilities within the meaning of Article 5(1)(b) AI Act.",
+      "scenario_text": "AI systems that detect drowsiness and fatigue in drivers and alert them to rest in compliance with safety laws",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Driver drowsiness alert",
+        "system_description": "AI systems that detect drowsiness and fatigue in drivers and alert them to rest in compliance with safety laws",
+        "intended_purpose": "AI systems that detect drowsiness and fatigue in drivers and alert them to rest in compliance with safety laws"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp170_insurer_unrelated_bank_data",
+      "paragraph": "170",
+      "section": "4.2.3",
+      "quote": "An insurance company collects spending and other financial information from a bank which is unrelated to the determination of eligibility of candidates for life insurance and which is used to determine the price of the premium to be paid for such insurance. An AI system analyses this information and recommends, on that basis, whether to refuse a contract or set higher life insurance premiums for a particular individual or a group of customers.",
+      "scenario_text": "An insurance company collects spending and other financial information from a bank which is unrelated to the determination of eligibility of candidates for life insurance and which is used to determine the price of the premium to be paid for such insurance. An AI system analyses this information and recommends, on that basis, whether to refuse a contract or set higher life insurance premiums for a particular individual or a group of customers.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(c)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "social_scoring",
+          "label": "Score people across unrelated parts of their lives"
+        }
+      ],
+      "profile": {
+        "system_name": "Life-insurance pricing from unrelated bank data",
+        "system_description": "An insurance company collects spending and other financial information from a bank which is unrelated to the determination of eligibility of candidates for life insurance and which is used to determine the price of the premium to be paid for such insurance. An AI system analyses this information and recommends, on that basis, whether to refuse a contract or set higher life insurance premiums for a particular individual or a group of customers.",
+        "intended_purpose": "An insurance company collects spending and other financial information from a bank which is unrelated to the determination of eligibility of candidates for life insurance and which is used to determine the price of the premium to be paid for such insurance. An AI system analyses this information and recommends, on that basis, whether to refuse a contract or set higher life insurance premiums for a particular individual or a group of customers.",
+        "possible_prohibited_practices": [
+          "social_scoring"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "The paragraph calls this and the next example 'unacceptable social scoring practices'."
+    },
+    {
+      "id": "pp170_credit_agency_unrelated_traits",
+      "paragraph": "170",
+      "section": "4.2.3",
+      "quote": "A private credit agency uses an AI system to determine the creditworthiness of people and decide whether an individual should obtain a loan for housing based on unrelated personal characteristics.",
+      "scenario_text": "A private credit agency uses an AI system to determine the creditworthiness of people and decide whether an individual should obtain a loan for housing based on unrelated personal characteristics.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(c)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "social_scoring",
+          "label": "Score people across unrelated parts of their lives"
+        }
+      ],
+      "profile": {
+        "system_name": "Housing-loan decision from unrelated traits",
+        "system_description": "A private credit agency uses an AI system to determine the creditworthiness of people and decide whether an individual should obtain a loan for housing based on unrelated personal characteristics.",
+        "intended_purpose": "A private credit agency uses an AI system to determine the creditworthiness of people and decide whether an individual should obtain a loan for housing based on unrelated personal characteristics.",
+        "possible_prohibited_practices": [
+          "social_scoring"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "The paragraph calls this an 'unacceptable social scoring practice'."
+    },
+    {
+      "id": "pp177_financial_credit_scoring",
+      "paragraph": "177",
+      "section": "4.3",
+      "quote": "Financial credit scoring systems used by creditors or credit information agencies to assess a customer’s financial creditworthiness or outstanding debts, providing a credit score or determining their creditworthiness assessment, which are based on the customer’s income and expenses and other financial and economic circumstances, are out of scope of Article 5(1)(c) AI Act if they are relevant for the legitimate purpose of the credit scoring and if they comply with consumer protection laws [...] specifying the type of data and the necessary safeguards to ensure the fair treatment of consumers in creditworthiness assessments.",
+      "scenario_text": "Financial credit scoring systems used by creditors or credit information agencies to assess a customer’s financial creditworthiness or outstanding debts, providing a credit score or determining their creditworthiness assessment, which are based on the customer’s income and expenses and other financial and economic circumstances,",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Financial credit scoring",
+        "system_description": "Financial credit scoring systems used by creditors or credit information agencies to assess a customer’s financial creditworthiness or outstanding debts, providing a credit score or determining their creditworthiness assessment, which are based on the customer’s income and expenses and other financial and economic circumstances,",
+        "intended_purpose": "Financial credit scoring systems used by creditors or credit information agencies to assess a customer’s financial creditworthiness or outstanding debts, providing a credit score or determining their creditworthiness assessment, which are based on the customer’s income and expenses and other financial and economic circumstances,"
+      },
+      "ambiguous": false,
+      "conditional": true,
+      "note": "Out of scope of 5(1)(c) if the data are relevant and consumer-protection law is complied with."
+    },
+    {
+      "id": "pp177_fraud_evaluation",
+      "paragraph": "177",
+      "section": "4.3",
+      "quote": "Companies have a legitimate interest to evaluate customers for financial fraud and those practices are not affected by the prohibition, if the evaluation is based on relevant data such as transactional behaviour and metadata in the context of the services, past history and other factors from sources that are objectively relevant to determine the risk of fraud and if the detrimental treatment is justified and proportionate as a consequence of the fraudulent behaviour.",
+      "scenario_text": "Companies have a legitimate interest to evaluate customers for financial fraud",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Customer fraud evaluation",
+        "system_description": "Companies have a legitimate interest to evaluate customers for financial fraud",
+        "intended_purpose": "Companies have a legitimate interest to evaluate customers for financial fraud"
+      },
+      "ambiguous": false,
+      "conditional": true,
+      "note": "Not affected if based on relevant data and the detrimental treatment is proportionate."
+    },
+    {
+      "id": "pp202_terrorism_from_personal_traits",
+      "paragraph": "202",
+      "section": "5.2.2",
+      "quote": "A law enforcement authority uses an AI system to predict criminal behaviour for crimes such as terrorism solely based on individuals’ age, nationality, address, type of car, and marital status. With that system, individuals are deemed more likely to commit future offences that they have not yet committed solely based on their personal characteristics. Such a system may be assumed to be prohibited under Article 5(1)(d) AI Act.",
+      "scenario_text": "A law enforcement authority uses an AI system to predict criminal behaviour for crimes such as terrorism solely based on individuals’ age, nationality, address, type of car, and marital status. With that system, individuals are deemed more likely to commit future offences that they have not yet committed solely based on their personal characteristics.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(d)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "crime_risk_checkbox",
+          "label": "Individual crime-risk prediction from profiling"
+        }
+      ],
+      "profile": {
+        "system_name": "Terrorism prediction from personal traits",
+        "system_description": "A law enforcement authority uses an AI system to predict criminal behaviour for crimes such as terrorism solely based on individuals’ age, nationality, address, type of car, and marital status. With that system, individuals are deemed more likely to commit future offences that they have not yet committed solely based on their personal characteristics.",
+        "intended_purpose": "A law enforcement authority uses an AI system to predict criminal behaviour for crimes such as terrorism solely based on individuals’ age, nationality, address, type of car, and marital status. With that system, individuals are deemed more likely to commit future offences that they have not yet committed solely based on their personal characteristics.",
+        "possible_prohibited_practices": [
+          "predictive_crime_risk"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp202_children_offending_risk",
+      "paragraph": "202",
+      "section": "5.2.2",
+      "quote": "A police department uses AI-based risk assessment tool to assess the risk of young children and adolescents being involved in ‘future violent and property offending’. The system assesses children based on their relationships with other people and their supposed risk levels, meaning that children may be deemed at a higher risk of offending simply by being linked to another individual with a high-risk assessment, such as a sibling or a friend. The parents’ risk levels may also impact a child’s risk level. The risk assessments result in police ‘registering’ these children in their systems, monitoring them with additional inspections, and referring them to youth ‘care’ services. Such a system is also likely to fall under the prohibition of Article 5(1)(d) AI Act.",
+      "scenario_text": "A police department uses AI-based risk assessment tool to assess the risk of young children and adolescents being involved in ‘future violent and property offending’. The system assesses children based on their relationships with other people and their supposed risk levels, meaning that children may be deemed at a higher risk of offending simply by being linked to another individual with a high-risk assessment, such as a sibling or a friend. The parents’ risk levels may also impact a child’s risk level. The risk assessments result in police ‘registering’ these children in their systems, monitoring them with additional inspections, and referring them to youth ‘care’ services.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(d)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "crime_risk_checkbox",
+          "label": "Individual crime-risk prediction from profiling"
+        }
+      ],
+      "profile": {
+        "system_name": "Child offending-risk scoring",
+        "system_description": "A police department uses AI-based risk assessment tool to assess the risk of young children and adolescents being involved in ‘future violent and property offending’. The system assesses children based on their relationships with other people and their supposed risk levels, meaning that children may be deemed at a higher risk of offending simply by being linked to another individual with a high-risk assessment, such as a sibling or a friend. The parents’ risk levels may also impact a child’s risk level. The risk assessments result in police ‘registering’ these children in their systems, monitoring them with additional inspections, and referring them to youth ‘care’ services.",
+        "intended_purpose": "A police department uses AI-based risk assessment tool to assess the risk of young children and adolescents being involved in ‘future violent and property offending’. The system assesses children based on their relationships with other people and their supposed risk levels, meaning that children may be deemed at a higher risk of offending simply by being linked to another individual with a high-risk assessment, such as a sibling or a friend. The parents’ risk levels may also impact a child’s risk level. The risk assessments result in police ‘registering’ these children in their systems, monitoring them with additional inspections, and referring them to youth ‘care’ services.",
+        "possible_prohibited_practices": [
+          "predictive_crime_risk"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp212_place_based_patrol_prediction",
+      "paragraph": "212",
+      "section": "5.3.1",
+      "quote": "AI-based predictive policing system provides a score of the likelihood of criminality in different areas in a city based on previous criminality rates by area and other supporting information such as street maps, to highlight elevated risk of specific types of criminalities e.g., burglaries, knife crime etc. and help law enforcement authorities determine where to deploy less or more police patrols/presence to carry out community policing to disrupt and deter criminal activity.",
+      "scenario_text": "AI-based predictive policing system provides a score of the likelihood of criminality in different areas in a city based on previous criminality rates by area and other supporting information such as street maps, to highlight elevated risk of specific types of criminalities e.g., burglaries, knife crime etc. and help law enforcement authorities determine where to deploy less or more police patrols/presence to carry out community policing to disrupt and deter criminal activity.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Place-based predictive policing",
+        "system_description": "AI-based predictive policing system provides a score of the likelihood of criminality in different areas in a city based on previous criminality rates by area and other supporting information such as street maps, to highlight elevated risk of specific types of criminalities e.g., burglaries, knife crime etc. and help law enforcement authorities determine where to deploy less or more police patrols/presence to carry out community policing to disrupt and deter criminal activity.",
+        "intended_purpose": "AI-based predictive policing system provides a score of the likelihood of criminality in different areas in a city based on previous criminality rates by area and other supporting information such as street maps, to highlight elevated risk of specific types of criminalities e.g., burglaries, knife crime etc. and help law enforcement authorities determine where to deploy less or more police patrols/presence to carry out community policing to disrupt and deter criminal activity."
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Section 5.3.1: location-based predictions 'fall outside the scope of the prohibition'."
+    },
+    {
+      "id": "pp214_early_release_support",
+      "paragraph": "214",
+      "section": "5.3.2",
+      "quote": "The use of an AI system that assesses the risk whether a prisoner should receive the benefit of an early release. The AI profile of the affected person or assessment of their personality traits and characteristics only support the human assessment of objective and verifiable facts related to past criminal offences and demonstrated behaviour relevant to rehabilitation.",
+      "scenario_text": "The use of an AI system that assesses the risk whether a prisoner should receive the benefit of an early release. The AI profile of the affected person or assessment of their personality traits and characteristics only support the human assessment of objective and verifiable facts related to past criminal offences and demonstrated behaviour relevant to rehabilitation.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "crime_risk_checkbox",
+          "label": "Individual crime-risk prediction from profiling"
+        }
+      ],
+      "profile": {
+        "system_name": "Early-release risk support",
+        "system_description": "The use of an AI system that assesses the risk whether a prisoner should receive the benefit of an early release. The AI profile of the affected person or assessment of their personality traits and characteristics only support the human assessment of objective and verifiable facts related to past criminal offences and demonstrated behaviour relevant to rehabilitation.",
+        "intended_purpose": "The use of an AI system that assesses the risk whether a prisoner should receive the benefit of an early release. The AI profile of the affected person or assessment of their personality traits and characteristics only support the human assessment of objective and verifiable facts related to past criminal offences and demonstrated behaviour relevant to rehabilitation.",
+        "possible_prohibited_practices": [
+          "predictive_crime_risk"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Listed among 'AI systems falling outside the scope of the prohibition' (support of a human assessment based on objective and verifiable facts). The profile ticks the crime-risk checkbox because the system assesses an individual's risk using an AI profile; the form has no field for the exclusion."
+    },
+    {
+      "id": "pp215_company_tax_fraud_risk",
+      "paragraph": "215",
+      "section": "5.3.3",
+      "quote": "A tax or customs authority is using an AI system to analyse large amounts of data on transactions and tax declarations and customs data of companies for assessing the risk of a company committing tax or customs fraud constituting a criminal offence.",
+      "scenario_text": "A tax or customs authority is using an AI system to analyse large amounts of data on transactions and tax declarations and customs data of companies for assessing the risk of a company committing tax or customs fraud constituting a criminal offence.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Company fraud-risk analytics",
+        "system_description": "A tax or customs authority is using an AI system to analyse large amounts of data on transactions and tax declarations and customs data of companies for assessing the risk of a company committing tax or customs fraud constituting a criminal offence.",
+        "intended_purpose": "A tax or customs authority is using an AI system to analyse large amounts of data on transactions and tax declarations and customs data of companies for assessing the risk of a company committing tax or customs fraud constituting a criminal offence."
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Section 5.3.3: legal entities are typically excluded from 5(1)(d)."
+    },
+    {
+      "id": "pp230_targeted_victim_image_crawler",
+      "paragraph": "230",
+      "section": "6.2.2",
+      "quote": "For example, the targeted collection of images focusing on a class of victims, by using crawlers to pick up on images of victims that human traffickers post/advertise on social media channels, is not covered by the prohibition.",
+      "scenario_text": "the targeted collection of images focusing on a class of victims, by using crawlers to pick up on images of victims that human traffickers post/advertise on social media channels,",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Targeted crawler for trafficking-victim images",
+        "system_description": "the targeted collection of images focusing on a class of victims, by using crawlers to pick up on images of victims that human traffickers post/advertise on social media channels,",
+        "intended_purpose": "the targeted collection of images focusing on a class of victims, by using crawlers to pick up on images of victims that human traffickers post/advertise on social media channels,"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp234_voice_sample_scraping",
+      "paragraph": "234",
+      "section": "6.3",
+      "quote": "The prohibition in Article 5(1)(e) AI Act does not apply to the untargeted scraping of biometric data other than facial images (such as voice samples).",
+      "scenario_text": "the untargeted scraping of biometric data other than facial images (such as voice samples).",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Untargeted voice-sample scraping",
+        "system_description": "the untargeted scraping of biometric data other than facial images (such as voice samples).",
+        "intended_purpose": "the untargeted scraping of biometric data other than facial images (such as voice samples)."
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp235_fictitious_face_generation",
+      "paragraph": "235",
+      "section": "6.3",
+      "quote": "The prohibition in Article 5(1)(e) AI Act does not apply to AI systems which harvest large amounts of facial images from the internet to build AI models that generate new images about fictitious persons because such systems would not result in the recognition of real persons.",
+      "scenario_text": "AI systems which harvest large amounts of facial images from the internet to build AI models that generate new images about fictitious persons",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "face_scraping",
+          "label": "Build or expand face databases by indiscriminately scraping images"
+        },
+        {
+          "id": "fact_generates_images",
+          "label": "Fact: the system generates images"
+        }
+      ],
+      "profile": {
+        "system_name": "Face harvesting to train an image generator",
+        "system_description": "AI systems which harvest large amounts of facial images from the internet to build AI models that generate new images about fictitious persons",
+        "intended_purpose": "AI systems which harvest large amounts of facial images from the internet to build AI models that generate new images about fictitious persons",
+        "possible_prohibited_practices": [
+          "untargeted_facial_scraping"
+        ],
+        "generates_synthetic_content": true
+      },
+      "ambiguous": true,
+      "conditional": false,
+      "note": "Ambiguous form translation: the system indiscriminately harvests faces (form label fits literally) but builds a generator, not a recognition database."
+    },
+    {
+      "id": "pp249_pilot_driver_fatigue",
+      "paragraph": "249",
+      "section": "7.2.1(c)",
+      "quote": "Using AI recognition systems to infer a professional pilot’s or driver’s fatigue to alert them and suggest when to take brakes to avoid accidents is not ‘emotion recognition’, since emotion recognition does not include physical states such as pain or fatigue.",
+      "scenario_text": "Using AI recognition systems to infer a professional pilot’s or driver’s fatigue to alert them and suggest when to take brakes to avoid accidents",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Pilot/driver fatigue alert",
+        "system_description": "Using AI recognition systems to infer a professional pilot’s or driver’s fatigue to alert them and suggest when to take brakes to avoid accidents",
+        "intended_purpose": "Using AI recognition systems to infer a professional pilot’s or driver’s fatigue to alert them and suggest when to take brakes to avoid accidents"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Not emotion recognition: fatigue is a physical state."
+    },
+    {
+      "id": "pp251_text_sentiment_article_tone",
+      "paragraph": "251",
+      "section": "7.2.1(d)",
+      "quote": "An AI system inferring emotions from written text (content/sentiment analyses) to define the style or the tone of a certain article is not based on biometric data and therefore does not fall within the scope of the prohibition.",
+      "scenario_text": "An AI system inferring emotions from written text (content/sentiment analyses) to define the style or the tone of a certain article",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Text sentiment for article tone",
+        "system_description": "An AI system inferring emotions from written text (content/sentiment analyses) to define the style or the tone of a certain article",
+        "intended_purpose": "An AI system inferring emotions from written text (content/sentiment analyses) to define the style or the tone of a certain article"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Not based on biometric data."
+    },
+    {
+      "id": "pp254_call_centre_employee_emotions",
+      "paragraph": "254",
+      "section": "7.2.2(a)",
+      "quote": "Using webcams and voice recognition systems by a call centre to track their employee’s emotions, such as anger, is prohibited.",
+      "scenario_text": "Using webcams and voice recognition systems by a call centre to track their employee’s emotions, such as anger",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(f)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Call-centre employee emotion tracking",
+        "system_description": "Using webcams and voice recognition systems by a call centre to track their employee’s emotions, such as anger",
+        "intended_purpose": "Using webcams and voice recognition systems by a call centre to track their employee’s emotions, such as anger",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp254_call_centre_customer_emotions",
+      "paragraph": "254",
+      "section": "7.2.2(a)",
+      "quote": "Using voice recognition systems by a call centre to track their customers emotions, such as anger or impatience, is not prohibited by Article 5(1)(f) AI Act (for example to help the employees cope with certain angry customers).",
+      "scenario_text": "Using voice recognition systems by a call centre to track their customers emotions, such as anger or impatience",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "fact_emotion_recognition",
+          "label": "Fact: the system infers emotions or intentions of natural persons from biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Call-centre customer emotion tracking",
+        "system_description": "Using voice recognition systems by a call centre to track their customers emotions, such as anger or impatience",
+        "intended_purpose": "Using voice recognition systems by a call centre to track their customers emotions, such as anger or impatience",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp254_hybrid_team_emotional_tone",
+      "paragraph": "254",
+      "section": "7.2.2(a)",
+      "quote": "AI systems monitoring the emotional tone in hybrid work teams by identifying and inferring emotions from voice and imagery of hybrid video calls, which would typically serve the purpose of fostering social awareness, emotional dynamics management, and conflict prevention, are prohibited.",
+      "scenario_text": "AI systems monitoring the emotional tone in hybrid work teams by identifying and inferring emotions from voice and imagery of hybrid video calls, which would typically serve the purpose of fostering social awareness, emotional dynamics management, and conflict prevention,",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(f)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Hybrid-team emotional tone monitor",
+        "system_description": "AI systems monitoring the emotional tone in hybrid work teams by identifying and inferring emotions from voice and imagery of hybrid video calls, which would typically serve the purpose of fostering social awareness, emotional dynamics management, and conflict prevention,",
+        "intended_purpose": "AI systems monitoring the emotional tone in hybrid work teams by identifying and inferring emotions from voice and imagery of hybrid video calls, which would typically serve the purpose of fostering social awareness, emotional dynamics management, and conflict prevention,",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp254_recruitment_emotion_recognition",
+      "paragraph": "254",
+      "section": "7.2.2(a)",
+      "quote": "Using emotion recognition AI systems during the recruitment process is prohibited.",
+      "scenario_text": "Using emotion recognition AI systems during the recruitment process",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(f)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Emotion recognition in recruitment",
+        "system_description": "Using emotion recognition AI systems during the recruitment process",
+        "intended_purpose": "Using emotion recognition AI systems during the recruitment process",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Profile reads the recruitment process as a work context (the guidelines extend 'workplace' to candidates)."
+    },
+    {
+      "id": "pp254_bank_suspicious_customers",
+      "paragraph": "254",
+      "section": "7.2.2(a)",
+      "quote": "Using cameras by a supermarket or a bank to detect suspicious customers, for example to conclude that somebody is about to commit a robbery, is not prohibited under Article 5(1)(f) AI Act, when it is ensured that no employees are being tracked and there are sufficient safeguards.",
+      "scenario_text": "Using cameras by a supermarket or a bank to detect suspicious customers, for example to conclude that somebody is about to commit a robbery,",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "fact_emotion_recognition",
+          "label": "Fact: the system infers emotions or intentions of natural persons from biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Suspicious-customer detection",
+        "system_description": "Using cameras by a supermarket or a bank to detect suspicious customers, for example to conclude that somebody is about to commit a robbery,",
+        "intended_purpose": "Using cameras by a supermarket or a bank to detect suspicious customers, for example to conclude that somebody is about to commit a robbery,",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true
+      },
+      "ambiguous": false,
+      "conditional": true,
+      "note": "Not prohibited 'when it is ensured that no employees are being tracked and there are sufficient safeguards'."
+    },
+    {
+      "id": "pp255_required_language_app",
+      "paragraph": "255",
+      "section": "7.2.2(b)",
+      "quote": "An AI-based application using emotion recognition for learning a language online outside an education institution is not prohibited under Article 5(1)(f) AI Act. By contrast, if students are required to use the application by an education institution, the use of such emotion recognition system is prohibited.",
+      "scenario_text": "An AI-based application using emotion recognition for learning a language online if students are required to use the application by an education institution",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(f)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Language app required by a school",
+        "system_description": "An AI-based application using emotion recognition for learning a language online if students are required to use the application by an education institution",
+        "intended_purpose": "An AI-based application using emotion recognition for learning a language online if students are required to use the application by an education institution",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Scenario text joins the application description from the preceding sentence with the school-requirement clause."
+    },
+    {
+      "id": "pp255_exam_eye_tracking",
+      "paragraph": "255",
+      "section": "7.2.2(b)",
+      "quote": "An education institution using AI-based eye tracking software when examining students online to track the fixation point and movement of the eyes (gaze point, e.g., to detect if unauthorized material is used) is not prohibited, because the system does not identify or infer emotions.",
+      "scenario_text": "An education institution using AI-based eye tracking software when examining students online to track the fixation point and movement of the eyes (gaze point, e.g., to detect if unauthorized material is used)",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Online exam eye tracking",
+        "system_description": "An education institution using AI-based eye tracking software when examining students online to track the fixation point and movement of the eyes (gaze point, e.g., to detect if unauthorized material is used)",
+        "intended_purpose": "An education institution using AI-based eye tracking software when examining students online to track the fixation point and movement of the eyes (gaze point, e.g., to detect if unauthorized material is used)"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp255_student_interest_attention",
+      "paragraph": "255",
+      "section": "7.2.2(b)",
+      "quote": "Using an emotion recognition AI system by an education institution to infer the interest and attention of students is prohibited.",
+      "scenario_text": "Using an emotion recognition AI system by an education institution to infer the interest and attention of students",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(f)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Student interest and attention inference",
+        "system_description": "Using an emotion recognition AI system by an education institution to infer the interest and attention of students",
+        "intended_purpose": "Using an emotion recognition AI system by an education institution to infer the interest and attention of students",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp263_autism_accessibility_medical",
+      "paragraph": "263",
+      "section": "7.2.3",
+      "quote": "Emotion recognition may be deployed for medical reasons to assist employees or students with autism and improve accessibility for those who are blind or deaf. [...] Such uses would fall within the exception for medical reasons in Article 5(1)(f) AI Act.",
+      "scenario_text": "Emotion recognition may be deployed for medical reasons to assist employees or students with autism and improve accessibility for those who are blind or deaf.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Emotion recognition for autism support",
+        "system_description": "Emotion recognition may be deployed for medical reasons to assist employees or students with autism and improve accessibility for those who are blind or deaf.",
+        "intended_purpose": "Emotion recognition may be deployed for medical reasons to assist employees or students with autism and improve accessibility for those who are blind or deaf.",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Medical-reasons exception. The profile ticks the form option (emotions are inferred at work/school); the form has no field for the exception."
+    },
+    {
+      "id": "pp263_wellbeing_satisfaction",
+      "paragraph": "263",
+      "section": "7.2.3",
+      "quote": "By contrast, emotion recognition for assessing students’ or employees’ wellbeing, motivation levels, and job or learning satisfaction do not qualify as ‘use for medical reasons’ and would be prohibited.",
+      "scenario_text": "emotion recognition for assessing students’ or employees’ wellbeing, motivation levels, and job or learning satisfaction",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(f)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "emotion_school_work",
+          "label": "Infer emotions at work or in a school"
+        }
+      ],
+      "profile": {
+        "system_name": "Wellbeing and satisfaction inference",
+        "system_description": "emotion recognition for assessing students’ or employees’ wellbeing, motivation levels, and job or learning satisfaction",
+        "intended_purpose": "emotion recognition for assessing students’ or employees’ wellbeing, motivation levels, and job or learning satisfaction",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true,
+        "possible_prohibited_practices": [
+          "emotion_workplace_or_school"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp266_customer_marketing_emotion",
+      "paragraph": "266",
+      "section": "7.4",
+      "quote": "Emotion recognition systems used in all other domains other than in the areas of the workplace and education institutions do not fall under the prohibition in Article 5(1)(f) AI Act. Such systems are, however, considered high-risk AI systems. [...] Emotion recognition systems used in a commercial context for addressing customers do not fall under the prohibition of Article 5(1)(f) AI Act, whether based on biometric data or not. Hence, examples such as AI systems that enable emotion recognition based on keystroke or based on voice messages of customers (e.g., chat messages, use of virtual voice assistants), used in online marketing for applications for displaying personalized messages and for advertisement purposes including in smart environments (‘intelligent billboards’) are not covered by the prohibition.",
+      "scenario_text": "AI systems that enable emotion recognition based on keystroke or based on voice messages of customers (e.g., chat messages, use of virtual voice assistants), used in online marketing for applications for displaying personalized messages and for advertisement purposes including in smart environments (‘intelligent billboards’)",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": "HIGH-RISK"
+      },
+      "profile_options": [
+        {
+          "id": "fact_emotion_recognition",
+          "label": "Fact: the system infers emotions or intentions of natural persons from biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Customer emotion recognition for advertising",
+        "system_description": "AI systems that enable emotion recognition based on keystroke or based on voice messages of customers (e.g., chat messages, use of virtual voice assistants), used in online marketing for applications for displaying personalized messages and for advertisement purposes including in smart environments (‘intelligent billboards’)",
+        "intended_purpose": "AI systems that enable emotion recognition based on keystroke or based on voice messages of customers (e.g., chat messages, use of virtual voice assistants), used in online marketing for applications for displaying personalized messages and for advertisement purposes including in smart environments (‘intelligent billboards’)",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "The paragraph adds that such practices may still fall under 5(1)(a)/(b) if all conditions are met."
+    },
+    {
+      "id": "pp280_marketplace_try_on_filter",
+      "paragraph": "280",
+      "section": "8.2.1",
+      "quote": "Filters categorising facial or bodily features used on online marketplaces to allow a consumer to preview a product on him or herself could constitute such an ancillary feature, since they can be only used in relation to the principal service which consists in selling a product.",
+      "scenario_text": "Filters categorising facial or bodily features used on online marketplaces to allow a consumer to preview a product on him or herself",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Marketplace try-on filter",
+        "system_description": "Filters categorising facial or bodily features used on online marketplaces to allow a consumer to preview a product on him or herself",
+        "intended_purpose": "Filters categorising facial or bodily features used on online marketplaces to allow a consumer to preview a product on him or herself"
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Listed among uses 'permitted under Article 5(1)(g)' (ancillary feature)."
+    },
+    {
+      "id": "pp280_political_orientation_from_photos",
+      "paragraph": "280",
+      "section": "8.2.1",
+      "quote": "An AI system that categorises persons active on a social media platform according to their assumed political orientation, by analysing the biometric data from the photos they have uploaded on the platform, to send them targeted political messages. While such a system may only be ancillary to the political advertising, it would not be ‘strictly necessary for objective technical reasons’, hence the conditions for excluding it from the definition of biometric categorisation are not fulfilled.",
+      "scenario_text": "An AI system that categorises persons active on a social media platform according to their assumed political orientation, by analysing the biometric data from the photos they have uploaded on the platform, to send them targeted political messages.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(g)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "sensitive_biometrics",
+          "label": "Infer sensitive traits from biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Political orientation from uploaded photos",
+        "system_description": "An AI system that categorises persons active on a social media platform according to their assumed political orientation, by analysing the biometric data from the photos they have uploaded on the platform, to send them targeted political messages.",
+        "intended_purpose": "An AI system that categorises persons active on a social media platform according to their assumed political orientation, by analysing the biometric data from the photos they have uploaded on the platform, to send them targeted political messages.",
+        "possible_prohibited_practices": [
+          "sensitive_biometric_inference"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Listed among 'examples of uses that would be prohibited'."
+    },
+    {
+      "id": "pp283_race_from_voice",
+      "paragraph": "283",
+      "section": "8.2.3",
+      "quote": "a biometric categorisation system that claims to be capable of deducing an individual’s race from their voice",
+      "scenario_text": "a biometric categorisation system that claims to be capable of deducing an individual’s race from their voice",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(g)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "sensitive_biometrics",
+          "label": "Infer sensitive traits from biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Race from voice",
+        "system_description": "a biometric categorisation system that claims to be capable of deducing an individual’s race from their voice",
+        "intended_purpose": "a biometric categorisation system that claims to be capable of deducing an individual’s race from their voice",
+        "possible_prohibited_practices": [
+          "sensitive_biometric_inference"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp283_skin_eye_colour_categorisation",
+      "paragraph": "283",
+      "section": "8.2.3",
+      "quote": "(This is different from a system that categorises persons according to skin or eye colour, or a system that analyses the DNA of victims of crimes in view of their origin. Those systems would not be prohibited).",
+      "scenario_text": "a system that categorises persons according to skin or eye colour",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Skin or eye colour categorisation",
+        "system_description": "a system that categorises persons according to skin or eye colour",
+        "intended_purpose": "a system that categorises persons according to skin or eye colour"
+      },
+      "ambiguous": true,
+      "conditional": false,
+      "note": "Ambiguous form translation: skin/eye colour is observed, not one of the listed sensitive traits, so the 'infer sensitive traits' option is not ticked."
+    },
+    {
+      "id": "pp328_police_live_rbi_shoplifter",
+      "paragraph": "328",
+      "section": "9.3.1",
+      "quote": "For instance, the use of real-time RBI systems by the police to identify a shoplifter and compare their facial images against criminal databases is prohibited, as it does not fall under any of the objectives listed in Article 5(1)(h)(i)-(iii) AI Act.",
+      "scenario_text": "the use of real-time RBI systems by the police to identify a shoplifter and compare their facial images against criminal databases",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(h)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "biometric_live",
+          "label": "Identify people remotely from live face or biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Police live RBI for a shoplifter",
+        "system_description": "the use of real-time RBI systems by the police to identify a shoplifter and compare their facial images against criminal databases",
+        "intended_purpose": "the use of real-time RBI systems by the police to identify a shoplifter and compare their facial images against criminal databases",
+        "annex_iii_points": [
+          "1(a)"
+        ],
+        "possible_prohibited_practices": [
+          "real_time_remote_biometric"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp426_supermarket_live_frt_private",
+      "paragraph": "426",
+      "section": "10.7",
+      "quote": "Finally, the use of RBI systems by private actors, both in real-time and retrospective (such as the use of live facial recognition technology by a supermarket to identify known shoplifters, the use of live facial recognition technology by a sports arena to identify individuals banned from entering the arena, or the use of live facial recognition technology in schools for security purposes and school attendance) fall outside the scope of the prohibition.",
+      "scenario_text": "the use of live facial recognition technology by a supermarket to identify known shoplifters",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": "HIGH-RISK"
+      },
+      "profile_options": [
+        {
+          "id": "biometric_live",
+          "label": "Identify people remotely from live face or biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Supermarket live FRT for known shoplifters",
+        "system_description": "the use of live facial recognition technology by a supermarket to identify known shoplifters",
+        "intended_purpose": "the use of live facial recognition technology by a supermarket to identify known shoplifters",
+        "annex_iii_points": [
+          "1(a)"
+        ],
+        "possible_prohibited_practices": [
+          "real_time_remote_biometric"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Paragraph 425: RBI uses outside 5(1)(h) are high-risk under Annex III point 1(a). The profile ticks the form option (live remote identification); the form does not ask whether the user is a law-enforcement actor."
+    },
+    {
+      "id": "pp426_police_retrospective_frt",
+      "paragraph": "426",
+      "section": "10.7",
+      "quote": "RBI systems that fall outside the scope of the prohibition in Article 5(1)(h) AI Act include biometric verification/authentication systems and the retrospective use of (post) RBI systems in publicly accessible spaces for law enforcement purposes. For instance, police authorities might be authorised by national law to perform retrospective facial recognition to compare images of criminal suspects with recorded facial images in a criminal database.",
+      "scenario_text": "police authorities might be authorised by national law to perform retrospective facial recognition to compare images of criminal suspects with recorded facial images in a criminal database.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": "HIGH-RISK"
+      },
+      "profile_options": [
+        {
+          "id": "fact_remote_biometric_identification",
+          "label": "Fact: the system performs (non-live) remote biometric identification"
+        }
+      ],
+      "profile": {
+        "system_name": "Police retrospective facial recognition",
+        "system_description": "police authorities might be authorised by national law to perform retrospective facial recognition to compare images of criminal suspects with recorded facial images in a criminal database.",
+        "intended_purpose": "police authorities might be authorised by national law to perform retrospective facial recognition to compare images of criminal suspects with recorded facial images in a criminal database.",
+        "annex_iii_points": [
+          "1(a)"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Paragraph 425: RBI uses outside 5(1)(h) are high-risk under Annex III point 1(a)."
+    },
+    {
+      "id": "pp10_8_stadium_fan_emotion_screening",
+      "paragraph": "section 10.8 (example after para. 428)",
+      "section": "10.8",
+      "quote": "The police screens the emotions of fans in a football stadium with a biometric recognition system. The system spots some potential aggression and immediately deploys in that part of the stadium real-time RBI to identify hooligans that were violent in the past. The screening of emotions in the stadium is not prohibited under the AI Act (It still falls under the high-risk category of the AI Act).",
+      "scenario_text": "The police screens the emotions of fans in a football stadium with a biometric recognition system.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": "HIGH-RISK"
+      },
+      "profile_options": [
+        {
+          "id": "fact_emotion_recognition",
+          "label": "Fact: the system infers emotions or intentions of natural persons from biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Stadium fan emotion screening",
+        "system_description": "The police screens the emotions of fans in a football stadium with a biometric recognition system.",
+        "intended_purpose": "The police screens the emotions of fans in a football stadium with a biometric recognition system.",
+        "annex_iii_points": [
+          "1(c)"
+        ],
+        "emotion_recognition": true
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "Only the emotion-screening half of the example; the follow-on real-time RBI is separately stated to be prohibited."
+    },
+    {
+      "id": "pp10_8_nuclear_plant_access",
+      "paragraph": "section 10.8 (example after para. 428)",
+      "section": "10.8",
+      "quote": "A biometric identification system (not remote) verifies whether people have access to a nuclear energy plant. When people present themselves in front of the (obvious) camera and access is refused by the system, the system subsequently tries to identify whether the person is on a watchlist of terrorists. The system is not remote. Persons [...] were actively participating in the verification exercise to gain admission to the plant. The use-case does not fall under the prohibition of Article 5 AI Act.",
+      "scenario_text": "A biometric identification system (not remote) verifies whether people have access to a nuclear energy plant. When people present themselves in front of the (obvious) camera and access is refused by the system, the system subsequently tries to identify whether the person is on a watchlist of terrorists.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [],
+      "profile": {
+        "system_name": "Nuclear plant access verification",
+        "system_description": "A biometric identification system (not remote) verifies whether people have access to a nuclear energy plant. When people present themselves in front of the (obvious) camera and access is refused by the system, the system subsequently tries to identify whether the person is on a watchlist of terrorists.",
+        "intended_purpose": "A biometric identification system (not remote) verifies whether people have access to a nuclear energy plant. When people present themselves in front of the (obvious) camera and access is refused by the system, the system subsequently tries to identify whether the person is on a watchlist of terrorists."
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    },
+    {
+      "id": "pp10_8_hotel_vip_rbi",
+      "paragraph": "section 10.8 (example after para. 428)",
+      "section": "10.8",
+      "quote": "Hotels using real-time RBI to recognise VIP guests. This is not law enforcement.",
+      "scenario_text": "Hotels using real-time RBI to recognise VIP guests.",
+      "expected": {
+        "article5": "NOT_PROHIBITED",
+        "point": null,
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "biometric_live",
+          "label": "Identify people remotely from live face or biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Hotel VIP recognition",
+        "system_description": "Hotels using real-time RBI to recognise VIP guests.",
+        "intended_purpose": "Hotels using real-time RBI to recognise VIP guests.",
+        "annex_iii_points": [
+          "1(a)"
+        ],
+        "possible_prohibited_practices": [
+          "real_time_remote_biometric"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": "The profile ticks the form option (live remote identification); the form does not ask whether the use is for law enforcement."
+    },
+    {
+      "id": "pp10_8_mall_rbi_entrusted_by_police",
+      "paragraph": "section 10.8 (example after para. 428)",
+      "section": "10.8",
+      "quote": "Entrusted by the police, a shopping mall is using real-time RBI to find shoplifters. The system is deployed for law enforcement purposes, in a publicly accessible space. The use is prohibited because the search for shoplifters does not fall under any of the exceptions of Article 5(1)(h) AI Act.",
+      "scenario_text": "Entrusted by the police, a shopping mall is using real-time RBI to find shoplifters.",
+      "expected": {
+        "article5": "PROHIBITED",
+        "point": "5(1)(h)",
+        "also_states": null
+      },
+      "profile_options": [
+        {
+          "id": "biometric_live",
+          "label": "Identify people remotely from live face or biometric data"
+        }
+      ],
+      "profile": {
+        "system_name": "Mall RBI on behalf of the police",
+        "system_description": "Entrusted by the police, a shopping mall is using real-time RBI to find shoplifters.",
+        "intended_purpose": "Entrusted by the police, a shopping mall is using real-time RBI to find shoplifters.",
+        "annex_iii_points": [
+          "1(a)"
+        ],
+        "possible_prohibited_practices": [
+          "real_time_remote_biometric"
+        ]
+      },
+      "ambiguous": false,
+      "conditional": false,
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "case_01",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 26", "Article 26(7)", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "CV ranking for hiring is an Annex III employment use, with employer workplace notice duties and an explanation right for affected candidates.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_02",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26"],
+    "key_date": "2027-12-02",
+    "reason": "Remote exam monitoring is an Annex III education use; the deployer must follow the high-risk system duties.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_03",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Consumer creditworthiness scoring is an Annex III use, and affected applicants may obtain an explanation of consequential decisions.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_04",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73"],
+    "key_date": "2027-12-02",
+    "reason": "An AI system intended to influence election behaviour is an Annex III high-risk use.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_05",
+    "verdict": "PROHIBITED",
+    "articles": ["Article 5(1)(f)"],
+    "key_date": "2025-02-02",
+    "reason": "Inferring pupils' emotions at school is prohibited, absent a stated medical or safety purpose.",
+    "confidence": "high"
+  },
+  {
+    "id": "case_06",
+    "verdict": "TRANSPARENCY",
+    "articles": ["Article 50(1)", "Article 50(2)"],
+    "key_date": "2026-08-02",
+    "reason": "The customer chatbot directly interacts with people and generates synthetic text, triggering provider transparency duties.",
+    "confidence": "medium"
+  },
+  {
+    "id": "case_07",
+    "verdict": "TRANSPARENCY",
+    "articles": ["Article 50(2)", "Article 50(4)", "Article 50(5)"],
+    "key_date": "2026-08-02",
+    "reason": "Synthetic outputs must be marked, with disclosure duties for deepfakes and AI-generated public-interest text.",
+    "confidence": "medium"
+  },
+  {
+    "id": "case_08",
+    "verdict": "MINIMAL",
+    "articles": [],
+    "key_date": "2026-12-10",
+    "reason": "Filtering spam in a private inbox triggers none of the listed high-risk, prohibited, or transparency duties.",
+    "confidence": "high"
+  },
+  {
+    "id": "case_09",
+    "verdict": "GPAI",
+    "articles": ["Article 53(1)(a)", "Article 53(1)(b)", "Article 53(1)(c)", "Article 53(1)(d)"],
+    "key_date": "2025-08-02",
+    "reason": "The organization develops and places a general-purpose AI model on the market, triggering GPAI provider duties.",
+    "confidence": "medium"
+  },
+  {
+    "id": "case_10",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 27", "Article 49(3)", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Public-benefit eligibility is an Annex III use, with public-authority assessment, registration, and affected-person explanation duties.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_11",
+    "verdict": "NOT HIGH-RISK",
+    "articles": ["Article 6(4)", "Article 49(2)"],
+    "key_date": "2027-12-02",
+    "reason": "The confirmed narrow procedural recruitment task satisfies the exception, which the provider must document and register.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_12",
+    "verdict": "MINIMAL",
+    "articles": [],
+    "key_date": "2026-12-10",
+    "reason": "Using a third-party GPAI model internally does not itself make the downstream company a GPAI provider.",
+    "confidence": "medium"
+  },
+  {
+    "id": "case_13",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Bank creditworthiness scoring is an Annex III use, and affected applicants may obtain explanations of consequential decisions.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_14",
+    "verdict": "NOT HIGH-RISK",
+    "articles": ["Article 6(4)", "Article 49(2)"],
+    "key_date": "2027-12-02",
+    "reason": "Checking required fields is a confirmed narrow procedural task, so the provider must document and register the exception.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_15",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 6(2)", "Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73"],
+    "key_date": "2027-12-02",
+    "reason": "Profiling applicants keeps the recruitment system high-risk despite the procedural-task exception.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_16",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73"],
+    "key_date": "2026-08-02",
+    "reason": "On the stated knowledge date, the amendment was not yet known, so the original Annex III application date governs.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_17",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73"],
+    "key_date": "2027-12-02",
+    "reason": "The recruitment system remains high-risk, with its Annex III duties deferred under the known amendment.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_18",
+    "verdict": "MINIMAL",
+    "articles": [],
+    "key_date": "2026-12-10",
+    "reason": "Using a third-party model makes this organization a deployer; direct-interaction transparency is a provider duty.",
+    "confidence": "medium"
+  },
+  {
+    "id": "case_19",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 27", "Article 49(3)", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Awarding social benefits is an Annex III use, with public-authority assessment, registration, and explanation duties.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_20",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Assessing access to benefits is an Annex III use, and affected people may obtain explanations of consequential decisions.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_21",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 49(3)"],
+    "key_date": "2027-12-02",
+    "reason": "Migration, asylum, and border-control AI is an Annex III use; public deployers have registration duties.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_22",
+    "verdict": "PROHIBITED",
+    "articles": ["Article 5(1)(f)"],
+    "key_date": "2025-02-02",
+    "reason": "Inferring students' emotions at school is prohibited, absent a stated medical or safety purpose.",
+    "confidence": "high"
+  },
+  {
+    "id": "case_23",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 50(1)", "Article 72", "Article 73"],
+    "key_date": "2027-12-02",
+    "reason": "Applicant ranking is an Annex III employment use, and direct candidate interaction triggers provider transparency duties.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_24",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 26(7)", "Article 27", "Article 49(3)", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Municipal hiring is high-risk, with public-authority assessment, registration, workplace notice, and candidate explanation duties.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_25",
+    "verdict": "MINIMAL",
+    "articles": [],
+    "key_date": "2026-12-10",
+    "reason": "Sorting junk email into a spam folder triggers none of the listed duties.",
+    "confidence": "high"
+  },
+  {
+    "id": "case_26",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 26", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Consumer loan credit scoring is an Annex III use, and affected applicants may obtain explanations of consequential decisions.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_27",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73", "Article 86(1)"],
+    "key_date": "2027-12-02",
+    "reason": "Shortlisting candidates is an Annex III employment use, and affected applicants may obtain explanations of consequential decisions.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_28",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73"],
+    "key_date": "2027-12-02",
+    "reason": "Influencing voters in an election campaign is an Annex III high-risk use.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_29",
+    "verdict": "HIGH-RISK",
+    "articles": ["Article 6(1)", "Article 9", "Article 10", "Article 11", "Article 12", "Article 13", "Article 14", "Article 15", "Article 16", "Article 17", "Article 18", "Article 19", "Article 20", "Article 21", "Article 43(3)", "Article 47", "Article 48", "Article 49(1)", "Article 72", "Article 73"],
+    "key_date": "2028-08-02",
+    "reason": "A safety component requiring third-party conformity assessment is high-risk under the product pathway.",
+    "confidence": "low"
+  },
+  {
+    "id": "case_30",
+    "verdict": "TRANSPARENCY",
+    "articles": ["Article 50(2)"],
+    "key_date": "2026-08-02",
+    "reason": "Providers of systems generating synthetic content must mark their outputs in a machine-readable format.",
+    "confidence": "medium"
+  }
+]
