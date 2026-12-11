@@ -19,13 +19,20 @@ DATA = ROOT / "data"
 CONSOLIDATED = DATA / "sources" / "ai_act_02024R1689-20260727.xhtml"
 ORIGINAL = DATA / "sources" / "ai_act_32024R1689.xhtml"
 OMNIBUS = DATA / "sources" / "digital_omnibus_32026R1744.xhtml"
+GDPR_CONSOLIDATED = DATA / "sources" / "gdpr_02016R0679-20160504.xhtml"
+GDPR_ORIGINAL = DATA / "sources" / "gdpr_32016R0679.xhtml"
 GRAPH = DATA / "ai_act.json"
 CONSOLIDATED_URL = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727"
 ORIGINAL_URL = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689"
 OMNIBUS_URL = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026R1744"
+GDPR_CONSOLIDATED_URL = "https://eur-lex.europa.eu/eli/reg/2016/679/ojv"
+GDPR_ORIGINAL_URL = "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
 NS = "{http://www.w3.org/1999/xhtml}"
 ID_RE = re.compile(r"^(cpt|sec|art|anx)_([A-Za-z0-9]+)(?:\.([A-Za-z0-9_.]+))?$")
 ARTICLE_REF = re.compile(r"\bArticle\s+(\d{1,3})(?:\((\d+)\))?(?:\(([a-z]{1,2})\))?", re.I)
+ANNEX_QUOTES = "‘’“”'\""
+ANNEX_GRID_MARKER = re.compile(r"\(([a-z]{1,3}|\d+[a-z]?)\)|(\d+[a-z]?)\.|([a-z])\.", re.I)
+ANNEX_NUMBERED_POINT = re.compile(r"(\d+(?:\.\d+)*)\.")
 
 
 def _parse(path: Path) -> ET.Element:
@@ -42,6 +49,66 @@ def _text(element: ET.Element) -> str:
     return re.sub(r"\s+", " ", " ".join(element.itertext())).strip()
 
 
+def official_annex_points(root: ET.Element) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Return every numbered or lettered Annex point in official document order."""
+    points: list[dict[str, str]] = []
+    indents: list[dict[str, str]] = []
+    annexes: dict[str, ET.Element] = {}
+    for element in root.iter():
+        match = re.fullmatch(r"anx_([IVXLCDM]+)", element.attrib.get("id", ""), re.I)
+        if match:
+            annexes[match.group(1).upper()] = element
+    for annex_number, annex in annexes.items():
+        section = ""
+        major: str | None = None
+
+        def visit(element: ET.Element) -> None:
+            nonlocal section, major
+            classes = element.attrib.get("class", "").split()
+            if "title-gr-seq-level-1" in classes:
+                section = _text(element)
+                major = None
+                return
+            if "grid-list" in classes:
+                columns = list(element)
+                marker_cell = next((child for child in columns
+                                    if "grid-list-column-1" in child.attrib.get("class", "").split()), None)
+                content_cell = next((child for child in columns
+                                     if "grid-list-column-2" in child.attrib.get("class", "").split()), None)
+                if marker_cell is not None and content_cell is not None:
+                    marker = _text(marker_cell).strip(ANNEX_QUOTES)
+                    match = ANNEX_GRID_MARKER.fullmatch(marker)
+                    if match:
+                        value = next(group for group in match.groups() if group).lower()
+                        if value[0].isdigit():
+                            major = value
+                            label = value
+                        else:
+                            label = f"{major}({value})" if major else value
+                        points.append({"annex": annex_number, "section": section, "label": label,
+                                       "text": _text(content_cell)})
+                    else:
+                        indents.append({"annex": annex_number, "section": section, "marker": marker,
+                                        "text": _text(content_cell)})
+                    for child in list(content_cell):
+                        visit(child)
+                    return
+            if element.tag.endswith("}p") and "norm" in classes:
+                lead = (element.text or "").strip()
+                match = ANNEX_NUMBERED_POINT.fullmatch(lead)
+                if match:
+                    major = match.group(1)
+                    body = _text(element)
+                    body = body[len(lead):].strip() if body.startswith(lead) else body
+                    points.append({"annex": annex_number, "section": section, "label": major, "text": body})
+                    return
+            for child in list(element):
+                visit(child)
+
+        visit(annex)
+    return points, indents
+
+
 def _children_with_class(element: ET.Element, class_name: str) -> Iterator[ET.Element]:
     for child in element.iter():
         if class_name in child.attrib.get("class", "").split():
@@ -50,7 +117,13 @@ def _children_with_class(element: ET.Element, class_name: str) -> Iterator[ET.El
 
 def _node(node_id: str, label: str, title: str, body: str, article: str,
           source_url: str, anchor: str, consolidation_date: str) -> dict[str, Any]:
-    regulation = "Regulation (EU) 2026/1744" if "32026R1744" in source_url else "Regulation (EU) 2024/1689"
+    is_gdpr = "2016R0679" in source_url or "2016/679" in source_url
+    is_omnibus = "32026R1744" in source_url
+    regulation = (
+        "Regulation (EU) 2016/679" if is_gdpr else
+        "Regulation (EU) 2026/1744" if is_omnibus else
+        "Regulation (EU) 2024/1689"
+    )
     return {
         "id": node_id,
         "label": label,
@@ -63,6 +136,7 @@ def _node(node_id: str, label: str, title: str, body: str, article: str,
         "number": article,
         "verbatim_text": body,
         "consolidation_date": consolidation_date,
+        "instrument": "GDPR" if is_gdpr else "DIGITAL_OMNIBUS" if is_omnibus else "AI_ACT",
         "recorded_from": consolidation_date,
         "valid_from": consolidation_date,
         "needs_review": False,
@@ -73,6 +147,213 @@ def _article_heading(element: ET.Element) -> str:
     titles = [e for e in element.iter() if "stitle-article-norm" in e.attrib.get("class", "").split()
               or "oj-sti-art" in e.attrib.get("class", "").split()]
     return _text(titles[0]) if titles else ""
+
+
+def import_gdpr_text() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Import the GDPR's official consolidated provisions and OJ recitals as text nodes."""
+    root = _parse(GDPR_CONSOLIDATED)
+    parents = {child: parent for parent in root.iter() for child in list(parent)}
+    nodes: list[dict[str, Any]] = []
+    edges: list[dict[str, Any]] = []
+    article_elements: dict[str, ET.Element] = {}
+    by_anchor: dict[str, str] = {}
+
+    for element in root.iter():
+        anchor = element.attrib.get("id", "")
+        chapter = re.fullmatch(r"cpt_([A-Za-z0-9]+)", anchor)
+        section = re.fullmatch(r"sec_([A-Za-z0-9_.]+)", anchor)
+        article = re.fullmatch(r"art_(\d+[a-z]*)", anchor, re.I)
+        if chapter:
+            number = chapter.group(1)
+            title = next((_text(item) for item in element.iter()
+                          if "title-division-2" in item.attrib.get("class", "").split()), "")
+            node_id = f"gdpr_text_chapter_{number.lower()}"
+            nodes.append(_node(node_id, "TextChapter", title or f"Chapter {number}", _text(element),
+                               f"Chapter {number}", GDPR_CONSOLIDATED_URL, anchor, "2016-05-04"))
+            by_anchor[anchor] = node_id
+        elif section:
+            number = section.group(1)
+            title = next((_text(item) for item in element.iter()
+                          if "title-division-3" in item.attrib.get("class", "").split()), "")
+            node_id = f"gdpr_text_section_{number.lower().replace('.', '_')}"
+            nodes.append(_node(node_id, "TextSection", title or f"Section {number}", _text(element),
+                               f"Section {number}", GDPR_CONSOLIDATED_URL, anchor, "2016-05-04"))
+            by_anchor[anchor] = node_id
+        elif article:
+            number = article.group(1).lower()
+            article_name = f"Article {number}"
+            node_id = f"gdpr_text_art_{number}"
+            nodes.append(_node(node_id, "TextArticle", _article_heading(element) or article_name, _text(element),
+                               article_name, GDPR_CONSOLIDATED_URL, anchor, "2016-05-04"))
+            article_elements[number] = element
+            by_anchor[anchor] = node_id
+
+    # Preserve the hierarchy of chapter/section/article nodes using their official XHTML nesting.
+    for anchor, node_id in by_anchor.items():
+        parent = parents.get(next((element for element in root.iter() if element.attrib.get("id") == anchor), None))
+        while parent is not None:
+            parent_id = by_anchor.get(parent.attrib.get("id", ""))
+            if parent_id:
+                edges.append({"from": parent_id, "type": "CONTAINS", "to": node_id})
+                break
+            parent = parents.get(parent)
+
+    for number, article in article_elements.items():
+        article_id = f"gdpr_text_art_{number}"
+        paragraph_ids: set[str] = set()
+        for wrapper in article.iter():
+            labels = [child for child in list(wrapper)
+                      if "no-parag" in child.attrib.get("class", "").split()]
+            if not labels:
+                continue
+            label = _text(labels[0]).rstrip(".").strip()
+            if not re.fullmatch(r"\d+[a-z]?", label, re.I):
+                continue
+            label = label.lower()
+            node_id = f"gdpr_text_art_{number}_par_{label}"
+            if node_id in paragraph_ids:
+                continue
+            paragraph_ids.add(node_id)
+            citation = f"Article {number}({label})"
+            nodes.append(_node(node_id, "TextParagraph", citation, _text(wrapper), citation,
+                               GDPR_CONSOLIDATED_URL, f"art_{number}.par_{label}", "2016-05-04"))
+            edges.append({"from": article_id, "type": "CONTAINS", "to": node_id})
+
+        for container in article.iter():
+            children = list(container)
+            for idx, child in enumerate(children):
+                if "list" not in child.attrib.get("class", "").split():
+                    continue
+                marker = _text(child).strip("‘’“”")
+                if not re.fullmatch(r"(?:\(?[a-z]{1,3}\)?|\(?\d+[a-z]?\)?)[.)]?", marker, re.I):
+                    continue
+                content = children[idx + 1] if idx + 1 < len(children) else child
+                point = marker.strip().strip("().").lower()
+                ancestor = parents.get(container)
+                paragraph = "0"
+                while ancestor is not None and ancestor is not article:
+                    paragraph_label = next((item for item in list(ancestor)
+                                            if "no-parag" in item.attrib.get("class", "").split()), None)
+                    if paragraph_label is not None:
+                        candidate = _text(paragraph_label).rstrip(".").strip().lower()
+                        if re.fullmatch(r"\d+[a-z]?", candidate, re.I):
+                            paragraph = candidate
+                            break
+                    ancestor = parents.get(ancestor)
+                node_id = f"gdpr_text_art_{number}_point_{point}_par_{paragraph}"
+                if any(node.get("id") == node_id for node in nodes):
+                    continue
+                citation = f"Article {number}({paragraph}), point {point}" if paragraph != "0" else f"Article {number}, point {point}"
+                nodes.append(_node(node_id, "TextPoint", citation, _text(content), citation,
+                                   GDPR_CONSOLIDATED_URL, f"art_{number}", "2016-05-04"))
+                edges.append({"from": article_id, "type": "CONTAINS", "to": node_id})
+
+    original = _parse(GDPR_ORIGINAL)
+    recital_count = 0
+    for element in original.iter():
+        match = re.fullmatch(r"rct_(\d+)", element.attrib.get("id", ""))
+        if not match:
+            continue
+        recital_number = match.group(1)
+        node_id = f"gdpr_text_recital_{recital_number}"
+        nodes.append(_node(node_id, "TextRecital", f"Recital {recital_number}", _text(element),
+                           f"Recital {recital_number}", GDPR_ORIGINAL_URL,
+                           f"rct_{recital_number}", "2016-05-04"))
+        recital_count += 1
+
+    if recital_count != 173:
+        raise ValueError(f"Expected 173 official GDPR recitals in {GDPR_ORIGINAL.name}; found {recital_count}.")
+
+    instrument = {
+        "id": "gdpr_text_instrument",
+        "label": "TextInstrument",
+        "title": "Regulation (EU) 2016/679 (General Data Protection Regulation)",
+        "summary": "Official GDPR text layer: consolidated articles, paragraphs and points plus original Official Journal recitals.",
+        "search_text": "General Data Protection Regulation GDPR data protection",
+        "source": f"Regulation (EU) 2016/679, CELEX 02016R0679-20160504; {GDPR_CONSOLIDATED_URL}",
+        "source_url": GDPR_CONSOLIDATED_URL,
+        "article": "Regulation (EU) 2016/679",
+        "number": "02016R0679-20160504",
+        "instrument": "GDPR",
+        "consolidation_date": "2016-05-04",
+        "recorded_from": "2016-05-04",
+        "valid_from": "2016-05-04",
+        "verbatim_text": "Regulation (EU) 2016/679 (General Data Protection Regulation)",
+        "needs_review": False,
+    }
+    nodes.append(instrument)
+    top_level_ids = {edge["to"] for edge in edges if edge["type"] == "CONTAINS"}
+    for node in nodes:
+        if node["id"] == instrument["id"] or node["id"] in top_level_ids:
+            continue
+        if node["label"] in {"TextChapter", "TextRecital"}:
+            edges.append({"from": instrument["id"], "type": "CONTAINS", "to": node["id"]})
+
+    return nodes, edges
+
+
+def import_original_ai_act_article_10_paragraph_5() -> dict[str, Any]:
+    """Retain the cited original Article 10(5) wording as historical source text."""
+    root = _parse(ORIGINAL)
+    paragraph = next((element for element in root.iter() if element.attrib.get("id") == "010.005"), None)
+    if paragraph is None:
+        raise ValueError(f"Article 10 is missing from {ORIGINAL.name}.")
+    node = _node("text_ai_act_original_art_10_par_5", "TextParagraph",
+                 "Article 10(5), original 2024 text", _text(paragraph), "Article 10(5)",
+                 ORIGINAL_URL, "art_10", "2024-07-12")
+    node["instrument"] = "AI_ACT_ORIGINAL"
+    node["version_status"] = "original_official_journal_text"
+    return node
+
+
+def _explicit_gdpr_citations(ai_nodes: list[dict[str, Any]], gdpr_nodes: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Link only an explicit GDPR article citation found in an AI Act provision's own wording."""
+    citation_pattern = re.compile(
+        r"\bArticles?\s+(\d{1,3}[a-z]?)(?:\((\d+[a-z]?)\))?"
+        r"(?:\s*,?\s*point\s*\(([a-z0-9]+)\))?\s*,?\s*of\s+(?:the\s+)?"
+        r"Regulation\s+\(EU\)\s*2016/679\b",
+        re.I,
+    )
+    reverse_pattern = re.compile(
+        r"Regulation\s+\(EU\)\s*2016/679\s*,?\s*Articles?\s+"
+        r"(\d{1,3}[a-z]?)(?:\((\d+[a-z]?)\))?",
+        re.I,
+    )
+    citation_to_node = {str(node.get("article", "")): str(node["id"]) for node in gdpr_nodes
+                        if node["label"] in {"TextArticle", "TextParagraph", "TextPoint"}}
+    edges: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for node in ai_nodes:
+        if node.get("instrument") not in {"AI_ACT", "AI_ACT_ORIGINAL"} \
+                or node.get("label") not in {"TextParagraph", "TextPoint", "TextRecital"}:
+            continue
+        body = str(node.get("verbatim_text", ""))
+        matches = list(citation_pattern.finditer(body)) + list(reverse_pattern.finditer(body))
+        for match in matches:
+            groups = match.groups()
+            article_number = groups[0]
+            paragraph = groups[1]
+            point = groups[2] if len(groups) > 2 else None
+            article_number = article_number.lower()
+            citation = f"Article {article_number}({paragraph.lower()})" if paragraph else f"Article {article_number}"
+            target_id: str | None = None
+            if point:
+                candidate = (
+                    f"Article {article_number}({paragraph.lower()}), point {point.lower()}"
+                    if paragraph else f"Article {article_number}, point {point.lower()}"
+                )
+                target_id = citation_to_node.get(candidate)
+            if target_id is None:
+                target_id = citation_to_node.get(citation)
+            if target_id is None:
+                continue
+            edge_key = (str(node["id"]), target_id, match.group(0))
+            if edge_key in seen:
+                continue
+            seen.add(edge_key)
+            edges.append({"from": str(node["id"]), "type": "CITES", "to": target_id,
+                          "matched_phrase": match.group(0)})
+    return edges
 
 
 def import_act_text() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -209,39 +490,22 @@ def import_act_text() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         nodes.append(_node(rid, "TextRecital", f"Recital {number}", _text(element),
                            f"Recital {number}", ORIGINAL_URL, f"rct_{number}", "2024-07-12"))
 
-    # Annex points are first-class text provisions too (not merely article references).
-    for anchor, annex in containers:
-        if not anchor.startswith("anx_"):
-            continue
-        annex_id = by_anchor[anchor]
-        annex_number = anchor.removeprefix("anx_")
-        current_major: str | None = None
-        for grid in annex.iter():
-            children = list(grid)
-            for idx, child in enumerate(children):
-                if "list" not in child.attrib.get("class", "").split():
-                    continue
-                marker = _text(child).strip("\u2018\u2019\u201c\u201d")
-                if not re.fullmatch(r"(?:\(?[a-z]{1,3}\)?|\(?\d+[a-z]?\)?)[.)]?", marker, re.I):
-                    continue
-                content = children[idx + 1] if idx + 1 < len(children) else child
-                point = marker.strip().strip("().").lower()
-                if re.fullmatch(r"\d+[a-z]?", point):
-                    current_major = point
-                    legal_point = point
-                elif point.isalpha() and current_major:
-                    legal_point = f"{current_major}({point})"
-                else:
-                    legal_point = point
-                point_key = legal_point.replace("(", "_").replace(")", "")
-                point_id = f"text_{annex_id.removeprefix('text_')}_point_{point_key}"
-                if any(n["id"] == point_id for n in nodes):
-                    continue
-                text = _text(content)
-                nodes.append(_node(point_id, "TextPoint", f"Annex {annex_number}, point {legal_point}", text,
-                                   f"Annex {annex_number}, point {legal_point}", CONSOLIDATED_URL,
-                                   anchor, "2026-07-27"))
-                edges.append({"from": annex_id, "type": "CONTAINS", "to": point_id})
+    # Import the exact complete numbered/lettered list used by coverage validation.
+    annex_points, _annex_indents = official_annex_points(root)
+    point_indices: dict[str, int] = {}
+    for point in annex_points:
+        annex_number = point["annex"]
+        point_indices[annex_number] = point_indices.get(annex_number, 0) + 1
+        section = point["section"]
+        legal_point = point["label"]
+        point_id = f"text_anx_{annex_number.lower()}_point_{point_indices[annex_number]:03d}"
+        citation = f"Annex {annex_number}, point {legal_point}"
+        node = _node(point_id, "TextPoint", f"{citation}: {section}" if section else citation,
+                     point["text"], citation, CONSOLIDATED_URL, f"anx_{annex_number}", "2026-07-27")
+        node["point_label"] = legal_point
+        node["section"] = section
+        nodes.append(node)
+        edges.append({"from": f"text_anx_{annex_number.lower()}", "type": "CONTAINS", "to": point_id})
 
     # Article 3 definitions are derived from the exact official point text.
     act_data = json.loads(GRAPH.read_text(encoding="utf-8"))
@@ -435,6 +699,13 @@ def import_act_text() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
                     edges.append({"from": nid, "type": "AMENDS", "to": target,
                                   "matched_phrase": directive or table_text[:250]})
 
+    historical_10_5 = import_original_ai_act_article_10_paragraph_5()
+    nodes.append(historical_10_5)
+    gdpr_nodes, gdpr_edges = import_gdpr_text()
+    nodes.extend(gdpr_nodes)
+    edges.extend(gdpr_edges)
+    edges.extend(_explicit_gdpr_citations(nodes, gdpr_nodes))
+
     # Deduplicate relationships while preserving order.
     seen: set[tuple[str, str, str, str]] = set()
     unique_edges: list[dict[str, Any]] = []
@@ -449,7 +720,8 @@ def import_act_text() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
 def merge_graph(source: Path = GRAPH) -> tuple[int, int]:
     data = json.loads(source.read_text(encoding="utf-8"))
     text_nodes, text_edges = import_act_text()
-    kept = [node for node in data["nodes"] if not node["id"].startswith("text_")]
+    kept = [node for node in data["nodes"]
+            if not node["id"].startswith(("text_", "gdpr_text_"))]
     ids = {node["id"] for node in kept}
     imported_ids: set[str] = set()
     for node in text_nodes:
@@ -493,7 +765,8 @@ def merge_graph(source: Path = GRAPH) -> tuple[int, int]:
             "needs_review": False, "recorded_from": "2024-07-12", "valid_from": "2024-08-01",
         })
     data["edges"] = [edge for edge in data["edges"]
-                     if not edge["from"].startswith("text_") and not edge["to"].startswith("text_")]
+                     if not edge["from"].startswith(("text_", "gdpr_text_"))
+                     and not edge["to"].startswith(("text_", "gdpr_text_"))]
     existing = {(edge["from"], edge["type"], edge["to"], edge.get("matched_phrase", "")) for edge in data["edges"]}
     data["nodes"] = kept
     data["edges"].extend(edge for edge in text_edges if (edge["from"], edge["type"], edge["to"], edge.get("matched_phrase", "")) not in existing)
@@ -542,7 +815,10 @@ def merge_graph(source: Path = GRAPH) -> tuple[int, int]:
     law_id = next((node["id"] for node in kept if node.get("label") == "Law"), None)
     if law_id:
         for node in text_nodes:
-            if node["label"] in {"TextChapter", "TextAnnex", "TextRecital", "OmnibusArticle"}:
+            if (node.get("instrument") != "GDPR"
+                    and (node["label"] in {"TextChapter", "TextAnnex", "TextRecital", "OmnibusArticle"}
+                         or (node.get("instrument") == "AI_ACT_ORIGINAL"
+                             and node["label"] == "TextParagraph"))):
                 edge = {"from": law_id, "type": "CONTAINS", "to": node["id"]}
                 key = (edge["from"], edge["type"], edge["to"], "")
                 if key not in existing:

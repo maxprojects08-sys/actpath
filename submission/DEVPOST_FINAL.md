@@ -39,7 +39,7 @@ You describe your AI system in plain words. ActPath reads it back under **What w
 
 ## How it uses Relate
 
-The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 relationships), opened **read-only** through `relate-db`. Every answer is a parameterised Cypher query that returns native paths; the app never decides a verdict outside the graph.
+The legal graph is **one embedded file**, `data/ai_act.rl` (2,938 nodes, 5,350 relationships), opened **read-only** through `relate-db`. Every answer is a parameterised Cypher query that returns native paths; the app never decides a verdict outside the graph.
 
 | Relate capability | Where it is used | How to check |
 |---|---|---|

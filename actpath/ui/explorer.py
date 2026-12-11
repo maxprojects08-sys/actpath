@@ -28,6 +28,14 @@ from actpath.ui.common import (
 from scripts.build_graph import DEFAULT_DATABASE
 
 QUERY_EXAMPLES: dict[str, str] = {
+    "Deployer duty through the AI Act to GDPR Article 35": """MATCH p=(duty:Obligation {id: 'deployer_fundamental_rights_assessment'})
+  -[:GROUNDED_IN]->(basis:TextParagraph)<-[:CONTAINS]-(article:TextArticle)
+  -[:CONTAINS]->(citing:TextParagraph)-[:CITES]->(gdpr:TextArticle)
+WHERE basis.instrument = 'AI_ACT' AND citing.article = 'Article 27(4)'
+  AND citing.instrument = 'AI_ACT' AND gdpr.instrument = 'GDPR'
+RETURN p, duty.title AS deployer_duty, basis.article AS duty_provision,
+       citing.article AS citing_provision, gdpr.article AS gdpr_provision
+LIMIT 10""",
     "Deployer obligations for hiring (Annex III 4(a))": """MATCH p=(point:AnnexIIIPoint {point_code: '4(a)'})-[:PART_OF]->(area:AnnexIIIArea)-[:CLASSIFIED_AS]->(risk:RiskCategory)-[:REQUIRES]->(obligation:LegalNode)-[:BINDS]->(role:Role {id: 'role_deployer'})
 MATCH article_path=(obligation)-[:DEFINED_IN]->(article:Article)
 RETURN p, article_path, obligation.title AS duty, article.title AS article

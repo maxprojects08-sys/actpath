@@ -460,7 +460,7 @@ def run_wasm(queries: list[Query], script_path: Path, ids: bool = True) -> tuple
         query_file.write_text(json.dumps([{"id": q["id"], "cypher": q["cypher"], "params": q.get("params")} for q in queries]),
                               encoding="utf-8")
         completed = subprocess.run([node, str(RUNNER), str(WASM_DIR), str(script_path), str(query_file)],
-                                   capture_output=True, text=True, check=False, timeout=600)
+                                   capture_output=True, text=True, encoding="utf-8", check=False, timeout=600)
     if completed.returncode != 0:
         raise RuntimeError(f"WebAssembly runner failed ({completed.returncode}): {completed.stderr[-2000:]}")
     header: dict[str, Any] = {}

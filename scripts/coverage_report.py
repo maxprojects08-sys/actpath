@@ -42,7 +42,11 @@ from typing import Any
 
 import relate
 
-from scripts.import_act_text import CONSOLIDATED, CONSOLIDATED_URL, ORIGINAL, ORIGINAL_URL, _parse, _text
+from scripts.import_act_text import (
+    CONSOLIDATED, CONSOLIDATED_URL, GDPR_CONSOLIDATED, GDPR_CONSOLIDATED_URL,
+    GDPR_ORIGINAL, GDPR_ORIGINAL_URL, ORIGINAL, ORIGINAL_URL, _parse, _text,
+    official_annex_points as _official_annex_points,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGAL_DB = ROOT / "data" / "ai_act.rl"
@@ -53,8 +57,6 @@ WEB_JSON = ROOT / "web" / "public" / "coverage.json"
 
 QUOTES = "‘’“”'\""
 PARAGRAPH_LABEL = re.compile(r"(\d+[a-z]?)\.?", re.I)
-GRID_MARKER = re.compile(r"\(([a-z]{1,3}|\d+[a-z]?)\)|(\d+[a-z]?)\.|([a-z])\.", re.I)
-NUMBERED_POINT = re.compile(r"(\d+(?:\.\d+)*)\.")
 DUTY_LABELS = ("Obligation", "ProhibitedPractice")
 
 
@@ -119,57 +121,8 @@ def official_annexes(root: ET.Element) -> dict[str, ET.Element]:
 
 
 def official_annex_points(root: ET.Element) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
-    """Numbered and lettered annex points in document order, and the unnumbered indents."""
-    points: list[dict[str, str]] = []
-    indents: list[dict[str, str]] = []
-    for annex_number, annex in official_annexes(root).items():
-        section = ""
-        major: str | None = None
-
-        def visit(element: ET.Element) -> None:
-            nonlocal section, major
-            classes = _classes(element)
-            if "title-gr-seq-level-1" in classes:
-                section = _text(element)
-                major = None
-                return
-            if "grid-list" in classes:
-                columns = list(element)
-                marker_cell = next((c for c in columns if "grid-list-column-1" in _classes(c)), None)
-                content_cell = next((c for c in columns if "grid-list-column-2" in _classes(c)), None)
-                if marker_cell is not None and content_cell is not None:
-                    marker = _text(marker_cell).strip(QUOTES)
-                    match = GRID_MARKER.fullmatch(marker)
-                    if match:
-                        value = next(g for g in match.groups() if g).lower()
-                        if value[0].isdigit():
-                            major = value
-                            label = value
-                        else:
-                            label = f"{major}({value})" if major else value
-                        points.append({"annex": annex_number, "section": section, "label": label,
-                                       "text": _text(content_cell)})
-                    else:
-                        indents.append({"annex": annex_number, "section": section, "marker": marker,
-                                        "text": _text(content_cell)})
-                    # Nested lists inside the content cell are visited too.
-                    for child in list(content_cell):
-                        visit(child)
-                    return
-            if element.tag.endswith("}p") and "norm" in classes:
-                lead = (element.text or "").strip()
-                match = NUMBERED_POINT.fullmatch(lead)
-                if match:
-                    major = match.group(1)
-                    body = _text(element)
-                    body = body[len(lead):].strip() if body.startswith(lead) else body
-                    points.append({"annex": annex_number, "section": section, "label": major, "text": body})
-                    return
-            for child in list(element):
-                visit(child)
-
-        visit(annex)
-    return points, indents
+    """Use the same official-point extractor as the graph importer."""
+    return _official_annex_points(root)
 
 
 def official_recitals(root: ET.Element) -> dict[str, str]:
@@ -190,16 +143,18 @@ def original_paragraph_ids(root: ET.Element) -> list[str]:
 # Graph
 
 
-def graph_text_layer(database: Path = LEGAL_DB) -> dict[str, list[dict[str, Any]]]:
+def graph_text_layer(database: Path = LEGAL_DB) -> dict[str, Any]:
     labels = ("TextArticle", "TextParagraph", "TextAnnex", "TextPoint", "TextRecital")
     layer: dict[str, list[dict[str, Any]]] = {}
     with relate.connect(str(database), read_only=True) as connection:
         for label in labels:
             rows = connection.execute(
-                f"MATCH (n:{label}) RETURN n.id AS id, n.article AS citation, n.verbatim_text AS text "
+                f"MATCH (n:{label}) RETURN n.id AS id, n.article AS citation, n.verbatim_text AS text, "
+                "n.instrument AS instrument "
                 "ORDER BY id"
             )
-            layer[label] = [{"id": r["id"], "citation": r["citation"], "text": r["text"] or ""} for r in rows]
+            layer[label] = [{"id": r["id"], "citation": r["citation"], "text": r["text"] or "",
+                             "instrument": r["instrument"]} for r in rows]
         duties = connection.execute(
             "MATCH (d) WHERE d:Obligation OR d:ProhibitedPractice "
             "OPTIONAL MATCH (d)-[:GROUNDED_IN]->(t) "
@@ -221,6 +176,12 @@ def graph_text_layer(database: Path = LEGAL_DB) -> dict[str, list[dict[str, Any]
         ]
         relationship_types = connection.execute("MATCH ()-[r]->() RETURN DISTINCT type(r) AS t ORDER BY t")
         layer["relationship_types"] = [{"type": r["t"]} for r in relationship_types]
+        cited = connection.execute(
+            "MATCH (source:LegalNode)-[r:CITES]->(target:LegalNode) "
+            "WHERE source.instrument STARTS WITH 'AI_ACT' AND target.instrument = 'GDPR' "
+            "RETURN count(r) AS count"
+        ).single()
+        layer["ai_act_gdpr_cites"] = int(cited["count"]) if cited else 0
     return layer
 
 
@@ -302,8 +263,9 @@ def build_report(database: Path = LEGAL_DB) -> dict[str, Any]:
     points, indents = official_annex_points(consolidated)
     recitals = [{"citation": f"Recital {n}", "text": t} for n, t in official_recitals(original).items()]
 
-    def by_citation(label: str) -> dict[str, str]:
-        return {node["citation"]: node["text"] for node in layer[label]}
+    def by_citation(label: str, instrument: str = "AI_ACT") -> dict[str, str]:
+        return {node["citation"]: node["text"] for node in layer[label]
+                if node.get("instrument") == instrument}
 
     graph_annex_text = {n["citation"].removeprefix("Annex "): n["text"] for n in layer["TextAnnex"]}
     graph_annex_points = [n for n in layer["TextPoint"] if (n["citation"] or "").startswith("Annex ")]
@@ -313,6 +275,36 @@ def build_report(database: Path = LEGAL_DB) -> dict[str, Any]:
         "annexes": _presence("annexes", annexes, by_citation("TextAnnex")),
         "annex_points": _annex_point_presence(points, graph_annex_points, graph_annex_text),
         "recitals": _presence("recitals", recitals, by_citation("TextRecital")),
+    }
+
+    gdpr_consolidated = _parse(GDPR_CONSOLIDATED)
+    gdpr_original = _parse(GDPR_ORIGINAL)
+    gdpr_articles = [
+        {"citation": f"Article {number}", "text": _text(element)}
+        for number, element in official_articles(gdpr_consolidated).items()
+    ]
+    gdpr_paragraphs, gdpr_quoted = official_paragraphs(gdpr_consolidated)
+    gdpr_recitals = [{"citation": f"Recital {number}", "text": text}
+                     for number, text in official_recitals(gdpr_original).items()]
+    gdpr_kinds = {
+        "articles": _presence("articles", gdpr_articles, by_citation("TextArticle", "GDPR")),
+        "paragraphs": _presence("paragraphs", gdpr_paragraphs, by_citation("TextParagraph", "GDPR")),
+        "recitals": _presence("recitals", gdpr_recitals, by_citation("TextRecital", "GDPR")),
+    }
+    gdpr_official_units = sum(item["official"] for item in gdpr_kinds.values())
+    gdpr_exact_units = sum(item["wording_exact"] for item in gdpr_kinds.values())
+    gdpr_coverage = {
+        "celex": "02016R0679-20160504",
+        "original_celex": "32016R0679",
+        "kinds": gdpr_kinds,
+        "text_identical_to_official": gdpr_exact_units == gdpr_official_units,
+        "exact_text_units": gdpr_exact_units,
+        "official_text_units": gdpr_official_units,
+        "text_points_in_graph": sum(
+            1 for node in layer["TextPoint"] if node.get("instrument") == "GDPR"
+        ),
+        "cites_from_ai_act": layer["ai_act_gdpr_cites"],
+        "excluded_quoted_paragraph_labels": gdpr_quoted,
     }
 
     graph_paragraphs = by_citation("TextParagraph")
@@ -360,6 +352,16 @@ def build_report(database: Path = LEGAL_DB) -> dict[str, Any]:
                              "file": str(CONSOLIDATED.relative_to(ROOT)), "sha256": file_sha256(CONSOLIDATED)},
             "original": {"celex": "32024R1689", "url": ORIGINAL_URL,
                          "file": str(ORIGINAL.relative_to(ROOT)), "sha256": file_sha256(ORIGINAL)},
+            "gdpr_consolidated": {
+                "celex": "02016R0679-20160504", "url": GDPR_CONSOLIDATED_URL,
+                "file": str(GDPR_CONSOLIDATED.relative_to(ROOT)),
+                "sha256": file_sha256(GDPR_CONSOLIDATED),
+            },
+            "gdpr_original": {
+                "celex": "32016R0679", "url": GDPR_ORIGINAL_URL,
+                "file": str(GDPR_ORIGINAL.relative_to(ROOT)),
+                "sha256": file_sha256(GDPR_ORIGINAL),
+            },
             "fetched": False,
             "note": "Local copies checked into data/sources; EUR-Lex was not fetched by this report.",
         },
@@ -378,6 +380,7 @@ def build_report(database: Path = LEGAL_DB) -> dict[str, Any]:
                     "compared with the 2026 consolidation, recitals with the original.",
         },
         "kinds": kinds,
+        "gdpr": gdpr_coverage,
         "excluded": {
             "quoted_paragraph_labels": quoted,
             "annex_unnumbered_indents": len(indents),
@@ -407,8 +410,9 @@ def web_summary(report: dict[str, Any]) -> dict[str, Any]:
     kinds = report["kinds"]
     return {
         "generated_by": report["generated_by"],
-        "sources": {k: {"celex": v["celex"], "sha256": v["sha256"], "url": v["url"]}
-                    for k, v in report["sources"].items() if isinstance(v, dict)},
+        "sources": {k: {"celex": report["sources"][k]["celex"],
+                         "sha256": report["sources"][k]["sha256"], "url": report["sources"][k]["url"]}
+                    for k in ("consolidated", "original")},
         "graph_version": report["graph"]["graph_version"],
         "kinds": [
             {"key": key, "kind": value["kind"], "present": value["present"], "official": value["official"],
@@ -439,11 +443,29 @@ def render_markdown(report: dict[str, Any]) -> str:
         "| Source | CELEX | File | SHA-256 |",
         "|---|---|---|---|",
     ]
-    for key in ("consolidated", "original"):
+    for key in ("consolidated", "original", "gdpr_consolidated", "gdpr_original"):
         lines.append(f"| {key} | {src[key]['celex']} | `{src[key]['file']}` | `{src[key]['sha256']}` |")
     lines += [
         "",
         f"Graph version `{report['graph']['graph_version']}`, relate-db {report['graph']['relate_version']}.",
+        "",
+        "## GDPR coverage",
+        "",
+        f"GDPR text: {report['gdpr']['celex']} consolidated and original text {report['gdpr']['original_celex']}; "
+        f"{report['gdpr']['text_points_in_graph']} point nodes imported.",
+        "",
+        "| Kind | Present | Wording identical |",
+        "|---|---|---|",
+    ]
+    for value in report["gdpr"]["kinds"].values():
+        lines.append(f"| {value['kind'].capitalize()} | {value['present']} of {value['official']} "
+                     f"| {value['wording_exact']} of {value['present']} |")
+    lines += [
+        "",
+        f"Text identical to official source: {report['gdpr']['exact_text_units']} of "
+        f"{report['gdpr']['official_text_units']} official article/paragraph/recital units "
+        f"({'yes' if report['gdpr']['text_identical_to_official'] else 'no'}).",
+        f"Explicit AI Act → GDPR `CITES` relationships: {report['gdpr']['cites_from_ai_act']}.",
         "",
         "## Presence",
         "",
@@ -468,7 +490,8 @@ def render_markdown(report: dict[str, Any]) -> str:
             lines += [f"{value['kind'].capitalize()}: none missing.", ""]
     points = kinds["annex_points"]
     lines += [
-        "Annex points: a point is present when a `TextPoint` of the same annex carries its exact wording. "
+        f"Annex points as nodes: {points['present']}/{points['official']}. Each is a distinct `TextPoint` "
+        "node attached to its official annex and matched by exact wording. "
         f"The wording of {points['present_in_annex_text']} of {points['official']} official annex points is "
         "contained in the full text of its `TextAnnex` node.",
         "",
@@ -566,18 +589,24 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def write_reports(report: dict[str, Any]) -> None:
+def write_reports(report: dict[str, Any], *, update_web: bool = True) -> None:
     JSON_REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     MD_REPORT.write_text(render_markdown(report), encoding="utf-8")
-    WEB_JSON.write_text(json.dumps(web_summary(report), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if update_web:
+        WEB_JSON.write_text(json.dumps(web_summary(report), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--database", type=Path, default=LEGAL_DB, help="Relate store to check (read-only).")
+    parser.add_argument("--skip-web", action="store_true", help="Do not update web/public/coverage.json.")
     args = parser.parse_args(argv)
     report = build_report(args.database)
-    write_reports(report)
+    write_reports(report, update_web=not args.skip_web)
+    for key, value in report["gdpr"]["kinds"].items():
+        print(f"GDPR {value['present']} of {value['official']} {key} present; "
+              f"wording identical {value['wording_exact']}/{value['present']}")
+    print(f"AI Act -> GDPR CITES relationships: {report['gdpr']['cites_from_ai_act']}")
     for value in report["kinds"].values():
         print(f"{value['present']} of {value['official']} {value['kind']} present; "
               f"wording identical {value['wording_exact']}/{value['present']}; missing {len(value['missing'])}")
