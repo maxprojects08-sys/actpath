@@ -16,9 +16,9 @@ The Commission guidelines on the AI system definition (C(2025) 924) are not in t
 
 Cases: 439
 Confirmed facts, level match: 433/439 (95% CI 97.1–99.4%)
-Intake, level match: 253/439 (95% CI 53.0–62.2%)
+Intake, level match: 254/439 (95% CI 53.2–62.4%)
 Confirmed facts, level match, excluding conditional or ambiguous examples: 388/392 (95% CI 97.4–99.6%)
-Intake, level match, excluding conditional or ambiguous examples: 235/392 (95% CI 55.0–64.7%)
+Intake, level match, excluding conditional or ambiguous examples: 236/392 (95% CI 55.3–64.9%)
 
 95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The case sets are small and were chosen by us (most were written by us), so an interval describes uncertainty on cases like these only, not accuracy on real-world systems.
 
@@ -26,14 +26,14 @@ Intake, level match, excluding conditional or ambiguous examples: 235/392 (95% C
 |---|---|---|
 | `commission_examples` | 9/10 (95% CI 59.6–98.2%) | 5/10 (95% CI 23.7–76.3%) |
 | `commission_extra` | 36/41 (95% CI 74.5–94.7%) | 25/41 (95% CI 45.7–74.3%) |
-| `commission_blind_all` | 388/388 (95% CI 99.0–100%) | 223/388 (95% CI 52.5–62.3%) |
+| `commission_blind_all` | 388/388 (95% CI 99.0–100%) | 224/388 (95% CI 52.8–62.5%) |
 
 ### Prudence split (intake track)
 
-Answered without asking, correct: 78/170
-Answered without asking, wrong: 92/170
-Asked a decisive question first: 269/439
-Asked, verdict if forced without the answer still correct: 175/269
+Answered without asking, correct: 110/234
+Answered without asking, wrong: 124/234
+Asked a decisive question first: 205/439
+Asked, verdict if forced without the answer still correct: 144/205
 
 ## Known overlaps between sets
 
