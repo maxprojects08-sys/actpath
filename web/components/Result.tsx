@@ -58,11 +58,11 @@ function TimeTravel({ dates, value, onChange, total, active, loading }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, loading]);
   return (
-    <div className="rounded-3xl bg-ink p-6 text-white sm:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="rounded-3xl bg-ink p-5 text-white sm:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
           <div className="flex items-center gap-2 text-[13px] text-white/60"><History className="size-4" aria-hidden /> Time travel</div>
-          <div className="display mt-1 text-[28px] font-semibold leading-tight sm:text-[34px]" aria-live="polite">
+          <div className="display mt-1 text-[22px] font-semibold leading-tight sm:text-[34px]" aria-live="polite">
             <span className="tabular-nums text-gold">{active}</span> of {total} duties apply on {formatDate(value, true)}
             <AnimatePresence>
               {delta !== 0 && (
@@ -74,12 +74,12 @@ function TimeTravel({ dates, value, onChange, total, active, loading }: {
             </AnimatePresence>
           </div>
         </div>
-        <label className="flex items-center gap-2 text-[13px] text-white/70">
+        <label className="hidden items-center gap-2 text-[13px] text-white/70 sm:flex">
           Any date
           <input type="date" value={value} min="2024-08-01" max="2031-12-31" onChange={(e) => e.target.value && onChange(e.target.value)} className="rounded-lg bg-white/10 px-2 py-1 text-white [color-scheme:dark]" />
         </label>
       </div>
-      <div className="relative mt-8 px-2" role="radiogroup" aria-label="Pick a date">
+      <div className="relative mt-5 px-2 sm:mt-8" role="radiogroup" aria-label="Pick a date">
         <div className="absolute left-2 right-2 top-[9px] h-[3px] rounded-full bg-white/15" aria-hidden />
         <motion.div className="absolute left-2 top-[9px] h-[3px] rounded-full bg-gold" aria-hidden
           animate={{ width: custom ? "0%" : `calc(${stops.length > 1 ? (index / (stops.length - 1)) * 100 : 0}% - ${index === stops.length - 1 ? 16 : 0}px)` }} transition={{ type: "spring", damping: 26, stiffness: 200 }} />
@@ -336,7 +336,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
         {verdict && (
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
-            className={cx("relative mt-6 overflow-hidden rounded-3xl p-6 ring-1 sm:p-9", style.soft, style.ring)}>
+            className={cx("relative mt-5 overflow-hidden rounded-3xl p-5 ring-1 sm:mt-6 sm:p-9", style.soft, style.ring)}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-3xl">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className={cx("display text-[46px] font-semibold leading-none sm:text-[64px]", style.fg)}>
@@ -355,7 +355,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
               <span><span className="display text-[22px] font-semibold">{duties.length}</span> <span className="text-ink-2">duties for you</span></span>
               <span><span className="display text-[22px] font-semibold">{groups.filter((g) => g.status === "upcoming").length}</span> <span className="text-ink-2">{groups.filter((g) => g.status === "upcoming").length === 1 ? "deadline" : "deadlines"} ahead</span></span>
-              <span><span className="display text-[22px] font-semibold">{screen.provenance.query_count}</span> <span className="text-ink-2">graph queries, {Math.round(screen.provenance.total_ms)} ms</span></span>
+              <span className="hidden sm:inline"><span className="display text-[22px] font-semibold">{screen.provenance.query_count}</span> <span className="text-ink-2">graph queries, {Math.round(screen.provenance.total_ms)} ms</span></span>
             </div>
           </motion.div>
         )}

@@ -134,7 +134,6 @@ function GroundBody({ dutyId, judge }: { dutyId: string; judge: boolean }) {
   const penalty = data.nodes.find((n) => n.type === "Penalty");
   return (
     <div>
-      <p className="text-[14px] text-ink-2">The duty is linked in the graph to the paragraph of the official text that creates it.</p>
       {data.paragraphs.map((p) => (
         <blockquote key={p.id} className="mt-4 rounded-2xl bg-card p-5 ring-1 ring-line">
           <div className="flex items-center justify-between gap-2 text-[12.5px] text-ink-3">
