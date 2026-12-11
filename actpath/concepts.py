@@ -30,6 +30,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "school", "college", "university", "uni", "academy", "campus", "faculty", "kindergarten", "nursery",
         "secondary school", "primary school", "high school", "grammar school", "vocational", "training centre",
         "training center", "bootcamp", "education", "educational", "tutoring", "course", "curriculum",
+        "degree", "programme", "program", "mba", "master", "masters", "phd", "doctorate", "bachelor", "medicine degree", "law degree",
     ),
     "EXAM": (
         "exam", "examination", "test", "quiz", "assessment", "finals", "midterm", "online exam", "remote exam",
@@ -49,20 +50,23 @@ LEXICON: dict[str, tuple[str, ...]] = {
     "GRADE": (
         "grade", "grading", "mark", "marking", "score essay", "evaluate learning", "learning outcome",
         "pass fail", "result", "report card", "gpa", "feedback on answers", "auto mark",
+        "correct", "correcting", "marks", "score the test", "points",
     ),
     "STREAM": (
         "stream", "streaming into", "level", "set", "track", "tracking into", "placement", "place student",
         "which class", "which course", "ability group", "gifted programme", "remedial", "which school",
+        "group", "advanced", "basic", "fast group", "slow group", "top set", "bottom set", "beginner",
     ),
     # --- employment ---
     "JOB": ("job", "vacancy", "position", "role", "opening", "posting", "job ad", "job advert", "gig", "shift"),
     "APPLICANT": (
-        "applicant", "candidate", "jobseeker", "job seeker", "cv", "resume", "résumé", "application", "cover letter",
+        "applicant", "candidate", "jobseeker", "job seeker", "application",
         "talent", "recruit", "recruiting", "recruitment", "hiring", "hire", "headhunt",
     ),
+    "CV": ("cv", "cvs", "resume", "résumé", "curriculum vitae", "cover letter", "linkedin profile", "work history", "job application"),
     "SCREEN": (
         "screen", "filter", "shortlist", "sift", "weed out", "reject", "rank", "ranking", "sort", "triage",
-        "pre-select", "preselect", "knock out", "auto reject", "rule out",
+        "pre-select", "preselect", "knock out", "auto reject", "rule out", "bin", "toss", "discard", "throw out",
     ),
     "INTERVIEW": ("interview", "video interview", "one-way interview", "assessment centre", "psychometric"),
     "WORKER": (
@@ -99,9 +103,10 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "credit", "loan", "lend", "lending", "lender", "mortgage", "borrow", "borrower", "creditworthiness",
         "credit score", "credit scoring", "buy now pay later", "bnpl", "overdraft", "credit card", "financing",
         "instalment", "installment", "microloan", "payday", "credit limit", "affordability",
+        "pay back", "repay", "repayment", "default", "creditworthy", "credit history",
     ),
     "INSURANCE": (
-        "insurance", "insurer", "premium", "policy", "underwrite", "underwriting", "cover", "coverage",
+        "insurance", "insurer", "premium", "policy", "underwrite", "underwriting", "coverage",
         "health insurance", "life insurance", "health cover", "life cover", "actuarial",
     ),
     "HEALTH_LIFE": ("health", "life", "medical", "illness", "disease", "wearable", "fitness tracker", "lifespan", "mortality"),
@@ -166,6 +171,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
     "BORDER": (
         "border", "frontier", "customs", "immigration", "passport", "entry", "port of entry", "airport", "coast",
         "border guard", "border control", "crossing", "enter the country", "entering the country", "schengen",
+        "arriving", "arrive", "arrived", "newly arrived", "landing",
     ),
     "SECURITY_RISK": ("security risk", "threat", "health risk", "irregular", "overstay", "risk assessment", "danger"),
     # --- elections / democracy ---
@@ -219,6 +225,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "attention", "attentive", "anxious", "anxiety", "nervous", "upset", "fear", "joy", "smile", "frown",
         "facial expression", "tone of voice", "enthusiasm", "motivated", "burnout", "morale", "satisfied",
         "satisfaction", "excited", "calm", "tired",
+        "thrilled", "interested", "irritated", "irritation", "delight", "reaction", "reactions", "sound upset", "sounds angry",
     ),
     # --- critical infrastructure ---
     "INFRASTRUCTURE": (
@@ -235,9 +242,10 @@ LEXICON: dict[str, tuple[str, ...]] = {
     # --- health / devices / product safety ---
     "MEDICAL": (
         "diagnose", "diagnosis", "diagnostic", "cancer", "tumour", "tumor", "melanoma", "mole", "x-ray", "xray",
-        "mri", "ct scan", "scan", "radiology", "mammogram", "ecg", "ekg", "heart rhythm", "arrhythmia", "insulin",
+        "mri", "ct scan", "radiology", "mammogram", "ecg", "ekg", "heart rhythm", "arrhythmia", "insulin",
         "dose", "dosage", "pacemaker", "ventilator", "infusion pump", "sepsis", "stroke", "medical device",
         "clinical", "symptom", "disease", "pathology", "biopsy", "retina scan", "glucose", "seizure",
+        "hearing aid", "cochlear", "medical scan", "chest scan", "brain scan", "malignant", "lesion", "radiologist",
     ),
     "MACHINE": (
         "machine", "machinery", "robot", "robot arm", "cobot", "press", "saw", "conveyor", "crane", "forklift",
@@ -248,6 +256,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "car", "vehicle", "truck", "lorry", "bus", "tram", "train", "drone", "aircraft", "plane", "boat",
         "ship", "tractor", "scooter", "e-bike", "autopilot", "self-driving", "autonomous driving", "braking",
         "emergency braking", "lane keeping", "adas", "cruise control",
+        "van", "driverless", "shuttle", "autonomous vehicle", "delivery robot",
     ),
     "TOY": ("toy", "doll", "teddy", "plush", "action figure", "toy robot", "smart toy", "kids gadget"),
     "SAFETY_STOP": (
@@ -273,6 +282,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "deceive", "deceptive", "mislead", "misleading", "trick", "exploit bias", "psychological trick",
         "below conscious", "without realising", "without realizing", "without noticing", "covert", "sneaky",
         "hypnotic", "flash", "imperceptible", "nudge", "fake urgency", "false scarcity", "guilt trip",
+        "countdown", "countdown timer", "fake scarcity", "only left", "low stock warning", "pressure into buying", "rush", "false deadline",
     ),
     "HARM": (
         "harm", "harmful", "damage", "against their interest", "against their own interest", "lose money",
@@ -349,9 +359,21 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "pretraining", "train a model", "training a model", "open weights", "open-weight", "model weights",
         "release model", "api for developers", "other developers build", "others build", "downstream",
         "fine-tune", "finetune", "multimodal model", "frontier model", "parameters", "flops", "compute",
+        "license our model", "licence our model", "developers license", "build on it", "build on top", "gpt style", "gpt-style", "model provider", "api access",
     ),
     "LLM_BRAND": ("gpt", "chatgpt", "openai", "llama", "mistral", "claude", "gemini", "copilot", "midjourney", "anthropic", "deepseek", "qwen"),
     # --- everyday / minimal-risk domains ---
+    "DEMOGRAPHIC": (
+        "gender", "sex", "man or woman", "male", "female", "men", "women", "age", "age group", "age bracket",
+        "age band", "how old", "demographic", "demographics", "young", "older", "hair colour", "hair color",
+    ),
+    "CUSTOMER": ("customer", "shopper", "client", "visitor", "guest", "viewer", "consumer", "user", "passenger", "buyer"),
+    "SELF_REPORTED": (
+        "they enter themselves", "enter themselves", "self reported", "self-reported", "own feelings", "log their own",
+        "their own availability", "availability", "preference", "preferences", "pick their own", "opt in", "opt-in",
+    ),
+    "ANONYMOUS": ("anonymous", "anonymously", "without identifying", "without recognising", "without recognizing", "blur", "blurs", "privacy", "pixelate"),
+    "WRITING_HELP": ("cover letter", "motivation letter", "proofread", "proofreading", "spell check", "spell checker", "grammar", "wording", "rephrase", "polish", "handwriting", "neatly"),
     "SPAM": ("spam", "junk mail", "phishing", "inbox", "email filter"),
     "RECOMMEND": ("recommend", "recommendation", "suggest", "suggestion", "personalised feed", "for you", "playlist", "you might like"),
     "SHOP": ("product", "shop", "store", "inventory", "stock", "restock", "sales", "ecommerce", "e-commerce", "catalogue", "catalog", "basket", "cart", "order"),
@@ -378,7 +400,7 @@ these those there here who whom whose which what when where why how all any each
 just also too very really quite bit lot lots kind sort basically like want wants wanted need needs needed
 get gets got make sure let lets please thing things stuff etc ok okay yeah hey hi
 ai artificial intelligence system systems tool tools app apps software platform solution service product
-model algorithm program programme thingy one ones based using use uses used via within whether
+model algorithm thingy one ones based using use uses used via within whether against
 """.split())
 
 _CONTRACTIONS = (
@@ -422,7 +444,14 @@ def raw_tokens(text: str) -> list[str]:
 
 
 def _phrase_key(surface: str) -> tuple[str, ...]:
-    return tuple(stem(t) for t in raw_tokens(surface) if t not in STOP_WORDS or len(raw_tokens(surface)) == 1)
+    """Stemmed tokens of a surface form, stop words included (phrases match the full token stream).
+
+    A single-word surface that is itself a stop word ("make") is skipped: it would fire everywhere.
+    """
+    tokens = raw_tokens(surface)
+    if len(tokens) == 1 and tokens[0] in STOP_WORDS:
+        return ()
+    return tuple(stem(t) for t in tokens)
 
 
 @lru_cache(maxsize=1)
@@ -498,37 +527,38 @@ def lexicon_vocabulary() -> Vocabulary:
     return Vocabulary(words)
 
 
-def normalise(text: str, vocabulary: Vocabulary | None = None) -> list[str]:
+def normalise(text: str, vocabulary: Vocabulary | None = None, *, keep_words: bool = False) -> list[str]:
     """Return concept tokens (``#CONCEPT``) and leftover word stems, in text order.
 
-    A word or phrase that maps to several concepts emits all of them at the same position.
+    A word or phrase that maps to several concepts emits all of them at the same position. With
+    ``keep_words`` the content-word stems of a matched phrase are emitted after its concepts.
     """
     vocab = vocabulary or lexicon_vocabulary()
     index, longest = phrase_index()
     words = raw_tokens(text)
-    # Phrase matching may span stop words ("keep an eye on"), so match on the full stemmed stream
-    # first, and only drop stop words from what is left.
-    stems: list[str] = []
+    # Phrases are matched on the full stemmed stream (stop words included, so "build on it" never
+    # collapses to "build"); unmatched stop words are then dropped.
+    seq: list[str] = []
     stop: list[bool] = []
     for w in words:
         is_stop = w in STOP_WORDS
-        stems.append(stem(w) if is_stop else vocab.repair(stem(w)))
+        seq.append(stem(w) if is_stop else vocab.repair(stem(w)))
         stop.append(is_stop)
-    content = [(s, i) for i, (s, is_stop) in enumerate(zip(stems, stop)) if not is_stop]
     out: list[str] = []
     i = 0
-    seq = [s for s, _ in content]
     while i < len(seq):
         matched = False
         for n in range(min(longest, len(seq) - i), 0, -1):
             concepts = index.get(tuple(seq[i:i + n]))
             if concepts:
                 out.extend("#" + c for c in concepts)
+                if keep_words:
+                    out.extend(seq[k] for k in range(i, i + n) if not stop[k] and len(seq[k]) > 1)
                 i += n
                 matched = True
                 break
         if not matched:
-            if len(seq[i]) > 1:
+            if not stop[i] and len(seq[i]) > 1:
                 out.append(seq[i])
             i += 1
     return out

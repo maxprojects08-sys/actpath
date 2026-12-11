@@ -32,6 +32,7 @@ K_NEIGHBOURS = 7
 PAIR_WINDOW = 3
 PAIR_WEIGHT = 0.6
 CONCEPT_WEIGHT = 1.0
+KEEP_WORDS = False  # also keep the surface stems of words mapped to concepts
 SIMILARITY_FLOOR = 0.12  # below this best similarity the confidence ramps down linearly to 0
 SIMILARITY_FULL = 0.40  # at or above this best similarity the ramp is 1
 ABSTAIN_THRESHOLD = 0.30  # minimum confidence to report any category
@@ -85,7 +86,7 @@ def build_index(bank: dict[str, Any]) -> _Index:
     for text in texts:
         words.update(stem(w) for w in raw_tokens(text) if w not in STOP_WORDS)
     vocabulary = Vocabulary(words)
-    feature_counts = [_features(normalise(t, vocabulary)) for t in texts]
+    feature_counts = [_features(normalise(t, vocabulary, keep_words=KEEP_WORDS)) for t in texts]
     df: dict[str, int] = {}
     for counts in feature_counts:
         for f in counts:
@@ -123,7 +124,7 @@ def _ramp(similarity: float) -> float:
 
 
 def _rank(text: str, index: _Index, exclude: frozenset[int] = frozenset()) -> tuple[list[str], list[dict[str, Any]]]:
-    tokens = normalise(text, index.vocabulary)
+    tokens = normalise(text, index.vocabulary, keep_words=KEEP_WORDS)
     query = _weigh(_features(tokens), index.idf, index.default_idf)
     scores: dict[int, float] = {}
     for f, qw in query.items():

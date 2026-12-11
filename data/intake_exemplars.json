@@ -38,7 +38,13 @@
     "identify the person in a cctv still by searching mugshots",
     "compare faces captured by our parking garage cameras with a list of vandals",
     "software that recognises employees and visitors from distance in the lobby without badges and names them",
-    "put a name to unknown faces in surveillance recordings"
+    "put a name to unknown faces in surveillance recordings",
+    "vendor offers a camera system that alerts staff when a flagged person walks in",
+    "compare everyone entering the arena with photos of people banned for violence",
+    "stadium operator identifies season ticket holders by face at a distance",
+    "we want to know which customers are on our exclusion list the moment the camera sees them",
+    "recognition of individuals from the security archive for internal investigations",
+    "name the people seen on the warehouse cameras after the break-in"
    ]
   },
   "annex_iii:1(b)": {
@@ -73,7 +79,13 @@
     "sort people in photos into categories based on facial features like age and gender",
     "guess the gender of each person walking into the venue from the video",
     "face scan at the entrance puts guests into demographic groups for the bar's analytics",
-    "automatic age and gender estimation of people seen by our cameras"
+    "automatic age and gender estimation of people seen by our cameras",
+    "sex and age estimation of shoppers seen by the in-store camera",
+    "counts footfall by gender and age bracket from face images",
+    "demographic tagging of passers-by from their faces for the shopping centre",
+    "the camera sorts customers into young, middle aged and old",
+    "predicts the gender of people on camera to count them for the retail report",
+    "detects age and gender from body and face to personalise signage"
    ]
   },
   "annex_iii:1(c)": {
@@ -108,7 +120,12 @@
     "read people's mood from how they look on video calls with our sales team",
     "identify anger in faces at the stadium gates",
     "infer the emotions of shoppers from heart rate and face data",
-    "sentiment detection from facial expressions of people at a trade fair booth"
+    "sentiment detection from facial expressions of people at a trade fair booth",
+    "advertising screen that tracks viewers' facial reactions to each ad",
+    "detects irritated callers from their voice and alerts a supervisor",
+    "reads the excitement on fans' faces during a match",
+    "camera in the showroom estimates how interested visitors feel",
+    "guesses whether a passenger is anxious from their face at the gate"
    ]
   },
   "annex_iii:2": {
@@ -180,7 +197,13 @@
     "chooses which families get a spot in the public nursery",
     "decides who can enrol in the training course",
     "selection tool for the teacher training college",
-    "tells the school which applicants to take"
+    "tells the school which applicants to take",
+    "auto rejects weak applicants to the master's programme",
+    "decides which students are admitted to the phd programme",
+    "sorts applications for the medicine degree",
+    "chooses which applicants get an offer from the university",
+    "admission scoring for the engineering degree",
+    "decides who gets a place on the nursing degree"
    ]
   },
   "annex_iii:3(b)": {
@@ -215,7 +238,12 @@
     "decides if a student has passed the course",
     "auto mark the homework and adjusts what the pupil learns next",
     "rates nursing students' clinical skills from video",
-    "evaluates the answers on the final exam"
+    "evaluates the answers on the final exam",
+    "checks students' answers and gives them a mark",
+    "automatically corrects the homework and records the grade",
+    "scores how well pupils did in the test",
+    "grades the exam answers of the whole class",
+    "the ai corrects the end of term papers"
    ]
   },
   "annex_iii:3(c)": {
@@ -250,7 +278,12 @@
     "assigns learners to foundation or honours programmes",
     "decides between special school and mainstream school for kids",
     "tells teachers which class level every child belongs in",
-    "placement assessment for the evening school"
+    "placement assessment for the evening school",
+    "splits the class into top and bottom groups by ability",
+    "decides which pupils join the fast group and which the slow group",
+    "uses a test to decide which learning group each child is in",
+    "sorts children into the right reading level group",
+    "assigns each student to beginner or advanced course from their quiz results"
    ]
   },
   "annex_iii:3(d)": {
@@ -288,7 +321,13 @@
     "monitors prohibited behaviour of students during exams",
     "camera that makes sure nobody copies in the test",
     "detects a second person or second screen during the online test",
-    "looks for cheating in school assessments"
+    "looks for cheating in school assessments",
+    "flags pupils who whisper answers to each other during the test",
+    "webcam check that the student is alone during the online exam",
+    "spots exam candidates hiding notes",
+    "notices if a student opens another window during the test",
+    "listens for voices in the room during remote exams",
+    "detects students looking away from the screen in an online test"
    ]
   },
   "annex_iii:4(a)": {
@@ -324,7 +363,13 @@
     "pre selects people for the job",
     "scores candidates' coding tests and filters them",
     "gives every applicant a fit score for the position",
-    "hiring software that tells us who to call back"
+    "hiring software that tells us who to call back",
+    "picks which applicants get a call back",
+    "scans resumes and lists the top ten candidates",
+    "tells recruiters which applicants to reject",
+    "rates applicants from their cv and cover letter for the position",
+    "video interview analysis that gives each candidate a score",
+    "decides who gets to the second round"
    ]
   },
   "annex_iii:4(b)": {
@@ -361,7 +406,13 @@
     "decides which employees go on the training or get promoted",
     "assigns tasks to workers based on their profiles",
     "evaluates how well each cashier works",
-    "monitors how hard people work and tells hr"
+    "monitors how hard people work and tells hr",
+    "rates drivers from their telematics and suspends the worst",
+    "tells managers which staff to put on probation",
+    "assigns the best routes to the couriers with the highest scores",
+    "monitors warehouse staff speed and flags who should be dismissed",
+    "decides shift allocation from employee performance scores",
+    "monitors employee chat messages to judge their performance"
    ]
   },
   "annex_iii:5(a)": {
@@ -396,7 +447,11 @@
     "automatically recalculates and reduces benefit payments",
     "determines who can access free legal aid from the state",
     "public employment service tool that decides who gets job seekers allowance",
-    "government ai deciding who is eligible for public health services"
+    "government ai deciding who is eligible for public health services",
+    "checks whether people still qualify for social benefits and stops payments",
+    "council software that decides who gets help paying rent",
+    "decides eligibility for public healthcare services",
+    "the welfare office uses it to approve claims"
    ]
   },
   "annex_iii:5(b)": {
@@ -431,7 +486,12 @@
     "rejects loan requests from risky customers",
     "decides who gets financing for a phone contract",
     "assess the credit score of individuals for a peer to peer lending platform",
-    "approves credit line increases automatically"
+    "approves credit line increases automatically",
+    "predicts if a borrower will repay",
+    "decides whether a customer is creditworthy",
+    "scoring engine that decides who gets credit",
+    "assesses if someone can repay a car loan",
+    "decides how much credit each shopper can get at checkout"
    ]
   },
   "annex_iii:5(c)": {
@@ -501,7 +561,10 @@
     "assess urgency of emergency calls from what callers say",
     "sends the nearest ambulance automatically",
     "mass casualty triage tool",
-    "999 call priority scoring"
+    "999 call priority scoring",
+    "sorts incoming emergency calls by severity",
+    "rates how urgent each caller to the emergency number is",
+    "helps paramedics decide who to treat first"
    ]
   },
   "annex_iii:6(a)": {
@@ -531,7 +594,12 @@
     "police assessment of whether a child victim is in danger",
     "gauges the risk of a victim being targeted again",
     "for the police unit: who is most likely to be robbed",
-    "police use it to rank the danger to domestic abuse victims"
+    "police use it to rank the danger to domestic abuse victims",
+    "safeguarding tool for officers that flags kids at risk of grooming",
+    "police triage of abuse reports by danger to the victim",
+    "predicts which fraud victims will be targeted again, for the police fraud unit",
+    "rates honour based violence risk for officers",
+    "helps officers decide which stalking victims need protection first"
    ]
   },
   "annex_iii:6(b)": {
@@ -561,7 +629,12 @@
     "physiological signals to tell if someone lies to the police",
     "for investigators: is this person lying",
     "law enforcement deception detection from speech",
-    "police lie detection app"
+    "police lie detection app",
+    "measures heart rate and sweat during questioning to see if the suspect is truthful",
+    "analyses pauses and stammering in police interviews for signs of lying",
+    "ai deception test for people under arrest",
+    "says if a detainee's alibi sounds like a lie",
+    "truth verification tool for criminal investigators"
    ]
   },
   "annex_iii:6(c)": {
@@ -591,7 +664,12 @@
     "weighs up the reliability of evidence for detectives",
     "scores the evidence in each criminal case file",
     "assesses audio recordings as evidence for the police",
-    "evidence reliability scoring for prosecutors"
+    "evidence reliability scoring for prosecutors",
+    "checks whether cctv evidence has been edited before the trial, for the police",
+    "rates the trustworthiness of informant tips for detectives",
+    "assesses whether phone extraction evidence is complete and reliable",
+    "estimates the error rate of a forensic match in a criminal case",
+    "helps police judge how much weight to give each witness statement"
    ]
   },
   "annex_iii:6(d)": {
@@ -621,7 +699,15 @@
     "assesses the danger of an offender for probation officers",
     "rates past offenders' likelihood of new offences",
     "score repeat offenders for police",
-    "how likely is this convict to commit a crime again"
+    "how likely is this convict to commit a crime again",
+    "estimates the risk that an offender will commit another offence",
+    "predicts the chance a parolee will be arrested again",
+    "risk score for criminals coming up for release",
+    "assesses how dangerous a suspect is from their criminal history",
+    "risk of violent reoffending for the probation officer",
+    "helps decide early release by predicting new offences",
+    "scores domestic abusers on their likelihood of repeat offending",
+    "for police: chance this known burglar strikes again"
    ]
   },
   "annex_iii:6(e)": {
@@ -651,7 +737,12 @@
     "police use it to profile people involved in a case",
     "suspect profiling for detectives",
     "profiles natural persons during prosecution of offences",
-    "investigators profile people from their online activity"
+    "investigators profile people from their online activity",
+    "builds a profile of likely suspects from crime scene data",
+    "profiles people found in seized phones to find accomplices",
+    "criminal intelligence tool that profiles individuals",
+    "police analytics that ranks persons of interest in a case",
+    "profiles money mules for financial crime investigators"
    ]
   },
   "annex_iii:7(a)": {
@@ -676,7 +767,15 @@
     "deception analysis of asylum applicants",
     "lie detection when people apply for residence",
     "detects nervousness and lies at border checks",
-    "migration officers use it to check if applicants are honest"
+    "migration officers use it to check if applicants are honest",
+    "lie detection for interviews with newly arrived migrants",
+    "detects if visa applicants lie in their interview",
+    "checks if travellers lie when questioned by border officers",
+    "ai checks if asylum seekers are honest during their interview",
+    "voice stress analysis for immigration interviews",
+    "detects deception in visa interviews from facial movements",
+    "lie detector questions for people applying for residence at the border",
+    "virtual interviewer at the border crossing that estimates if answers are truthful"
    ]
   },
   "annex_iii:7(b)": {
@@ -701,7 +800,15 @@
     "customs and border agency risk tool for people",
     "flags travellers as possible threats",
     "rates the danger of migrants crossing",
-    "predicts irregular migration risk from passenger data"
+    "predicts irregular migration risk from passenger data",
+    "risk scores for passengers before they land",
+    "flags arriving travellers as possible security risks",
+    "assesses migrants at the border for health and security risks",
+    "rates incoming visitors for the chance they will stay illegally",
+    "screens travellers' data to flag security threats before boarding",
+    "health risk screening of people arriving at the port",
+    "profiles arriving passengers for the border agency",
+    "pre travel risk check that decides who gets questioned at entry"
    ]
   },
   "annex_iii:7(c)": {
@@ -726,7 +833,12 @@
     "decides who gets a student visa",
     "assists migration officers examining applications",
     "scores residence permit applicants",
-    "evaluates visa eligibility from the application form"
+    "evaluates visa eligibility from the application form",
+    "checks if asylum stories are consistent and recommends a decision",
+    "assesses documents submitted with visa applications",
+    "triages residence permit applications into approve and refuse piles",
+    "evaluates whether an applicant qualifies for international protection",
+    "helps the immigration service decide on long stay visas"
    ]
   },
   "annex_iii:7(d)": {
@@ -751,7 +863,12 @@
     "find out the identity of people who arrive irregularly",
     "recognise migrants from the coast cameras",
     "identifies people without documents at the border",
-    "detect and recognise border crossers"
+    "detect and recognise border crossers",
+    "face matching of people found at the border against migration databases",
+    "drone camera that detects and identifies people crossing the green border",
+    "identifies migrants from their fingerprints when they have no passport",
+    "recognises people who crossed the border before",
+    "detects persons hiding in vehicles at the frontier and identifies them"
    ]
   },
   "annex_iii:8(a)": {
@@ -781,7 +898,12 @@
     "helps judges decide bail",
     "drafts court decisions",
     "ai that settles disputes between parties",
-    "judges use it to interpret legislation for cases"
+    "judges use it to interpret legislation for cases",
+    "suggests how the court should rule based on similar past cases",
+    "helps the arbitration panel decide the outcome",
+    "ai that assists judges in weighing the facts",
+    "proposes binding settlements in online disputes",
+    "court tool that drafts the reasoning for decisions"
    ]
   },
   "annex_iii:8(b)": {
@@ -811,7 +933,15 @@
     "affects the outcome of the vote",
     "politically targets voters to change their choice",
     "persuade the electorate using ai",
-    "influence how people vote in the local election"
+    "influence how people vote in the local election",
+    "chooses which campaign ad each voter sees to change their vote",
+    "targeted political messaging to flip undecided voters",
+    "ai that tries to change how people vote in the referendum",
+    "party software that profiles voters and sends messages to change their vote",
+    "generates personalised political adverts to win swing voters",
+    "tries to lower turnout among the other party's voters",
+    "targets young voters with tailored content before the election",
+    "political campaign ai that influences the result of the vote"
    ]
   },
   "art5:manipulation_or_deception": {
@@ -846,7 +976,11 @@
     "inserts subliminal cues in videos to shape opinions",
     "manipulates people below their consciousness to cause harm",
     "ai sales agent that uses deception to get elderly people to buy",
-    "make people buy stuff without them noticing it's being pushed on them"
+    "make people buy stuff without them noticing it's being pushed on them",
+    "invents false scarcity to push shoppers into purchases they regret",
+    "shows fake 'only one left' messages to rush people",
+    "deceives users with false claims so they sign up to costly plans",
+    "manipulates people with fake deadlines to buy now"
    ]
   },
   "art5:exploitation_of_vulnerability": {
@@ -911,7 +1045,10 @@
     "people get points for volunteering and lose points for protests, low scores get fewer services",
     "municipality ranks residents by behaviour to give or refuse services",
     "classifies people as good or bad citizens",
-    "scoring of people based on their social behaviour over time with unfavourable treatment"
+    "scoring of people based on their social behaviour over time with unfavourable treatment",
+    "rates citizens on their social media and their job and limits their benefits",
+    "rates people on their friends and lifestyle and refuses them flats",
+    "trust score built from people's social media used to deny them services"
    ]
   },
   "art5:predictive_crime_risk": {
@@ -936,7 +1073,12 @@
     "forecast who will become a terrorist from personality data",
     "predicts criminal behaviour from psychological profile",
     "judges if a person is likely to be a criminal from their characteristics",
-    "pre crime scoring of individuals"
+    "pre crime scoring of individuals",
+    "police score residents' likelihood of crime just from their neighbourhood and personality",
+    "flags teenagers as future offenders from their family background alone",
+    "predicts criminal tendencies from psychological traits without any evidence",
+    "ai profiles people and says who is likely to commit crimes",
+    "assesses whether someone will commit a crime based only on profiling"
    ]
   },
   "art5:untargeted_facial_scraping": {
@@ -961,7 +1103,12 @@
     "collects faces from dating sites for our database",
     "trawl images online to build a face id database",
     "scrape the internet for pictures of people's faces",
-    "bulk download faces from online sources"
+    "bulk download faces from online sources",
+    "we collect all faces from public webcams to grow our recognition database",
+    "downloads every profile photo on social media for face matching",
+    "builds a face database by crawling news sites and blogs",
+    "mass harvest of faces from online videos",
+    "scraping the whole internet for faces to sell face search"
    ]
   },
   "art5:emotion_workplace_or_school": {
@@ -996,7 +1143,11 @@
     "voice emotion analysis of employees on calls",
     "detects if workers are unhappy from camera footage",
     "monitor pupils' emotions with webcams",
-    "emotion detection of trainees in the training centre"
+    "emotion detection of trainees in the training centre",
+    "detects stress in employees' voices during calls",
+    "ai that tells the supervisor if call centre staff are annoyed",
+    "emotion analysis of workers' voices",
+    "monitors whether pupils are happy or sad with cameras in class"
    ]
   },
   "art5:sensitive_biometric_inference": {
@@ -1021,7 +1172,16 @@
     "classifies faces by race and religion",
     "predicts political affiliation from face photos",
     "categorise employees by ethnicity using facial recognition",
-    "infers union membership from how people look"
+    "infers union membership from how people look",
+    "works out whether a person is religious from a photo",
+    "detects people's race from voice recordings",
+    "infers sexual orientation from a person's face",
+    "tells from your face whether you are in a trade union",
+    "categorises visitors by race from the cameras",
+    "predicts religion from people's faces",
+    "tells sexual orientation from a voice recording",
+    "infers political leaning from facial images",
+    "camera that sorts people by ethnic origin"
    ]
   },
   "art5:real_time_remote_biometric": {
@@ -1046,7 +1206,13 @@
     "police live facial recognition at demonstrations",
     "police match faces in real time against the wanted list in public",
     "law enforcement live identification of people on the street",
-    "real time face id of crowds for the police"
+    "real time face id of crowds for the police",
+    "real-time identification of people in public by the police",
+    "police identify protesters live using face recognition on street cameras",
+    "real time face scanning of people in the metro for the police",
+    "police body cams that identify people in the street instantly",
+    "live recognition of people walking in the city square for law enforcement",
+    "police identify wanted people live as they pass through the station"
    ]
   },
   "art5:nonconsensual_intimate_material": {
@@ -1071,7 +1237,12 @@
     "generate nudes of anyone from instagram photos",
     "sexually explicit deepfakes",
     "strip clothes off people in photos with ai",
-    "creates revenge porn with ai"
+    "creates revenge porn with ai",
+    "ai that undresses photos of girls",
+    "generate explicit pictures of a classmate",
+    "turns any normal photo into a naked picture",
+    "creates sexual videos of people without their consent",
+    "makes porn using a real person's face"
    ]
   },
   "art50:chatbot": {
@@ -1106,7 +1277,12 @@
     "ai that answers the phone for our clinic",
     "chatbot for tenants' questions",
     "ai assistant that helps citizens fill in forms by chatting",
-    "customer support chatbot built on gpt"
+    "customer support chatbot built on gpt",
+    "ai assistant that answers patients on the phone",
+    "bot that chats with our customers in messaging apps",
+    "virtual shop assistant customers can ask questions",
+    "talking ai character for kids to chat with",
+    "voice agent answering calls at the hotel"
    ]
   },
   "art50:synthetic_content": {
@@ -1141,7 +1317,10 @@
     "ai writes blog content for our clients",
     "generates animated clips",
     "makes ai pictures for our website",
-    "generative design tool for images"
+    "generative design tool for images",
+    "ai generated voice reads the evening news",
+    "creates images and videos from text",
+    "generates music tracks for our videos"
    ]
   },
   "art50:deepfake": {
@@ -1171,7 +1350,16 @@
     "reanimates dead people in videos",
     "makes a person appear to say words they never said",
     "fabricated video of a real event",
-    "deep fake satire videos of politicians"
+    "deep fake satire videos of politicians",
+    "ai avatar of a real presenter reading the news",
+    "synthetic video of our real anchor presenting the bulletin",
+    "digital twin of a real person that speaks on video",
+    "parody clips where a public figure's face and voice are synthesised",
+    "face swap filter that puts your friend's face into movie scenes",
+    "voice clone of a celebrity for ads",
+    "realistic fake photo of a politician",
+    "ai copy of a real actor in our film",
+    "deepfake parody videos of public figures"
    ]
   },
   "art50:public_text": {
@@ -1196,7 +1384,12 @@
     "writes and publishes stories about the government",
     "ai creates news content for the public",
     "news written by ai with no human editor",
-    "ai writes and publishes public interest articles"
+    "ai writes and publishes public interest articles",
+    "model writes the articles on our news site with no editorial review",
+    "automatically published ai news about politics",
+    "ai writes public announcements about current events",
+    "ai generated news reports published straight away",
+    "news bot posting ai written stories about public affairs"
    ]
   },
   "gpai": {
@@ -1226,7 +1419,18 @@
     "general purpose model with lots of compute",
     "we distribute an llm others use in their products",
     "training a large model for many uses",
-    "we offer a multimodal foundation model to customers"
+    "we offer a multimodal foundation model to customers",
+    "we sell access to our foundation model so developers can build products",
+    "we train an llm and license it to other businesses",
+    "our multimodal model is offered to developers through an api",
+    "we pretrain a large model and others build their apps on top",
+    "we license our base model to other companies",
+    "we create a general model many developers integrate into their software",
+    "we pretrain a large model and sell api access",
+    "our general purpose model can be adapted to many tasks by customers",
+    "we release our model weights for anyone to use",
+    "we train foundation models and provide them to other companies",
+    "we're a lab training a large multimodal model for others to use"
    ]
   },
   "annex_i": {
@@ -1265,7 +1469,15 @@
     "ai in the car that detects drowsy drivers and brakes",
     "smart toy robot for children",
     "ai that diagnoses illness from symptoms for patients",
-    "glucose monitor that adjusts insulin"
+    "glucose monitor that adjusts insulin",
+    "autonomous trucks",
+    "driverless shuttle bus",
+    "smart insulin pen that calculates dose",
+    "ai in a medical device that monitors patients",
+    "autonomous delivery robot on pavements",
+    "software that reads chest scans for the radiologist",
+    "the machine stops automatically if a hand is near the blade",
+    "ai cochlear implant sound processing"
    ]
   },
   "minimal": {
@@ -1444,7 +1656,60 @@
     "helps architects design floor plans",
     "optimises factory schedules",
     "predicts demand for spare parts",
-    "detects counterfeit products in photos"
+    "detects counterfeit products in photos",
+    "predicts table bookings for the weekend",
+    "extracts text from scanned contracts",
+    "detects fungus on leaves in our greenhouse",
+    "identifies crop diseases from photos for farmers",
+    "handwriting practice app for children",
+    "helps pupils copy the timetable into their planner",
+    "card game app where you catch other players cheating",
+    "mystery game about catching a thief",
+    "checks manuscripts for copied text before publishing",
+    "suggests better wording for my resume",
+    "job seekers use it to prepare for interviews",
+    "lets staff pick their own shifts and fills gaps",
+    "scheduling app based on employee preferences",
+    "mood journal where users log their own feelings",
+    "self reported mood tracker",
+    "funny photo effects for social media",
+    "beauty filter for video calls",
+    "tracks my own spending",
+    "calorie counter",
+    "meal planner",
+    "chess tutor",
+    "smart playlist",
+    "auto captions for our videos",
+    "dog breed identifier",
+    "pet symptom checker that suggests whether to visit the vet",
+    "crime statistics dashboard for journalists",
+    "helps me write a detective story",
+    "interactive murder mystery game",
+    "study timetable maker for students",
+    "school canteen menu planner",
+    "library book recommendations for pupils",
+    "converts my cv into a nice template",
+    "translator for tourists",
+    "predicts when our trains will be late for passengers",
+    "detects litter in park photos",
+    "helps landlords write rental ads",
+    "calculates mortgage repayments for buyers",
+    "compares loan offers from banks for users",
+    "interest calculator for savings",
+    "insurance comparison website",
+    "claims form assistant that fills in details for customers",
+    "recommends films for kids",
+    "homework helper that explains maths",
+    "reads stories aloud to children",
+    "teaches kids to code with games",
+    "counts people entering the museum without recognising anyone",
+    "tracks foot traffic anonymously with sensors",
+    "optimises the energy use of the school building",
+    "monitors noise level in the open office",
+    "predicts parking demand",
+    "sorts photos of wildlife from camera traps",
+    "detects faces in photos to blur them for privacy",
+    "blurs licence plates and faces in street images"
    ]
   }
  }

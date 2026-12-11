@@ -121,11 +121,12 @@ def main() -> None:
     bank = im.load_bank()
     cases = json.loads(DEV_PATH.read_text(encoding="utf-8"))["cases"]
     if args.grid:
-        for k, pw, floor, full, thr, pthr in itertools.product((5, 7, 9), (0.4, 0.6, 0.8), (0.08, 0.12, 0.16), (0.3, 0.4, 0.5), (0.25, 0.3, 0.35), (0.45,)):
-            im.K_NEIGHBOURS, im.PAIR_WEIGHT, im.SIMILARITY_FLOOR, im.SIMILARITY_FULL = k, pw, floor, full
-            im.ABSTAIN_THRESHOLD, im.PROHIBITED_THRESHOLD = thr, pthr
+        grid = itertools.product((False, True), (5, 7, 11), (0.3, 0.6, 1.0), (1.0, 1.5), (0.08, 0.14), (0.35, 0.5), (0.25, 0.3, 0.35))
+        for keep, k, pw, cw, floor, full, thr in grid:
+            im.KEEP_WORDS, im.K_NEIGHBOURS, im.PAIR_WEIGHT, im.CONCEPT_WEIGHT = keep, k, pw, cw
+            im.SIMILARITY_FLOOR, im.SIMILARITY_FULL, im.ABSTAIN_THRESHOLD = floor, full, thr
             cv = cross_validate(bank)
-            print(k, pw, floor, full, thr, pthr, cv["accuracy"], cv["false_prohibited"])
+            print(keep, k, pw, cw, floor, full, thr, cv["accuracy"], cv["precision_when_confident"], cv["false_prohibited"], flush=True)
         return
     cv = cross_validate(bank)
     dev = score_dev(cases, im.default_index(), failures=args.failures)
