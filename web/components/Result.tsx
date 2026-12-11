@@ -280,6 +280,11 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
               </div>
               <VerifiedBadge verified={verdict.verified} label="Verified path" onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}` })} />
             </div>
+            {judge && (
+              <a href="#how-computed" className="no-print mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#22305a]">
+                See the {screen.provenance.query_count} Cypher queries behind this answer
+              </a>
+            )}
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
               <span><span className="display text-[22px] font-semibold">{duties.length}</span> <span className="text-ink-2">duties for you</span></span>
               <span><span className="display text-[22px] font-semibold">{groups.filter((g) => g.status === "upcoming").length}</span> <span className="text-ink-2">{groups.filter((g) => g.status === "upcoming").length === 1 ? "deadline" : "deadlines"} ahead</span></span>
@@ -344,7 +349,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             <div className="space-y-14 rounded-[28px] bg-line-2/60 p-5 ring-1 ring-line sm:p-8">
               <div>
                 <Pill className="bg-ink text-white">Under the hood</Pill>
-                <h2 className="display mt-3 text-[30px] font-semibold">How this answer was computed</h2>
+                <h2 id="how-computed" className="display mt-3 scroll-mt-24 text-[30px] font-semibold">How this answer was computed</h2>
                 <p className="mt-1 max-w-2xl text-[15px] text-ink-2">Every step is a read-only Cypher query on the embedded store. Click a step to see its Cypher, parameters, row count and time.</p>
                 <div className="mt-5"><QueryList provenance={screen.provenance} /></div>
               </div>

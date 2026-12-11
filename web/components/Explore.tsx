@@ -90,6 +90,8 @@ function ActSearch({ judge }: { judge: boolean }) {
     try { setResult(await api.actSearch(text)); } catch (e) { setError(e instanceof Error ? e.message : "Search failed."); }
     finally { setLoading(false); }
   };
+  // Open on a real search so the page shows the text layer at once.
+  useEffect(() => { void run("human oversight"); }, []);
   const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim().length >= 2) void run(q.trim()); };
   const open = (id: string) => setTrail((t) => [...t, id]);
   const current = trail[trail.length - 1];

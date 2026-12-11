@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import type { BenchmarkResponse, DemoItem, EvidenceNode, ScreenResponse } from "@/lib/types";
 import type { Subject } from "./App";
 import Backdrop from "./Backdrop";
+import JudgeIntro from "./JudgeIntro";
 import { DemoIcon } from "./icons";
 import { Button, Skeleton, cx, verdictStyle } from "./ui";
 
@@ -158,6 +159,8 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
           </p>
         )}
       </section>
+
+      {judge && <JudgeIntro onDemo={onDemo} onExplore={onExplore} />}
 
       <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="how-title">
         <h2 id="how-title" className="display text-[30px] font-semibold">How an answer is made</h2>
