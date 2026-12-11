@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "./Header";
 import Landing from "./Landing";
 import Wizard from "./Wizard";
+import IntroGate from "./IntroGate";
 import dynamic from "next/dynamic";
 
 // The result and the explorer carry the graph renderer; load them when first needed, not on the home page.
@@ -29,6 +30,7 @@ export default function App() {
   const [subject, setSubject] = useState<Subject | null>(null);
   const [draft, setDraft] = useState("");
   const [draftRole, setDraftRole] = useState<Role | undefined>(undefined);
+  const reduce = useReducedMotion();
 
   // Read the address once, on arrival. Later URL updates (replaceState) are written by the app itself
   // and must not pull the view back to a demo result.
@@ -93,6 +95,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <a href="#main" className="sr-only z-50 rounded-full bg-gold px-4 py-2 font-semibold text-[#120d00] focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
+      <IntroGate />
       <Header judge={judge} onToggleJudge={toggleJudge} view={view} onNavigate={go} />
       <AnimatePresence mode="wait">
         <motion.main
@@ -101,10 +104,11 @@ export default function App() {
           tabIndex={-1}
           className="focus:outline-none"
           key={(view === "whatif" ? "result" : view) + (subject?.demoId ?? subject?.name ?? "")}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: "linear" }}
+          // One motion for every change of view: a short fade with a slight lift (a plain fade with reduced motion).
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+          transition={{ duration: reduce ? 0.12 : 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
           {view === "home" && <Landing judge={judge} onAsk={(text, role) => { setDraft(text); setDraftRole(role); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
           {view === "wizard" && <Wizard judge={judge} initialText={draft} initialRole={draftRole} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}

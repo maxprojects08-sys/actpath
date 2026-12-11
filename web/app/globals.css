@@ -215,6 +215,10 @@ body::before {
   .print-break { break-inside: avoid; }
 }
 
+/* r3-fe: pressed feedback for pills and pill-shaped controls. */
+.pill { transition-property: background-color, color, border-color, transform; }
+.pill:active:not(:disabled) { transform: scale(0.97); }
+
 .react-flow__attribution { display: none; }
 .react-flow__edge-path { stroke-linecap: round; }
 @keyframes dash { to { stroke-dashoffset: 0; } }

@@ -43,7 +43,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
           <div className="seg">
             {items.map(({ target, label, on }) => (
               <button key={target} onClick={() => onNavigate(target)} aria-current={on ? "page" : undefined}
-                className={cx("min-h-9 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold transition-colors duration-300 sm:px-4 sm:text-[14.5px]",
+                className={cx("min-h-9 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold transition-[color,background-color,transform] duration-300 active:scale-[0.96] sm:px-4 sm:text-[14.5px]",
                   on ? "bg-gold text-[#120d00]" : "text-ink-2 hover:text-ink")}>
                 {label}
               </button>

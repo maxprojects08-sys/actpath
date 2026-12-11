@@ -285,7 +285,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
     ...(onExplore ? [{ id: "explore", label: "Explore the Act", onClick: onExplore }] : []),
     { id: "checklist", label: checklistBusy ? "Preparing checklist" : "Download checklist", busy: checklistBusy, onClick: () => void downloadChecklist() },
     { id: "pdf", label: "Save as PDF", onClick: () => window.print() },
-    ...(judge ? [{ id: "hood", label: "Under the hood", panel: "hood" as Tab, onClick: () => chooseTab("hood") }] : []),
+    ...(judge ? [{ id: "hood", label: "Expert mode", panel: "hood" as Tab, onClick: () => chooseTab("hood") }] : []),
   ];
 
   return (
@@ -378,7 +378,7 @@ export default function Result({ judge, subject, onRestart, onSubject, page, onP
             </AnimatePresence>
 
             {judge && tab === "hood" && (
-              <div id="panel-hood" role="region" aria-label="Under the hood" className="mt-10 space-y-8">
+              <div id="panel-hood" role="region" aria-label="Expert mode" className="mt-10 space-y-8">
                 <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
                   <QueryList provenance={screen.provenance} />
                 </Section>
