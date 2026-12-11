@@ -7,6 +7,8 @@ import os
 import re
 from typing import Any
 
+from actpath.use_rules import rule_points
+
 
 POINT_KEYWORDS = {
     "1(a)": ("remote biometric identification", "real-time facial identification", "identify a person from biometric data", "identify passers-by from live camera feeds", "live facial recognition", "face recognition", "facial recognition", "recognise faces", "recognize faces", "match faces against", "identify people by face", "recognise shoplifters", "recognize shoplifters", "shoplifting watchlist", "store cameras identify faces", "fingerprint identification"),
@@ -93,7 +95,7 @@ def _affirmed(text: str, stems: tuple[str, ...]) -> bool:
 # Emotion recognition is inference from biometric data (Art 3(39)): a sensing channel or an inference verb must be present.
 EMOTION_STEMS = ("emotion", "emotional", "mood", "feelings", "anxious", "anxiety", "bored", "boredom", "stress", "angry", "anger",
                  "frustrat", "upset", "annoyed", "nervous", "facial movements", "facial expression", "engagement score",
-                 "emocion", "emoció", "emocio", "estrés", "aburrid", "avorrit")
+                 "emocion", "emoció", "emocio", "estrés", "aburrid", "avorrit", "happy", "excited", "engaged", "sad ")
 BIOMETRIC_CHANNEL_STEMS = ("camera", "webcam", "cctv", "video", "face", "faces", "facial", "voice", "voices", "microphone", "biometric",
                            "eye movement", "heart rate", "recording", "cámara", "càmera", "rostro")
 INFERENCE_STEMS = ("detect", "infer", "recogni", "analys", "analyz", "estimat", "measur", "track", "monitor", "guess",
@@ -119,8 +121,14 @@ GENERATE_MEDIA_RE = (r"\b(generat\w*|creat(?:e|es|ing)|mak(?:e|es|ing)|produc(?:
                      r"(images?|photos?|pictures?|videos?|audio|voices?|songs?|music|speech|avatars?|presenters?|portraits?)\b")
 AI_WRITTEN_RE = r"\b(written|drafted|produced|generated|authored|composed)\b(?:\s+\w+){0,2}\s+by\s+(?:an?\s+|the\s+)?(ai|machine|algorithm|bot|chatgpt|gpt|llm|language model)\b"
 AI_WRITES_RE = r"\b(ai|chatgpt|the model|the bot)\s+(writes|drafts|generates|produces|composes)\b"
+PEOPLE_CHAT_RE = (r"\b(people|users?|customers?|you|kids|children|students?|visitors?|patients?|fans|players)\s+(?:can\s+)?(chat|talk|speak)\s+(with|to)\b"
+                  r"|\b(bots?|companions?|avatars?|assistants?|characters?)\b.{0,40}\b(to talk to|to chat with|talks? (?:to|with)|chats? with)\b")
+COMPANION_STEMS = ("ai girlfriend", "ai boyfriend", "ai friend", "companion bot", "companion app", "chat companion")
+SYNTHETIC_MEDIA_STEMS = ("text to video", "text to image", "text to speech", "image generator", "video generator", "voice generator", "music generator",
+                         "from text prompts", "from a text prompt", "news anchor", "ai anchor", "ai presenter", "virtual presenter", "virtual influencer", "ai influencer")
+PUT_FACE_ON_RE = r"\bput\w*\s+(?:[\w']+\s+){0,3}face\s+on\b"
 CLONE_LIKENESS_RE = r"\bclon(?:e|es|ed|ing)\s+(?:[\w']+\s+){0,3}(face|voice|likeness)"
-SUBLIMINAL_RES = (r"\b(too fast|too quickly|too briefly)\b.{0,40}\b(notice|perceive|see)", r"\bwithout\b.{0,20}\b(noticing|realising|realizing|knowing|being aware)",
+SUBLIMINAL_RES = (r"\b(too fast|too quick|too quickly|too briefly)\b.{0,40}\b(notice|perceive|see)", r"\bhidden (?:messages?|cues?|signals?)\b", r"\bwithout\b.{0,20}\b(noticing|realising|realizing|knowing|being aware)",
                   r"\bmanipulat\w*\s+(people|users|customers|voters|consumers|players|children|them)\b")
 MACHINE_STOP_RE = r"\b(stops?|stopping|halts?|shuts? (?:it |the \w+ )?down|cuts? the power|emergency stop)\b"
 
@@ -302,12 +310,12 @@ TOPICS: tuple[dict[str, Any], ...] = (
     {"id": "predictive_maintenance", "label": "Predictive maintenance", "terms": (
         "predictive maintenance", "~\\bpredict\\w*\\b.{0,40}\\b(faults?|failures?|breakdowns?|wear)\\b", "maintenance")},
     {"id": "quality_inspection", "label": "Quality inspection", "terms": (
-        "defect", "quality control", "quality inspection", "quality check", "soldering", "~\\bcracks?\\b", "inspection", "mildew", "~\\bby quality\\b",
+        "defect", "quality control", "quality inspection", "quality check", "~\\bquality of (?:the\\s+)?(?:coffee|beans|fruit|wine|produce|parts|products|welds)\\b", "soldering", "~\\bcracks?\\b", "inspection", "mildew", "~\\bby quality\\b",
         "~\\bgrad\\w*\\s+(?:\\w+\\s+){0,2}(beans|fruit|produce|eggs|timber|wood|diamonds)\\b")},
     {"id": "demand_forecasting", "label": "Demand and sales forecasting", "terms": (
         "demand planning", "~\\b(forecast\\w*|predict\\w*)\\b.{0,50}\\b(demand|sales|orders|bookings|covers|occupancy|energy|power|consumption|stock|how many)\\b",
         "~\\bhow many\\b.{0,30}\\b(pairs|covers|customers|orders)\\b")},
-    {"id": "inventory", "label": "Inventory and stock", "terms": ("inventory", "stock level", "=stock", "reorder", "~\\bhow many\\s+\\w+\\s+to order\\b"),
+    {"id": "inventory", "label": "Inventory and stock", "terms": ("inventory", "stock level", "=stock", "reorder", "restock", "out of stock", "~\\bhow many\\s+\\w+\\s+to order\\b"),
      "not": ("stock market", "stock exchange", "stock photo")},
     {"id": "route_planning", "label": "Route planning and logistics", "terms": ("=route", "=routes", "=routing", "logistics", "delivery vans", "fleet", "fastest roads", "shipping")},
     {"id": "content_moderation", "label": "Content moderation", "terms": (
@@ -316,7 +324,10 @@ TOPICS: tuple[dict[str, Any], ...] = (
     {"id": "gambling", "label": "Gambling and betting", "terms": ("casino", "gambl", "=betting", "=bets", "slot machine", "free spins", "poker")},
     {"id": "ad_targeting", "label": "Advertising and ad targeting", "terms": (
         "advertis", "=ad", "=ads", "=adverts", "ad targeting", "targeted ad", "anuncios", "~\\b(target|targets|targeting)\\b")},
-    {"id": "cybersecurity", "label": "Cybersecurity and intrusion detection", "terms": ("intrusion", "malware", "cyber", "ransomware", "security alert", "ddos", "phishing")},
+    {"id": "cybersecurity", "label": "Cybersecurity and intrusion detection", "terms": ("intrusion", "malware", "cyber", "ransomware", "security alert", "ddos", "phishing",
+                                                                                     "server logs", "log files", "network traffic")},
+    {"id": "sensor_monitoring", "label": "Sensor and equipment monitoring", "terms": (
+        "temperature", "humidity", "sensor", "cold storage", "freezer", "fridges", "air quality", "~\\bmonitors?\\s+(?:the\\s+)?(?:machines?|equipment|servers?|uptime|pumps?)\\b")},
     {"id": "spam_filtering", "label": "Email spam filtering", "terms": ("=spam", "junk mail", "junk email")},
     {"id": "sentiment_analysis", "label": "Sentiment analysis of text", "terms": (
         "sentiment", "~\\b(analy[sz]\\w*|summari[sz]\\w*|classif\\w*)\\b.{0,40}\\b(reviews?|feedback|surveys?|comments|open answers)\\b",
@@ -324,9 +335,10 @@ TOPICS: tuple[dict[str, Any], ...] = (
     {"id": "customer_chatbot", "label": "Chatbot or virtual assistant", "terms": (
         "chatbot", "chat bot", "virtual agent", "virtual assistant", "voice assistant", "digital assistant", "ai assistant", "assistant bubble", "live chat",
         "ai tutor", "avatar", "streamer", "=bot", "~" + CHAT_WITH_RE)},
-    {"id": "tutoring", "label": "Tutoring and learning help", "terms": ("=tutor", "=tutors", "=tutoring", "homework", "e-learning", "learning platform", "quiz", "lessons", "courses")},
+    {"id": "tutoring", "label": "Tutoring and learning help", "terms": ("=tutor", "=tutors", "=tutoring", "homework", "e-learning", "learning platform", "quiz", "lessons", "courses",
+                                                                       "flashcard", "=revise", "=revision", "study for", "notebooks", "~\\btake\\s+(?:better\\s+)?notes\\b", "~\\bcopy\\s+(?:their|your|my)\\s+notes\\b")},
     {"id": "code_assistant", "label": "Coding assistant", "terms": (
-        "coding", "code review", "github copilot", "=devs", "programmers", "~\\b(write|writes|writing|generat\\w*|review\\w*|complet\\w*)\\b.{0,30}\\bcode\\b")},
+        "coding", "code review", "code repositor", "codebase", "duplicated code", "duplicate code", "copy-paste detector", "github copilot", "=devs", "programmers", "~\\b(write|writes|writing|generat\\w*|review\\w*|complet\\w*)\\b.{0,30}\\bcode\\b")},
     {"id": "content_writing", "label": "Marketing copy and content writing", "terms": (
         "marketing", "copywrit", "blog", "newsletter", "product description", "slide deck", "bedtime story", "alt text",
         "~\\b(write|writes|writing|draft|drafts|drafting)\\b.{0,40}\\b(emails?|posts?|articles?|copy|captions?|stories|story|ads?|adverts?|descriptions?|contracts?)\\b")},
@@ -336,12 +348,16 @@ TOPICS: tuple[dict[str, Any], ...] = (
     {"id": "recommendation", "label": "Recommendations", "terms": (
         "recommend", "playlist", "netflix-style", "personalised feed", "personalized feed", "~\\bsuggest\\w*\\b.{0,40}\\b(songs?|products?|courses?|movies?|films?|cards?|items?|playlists?)\\b"),
      "not": ("recommendation letter",)},
+    {"id": "reviews_and_ratings", "label": "Product and venue ratings", "terms": (
+        "~\\b(rates?|rating|ranks?|ranking|scores?)\\s+(?:the\\s+|our\\s+)?(restaurants?|hotels?|products?|movies?|films?|books?|apps?|recipes?|wines?)\\b",
+        "~\\bhow well\\b.{0,20}\\bsell")},
     {"id": "photo_editing", "label": "Photo and image editing", "terms": (
         "background remov", "~\\bremov\\w*\\s+(?:the\\s+)?background", "photo editor", "image editing", "retouch", "face filter", "filter app", "upscal", "funny hats",
         "~\\bcrops?\\s+(?:\\w+\\s+)?(photos?|images?|pictures?)\\b")},
     {"id": "image_recognition", "label": "Image tagging and recognition", "terms": (
         "image classification", "image recognition", "object detection",
-        "~\\b(tag\\w*|classif\\w*|label\\w*|recogni[sz]\\w*|identif\\w*)\\b.{0,30}\\b(photos?|images?|pictures?|species|objects|plants|birds)\\b")},
+        "~\\b(tag\\w*|classif\\w*|label\\w*|recogni[sz]\\w*|identif\\w*)\\b.{0,30}\\b(photos?|images?|pictures?|species|objects|plants|birds)\\b",
+        "~\\b(sorts?|sorting|organi[sz]\\w*)\\b.{0,30}\\b(photos?|pictures?|images?)\\b")},
     {"id": "people_counting", "label": "People counting", "terms": ("footfall", "~\\bcount\\w*\\s+(?:how many\\s+)?(people|visitors|customers)\\b")},
     {"id": "agriculture", "label": "Agriculture and farming", "terms": ("=crop", "=crops", "=farm", "farms", "farming", "vineyard", "=vines", "livestock", "=cows", "barn", "irrigation"),
      "not": ("~\\bcrops?\\s+(?:\\w+\\s+)?(photos?|images?|pictures?)\\b",)},
@@ -350,7 +366,7 @@ TOPICS: tuple[dict[str, Any], ...] = (
     {"id": "games", "label": "Games and chess", "terms": ("chess", "=game", "=games", "gaming", "=npc", "=npcs", "video game", "twitch")},
     {"id": "ocr_extraction", "label": "Document scanning and data extraction", "terms": ("=ocr", "scanned", "extract data", "data extraction", "digitis", "digitiz")},
     {"id": "accounting", "label": "Accounting and bookkeeping", "terms": ("accounting", "bookkeeping", "ledger", "invoic", "tax return", "payroll", "expenses")},
-    {"id": "pricing", "label": "Pricing and offers", "terms": ("dynamic pricing", "price optim", "discount", "exchange rate", "=fees", "cashback", "rewards")},
+    {"id": "pricing", "label": "Pricing and offers", "terms": ("dynamic pricing", "price optim", "discount", "exchange rate", "=fees", "cashback", "rewards", "=sale", "=sales", "promotion banner")},
     {"id": "churn", "label": "Customer retention", "terms": ("=churn", "cancel their subscription", "retention", "likely to leave")},
     {"id": "customer_support", "label": "Customer support and tickets", "terms": (
         "support ticket", "helpdesk", "help desk", "it support", "customer service", "claims handler", "=claims", "reset password", "bookings", "booking questions", "book appointments")},
@@ -359,7 +375,8 @@ TOPICS: tuple[dict[str, Any], ...] = (
     {"id": "animal_care", "label": "Animal health and welfare", "terms": ("=vet", "veterinar", "animal welfare", "=pets", "=dogs", "=cats")},
     {"id": "healthcare_operations", "label": "Hospital and clinical operations", "terms": (
         "bed occupancy", "clinical trial", "hospital", "=clinic", "nurses", "patients", "appointments")},
-    {"id": "writing_help", "label": "Writing and grammar help", "terms": ("grammar", "spelling", "proofread", "writing assistant", "=plot", "novel", "=story", "stories")},
+    {"id": "writing_help", "label": "Writing and grammar help", "terms": ("grammar", "spelling", "proofread", "writing assistant", "=plot", "novel", "=story", "stories",
+                                                                         "plagiari", "cover letter", "scientific papers", "manuscript")},
     {"id": "toys", "label": "Toys and children's products", "terms": ("=toy", "=toys", "=doll", "=dolls", "teddy", "toddler")},
     {"id": "wellbeing", "label": "Wellbeing and mood journaling", "terms": ("mood diary", "mood journal", "wellbeing", "well-being", "journaling", "meditation",
                                                                          "~\\bmood\\b.{0,30}\\b(diary|journal)\\b")},
@@ -468,6 +485,16 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     individual_crime_risk = contains(("person", "people", "individual", "named person", "suspect", "offender")) and contains(("offend", "reoffend", "re-offend", "criminal", "crime")) and contains(("risk", "chance", "probability", "predict", "assess"))
     if individual_crime_risk:
         point_set.add("6(d)")
+    # Everyday-English use rules (actpath/use_rules.py): the uses people describe without the legal words.
+    rule_hits = rule_points(text)
+    point_set.update(rule_hits)
+    if "3(a)" in rule_hits and not job_context:
+        point_set.discard("4(a)")
+    # Annex III 5(c) covers life and health insurance only.
+    if "5(c)" not in rule_hits and re.search(r"\b(car|motor|vehicle|home|house|travel|pet|phone|contents|liability) insurance\b", text) and not re.search(r"\b(life|health|medical)\b", text):
+        point_set.discard("5(c)")
+    if "5(b)" not in rule_hits and re.search(r"\b(calculators?|monthly payments?)\b", text):
+        point_set.discard("5(b)")
     if contains(("neighbourhood", "neighborhood", "hotspot", "hot spot", "patrol district", "crime map", "crime heatmap", "crime heat map")) and contains(("crime", "patrol")):
         point_set.discard("6(a)")
         point_set.discard("6(d)")
@@ -486,19 +513,21 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         return any(re.search(rf"\b{re.escape(term)}\b", text) for term in terms)
     composite_prohibitions = {
         "untargeted_facial_scraping": contains(("scrape", "scraping", "crawl", "harvest")) and contains_word(face_terms),
-        "nonconsensual_intimate_material": contains(("nudify", "undress", "naked", "nude")) and contains(("photo", "picture", "image", "video")),
+        "nonconsensual_intimate_material": (contains(("nudify", "undress", "naked", "nude")) or _words(text, ("porn", "porno", "pornographic")))
+        and (contains(("photo", "picture", "image", "video", "pics", "deepfake", "deep fake")))
+        and not stems(("detect", "filter", "block", "moderat", "flag", "report")),
         "sensitive_biometric_inference": stems(("photo", "selfie", "picture", "image", "video", "face", "faces", "facial", "voice", "biometric", "fingerprint", "iris", "gait"))
         and stems(SENSITIVE_TRAIT_STEMS)
         and stems(("person", "people", "someone", "user", "customer", "face", "faces", "facial", "voice", "selfie", "individual", "employee",
                    "visitor", "passenger", "applicant", "citizen", "they are", "whether they", "whether he", "whether she", "who is", "member"))
         and _affirmed(text, ("guess", "infer", "predict", "determin", "detect", "analys", "analyz", "classif", "categor", "sort", "label", "tell", "estimat", "identif")),
-        "predictive_crime_risk": contains(("crime", "criminal", "offend", "offence", "offense"))
-        and contains(("predict", "forecast", "risk"))
+        "predictive_crime_risk": contains(("crime", "criminal", "offend", "offence", "offense", "fraud", "break the law"))
+        and contains(("predict", "forecast", "risk", "likely", "guess"))
         and contains(("personality", "profiling", "profile", "traits"))
         and contains(("only", "solely", "purely", "just")),
         "real_time_remote_biometric": contains_word(face_terms + ("biometric",))
         and contains(("live", "real time", "real-time"))
-        and contains(("police", "law enforcement", "law-enforcement"))
+        and (contains(("police", "law enforcement", "law-enforcement")) or _words(text, ("cops", "cop")))
         and contains(("station", "street", "public", "square", "airport", "stadium", "city centre", "city center", "crowd", "festival")),
         "emotion_workplace_or_school": workplace_emotion,
         # Article 5(1)(a): a covert or deceptive technique aimed at changing what people decide or buy.
@@ -510,8 +539,9 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         # Article 5(1)(b): exploiting age, disability or a social or economic situation to distort behaviour.
         "exploitation_of_vulnerability": (
             stems(("in debt", "deep in debt", "desperate", "poverty", "low-income", "low income", "addict", "gambling problem", "problem gambler", "dementia", "lonely elderly"))
-            and stems(("aggressive", "exploit", "prey", "lure", "free spin", "bonus", "high-interest", "payday", "keep playing", "keep betting", "keep gambling", "keep spending", "upsell"))
-            and stems(("casino", "gambl", "betting", "bets", "loan", "lend", "credit", "offer", "sell", "advert", " ads", "spins"))
+            and stems(("aggressive", "exploit", "prey", "lure", "free spin", "bonus", "high-interest", "payday", "keep playing", "keep betting", "keep gambling", "keep spending", "upsell",
+                       "push", "pressur", "trick"))
+            and stems(("casino", "gambl", "betting", "bets", "loan", "lend", "credit", "offer", "sell", "advert", " ads", "spins", "buy", "subscription", "purchas"))
         )
         or (
             stems(("child", "children", "kids", "toddler", "minors", "teenager"))
@@ -556,14 +586,19 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     # A deepfake: real people shown saying or doing what they never did. The intake's own "public_deepfake" option maps this to
     # public_interest_text, so the Article 50(4) deployer disclosure is reached for deepfakes too.
     deepfake = stems(("deepfake", "deep fake", "deep-fake", "face swap", "faceswap", "swap faces", "never said", "never did", "impersonat")) or bool(
-        re.search(CLONE_LIKENESS_RE, text))
+        re.search(CLONE_LIKENESS_RE, text) or re.search(PUT_FACE_ON_RE, text))
     multimodal = sum(_words(text, (word,)) for word in ("text", "images", "image", "code", "audio", "video", "speech")) >= 2
+    general_model_named = contains(("large language model", "foundation model", "language model", "llm", "general-purpose model", "general purpose model",
+                                    "general-purpose ai model", "general purpose ai model", "gpai model", "multimodal model", "gpt-style model", "frontier model"))
     trains_general_model = (
-        (contains(("train", "training", "pretrain", "pre-train")) or (stems(("build", "building", "develop")) and multimodal))
-        and (contains(("large language model", "foundation model", "language model", "llm", "general-purpose model", "general purpose model", "multimodal model"))
-             or (stems(("model",)) and (multimodal or stems(("many different tasks", "many tasks", "wide range of tasks", "any task")))))
-        and contains(("from scratch", "releas", "open-source", "open source", "open weights", "the weights", "publish", "to developers", "through an api", "via an api",
-                      "api access", "access to it through", "license it", "licence it", "other companies", "to build their"))
+        (contains(("train", "training", "pretrain", "pre-train")) or (stems(("build", "building", "develop", "making our own", "make our own")) and (multimodal or general_model_named)))
+        and (general_model_named
+             or (stems(("model",)) and (multimodal or stems(("many different tasks", "many tasks", "lots of different tasks", "lots of tasks", "wide range of tasks", "any task")))))
+        and contains(("from scratch", "releas", "open-source", "open source", "open weights", "the weights", "weights will be open", "publish", "to developers", "through an api", "via an api",
+                      "api access", "access to it through", "license it", "licence it", "other companies", "to build their", "others build", "build on it", "build on top of it",
+                      "developers can", "hugging face", "sell api", "sell access"))
+        # Building an app on top of someone else's model is using a model, not providing one.
+        and not stems(("on top of gpt", "on top of an llm", "on top of a language model", "using gpt", "using an llm", "using chatgpt", "fine-tun", "we use "))
     )
     # Annex I products in everyday words: medical device software, machine and lift safety functions, vehicles and aircraft.
     medical_device = stems(("medical device", "class ii", "class iii", "mdr", "ivdr", "mammogra", "ultrasound", "ecg", "ekg", "electrocardiogram",
@@ -571,13 +606,14 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         stems(("x-ray", "mri", "ct scan", "radiolog", "medical imaging", "scans of patients", "patient scans"))
     ) or (
         stems(("cancer", "tumour", "tumor", "melanoma", "stroke", "strokes", "arrhythmia", "atrial fibrillation", "sepsis", "diabetic retinopathy", "pneumonia"))
-        and _affirmed(text, ("diagnos", "detect", "find", "flag", "spot", "screen", "warn", "tells", "likely", "probability", "chance of", "highlight", "identif", "dose"))
+        and _affirmed(text, ("diagnos", "detect", "find", "flag", "spot", "screen", "warn", "tells", "says", "likely", "probability", "chance of", "highlight", "identif", "dose", "might be"))
         and not stems(("research", "charity", "fundrais", "insurance", "insurer", "premium"))
     ) or (stems(("dose", "dosing", "dosage")) and stems(("insulin", "chemotherap", "medication", "drug", "radiation")))
     machine_safety = stems(("machine", "machinery", "press brake", "hydraulic press", "power press", "chainsaw", "circular saw", "table saw", "bandsaw", "conveyor", "crane", "forklift", "mower", "robot", "lift", "elevator", "escalator", "blade"))
     machine_safety = machine_safety and bool(re.search(MACHINE_STOP_RE, text)) and stems((
-        "hand", "person", "people", "operator", "worker", "child", "children", "pet", "injur", "unsafe", "hurt", "collision", "obstacle", "safety", "too close"))
-    vehicle_safety = _words(text, ("car", "cars", "vehicle", "vehicles", "truck", "trucks", "lorry", "bus", "buses", "drone", "drones", "aircraft", "airplane", "plane", "uav", "train", "trains", "tram")) and stems((
+        "hand", "person", "people", "operator", "worker", "child", "children", "pet", "injur", "unsafe", "hurt", "collision", "obstacle", "safety", "too close",
+        "someone", "anyone", "in the way"))
+    vehicle_safety = _words(text, ("car", "cars", "vehicle", "vehicles", "truck", "trucks", "lorry", "bus", "buses", "van", "vans", "taxi", "taxis", "robotaxi", "shuttle", "drone", "drones", "aircraft", "airplane", "plane", "uav", "train", "trains", "tram")) and stems((
         "emergency braking", "lane keeping", "lane-keeping", "autopilot", "self-driving", "autonomous driving", "driver assist", "adas", "collision avoidance",
         "flight control", "automated driving"))
     narrow_procedural = contains(("only checks whether", "only checks if", "checks whether the application file is complete", "checks application files for completeness", "checks that a form is complete", "only verifies that a file is complete"))
@@ -597,11 +633,11 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         or medical_device or machine_safety or vehicle_safety,
         "possible_prohibited_practices": prohibitions,
         "direct_human_interaction": contains(("chatbot", "chat bot", "bot on our website", "customer-service bot", "virtual assistant", "talks to users", "conversational", "visitors chat with it", "answers users", "answers customer questions", "answers customers", "customer support chat"))
-        or stems(("virtual agent", "voice assistant", "digital assistant", "ai assistant", "ai companion", "ai tutor", "voicebot", "voice bot"))
-        or bool(re.search(CHAT_WITH_RE, text)),
+        or stems(("virtual agent", "voice assistant", "digital assistant", "ai assistant", "ai companion", "ai tutor", "voicebot", "voice bot") + COMPANION_STEMS)
+        or bool(re.search(CHAT_WITH_RE, text) or re.search(PEOPLE_CHAT_RE, text)),
         "generates_synthetic_content": contains(("generate text", "generates text", "generated text", "generates replies", "drafts responses", "drafts a news bulletin", "drafts answers", "write marketing emails", "writes marketing emails", "use chatgpt to write", "generative", "synthetic audio", "synthetic video", "synthetic footage", "synthetic image", "synthetic text", "generate image", "generates images", "creates images", "generates video", "creates video", "generates voice", "creates voice", "deepfake", "realistic fake video", "fake video"))
         or stems(("synthetic", "voice clon", "clones a voice", "clones anyone's voice", "clones your voice", "clone voices", "text-to-image", "text-to-video", "text-to-speech",
-                  "people who do not exist", "people who don't exist", "fake presenter", "fake person", "ai-generated", "ai generated"))
+                  "people who do not exist", "people who don't exist", "fake presenter", "fake person", "ai-generated", "ai generated") + SYNTHETIC_MEDIA_STEMS)
         or deepfake
         or bool(re.search(GENERATE_MEDIA_RE, text)),
         "emotion_recognition": contains(("emotion recognition", "emotion detection", "detect students' emotions", "detects students' emotions", "student mood", "students' mood", "webcam mood scores", "pupil mood", "webcam detects emotions", "camera estimates feelings", "facial movements to infer feelings", "infers whether pupils feel", "estimates children's feelings")) or (emotion_signal and education_signal) or workplace_emotion,
@@ -648,7 +684,7 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     # Every reason names words that literally occur in the user's text, so the wizard can underline them.
     gpai_names = [r"\bgpt[\w.-]*", r"\bchat ?gpt\b", r"\bllama[\w.-]*", r"\bcopilot\b", r"\bmidjourney\b", r"\bclaude\b", r"\bgemini\b", r"\bmistral\b"]
     ai_writing_patterns = [AI_WRITTEN_RE, AI_WRITES_RE] + _sub(("written by ai", "generated by ai", "ai-generated", "ai generated", "ai-written", "ai writing"))
-    deepfake_patterns = _stem(("deepfake", "deep fake", "deep-fake", "face swap", "faceswap", "swap faces", "never said", "never did", "impersonat")) + [CLONE_LIKENESS_RE]
+    deepfake_patterns = _stem(("deepfake", "deep fake", "deep-fake", "face swap", "faceswap", "swap faces", "never said", "never did", "impersonat")) + [CLONE_LIKENESS_RE, PUT_FACE_ON_RE]
     workplace_terms = _sub(("at work", "at the workplace", "employee", "worker", "our hr team", "staff", "workforce tool", "people analytics"))
     if role == "provider":
         role_patterns = _sub(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is",
@@ -674,12 +710,13 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         "role": role_patterns,
         "direct_human_interaction": _sub(("chatbot", "chat bot", "bot on our website", "customer-service bot", "virtual assistant", "talks to users", "conversational",
                                           "visitors chat with it", "answers users", "answers customer questions", "answers customers", "customer support chat"))
-        + _stem(("virtual agent", "voice assistant", "digital assistant", "ai assistant", "ai companion", "ai tutor", "voicebot", "voice bot")) + [CHAT_WITH_RE],
+        + _stem(("virtual agent", "voice assistant", "digital assistant", "ai assistant", "ai companion", "ai tutor", "voicebot", "voice bot") + COMPANION_STEMS)
+        + [CHAT_WITH_RE, PEOPLE_CHAT_RE],
         "generates_synthetic_content": _sub(("deepfake", "generative", "synthetic", "voice clon", "text-to-image", "text-to-video", "text-to-speech",
                                              "people who do not exist", "people who don't exist", "fake presenter", "fake person", "fake video",
                                              "generate text", "generates text", "generated text", "generates replies", "drafts responses", "drafts a news bulletin",
                                              "drafts answers", "write marketing emails", "writes marketing emails", "use chatgpt to write"))
-        + deepfake_patterns + [GENERATE_MEDIA_RE] + ai_writing_patterns,
+        + deepfake_patterns + [GENERATE_MEDIA_RE] + _stem(SYNTHETIC_MEDIA_STEMS) + ai_writing_patterns,
         "emotion_recognition": _sub(("emotion recognition", "emotion detection", "student mood", "students' mood", "webcam mood scores", "pupil mood"))
         + _stem(EMOTION_STEMS),
         "used_at_workplace": workplace_terms,
@@ -698,7 +735,7 @@ def suggest_from_description(description: str) -> dict[str, Any]:
                                       "a person makes the final decision", "human decision")),
     }
     for point in facts["annex_iii_points"]:
-        reason_patterns[f"Annex III {point}"] = _sub(POINT_KEYWORDS.get(point, ())) + POINT_TRIGGERS.get(point, [])
+        reason_patterns[f"Annex III {point}"] = _sub(POINT_KEYWORDS.get(point, ())) + POINT_TRIGGERS.get(point, []) + rule_hits.get(point, [])
     for practice in facts["possible_prohibited_practices"]:
         reason_patterns[f"Article 5: {practice}"] = _sub(PROHIBITION_KEYWORDS.get(practice, ())) + PRACTICE_TRIGGERS.get(practice, [])
     present = {key: facts.get(key) for key in reason_patterns if not key.startswith(("Annex III", "Article 5"))}

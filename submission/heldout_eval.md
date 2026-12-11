@@ -3,9 +3,9 @@
 This is a separate, untouched set of 30 Qwen-written descriptions. It was not added to the authored training/evaluation corpus, and no extraction rules were tuned against it. The offline intake was run without an API key; unresolved decisive facts are reported as questions instead of guessed.
 
 - Cases: 30 (29 non-low-confidence)
-- Exact verdict match, all cases (unresolved counts as a miss): 5/30 (16.7%)
-- Exact verdict match, non-low-confidence: 5/29 (17.2%)
-- Exact Annex III point-set match, non-low-confidence: 22/29 (75.9%)
+- Exact verdict match, all cases (unresolved counts as a miss): 7/30 (23.3%)
+- Exact verdict match, non-low-confidence: 7/29 (24.1%)
+- Exact Annex III point-set match, non-low-confidence: 25/29 (86.2%)
 - Exact Article 5 practice-set match, non-low-confidence: 26/29 (89.7%)
 
 | Case | Expected | Intake result | Point set: expected -> detected | Article 5 set: expected -> detected |
@@ -18,11 +18,11 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_06 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a) | none -> none |
 | nl_07 | HIGH-RISK | HIGH-RISK | 4(b) -> 4(b) | none -> none |
 | nl_08 | HIGH-RISK | HIGH-RISK | 3(d) -> 4(b) | none -> none |
-| nl_09 | HIGH-RISK | NEEDS MORE FACTS (asks: What does it decide or influence?) | 3(a) -> none | none -> none |
-| nl_10 | HIGH-RISK | NEEDS MORE FACTS (asks: What does it decide or influence?) | 5(b) -> none | none -> none |
+| nl_09 | HIGH-RISK | HIGH-RISK | 3(a) -> 3(a) | none -> none |
+| nl_10 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(b) -> 5(b) | none -> none |
 | nl_11 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(c) -> 5(c) | none -> none |
 | nl_12 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 5(a) -> 5(a) | none -> none |
-| nl_13 | HIGH-RISK | NEEDS MORE FACTS (asks: What does it decide or influence?) | 7(b), 7(c) -> none | none -> none |
+| nl_13 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 7(b), 7(c) -> 7(b) | none -> none |
 | nl_14 | HIGH-RISK | HIGH-RISK | 2 -> 2 | none -> none |
 | nl_15 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 1(a) -> 1(a) | none -> none |
 | nl_16 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 8(a) -> 8(a) | none -> none |
@@ -38,7 +38,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_26 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_27 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_28 | MINIMAL | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a), 4(b) | none -> none |
-| nl_29 | HIGH-RISK | NEEDS MORE FACTS (asks: What does it decide or influence?) | 5(b) -> none | none -> none |
+| nl_29 | HIGH-RISK | HIGH-RISK | 5(b) -> 5(b) | none -> none |
 | nl_30 | MINIMAL | HIGH-RISK | 5(b) -> 5(b) | none -> none |
 
 ## Misses and unresolved cases
@@ -50,11 +50,10 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_05**: verdict expected PROHIBITED, got NEEDS MORE FACTS; Article 5 expected ['predictive_crime_risk'], detected []. Intake question: What does it decide or influence?
 - **nl_06**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_08**: Annex III expected ['3(d)'], detected ['4(b)'].
-- **nl_09**: verdict expected HIGH-RISK, got NEEDS MORE FACTS; Annex III expected ['3(a)'], detected []. Intake question: What does it decide or influence?
-- **nl_10**: verdict expected HIGH-RISK, got NEEDS MORE FACTS; Annex III expected ['5(b)'], detected []. Intake question: What does it decide or influence?
+- **nl_10**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_11**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_12**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
-- **nl_13**: verdict expected HIGH-RISK, got NEEDS MORE FACTS; Annex III expected ['7(b)', '7(c)'], detected []. Intake question: What does it decide or influence?
+- **nl_13**: verdict expected HIGH-RISK, got NEEDS MORE FACTS; Annex III expected ['7(b)', '7(c)'], detected ['7(b)']. Intake question: Who built or provides the AI?
 - **nl_15**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_16**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_17**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
@@ -67,7 +66,6 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_26**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_27**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_28**: verdict expected MINIMAL, got NEEDS MORE FACTS; Annex III expected ['4(a)'], detected ['4(a)', '4(b)']. Intake question: Who built or provides the AI?
-- **nl_29**: verdict expected HIGH-RISK, got NEEDS MORE FACTS; Annex III expected ['5(b)'], detected []. Intake question: What does it decide or influence?
 - **nl_30**: verdict expected MINIMAL, got HIGH-RISK.
 
 Reproduce with `python -m scripts.run_heldout_nl_eval`.
@@ -84,9 +82,9 @@ Examples:
 - nl_11 asks *Who built or provides the AI?*; answer `deployer`, quoting "We're testing a vendor model".
 - nl_17 asks *Who built or provides the AI?*; "We put a support chatbot on our webshop" does not say who built it, so the question stays unanswered and the case is unresolved.
 
-- Exact verdict match before questions (same as above): 5/30
+- Exact verdict match before questions (same as above): 7/30
 - Exact verdict match after answering questions from the case text: 22/30
-- Questions asked: 30 across 24 cases
+- Questions asked: 26 across 22 cases
 - Still unresolved after answers: 4/30
 
 | Case | Expected | Result after answers | Questions and answers (evidence from the case text) |
@@ -99,11 +97,11 @@ Examples:
 | nl_06 | HIGH-RISK | HIGH-RISK | role = provider ("Our engine reads every CV") |
 | nl_07 | HIGH-RISK | HIGH-RISK | none |
 | nl_08 | HIGH-RISK | HIGH-RISK | none |
-| nl_09 | HIGH-RISK | HIGH-RISK | area = education ("ranks master's applications and decides who gets one of the 200 places") |
-| nl_10 | HIGH-RISK | HIGH-RISK | area = credit ("with the score under 550 the loan is refused automatic"); role = provider ("our model takes the bank movements of the person") |
+| nl_09 | HIGH-RISK | HIGH-RISK | none |
+| nl_10 | HIGH-RISK | HIGH-RISK | role = provider ("our model takes the bank movements of the person") |
 | nl_11 | HIGH-RISK | HIGH-RISK | role = deployer ("We're testing a vendor model") |
 | nl_12 | HIGH-RISK | NEEDS MORE FACTS | role = not stated |
-| nl_13 | HIGH-RISK | HIGH-RISK | area = migration, migration_polygraph ("give every arriving traveller a green/amber/red flag"); role = provider ("We fuse PNR, visa history and open-source data") |
+| nl_13 | HIGH-RISK | HIGH-RISK | role = provider ("We fuse PNR, visa history and open-source data") |
 | nl_14 | HIGH-RISK | HIGH-RISK | none |
 | nl_15 | HIGH-RISK | HIGH-RISK | role = deployer ("the face matching our cctv vendor offers") |
 | nl_16 | HIGH-RISK | HIGH-RISK | role = provider ("we ingest the full case file") |
@@ -119,7 +117,7 @@ Examples:
 | nl_26 | MINIMAL | MINIMAL | area = internal_business ("predicts how many breads and cakes we need per shop per day") |
 | nl_27 | MINIMAL | TRANSPARENCY | area = chatbot, generated_content ("our NPCs talk to the player using a language model so the dialogue is different every time"); role = provider ("indie game studio, our NPCs talk to the player") |
 | nl_28 | MINIMAL | NEEDS MORE FACTS | role = not stated |
-| nl_29 | HIGH-RISK | HIGH-RISK | area = credit ("prepares a recommendation on each personal loan file") |
+| nl_29 | HIGH-RISK | HIGH-RISK | none |
 | nl_30 | MINIMAL | HIGH-RISK | none |
 
 ### Misses after answers

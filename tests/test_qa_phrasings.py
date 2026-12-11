@@ -286,6 +286,8 @@ TOPIC_CASES = [
     ("summarisation", "Summarises long reports.", "Summer camp booking site."),
     ("search", "Semantic search over our documents.", "Research grant tracker."),
     ("recommendation", "Recommends products to shoppers.", "Template for recommendation letters."),
+    ("reviews_and_ratings", "App that rates restaurants from customer reviews.", "Rates of pay for our staff."),
+    ("sensor_monitoring", "Monitors the temperature of our cold storage rooms.", "Monitors employees' screens all day."),
     ("photo_editing", "Removes the background from photos.", "Runs background checks on tenants."),
     ("image_recognition", "Tags photos by the objects in them.", "Tags support emails by topic."),
     ("people_counting", "Counts how many people enter the shop.", "Counts how many orders we shipped."),

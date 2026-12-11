@@ -18,8 +18,8 @@ Under Article 2(1)(c) the AI Act also reaches providers and deployers outside th
 | Parity with an independent Python engine | 45/45 (95% CI 92.1–100%) | `python -m scripts.run_eval` |
 | Exhaustive engine parity: every valid combination of Annex III point, Article 5 practice, role, public body, profiling, Article 6(3) exception and four dates | 17776/17776 profiles matching (whole input space, so no interval) | `python -m scripts.exhaustive_parity` |
 | Commission guidance examples | 9/10 (95% CI 59.6–98.2%) | `python -m scripts.run_commission_examples` |
-| Held-out descriptions written by another model: exact verdict before any follow-up answer | 5/30 (95% CI 7.3–33.6%; 24 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
-| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 (95% CI 55.6–85.8%) after 30 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Held-out descriptions written by another model: exact verdict before any follow-up answer | 7/30 (95% CI 11.8–40.9%; 22 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 (95% CI 55.6–85.8%) after 26 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
 | Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 (95% CI 74.5–94.7%) on the structured screen (17/17 expected prohibitions caught, 95% CI 81.6–100%); 25/41 (95% CI 45.7–74.3%) from the raw text | `python -m scripts.run_commission_extra` |
 | Same Cypher, native Relate vs Relate WASM in the browser | 863/863 (95% CI 99.6–100%) identical | `python -m scripts.parity_wasm` |
 
@@ -174,8 +174,8 @@ The evaluation includes 30 authored adversarial and representative cases in `tes
 | --- | ---: | ---: | --- |
 | ActPath 30-case evaluation | 30/30 (95% CI 88.6–100%) | 100% | `python -m scripts.run_eval` |
 | ActPath graph-backed claims | 808/808 (95% CI 99.5–100%) | 100% | `python -m scripts.run_eval` |
-| Qwen held-out verdicts (no answers; unresolved counts as a miss) | 5/30 (95% CI 7.3–33.6%) | 16.7% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Annex III point sets (non-low-confidence) | 22/29 (95% CI 57.9–87.8%) | 75.9% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out verdicts (no answers; unresolved counts as a miss) | 7/30 (95% CI 11.8–40.9%) | 23.3% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Annex III point sets (non-low-confidence) | 25/29 (95% CI 69.4–94.5%) | 86.2% | `python -m scripts.run_heldout_nl_eval` |
 | Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 (95% CI 73.6–96.4%) | 89.7% | `python -m scripts.run_heldout_nl_eval` |
 | Keyword JSON baseline verdicts | 17/30 (95% CI 39.2–72.6%) | 56.7% | `python -m scripts.run_eval` |
 | Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 (95% CI 92.1–100%) | 100% | `python -m scripts.run_eval` |
@@ -486,7 +486,7 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 
 - **Not legal advice:** ActPath is a curated legal-information screening prototype, not legal advice or a formal conformity assessment. Always verify applicability and deadlines against the official EU Official Journal text.
 - **Annex I is a screen, not a product catalogue:** The Annex I path checks user-confirmed Article 6(1)–(1c) eligibility criteria rather than enumerating individual sector-specific products under Annex I Sections A and B.
-- **Keyword-based local extraction:** Local fact extraction uses deterministic keyword rules (including the 79 everyday-use topics, which only name the subject and never decide risk), and vector retrieval uses a 512-dimensional lexical baseline—not semantic legal reasoning or automatic classification.
+- **Keyword-based local extraction:** Local fact extraction uses deterministic keyword rules (including the 81 everyday-use topics, which only name the subject and never decide risk), and vector retrieval uses a 512-dimensional lexical baseline—not semantic legal reasoning or automatic classification.
 - **Independent parity oracle:** A pure-Python reference ruleset under `actpath/eval/` exists only to compare results during evaluation; it does not run in production screening. Deterministic extraction proposes facts in Python, and runtime screening resolves their legal intake codes with parameterized Cypher. Presentation helpers and migration rehearsals remain Python utilities.
 - **Selected, non-exhaustive obligations:** The graph models key high-risk, Article 5, Article 50, GPAI, and baseline duties (including Article 49(3) public-authority registration), not an exhaustive transcription of every article, exemption, or national rule.
 - **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.

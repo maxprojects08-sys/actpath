@@ -33,7 +33,8 @@ and, in every category, no practice outside expected.art5 is flagged (a wrong PR
 WRONG CONFIDENT DETECTIONS are counted separately, per case:
 
 * false_prohibited: a practice in B that is not in expected.art5;
-* false_high_risk: U is not empty although expected.annex_iii is empty;
+* false_high_risk: U is not empty although expected.annex_iii is empty, in a case that is neither art5 nor annex_i
+  (an Article 5 practice or an Annex I product can legitimately come with an Annex III use as well);
 * wrong_point: expected.annex_iii is not empty, U is not empty, and U shares no point with it.
 
 Usage: python -m scripts.score_intake_understanding [--cases PATH] [--json OUT] [--quiet]
@@ -94,7 +95,7 @@ def judge(case: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any]:
     false_prohibited = [code for code in practices if code not in expected.get("art5", [])]
     wrong = {
         "false_prohibited": false_prohibited,
-        "false_high_risk": uses if not expected.get("annex_iii") and uses else [],
+        "false_high_risk": uses if cat != "art5" and not expected.get("annex_i") and not expected.get("annex_iii") and uses else [],
         "wrong_point": uses if expected.get("annex_iii") and uses and not set(uses) & set(expected["annex_iii"]) else [],
     }
     return {"id": case["id"], "lang": case.get("lang", "en"), "category": cat, "lookalike": bool(case.get("lookalike")),
