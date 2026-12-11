@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "./Header";
 import Landing from "./Landing";
@@ -44,12 +44,21 @@ export default function App() {
     });
   }, []);
 
+  // After the first screen, each new view takes focus so keyboard and screen-reader users start at its top.
+  const moved = useRef(false);
+  const mainRef = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    if (moved.current) el.focus({ preventScroll: true });
+  }, []);
+
   const go = useCallback((next: View) => {
+    moved.current = true;
     setView(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const openResult = useCallback((next: Subject) => {
+    moved.current = true;
     setSubject(next);
     go("result");
   }, [go]);
@@ -61,6 +70,7 @@ export default function App() {
       <AnimatePresence mode="wait">
         <motion.main
           id="main"
+          ref={mainRef}
           tabIndex={-1}
           className="focus:outline-none"
           key={view + (subject?.demoId ?? subject?.name ?? "")}
