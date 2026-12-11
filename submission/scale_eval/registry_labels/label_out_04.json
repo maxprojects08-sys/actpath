@@ -1,0 +1,252 @@
+[
+ {
+  "id": "nl-23724336",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Software that detects and anonymises personal or confidential data before publication; this redaction use is not listed in any Annex III area."
+ },
+ {
+  "id": "nl-43833636",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "OpenAI-based chatbot answering website questions interacts directly with residents, so only Article 50 transparency applies; it does not decide access to benefits or other Annex III matters."
+ },
+ {
+  "id": "nl-51937980",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Text-to-speech reading aid for website accessibility; it does not substantially alter the input and falls outside Annex III."
+ },
+ {
+  "id": "nl-34858514",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Automatic sound labelling for noise enforcement is not biometric identification and not an Annex III use; recognised voices are discarded as unusable fragments."
+ },
+ {
+  "id": "nl-11953829",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Anonymisation tool that recognises and removes personal data before publication; this purpose is not covered by Annex III."
+ },
+ {
+  "id": "nl-36645233",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one face comparison against an ID document photo is biometric verification, which Annex III point 1(a) expressly excludes from remote biometric identification."
+ },
+ {
+  "id": "nl-76888494",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Software that highlights personal data for redaction, with a staff member checking every page; this is outside Annex III."
+ },
+ {
+  "id": "nl-82166739",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Text mining that sorts customer feedback into categories to improve services in general, with no effect on individuals; not an Annex III use."
+ },
+ {
+  "id": "nl-62934480",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Standard economic concentration formulas (HHI, CR4) are fixed calculations, not inference, so this is not an AI system, and competition oversight is outside Annex III."
+ },
+ {
+  "id": "nl-98345410",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Reads data from ID documents for population register entry and runs administrative checks verified by two staff; a narrow procedural task outside Annex III."
+ },
+ {
+  "id": "nl-46459855",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Anonymisation software applied to documents before publication; this purpose falls under no Annex III area."
+ },
+ {
+  "id": "nl-55417219",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Highlights personal data for redaction under human review before publication; not an Annex III use."
+ },
+ {
+  "id": "nl-93389352",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Monitors streetlight energy use and flags deviations to trigger repairs; this is rule-based fault detection, not an inference-based safety component of road traffic."
+ },
+ {
+  "id": "nl-49458464",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "2",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Smart cameras automatically detect stationary traffic in tunnels to support safety monitoring; this is a safety component in road traffic management whose failure would endanger safety."
+ },
+ {
+  "id": "nl-57325978",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI glasses turn images into speech to help visually impaired workers; they do not evaluate, monitor or allocate work, so Annex III point 4 does not apply."
+ },
+ {
+  "id": "nl-85932861",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Highlights personal data for redaction, which staff verify before publication; not an Annex III use."
+ },
+ {
+  "id": "nl-33794990",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Read-aloud accessibility software on the municipal website; an assistive function outside Annex III."
+ },
+ {
+  "id": "nl-62197713",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Anonymisation of documents before publication; this purpose falls under no Annex III area."
+ },
+ {
+  "id": "nl-95625733",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Satellite light measurements shown as maps to inform policy; no inference about persons and not an Annex III use."
+ },
+ {
+  "id": "nl-29755367",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Highlights personal data for redaction, with human checking before publication; not an Annex III use."
+ },
+ {
+  "id": "nl-58388121",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Flags sensitive content in emails and suggests secure sending; it affects only the sending process, not citizens' rights, and is outside Annex III."
+ },
+ {
+  "id": "nl-76186383",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one comparison of a live face image with an ID photo is biometric verification, which Annex III point 1(a) excludes."
+ },
+ {
+  "id": "nl-22598934",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Highlights personal data for redaction under human review before publication; not an Annex III use."
+ },
+ {
+  "id": "nl-31997599",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Anonymisation tool applied to documents before publication; this purpose falls under no Annex III area."
+ },
+ {
+  "id": "nl-84651440",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Highlights personal data for redaction, with staff verifying before publication; not an Annex III use."
+ }
+]

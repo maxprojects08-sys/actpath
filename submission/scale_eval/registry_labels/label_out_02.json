@@ -1,0 +1,252 @@
+[
+ {
+  "id": "nl-93514893",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Fixed checks on personal data for civil registry applications. Applications are auto-approved or routed to staff. This is not inference-based AI, and civil registry products fall outside Annex III."
+ },
+ {
+  "id": "nl-38628535",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Targeted administrative inspection of landlords under housing law. The text does not describe the technique, and administrative housing enforcement is not a listed Annex III use."
+ },
+ {
+  "id": "nl-64573582",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Compares Box 3 wealth against a fixed legal threshold to signal benefit ineligibility. This is a deterministic data match, not an Article 3(1) AI system, though the benefits context is relevant."
+ },
+ {
+  "id": "nl-87478743",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Risk-based selection of customs shipments of animal feed for inspection. It targets goods and companies, not natural persons, so no Annex III point applies."
+ },
+ {
+  "id": "nl-37937573",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Published, rule-based derivation of name usage from BRP data. This is not an AI system, and it serves no Annex III purpose."
+ },
+ {
+  "id": "nl-71785891",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Flags overlap between a child's birth and a single-person benefit period. This is a simple fixed-rule check, not an AI system, even though it may trigger a benefits investigation."
+ },
+ {
+  "id": "nl-38773626",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Compares registrations at an address with its floor area to select addresses for municipal review. Correcting the population register is not an Annex III use."
+ },
+ {
+  "id": "nl-54191613",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Checks the security features of surrendered ID documents at the municipal counter. This is document checking, not biometrics, law enforcement or migration use under Annex III."
+ },
+ {
+  "id": "nl-29141379",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Highlights personal data for redaction before publication, with full human review. This is a narrow administrative task outside Annex III."
+ },
+ {
+  "id": "nl-73747983",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Knowledge system that checks statutory criteria and proposes choices on social assistance decisions. It appears rule-based. If it inferred outputs, it would be high-risk under 5(a)."
+ },
+ {
+  "id": "nl-55762537",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "4(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Game-based assessment scores candidates' fit with a trainee profile and is used to select from many applicants. This is candidate evaluation and profiling in recruitment. Scoring is likely model-based inference."
+ },
+ {
+  "id": "nl-29271128",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Same knowledge system as nl-73747983. It checks statutory criteria for benefit decisions and appears rule-based. If it inferred outputs, it would be high-risk under 5(a)."
+ },
+ {
+  "id": "nl-94596537",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "7(c)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "A data-analysis model assigns visa applications to fast, regular or intensive tracks, which assists examination of visa applications. It likely profiles applicants, so the Article 6(3) derogation is excluded."
+ },
+ {
+  "id": "nl-96289873",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "3(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Determines which children qualify for early childhood education, which is an access decision under 3(a). The technique is not stated and is probably fixed indication criteria rather than AI."
+ },
+ {
+  "id": "nl-22157270",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Calculates income support and subsidies using business logic derived from legislation. These are deterministic calculations, not an Article 3(1) AI system."
+ },
+ {
+  "id": "nl-48777487",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A rule-based calculation model routes unusual civil registry requests to staff and can never reject them. This is not AI, and the use is not in Annex III."
+ },
+ {
+  "id": "nl-44714491",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Image recognition detects waste dumped next to underground containers. It is an AI system, but waste detection is not an Annex III use."
+ },
+ {
+  "id": "nl-55698825",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Licence plate recognition is used to enforce paid parking, with human review. It is AI, but not biometric and not in Annex III."
+ },
+ {
+  "id": "nl-16294585",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Physics-based hydrodynamic simulation used for planning. It is a deterministic model, not inference-based AI, and not a safety component in water supply operation."
+ },
+ {
+  "id": "nl-54931190",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Same knowledge system checking Participatiewet, IOAW and IOAZ criteria for benefit decisions. It appears rule-based. If it were an inferring AI system, it would be high-risk under 5(a)."
+ },
+ {
+  "id": "nl-43981944",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one face comparison with the photo in the person's own ID document. This is biometric verification, which point 1(a) expressly excludes."
+ },
+ {
+  "id": "nl-47551930",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Adaptive traffic-light timing mainly optimises traffic flow, which Article 6(1a) treats as performance optimisation rather than a road-traffic safety component. Whether it is AI is not stated."
+ },
+ {
+  "id": "nl-34493944",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Data match flagging fugitive convicts who are not entitled to social assistance, followed by investigation. This is a deterministic signal, not an AI system."
+ },
+ {
+  "id": "nl-37981671",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Business rules decide whether dividend tax refund requests are handled automatically or manually. These are fixed rules, and tax refunds are not Annex III benefits."
+ },
+ {
+  "id": "nl-93134923",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Indicators flag possible errors in the population register for investigation. Keeping the register accurate is not itself an Annex III benefit-eligibility use."
+ }
+]

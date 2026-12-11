@@ -1,0 +1,252 @@
+[
+ {
+  "id": "nl-11136893",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "4(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "NLP/semantic AI that analyses candidate profiles and recommends matches for recruiters. This is recruitment and evaluation of candidates involving profiling, so the Article 6(3) derogation is excluded."
+ },
+ {
+  "id": "nl-11899310",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Traffic-light timing that uses app data is described as optimising flow and efficiency. The text does not say it uses AI inference or acts as a safety component under Annex III point 2."
+ },
+ {
+  "id": "nl-12626742",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Software that supports the WOZ property valuation used for taxation. Property tax valuation is not an Annex III use case."
+ },
+ {
+  "id": "nl-18747788",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Web application that applies CROW calculation methods and historical traffic data to set roadwork time windows. These are fixed calculations, not AI inference, and it is a planning aid rather than a safety component."
+ },
+ {
+  "id": "nl-21725917",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "1(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Automated facial comparison of an unknown suspect in camera footage against a police photo. This is post remote biometric identification rather than verification of a claimed identity, used to support forensic expert decisions."
+ },
+ {
+  "id": "nl-24996567",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Targets environmental inspections at companies, not natural persons. Annex III does not cover this, and the entry gives no details about the technique."
+ },
+ {
+  "id": "nl-27514173",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Benefit eligibility falls in the area of point 5(a), but the system applies fixed calculation rules (rekenregels). It is therefore not an AI system under Article 3(1)."
+ },
+ {
+  "id": "nl-28915384",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Predictive model that profiles AOW recipients for the risk of undisclosed cohabitation, to select them for home visits and benefit correction. Profiling for public benefits is high-risk as described, even though it was never deployed."
+ },
+ {
+  "id": "nl-32766963",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Classifies police records as sextortion-related so they can be routed internally. This is a narrow document-classification task and does not assess anyone's risk of offending or of becoming a victim."
+ },
+ {
+  "id": "nl-34151769",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Intelligent traffic lights that give priority based on a set framework. The text does not show AI inference or safety-component status, and it describes efficiency and flow goals."
+ },
+ {
+  "id": "nl-35433239",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "1(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Police compare faces of unknown suspects, witnesses or victims against a criminal database. This is post remote biometric identification for law enforcement, which is high-risk but not prohibited real-time use."
+ },
+ {
+  "id": "nl-36147931",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Simple fixed calculation rules (base × rate) that compute tax amounts. It is not an AI system, and tax assessment is not an Annex III use case."
+ },
+ {
+  "id": "nl-36158892",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "One-to-one face comparison at the counter to confirm the person is who their ID document says they are. This is biometric verification, which point 1(a) excludes, and registration is outside other Annex III points."
+ },
+ {
+  "id": "nl-36585638",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Machine-learning model, retrained every year, that scores welfare recipients for the risk of unlawful receipt and selects them for re-examination. This is profiling that affects public assistance benefits, which is high-risk as described."
+ },
+ {
+  "id": "nl-37884710",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "General-purpose generative assistant piloted for internal summarising, drafting letters and analysis. No Annex III use is described, so only Article 50 transparency rules for generated content apply."
+ },
+ {
+  "id": "nl-37912938",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Bodycams and video-management software that record and store footage. No inference, biometric identification or other AI function is described."
+ },
+ {
+  "id": "nl-38325188",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "Document authenticity check and one-to-one face verification of applicants against their own documents. Point 1(a) excludes biometric verification, and BRP or ID-card issuance falls outside the other Annex III points."
+ },
+ {
+  "id": "nl-42464349",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Automated risk assessment of applications from businesses for an energy-cost subsidy. Business subsidies are not essential public assistance benefits for natural persons, and the technique is not stated."
+ },
+ {
+  "id": "nl-46885799",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Forensic platform that organises seized digital data and makes it searchable. It does not evaluate the reliability of evidence or profile persons."
+ },
+ {
+  "id": "nl-48742274",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "General-purpose generative assistant piloted for internal office tasks. No Annex III use is described, so only Article 50 transparency rules apply."
+ },
+ {
+  "id": "nl-51854182",
+  "label": "HIGH_RISK",
+  "annex_iii_point": "4(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "AI tool that matches job seekers to vacancies based on their skills and traits, and those matches lead to referrals to employers. This is recruitment and selection involving profiling of natural persons."
+ },
+ {
+  "id": "nl-54986363",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Fast laboratory DNA profiling and database matching process. DNA comparison is not remote biometric identification, and the entry describes no AI inference."
+ },
+ {
+  "id": "nl-62129549",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Automated risk assessment of applications from businesses for fixed-cost support. Business support is not an essential public benefit for natural persons under point 5(a), and the technique is not stated."
+ },
+ {
+  "id": "nl-63262373",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Recognises and redacts personal and financial data in documents before publication. This is a narrow procedural task outside Annex III, and it is an editing function rather than synthetic content generation."
+ },
+ {
+  "id": "nl-65428535",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Identifies which camera device produced images, for forensic use. It concerns devices rather than persons, and it is unclear whether it is AI or whether it evaluates the reliability of evidence."
+ }
+]

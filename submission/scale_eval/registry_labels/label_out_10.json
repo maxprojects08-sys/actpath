@@ -1,0 +1,252 @@
+[
+ {
+  "id": "uk-291c5e7e-5baf-4aef-80df-56514e2210b4",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "The tool helps professionals record case notes, which is a narrow or preparatory task. The entry does not say whether it is AI or whether its output influences eligibility decisions under 5(a)."
+ },
+ {
+  "id": "uk-765022b9-b136-466d-9647-c41fa33cf460",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Organ allocation affects access to healthcare under 5(a). However, it uses 'set criteria' agreed by clinical groups, which suggests fixed rules rather than inference. The entry does not say whether it is AI."
+ },
+ {
+  "id": "uk-18f417ca-e894-4bae-a669-20568a829a94",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "The residency check supports eligibility for state healthcare cover (5(a)). It looks like data matching, and nothing in the entry shows an AI system that infers outputs."
+ },
+ {
+  "id": "uk-e1ed992a-e2c4-4709-ad38-6bcbeab7a390",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An NLP tool that moderates public service reviews before publication is AI, but content moderation is not an Annex III use case."
+ },
+ {
+  "id": "uk-b6ab71f0-c26a-4514-96a5-62a8fa0bab78",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "Checking eligibility for free prescriptions or dental treatment falls under the 5(a) area. The entry does not say whether it uses AI rather than record matching."
+ },
+ {
+  "id": "uk-45387be7-c993-492b-9148-baccd7b9a767",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An ML classifier that scores research papers as RCTs is an AI system. Its use, screening literature for evidence synthesis, is outside Annex III."
+ },
+ {
+  "id": "uk-becd7368-5ad4-4e53-88ef-a65a44223034",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "A simple keyword search over published guidance is not an AI system, and its use is outside Annex III."
+ },
+ {
+  "id": "uk-f52318d0-4e43-4cfc-bee8-c6a3d5f67ffa",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "The tool learns from screening decisions to rank papers, so it is an AI system. Ranking research literature is not an Annex III use."
+ },
+ {
+  "id": "uk-106e865d-f035-4fee-a728-1f655bbfafce",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "This customer service chatbot answers product queries and does not affect access to credit or benefits. Only Article 50 transparency would apply, if it is an AI system."
+ },
+ {
+  "id": "uk-8348adce-b060-4074-b0da-a8ccf0e35d89",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "This AI voice assistant interacts directly with customers on service inquiries. That triggers Article 50(1) transparency, but no Annex III use case applies."
+ },
+ {
+  "id": "uk-fc2b6d75-a5fb-4204-a77a-7b0808225bd1",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM assistant that generates lesson plans for teachers does not evaluate learners or decide their access to education. Only Article 50 applies."
+ },
+ {
+  "id": "uk-b8e2b343-07af-4d1b-b78e-391bff58749a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "The LLM asks survey respondents follow-up questions and assigns occupation and industry codes for statistics. That is outside Annex III, but it interacts directly with people (Article 50)."
+ },
+ {
+  "id": "uk-29bef72c-1e5a-481a-9923-56610ef8bb8a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": true,
+  "justification": "The tool allocates funding to institutions based on student numbers, not to natural persons. It is likely a formula rather than an AI system."
+ },
+ {
+  "id": "uk-a18ac4c2-18a6-42a3-a6cf-efd525f9cc61",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": true,
+  "justification": "It categorises bank statement data as a preparatory task for human investigators in civil safeguarding, not criminal law enforcement. The entry does not say whether it profiles persons."
+ },
+ {
+  "id": "uk-52278caf-04a3-4e26-946b-257aea27d9e3",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "Classifying customer feedback to improve services is not an Annex III use, whatever the technique used."
+ },
+ {
+  "id": "uk-b6c85aaf-4a14-4783-901e-4354892a0766",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "This is a deterministic calculator for late-payment interest on invoices, so it is not an AI system under Article 3(1)."
+ },
+ {
+  "id": "uk-ac2428c5-7e08-41bb-b65d-3911e9db6635",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An LLM drafts preliminary fraud risk assessments of documents for professionals. It does not assess natural persons, so no Annex III point applies; only generated-content transparency is relevant."
+ },
+ {
+  "id": "uk-1bf1ad3a-2b55-4996-ba80-8c2a5b21b95b",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "The AI checks the quality of vacancy adverts and samples them for human review. It does not select, filter or evaluate candidates under 4(a), so it is a narrow procedural task."
+ },
+ {
+  "id": "uk-8e7afd4e-bc5d-40ba-849b-cfcef87597c4",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "unclear",
+  "deciding_fact_missing": false,
+  "justification": "A Copilot agent checks organisational fraud risk assessment documents against a checklist using keywords. It does not assess natural persons, so it is outside Annex III."
+ },
+ {
+  "id": "uk-bd959c23-283b-4b24-bf73-59f7aff3c97a",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "5(a)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "It determines eligibility for loan funding, but it is described as a rules engine applying government policy. Fixed rules do not make it an AI system under Article 3(1)."
+ },
+ {
+  "id": "uk-83ee37f8-4e85-4f41-a8ef-9d3529c742e9",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "An OpenAI-based chatbot gives public information about qualifications. It does not decide admission or employment, so only Article 50 applies."
+ },
+ {
+  "id": "uk-f6915e97-f3ce-4267-bf95-2894d39cdddb",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "The AI generates synthetic voice narration for helpline recordings, which falls under the Article 50 synthetic audio obligations, not Annex III."
+ },
+ {
+  "id": "uk-a44fa208-228f-4c71-8129-568dca02a12d",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": true,
+  "justification": "A rules-based tool partially automates processing of test administration forms. It does not evaluate pupils' learning outcomes and does not appear to be AI."
+ },
+ {
+  "id": "uk-33bc5301-b046-4651-a79e-38e64aceb78e",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": null,
+  "art5_point": null,
+  "art50": true,
+  "ai_system": "yes",
+  "deciding_fact_missing": false,
+  "justification": "LLM-generated example writing used to develop assessment materials is heavily edited before use. It does not evaluate actual pupils, so only Article 50 is relevant."
+ },
+ {
+  "id": "uk-3046d14c-72bc-48a0-8005-934baf6767d9",
+  "label": "NOT_HIGH_RISK",
+  "annex_iii_point": "3(b)",
+  "art5_point": null,
+  "art50": false,
+  "ai_system": "no",
+  "deciding_fact_missing": false,
+  "justification": "Routing within a statutory pupil assessment touches 3(b). However, it is explicitly a rules-based model, so it is not an AI system under Article 3(1)."
+ }
+]
