@@ -14,8 +14,9 @@ const font = (pkg: string, file: string) => readFile(join(process.cwd(), "node_m
 
 /** The share card is the home page in miniature: the question, the spectrum ask pill, the light floor. */
 export default async function OpengraphImage() {
-  const [display, sans, mono] = await Promise.all([
+  const [display, wordmark, sans, mono] = await Promise.all([
     font("bricolage-grotesque", "bricolage-grotesque-latin-800-normal.woff"),
+    font("bricolage-grotesque", "bricolage-grotesque-latin-700-normal.woff"),
     font("ibm-plex-sans", "ibm-plex-sans-latin-500-normal.woff"),
     font("ibm-plex-mono", "ibm-plex-mono-latin-500-normal.woff"),
   ]);
@@ -36,17 +37,13 @@ export default async function OpengraphImage() {
           ].join(", "),
         }} />
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 300, display: "flex", backgroundImage: "linear-gradient(180deg, #05070d 0%, rgba(5,7,13,0.6) 35%, rgba(5,7,13,0) 75%)" }} />
-        <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", gap: 12, margin: "40px 0 0 52px", fontFamily: "Bricolage", fontSize: 32, letterSpacing: -1 }}>
-          <svg width="36" height="36" viewBox="0 0 32 32">
-            <path d="M5.5 24.5 L14.5 9 L26.5 17.5" fill="none" stroke={GOLD} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="5.5" cy="24.5" r="3.6" fill="#ffffff" />
-            <circle cx="14.5" cy="9" r="3.6" fill="#ffffff" />
-            <circle cx="26.5" cy="17.5" r="4" fill={GOLD} />
-          </svg>
-          ActPath
+        {/* The ActPath wordmark: Bricolage Bold, a gold gradient "A", white "ctPath". */}
+        <div style={{ display: "flex", alignSelf: "flex-start", margin: "40px 0 0 52px", fontFamily: "Bricolage", fontWeight: 700, fontSize: 36, lineHeight: 1, letterSpacing: -1.6, color: "#ffffff" }}>
+          <span style={{ backgroundImage: "linear-gradient(180deg, #ffd65c 0%, #f0a800 100%)", backgroundClip: "text", color: "transparent" }}>A</span>
+          <span>ctPath</span>
         </div>
         <div style={{ display: "flex", marginTop: 34, fontFamily: "Mono", fontSize: 20, letterSpacing: 6, color: "rgba(255,255,255,0.55)" }}>EU AI ACT SCREENING</div>
-        <div style={{ display: "flex", marginTop: 14, fontFamily: "Bricolage", fontSize: 124, lineHeight: 1, letterSpacing: -5 }}>
+        <div style={{ display: "flex", marginTop: 14, fontFamily: "Bricolage", fontWeight: 800, fontSize: 124, lineHeight: 1, letterSpacing: -5 }}>
           Is my AI&nbsp;<span style={{ color: GOLD }}>legal?</span>
         </div>
         {/* The ask pill: a spectrum gradient ring around a dark fill. */}
@@ -68,6 +65,7 @@ export default async function OpengraphImage() {
       ...size,
       fonts: [
         { name: "Bricolage", data: display, weight: 800, style: "normal" },
+        { name: "Bricolage", data: wordmark, weight: 700, style: "normal" },
         { name: "Plex", data: sans, weight: 500, style: "normal" },
         { name: "Mono", data: mono, weight: 500, style: "normal" },
       ],
