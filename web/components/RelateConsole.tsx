@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ErrorNote, cx } from "./ui";
 import { paritySentence } from "./judge/Parity";
+import Rows from "./explore/Rows";
 
 const RELATE_WASM_VERSION = "1.5.0";
 const RELATE_WASM_URL = "/relate-wasm/relate.js";
@@ -53,10 +54,6 @@ async function sha256Hex(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function cell(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  return typeof value === "string" ? value : JSON.stringify(value);
-}
 
 export default function RelateConsole({ judge = false }: { judge?: boolean }) {
   const db = useRef<WasmDb | null>(null);
@@ -149,17 +146,8 @@ export default function RelateConsole({ judge = false }: { judge?: boolean }) {
       </form>
       {result?.error && <div className="mt-4"><ErrorNote message={result.error} /></div>}
       {result && !result.error && (result.columns?.length ?? 0) > 0 && (
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
-            <thead className="border-b border-ink text-[12.5px] text-ink-3"><tr>{result.columns?.map((column) => <th key={column} className="py-2 pr-4 font-mono font-medium">{column}</th>)}</tr></thead>
-            <tbody>
-              {result.rows?.map((row, index) => (
-                <tr key={index} className="border-b border-line">
-                  {result.columns?.map((column) => <td key={column} className="py-2 pr-4 align-top font-mono text-[12.5px]">{cell(row[column])}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-5">
+          <Rows columns={result.columns ?? []} rows={(result.rows ?? []) as Record<string, unknown>[]} limit={200} mono />
         </div>
       )}
       <p className="mt-6 text-[13.5px] text-ink-3">

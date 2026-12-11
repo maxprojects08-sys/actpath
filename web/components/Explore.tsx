@@ -8,6 +8,7 @@ import { ms } from "@/lib/format";
 import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
 import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
+import Rows from "./explore/Rows";
 import VerdictPath, { useMedia } from "./result/VerdictPath";
 import { CypherBlock, ErrorNote, Skeleton, Tabs, cx } from "./ui";
 
@@ -199,22 +200,7 @@ function ActSearch({ judge }: { judge: boolean }) {
 
 function rowsTable(rows: Record<string, unknown>[]) {
   const columns = Object.keys(rows[0] ?? {}).filter((c) => !["p", "q"].includes(c));
-  if (!columns.length) return null;
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-[13.5px]">
-        <thead className="border-b border-ink text-[12.5px] text-ink-3"><tr>{columns.map((c) => <th key={c} className="py-2 pr-4 font-mono font-medium">{c}</th>)}</tr></thead>
-        <tbody>
-          {rows.slice(0, 20).map((row, i) => (
-            <tr key={i} className="border-b border-line">
-              {columns.map((c) => <td key={c} className="max-w-[28rem] py-2 pr-4 align-top">{typeof row[c] === "object" ? JSON.stringify(row[c]) : String(row[c] ?? "")}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {rows.length > 20 && <p className="mt-2 text-[13px] text-ink-3">First 20 of {rows.length} rows.</p>}
-    </div>
-  );
+  return <Rows columns={columns} rows={rows} />;
 }
 
 function SavedQuestions({ judge }: { judge: boolean }) {
@@ -225,8 +211,13 @@ function SavedQuestions({ judge }: { judge: boolean }) {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { api.exploreQueries().then((r) => setQueries(r.queries)).catch((e: Error) => setError(e.message)); }, []);
 
+  const answer = useRef<HTMLDivElement>(null);
   const execute = async (id: string) => {
     setSelected(id); setLoading(true); setError(null); setRun(null);
+    // On one-column layouts the answer sits below the whole list: bring it into view.
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => answer.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    }
     try { setRun(await api.exploreRun(id)); } catch (e) { setError(e instanceof Error ? e.message : "The query failed."); }
     finally { setLoading(false); }
   };
@@ -254,7 +245,8 @@ function SavedQuestions({ judge }: { judge: boolean }) {
           })}
         </ul>
       </div>
-      <div className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
+      <div ref={answer} className="min-w-0 scroll-mt-24 space-y-6 lg:sticky lg:top-24 lg:self-start">
+        {query && <h3 className="display text-[20px] font-semibold leading-snug lg:hidden">{query.title}</h3>}
         {error && <ErrorNote message={error} />}
         {!selected && !error && <p className="border-t border-line pt-4 text-[15px] text-ink-3">Run a question to see its Cypher, the paths it walked, the rows it returned and how long it took.</p>}
         {query && <CypherBlock cypher={run?.cypher ?? query.cypher} params={query.params} meta={run ? `${run.rows.length} ${run.rows.length === 1 ? "row" : "rows"} in ${ms(run.elapsed_ms)}` : "Running"} />}
