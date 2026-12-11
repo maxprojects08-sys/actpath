@@ -9,7 +9,7 @@ let introPlayed = false;
  * ActPath wordmark: "ActPath" in Bricolage Grotesque Bold, the "A" filled with a gold vertical gradient,
  * "ctPath" in white. Drawn for the dark header (no light-background variant: the gold "A" has too
  * little contrast on white). Styles in globals.css (.logo, .logo-a, .logo-intro).
- * `compact` shows the "A" alone below 420px, where the full name does not fit beside the nav.
+ * `compact` draws the full name smaller below 480px, so it fits beside the centred nav on a phone.
  */
 export function Logo({ compact = false, intro = false }: { compact?: boolean; intro?: boolean }) {
   // The first render matches the server HTML (class present), so the letters never flash before fading in.
@@ -17,14 +17,6 @@ export function Logo({ compact = false, intro = false }: { compact?: boolean; in
   useEffect(() => {
     if (intro) introPlayed = true;
   }, [intro]);
-  const cls = `logo${animate ? " logo-intro" : ""}`;
-  if (!compact) {
-    return <span className={cls} aria-hidden="true"><span className="logo-a">A</span>ctPath</span>;
-  }
-  return (
-    <>
-      <span className={`${cls} hidden min-[420px]:inline`} aria-hidden="true"><span className="logo-a">A</span>ctPath</span>
-      <span className="logo min-[420px]:hidden" aria-hidden="true"><span className="logo-a">A</span></span>
-    </>
-  );
+  const cls = `logo${compact ? " logo-compact" : ""}${animate ? " logo-intro" : ""}`;
+  return <span className={cls} aria-hidden="true"><span className="logo-a">A</span>ctPath</span>;
 }

@@ -5,11 +5,13 @@ import { useReducedMotion } from "framer-motion";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
-import type { ActNodeResponse, ActSearchResponse } from "@/lib/types";
+import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
+import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
 import Constellation from "./explore/Constellation";
+import Rows from "./explore/Rows";
 import Fold from "./judge/Fold";
-import { useMedia } from "./result/VerdictPath";
+import VerdictPath, { useMedia } from "./result/VerdictPath";
 import { CypherBlock, ErrorNote, Skeleton, cx } from "./ui";
 
 /** Break the official wording at its own numbered paragraphs and lettered points for reading. */
@@ -183,12 +185,92 @@ function SearchResults({ result, judge, onDuties }: { result: ActSearchResponse;
   );
 }
 
+type Pick = { kind: "search"; q: string } | { kind: "question"; id: string };
+
+/** If drawing an answer's paths ever throws, the picture is dropped and the Cypher and the rows stay. */
+class PictureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: unknown) { console.error("Explore answer picture", error); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+/**
+ * The answer to a prepared graph question, all in view at once: the Cypher the API ran (as the API
+ * returned it), the time the API measured for it, the rows, then the paths it walked.
+ */
+function Answer({ query, run, judge }: { query: ExploreQuery; run: ExploreRunResponse; judge: boolean }) {
+  const n = run.graph.nodes.length;
+  const columns = Object.keys(run.rows[0] ?? {}).filter((c) => !["p", "q"].includes(c));
+  const count = `${run.rows.length} ${run.rows.length === 1 ? "row" : "rows"}`;
+  return (
+    <div className="space-y-6" data-answer={run.query_id}>
+      <div>
+        <h2 className="display text-[26px] leading-tight text-ink sm:text-[34px]">{query.title}</h2>
+        {query.description && <p className="mt-2 max-w-[80ch] text-[15.5px] leading-relaxed text-ink-2">{query.description}</p>}
+        <p className="mt-2 text-[15px] text-ink-3">
+          {count} in <span data-answer-time className="font-mono text-ink">{ms(run.elapsed_ms)}</span>, the query time measured by the API (native Relate).
+        </p>
+      </div>
+      <CypherBlock cypher={run.cypher} params={query.params} meta={`Cypher that ran, ${count} in ${ms(run.elapsed_ms)}`} />
+      {columns.length > 0 && run.rows.length > 0
+        ? <div data-answer-rows><Rows columns={columns} rows={run.rows} /></div>
+        : <p className="text-[15px] text-ink-2">The graph returned no rows for this question.</p>}
+      <PictureBoundary key={run.query_id}>
+        {n > 0 && n <= 8 && <div className="glass rounded-[24px] p-6"><VerdictPath vertical nodes={run.graph.nodes} edges={run.graph.edges} judge={judge} ariaLabel="Path returned by the query" /></div>}
+        {n > 8 && <EvidenceGraph nodes={run.graph.nodes} edges={run.graph.edges} height={560} label="Paths returned by the query" />}
+      </PictureBoundary>
+    </div>
+  );
+}
+
+/** "Ask the graph a question": one button that opens the prepared questions the API serves. */
+function AskGraph({ queries, failed, selected, onOpen, onPick }: {
+  queries: ExploreQuery[] | null; failed: boolean; selected: string | null; onOpen: () => void; onPick: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("keydown", close); document.addEventListener("pointerdown", close);
+    return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", close); };
+  }, [open]);
+  return (
+    <div ref={box} className="relative mt-4 flex justify-center">
+      <button onClick={() => { if (!open) onOpen(); setOpen((o) => !o); }} aria-expanded={open} aria-controls="ask-graph-list"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#0b1020]/80 px-5 text-[15px] font-semibold text-ink backdrop-blur-md transition-colors hover:border-white/30">
+        Ask the graph a question
+        <ChevronDown aria-hidden className={cx("size-4 text-ink-3 transition-transform duration-300", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ul id="ask-graph-list" className="absolute left-1/2 top-full z-30 mt-2 max-h-[70vh] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-[20px] border border-white/15 bg-[#0b1020] p-1.5 text-left shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+          {!queries && !failed && <li className="p-3"><Skeleton className="h-24" /></li>}
+          {!queries && failed && <li className="px-4 py-3 text-[15px] text-ink-2">The questions could not be loaded. Close this menu and open it again to retry.</li>}
+          {queries && queries.length === 0 && <li className="px-4 py-3 text-[15px] text-ink-2">No prepared questions are available right now.</li>}
+          {queries?.map((q) => (
+            <li key={q.id}>
+              <button onClick={() => { setOpen(false); onPick(q.id); }} aria-current={selected === q.id} data-question={q.id}
+                className={cx("block min-h-11 w-full rounded-[14px] px-4 py-2.5 text-left text-[15px] leading-snug transition-colors hover:bg-white/[0.07]", selected === q.id ? "text-gold" : "text-ink")}>
+                {q.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function Explore({ judge }: { judge: boolean }) {
   const reduce = useReducedMotion();
   const wide = useMedia("(min-width: 768px)");
   const [q, setQ] = useState("");
-  const [picked, setPicked] = useState<string | null>(null);
+  const [pick, setPick] = useState<Pick | null>(null);
   const [search, setSearch] = useState<ActSearchResponse | null>(null);
+  const [queries, setQueries] = useState<ExploreQuery[] | null>(null);
+  const [queriesFailed, setQueriesFailed] = useState(false);
+  const [run, setRun] = useState<ExploreRunResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [duties, setDuties] = useState<string[]>([]);
@@ -197,6 +279,11 @@ export default function Explore({ judge }: { judge: boolean }) {
   const [screen, setScreen] = useState<{ w: number; h: number } | null>(null);
   const results = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
+  // The prepared questions come from the API; a failed load is retried when the menu is opened again.
+  const loadQueries = useCallback(() => {
+    api.exploreQueries().then((r) => { setQueries(r.queries); setQueriesFailed(false); }).catch(() => setQueriesFailed(true));
+  }, []);
+  useEffect(() => { loadQueries(); }, [loadQueries]);
 
   // Full screen: Esc closes it, the page behind does not scroll, and focus stays with the graph.
   useEffect(() => {
@@ -220,23 +307,33 @@ export default function Explore({ judge }: { judge: boolean }) {
   }, [full]);
 
   const reveal = () => requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
-  // Only the newest search may fill the results: fast clicks must not leave an older answer on top.
+  // Only the newest search or question may fill the results: fast clicks must not leave an older answer on top.
   const latest = useRef(0);
   const runSearch = async (raw: string) => {
     // The search endpoint takes at most 200 characters; longer pasted text is cut, not refused.
     const text = raw.slice(0, 200).trim();
     const ticket = ++latest.current;
-    setQ(text); setPicked(text); setLoading(true); setError(null); setSearch(null); setDuties([]);
+    setQ(text); setPick({ kind: "search", q: text }); setLoading(true); setError(null); setRun(null); setSearch(null); setDuties([]);
     reveal();
     try { const found = await api.actSearch(text); if (ticket === latest.current) setSearch(found); }
     catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The search failed."); }
     finally { if (ticket === latest.current) setLoading(false); }
   };
+  const runQuestion = async (id: string) => {
+    const ticket = ++latest.current;
+    setPick({ kind: "question", id }); setLoading(true); setError(null); setSearch(null); setRun(null); setDuties([]);
+    reveal();
+    // Once the answer is in, it is brought to the top again: its Cypher, time and rows show without a click.
+    try { const answer = await api.exploreRun(id); if (ticket === latest.current) { setRun(answer); reveal(); } }
+    catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The question could not be answered."); }
+    finally { if (ticket === latest.current) setLoading(false); }
+  };
   const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim().length >= 2) void runSearch(q.trim()); };
   const onDuties = useCallback((ids: string[]) => setDuties(ids), []);
 
-  const lit = useMemo(() => new Set(duties), [duties]);
-  const litLabel = duties.length ? `${duties.length} ${duties.length === 1 ? "duty" : "duties"} from this passage lit` : null;
+  const lit = useMemo(() => new Set(run ? run.graph.nodes.map((n) => n.id) : duties), [run, duties]);
+  const query = pick?.kind === "question" ? queries?.find((x) => x.id === pick.id) : undefined;
+  const litLabel = run && lit.size ? `${lit.size} ${lit.size === 1 ? "node" : "nodes"} from this answer lit` : duties.length ? `${duties.length} ${duties.length === 1 ? "duty" : "duties"} from this passage lit` : null;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-10">
@@ -247,7 +344,7 @@ export default function Explore({ judge }: { judge: boolean }) {
           <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
           <input id="act-q" type="search" maxLength={200} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official text"
             className="min-w-0 flex-1 bg-transparent py-2 text-[17px] text-ink placeholder:text-ink-3 focus:outline-none sm:text-[18px]" />
-          <button type="submit" disabled={q.trim().length < 2 || loading}
+          <button type="submit" disabled={q.trim().length < 2 || (loading && pick?.kind === "search")}
             className="min-h-11 shrink-0 rounded-full bg-gold px-5 text-[15px] font-semibold text-[#120d00] transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-50 sm:px-6">
             Search
           </button>
@@ -255,9 +352,11 @@ export default function Explore({ judge }: { judge: boolean }) {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="mr-1 text-[14px] text-ink-3">Try</span>
           {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => void runSearch(s)} aria-pressed={picked === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
+            <button key={s} onClick={() => void runSearch(s)} aria-pressed={pick?.kind === "search" && pick.q === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
           ))}
         </div>
+        <AskGraph queries={queries} failed={queriesFailed} selected={pick?.kind === "question" ? pick.id : null}
+          onOpen={() => { if (queriesFailed) loadQueries(); }} onPick={(id) => void runQuestion(id)} />
       </section>
 
       <section ref={stage} aria-label="The decision layer as a graph" {...(full ? { role: "dialog", "aria-modal": true } : {})}
@@ -265,9 +364,12 @@ export default function Explore({ judge }: { judge: boolean }) {
         style={full ? { backgroundColor: "var(--color-paper)" } : undefined}
         className={cx("graph-stage", full ? "fixed inset-0 z-[60] rounded-none" : "relative mt-8 h-[520px] rounded-[32px] sm:mt-10 md:h-[min(72vh,760px)]")}>
         <GraphBoundary>
-          <Constellation highlight={lit} className="absolute inset-0 p-2 sm:p-4" width={wide ? 1400 : 640}
-            height={full && screen ? Math.round((wide ? 1400 : 640) * Math.max(0.4, (screen.h - (wide ? 32 : 72)) / screen.w)) : wide ? 760 : 820}
-            fullscreen={full} onToggleFullscreen={() => setFull((f) => !f)} />
+          {/* This frame gives the picture the stage's size, so its buttons and legend stay inside it on short screens. */}
+          <div className="absolute inset-0">
+            <Constellation highlight={lit} className="h-full p-2 sm:p-4" width={wide ? 1400 : 640}
+              height={full && screen ? Math.round((wide ? 1400 : 640) * Math.max(0.4, (screen.h - (wide ? 32 : 72)) / screen.w)) : wide ? 760 : 820}
+              fullscreen={full} onToggleFullscreen={() => setFull((f) => !f)} />
+          </div>
         </GraphBoundary>
         {litLabel && (
           <p className="pointer-events-none absolute right-3 top-3 rounded-full border border-gold/40 bg-black/60 px-4 py-2 font-mono text-[13px] text-gold sm:right-5 sm:top-5">{litLabel}</p>
@@ -277,7 +379,8 @@ export default function Explore({ judge }: { judge: boolean }) {
       <div ref={results} className="mt-12 min-w-0 scroll-mt-28" aria-live="polite">
         {error && <ErrorNote message={error} />}
         {loading && <Skeleton className="h-48" />}
-        {search && <SearchResults result={search} judge={judge} onDuties={onDuties} />}
+        {pick?.kind === "question" && query && run && <Answer query={query} run={run} judge={judge} />}
+        {pick?.kind === "search" && search && <SearchResults result={search} judge={judge} onDuties={onDuties} />}
       </div>
 
       {judge && (
