@@ -17,6 +17,10 @@ Per case and track this script does what a user of the app would do with the ent
 Tracks: ``published`` is the entry text as published (Dutch for NL, English for UK); ``nl_english`` is the
 blind machine translation of the Dutch entries. ActPath's intake has English keyword rules only.
 
+A screen that raises is recorded as verdict ERROR (a disagreement) with its message. The first invocation of this
+script, before that was handled, aborted on a long UK entry (the screen's full-text search raised "more than 1024
+clauses") and wrote no output; see submission/scale_eval/registry.md.
+
 Usage: python -m scripts.run_registry_eval [--json OUT] [--md OUT]
 """
 
@@ -101,8 +105,12 @@ def run(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 body = response.json()
                 facts = body["suggested_facts"]
                 read = reading(facts)
-                result = run_audit(_profile(case["id"], text, facts), as_of_date=AS_OF)
-                verdict = screen_verdict(result)
+                error = None
+                try:
+                    result = run_audit(_profile(case["id"], text, facts), as_of_date=AS_OF)
+                    verdict, categories = screen_verdict(result), result.risk_categories
+                except Exception as exc:  # noqa: BLE001 - a screen failure is a result, recorded as ERROR
+                    verdict, categories, error = "ERROR", [], f"{type(exc).__name__}: {str(exc)[:160]}"
                 rows.append({
                     "id": case["id"], "track": track, "register": case["register"], "label_source": case["label_source"],
                     "expected": case["expected"], "verdict": verdict, "agree": verdict == case["expected"],
@@ -110,7 +118,7 @@ def run(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "practices": read["practices"], "topics": read["topics"],
                     "screen_points": sorted(facts.get("annex_iii_points") or []),
                     "next_questions": [str(q.get("id")) for q in body.get("next_questions") or [] if isinstance(q, dict)],
-                    "risk_categories": result.risk_categories,
+                    "risk_categories": categories, "error": error,
                 })
     return rows
 
