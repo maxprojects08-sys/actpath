@@ -29,7 +29,8 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <button onClick={() => onNavigate("home")} className="-ml-1 flex items-center gap-2 rounded-control px-1 py-1" aria-label="ActPath, start a new check">
           <Logo size={26} />
-          <span className="display text-[21px] font-semibold leading-none tracking-[-0.01em]">ActPath</span>
+          {/* Below 380 px the mark stands alone so the nav fits even with enlarged text spacing. */}
+          <span className="display hidden text-[21px] font-semibold leading-none tracking-[-0.01em] min-[380px]:inline">ActPath</span>
         </button>
         <nav className="flex items-center gap-4 sm:gap-6" aria-label="Main">
           <span className="hidden sm:contents">{link("home", "Check an AI")}</span>

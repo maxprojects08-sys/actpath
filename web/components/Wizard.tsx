@@ -265,7 +265,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
                     {judge && c !== undefined && <span className="ml-1.5 font-mono text-[11.5px] text-ink-3">{c.toFixed(2)}</span>}
                   </span>
                   {f.edit ? (
-                    <button onClick={() => onEdit(f)} className="rounded-tag text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink"
+                    <button onClick={() => onEdit(f)} className="inline-flex min-h-6 items-center rounded-tag text-[13.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink"
                       aria-label={`Change: ${f.label}`}>Change</button>
                   ) : <span />}
                 </li>
@@ -503,7 +503,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
       <div className="flex min-h-8 items-center justify-between gap-4">
         {step === 1 && queue.length > 0 ? <Progress count={queue.length} at={at} /> : <span />}
-        <button onClick={onCancel} className="rounded-tag text-[14.5px] text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink-3">Cancel</button>
+        <button onClick={onCancel} className="inline-flex min-h-6 items-center rounded-tag text-[14.5px] text-ink-2 underline decoration-transparent underline-offset-4 hover:text-ink hover:decoration-ink-3">Cancel</button>
       </div>
 
       {step === 0 && (
@@ -544,10 +544,11 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
 
       {step === 1 && (
         <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 sm:mt-12 lg:grid-cols-12">
+          <h1 className="sr-only">Check an AI</h1>
           <div className="self-start lg:sticky lg:top-24 lg:col-span-5">
             <Reading text={text} facts={understood} judge={judge} confidence={confidence} remaining={queue.length - at} clear={clear}
               onEdit={(f) => f.edit && ask(f.edit as QuestionId)} />
-            <button onClick={() => setStep(0)} className="mt-3 rounded-tag text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Edit the description</button>
+            <button onClick={() => setStep(0)} className="mt-3 inline-flex min-h-6 items-center rounded-tag text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Edit the description</button>
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.section key={current} className="lg:col-span-7"
@@ -555,7 +556,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
               transition={{ duration: 0.18, ease: [0.2, 0.7, 0.2, 1] }}>
               {question && (
                 <>
-                  <h1 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[30px] font-semibold leading-[1.08] tracking-[-0.015em] focus-visible:outline-none sm:text-[40px]">{question.title}</h1>
+                  <h2 id="wizard-q" ref={headingRef} tabIndex={-1} className="display text-[30px] font-semibold leading-[1.08] tracking-[-0.015em] focus-visible:outline-none sm:text-[40px]">{question.title}</h2>
                   <div className="mt-6">
                     <Choices labelledBy="wizard-q" choices={question.choices} value={question.value} onPick={(v) => { question.pick(v); if (v !== "else" && v !== "areas") advance(); }} />
                   </div>
