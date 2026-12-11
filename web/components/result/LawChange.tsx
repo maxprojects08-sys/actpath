@@ -42,12 +42,12 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
       <div>
         <p className="text-[14px] text-ink-3">{data.amending_act}</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-0">
-          <div className="display whitespace-nowrap text-[26px] font-semibold tabular-nums text-ink-3 sm:text-[28px]">
+          <div className="display whitespace-nowrap text-[26px] font-semibold text-ink-3 sm:text-[28px]">
             <s className="decoration-risk-banned/70 decoration-2">{formatDate(data.original_date, true)}</s>
           </div>
           <motion.span aria-hidden initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.5, delay: 0.1 }}
             style={{ originX: 0 }} className="hidden h-[2px] w-10 shrink-0 bg-gold sm:mx-4 sm:block" />
-          <div className="display whitespace-nowrap text-[26px] font-semibold tabular-nums text-ink sm:text-[28px]">{formatDate(data.current_date, true)}</div>
+          <div className="display whitespace-nowrap text-[26px] font-semibold text-ink sm:text-[28px]">{formatDate(data.current_date, true)}</div>
         </div>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink-2">
           {mine.length
@@ -65,7 +65,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
           {(mine.length ? mine : others).map((d) => (
             <li key={d.id} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-[15px]">
               <span className="text-ink">{d.plain_title}</span>
-              <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{d.article}</span>
+              <span className="cite shrink-0 text-[14px] text-ink-2">{d.article}</span>
             </li>
           ))}
         </ul>
@@ -79,7 +79,7 @@ export default function LawChange({ dutyIds, currentDate, judge }: { dutyIds: st
                 {others.map((d) => (
                   <li key={d.id} className={cx("flex items-baseline justify-between gap-4 border-b border-line-2 py-2 text-[14px] text-ink-2")}>
                     <span>{d.plain_title}</span>
-                    <span className="shrink-0 text-[12.5px] tabular-nums text-ink-3">{d.article}</span>
+                    <span className="cite shrink-0 text-[13px] text-ink-3">{d.article}</span>
                   </li>
                 ))}
               </ul>

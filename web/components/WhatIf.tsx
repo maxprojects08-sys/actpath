@@ -125,14 +125,14 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
                     <li key={id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-2 border-b border-line py-2.5 text-[15px]">
                       <span className="font-semibold text-risk-ok" aria-label="Added">+</span>
                       <span>{titles.get(id)?.plain_title ?? id}</span>
-                      <span className="text-[13px] tabular-nums text-ink-3">{titles.get(id)?.article}</span>
+                      <span className="cite text-[14px] text-ink-2">{titles.get(id)?.article}</span>
                     </li>
                   ))}
                   {removed.map((id) => (
                     <li key={id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-2 border-b border-line py-2.5 text-[15px] text-ink-2">
                       <span className="font-semibold text-risk-banned" aria-label="Removed">−</span>
                       <s className="decoration-risk-banned/60">{titles.get(id)?.plain_title ?? id}</s>
-                      <span className="text-[13px] tabular-nums text-ink-3">{titles.get(id)?.article}</span>
+                      <span className="cite text-[14px] text-ink-2">{titles.get(id)?.article}</span>
                     </li>
                   ))}
                 </ul>

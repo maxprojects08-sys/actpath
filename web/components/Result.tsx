@@ -189,7 +189,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
         {verdict && (
           <>
             <div className="mt-8 sm:mt-10">
-              <h1 id="verdict-title" className={cx("display text-[52px] font-semibold leading-[0.95] tracking-[-0.03em] sm:text-[80px]", style.fg)}>
+              <h1 id="verdict-title" className={cx("display text-[40px] font-semibold leading-[1.05] sm:text-[48px]", style.fg)}>
                 {style.word}
               </h1>
               <p className="mt-4 max-w-3xl text-[18px] font-medium leading-snug text-ink sm:text-[20px]">{verdict.plain_label}</p>

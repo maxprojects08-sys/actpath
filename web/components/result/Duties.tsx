@@ -74,7 +74,7 @@ function DutyRow({ duty, asOf, onVerify, onGround }: { duty: DutyPayload; asOf: 
           {duty.plain_title}
           <span className="sr-only">{live ? ", applies on the chosen date" : ", not yet in force on the chosen date"}</span>
         </span>
-        <span className="text-[13px] tabular-nums text-ink-3">{duty.article}</span>
+        <span className="cite text-[14px] text-ink-2">{duty.article}</span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -111,7 +111,7 @@ export function DutyLedger({ groups, duties, asOf, onVerify, onGround }: {
         return (
           <section key={group.date ?? "none"} className="grid grid-cols-1 gap-x-8 border-b border-line py-4 md:grid-cols-[13rem_minmax(0,1fr)]" aria-label={group.date ? formatDate(group.date, true) : "No fixed date"}>
             <div className="pb-2 md:pt-2.5">
-              <div className={cx("display text-[20px] font-semibold leading-tight tabular-nums", reached ? "text-ink" : "text-ink-2")}>
+              <div className={cx("display text-[20px] font-semibold leading-tight", reached ? "text-ink" : "text-ink-2")}>
                 {group.date ? formatDate(group.date, true) : "No fixed date"}
               </div>
               <div className="mt-1 text-[13.5px] text-ink-3">

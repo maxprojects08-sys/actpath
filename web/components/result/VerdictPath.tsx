@@ -44,7 +44,7 @@ function StationBody({ station, judge }: { station: Station; judge: boolean }) {
   return (
     <div className="min-w-0">
       <div className="text-[12.5px] text-ink-3">{kindOf(node.type)}</div>
-      <div className={cx("mt-0.5 font-medium leading-snug text-ink", node.type === "ApplicationDate" ? "display text-[19px] tabular-nums" : "text-[15px]")}>
+      <div className={cx("mt-0.5 font-medium leading-snug text-ink", node.type === "ApplicationDate" ? "display text-[20px]" : "text-[15px]")}>
         {title(node)}
       </div>
       {station.supersedes.map((was) => (
@@ -52,7 +52,7 @@ function StationBody({ station, judge }: { station: Station; judge: boolean }) {
           Was <s className="decoration-risk-banned/70">{title(was)}</s>
         </div>
       ))}
-      <Citation node={node} className="mt-1 block text-[12.5px] leading-snug text-ink-3" />
+      <Citation node={node} className="cite mt-1 block text-[13.5px] leading-snug text-ink-2" />
       {station.branches.length > 0 && (
         <ul className="mt-3 space-y-1.5 border-l border-line pl-3">
           {station.branches.map((b) => (
@@ -60,7 +60,7 @@ function StationBody({ station, judge }: { station: Station; judge: boolean }) {
               <span className={cx("text-ink-3", judge && "font-mono text-[11.5px]")}>{judge ? b.rel : relWords(b.rel)}</span>{" "}
               <span className="text-ink">{title(b.node)}</span>
               {b.node.article && b.node.type !== "Article" && b.node.article !== title(b.node) && (
-                <> <Citation node={b.node} className="text-ink-3" /></>
+                <> <Citation node={b.node} className="cite text-ink-3" /></>
               )}
             </li>
           ))}
@@ -102,7 +102,7 @@ export default function VerdictPath({ nodes, edges, order, label, judge }: {
             initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={pop(i)}
             className={cx(
               "relative z-10 block shrink-0 rounded-full",
-              last ? "size-[18px] bg-gold ring-4 ring-paper" : risk ? cx("size-[14px] ring-4 ring-paper", risk) : "size-[14px] border-2 border-ink bg-paper ring-4 ring-paper",
+              last ? "size-[14px] bg-gold ring-4 ring-paper" : risk ? cx("size-[12px] ring-4 ring-paper", risk) : "size-[12px] border-2 border-ink bg-paper ring-4 ring-paper",
             )}
             aria-hidden
           />
@@ -115,12 +115,12 @@ export default function VerdictPath({ nodes, edges, order, label, judge }: {
         if (wide) {
           return (
             <li key={station.node.id} className="relative min-w-0 pt-1">
-              <div className="relative flex h-[18px] items-center">
+              <div className="relative flex h-[14px] items-center">
                 {dot}
                 {!last && (
                   <>
                     <motion.span aria-hidden initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={draw(i)}
-                      style={{ originX: 0 }} className="absolute left-[7px] right-[-31px] top-1/2 h-[2px] -translate-y-1/2 bg-gold" />
+                      style={{ originX: 0 }} className="absolute left-[6px] right-[-30px] top-1/2 h-[3px] -translate-y-1/2 bg-gold" />
                     <motion.span initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={pop(i + 0.6)}
                       className="absolute left-[calc(50%+12px)] top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">{rel}</motion.span>
                   </>
@@ -134,11 +134,11 @@ export default function VerdictPath({ nodes, edges, order, label, judge }: {
         }
         return (
           <li key={station.node.id} className="relative flex gap-4">
-            <div className="relative flex w-[18px] shrink-0 flex-col items-center pt-[3px]">
+            <div className="relative flex w-[14px] shrink-0 flex-col items-center pt-[4px]">
               {dot}
               {!last && (
                 <motion.span aria-hidden initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={draw(i)}
-                  style={{ originY: 0 }} className="absolute bottom-[-3px] top-[10px] w-[2px] bg-gold" />
+                  style={{ originY: 0 }} className="absolute bottom-[-4px] top-[10px] w-[3px] bg-gold" />
               )}
             </div>
             <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={pop(i)} className="min-w-0 flex-1 pb-2">
