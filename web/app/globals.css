@@ -56,7 +56,7 @@
   --ease-out-path: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
+html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 88px; }
 body {
   font-family: var(--font-sans);
   font-size: 16px;
@@ -67,7 +67,7 @@ body {
 }
 
 @layer base {
-  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 4px; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
   ::selection { background: var(--color-gold-soft); color: var(--color-ink); }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -110,3 +110,4 @@ body {
 .react-flow__edge-path { stroke-linecap: round; }
 @keyframes dash { to { stroke-dashoffset: 0; } }
 .edge-draw { stroke-dasharray: 400; stroke-dashoffset: 400; animation: dash 0.9s ease-out forwards; }
+@keyframes thread { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }

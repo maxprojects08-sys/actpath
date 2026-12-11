@@ -131,9 +131,36 @@ The same grammar is used wherever a legal path appears:
 - the **labels** on a path are citations, set with `.cite` (serif), the plain-language name under
   them in the sans.
 
-Where it appears: the home page ask box (a thread in the left margin grows as you write and turns
-gold when the description is long enough), the wizard progress (three nodes on a thread), the
-example path under the ask box, and the verdict path on the result page.
+Where it appears: the gold rule under the ask box's writing lines (it grows as you write), the
+wizard progress (three nodes on a thread: a real sequence), and the verdict path on the result page.
+
+**The home page has no graph imagery at all**: no network backdrop, no example node diagram, no
+dotted grids or meshes. The owner was explicit. Paths are drawn only where they carry an answer.
+
+## Layout: the editorial two-column grid
+
+Pages that ask something use one asymmetric grid on wide screens (`lg:grid-cols-12`, gap-x 48 px):
+
+```
+| col 1-5: the question, set large in the serif | col 6-12: the place to answer it      |
+| Is your AI legal in the EU?                   | [ruled writing sheet]                  |
+|-----------------------------------------------|----------------------------------------|  <- 1 px ink rule
+| What the answer can be (H2)                   | ruled list: verdict word | example     |
+```
+
+- Left column: headings and a short lead (max 34–40ch). Right column: inputs, options, ruled lists.
+- Sections are separated by a full-width rule (`border-t`; `border-ink` for the first major
+  break under the fold, `border-line` for the rest), then the next section's H2 in the left column.
+- On phones everything stacks in reading order: heading, lead, then the content.
+- The wizard uses the same grid: question on the left (with the person's own description quoted
+  under it, gold left rule), answer rows on the right.
+- Answer options: two to four are big bordered rows (8 px radius, 60 px min height, a radio drawn
+  as a path node that fills ink with a gold centre). Five or more become a ruled list (rules between
+  rows, no boxes), like a table of contents.
+- Judge-only sections on the home page (`JudgeIntro` included) should sit on the same grid: H2 in
+  the left five columns, content in the right seven, a `border-line` rule above.
+- The ask box is a ruled sheet: 44 px ruled lines, the description in the serif at 24 px, like
+  filling in an official form. Its note line says which day the Act is applied as of.
 
 ## Copy
 

@@ -1,208 +1,145 @@
 "use client";
 
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { Globe2, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { formatDate } from "@/lib/format";
-import type { BenchmarkResponse, DemoItem, EvidenceNode, ScreenResponse } from "@/lib/types";
+import { formatDate, todayIso } from "@/lib/format";
+import type { BenchmarkResponse, DemoItem, ScreenResponse } from "@/lib/types";
 import type { Subject } from "./App";
 import AskBox from "./AskBox";
-import Backdrop from "./Backdrop";
 import JudgeIntro from "./JudgeIntro";
-import { DemoIcon } from "./icons";
-import { Button, Skeleton, cx, verdictStyle } from "./ui";
+import { Skeleton, cx, verdictStyle } from "./ui";
 
-function Counter({ value, suffix, label, detail }: { value: number; suffix: string; label: string; detail: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  useEffect(() => {
-    if (!inView || !ref.current) return;
-    if (reduce) { ref.current.textContent = String(value); return; }
-    const controls = animate(0, value, {
-      duration: 1.1, ease: [0.2, 0.7, 0.2, 1],
-      onUpdate: (v) => { if (ref.current) ref.current.textContent = String(Math.round(v)); },
-    });
-    return () => controls.stop();
-  }, [inView, value, reduce]);
-  return (
-    <div className="border-l-2 border-gold pl-3 sm:pl-4">
-      <div className="display text-[21px] font-semibold leading-none tabular-nums sm:text-[40px]">
-        <span ref={ref}>0</span><span className="text-ink-3">{suffix}</span>
-      </div>
-      <div className="mt-2 text-[13px] font-medium leading-snug sm:text-[14.5px]">{label}</div>
-      <div className="mt-0.5 hidden text-[13px] text-ink-3 sm:block">{detail}</div>
-    </div>
-  );
-}
+/**
+ * One worked example per kind of answer, in order of severity. The verdict word shown next to each
+ * comes from screening that example live, not from this list.
+ */
+const SCALE = ["school-exam-emotion-monitoring", "recruitment-screening", "customer-support-chatbot", "general-purpose-ai-model-provider", "spam-filter"];
 
-const ORDER = ["AnnexIIIPoint", "AnnexIIIArea", "RiskCategory", "Obligation", "Article", "ApplicationDate"];
+interface Row { demo: DemoItem; screen: ScreenResponse }
 
-/** The hero: a real evidence path from the graph, drawn node by node. */
-function HeroPath({ screen }: { screen: ScreenResponse | null }) {
-  const reduce = useReducedMotion();
-  if (!screen) return <Skeleton className="h-[380px] w-full rounded-3xl" />;
-  const nodes = screen.evidence_graph.main_chain.nodes;
-  const pick = (type: string, prefer?: (n: EvidenceNode) => boolean) =>
-    nodes.find((n) => n.type === type && (!prefer || prefer(n))) ?? nodes.find((n) => n.type === type);
-  const chain = ORDER.map((type) =>
-    pick(type, type === "Obligation" ? (n) => n.id.includes("human_oversight") : type === "ApplicationDate" ? (n) => !n.id.endsWith("_original") : undefined),
-  ).filter(Boolean) as EvidenceNode[];
-  const verdict = screen.verdict;
-  const style = verdictStyle(verdict?.label);
-  const kind: Record<string, string> = {
-    AnnexIIIPoint: "Use listed in", AnnexIIIArea: "Area", RiskCategory: "Risk class", Obligation: "Duty",
-    Article: "Created by", ApplicationDate: "Applies from",
-  };
-  return (
-    <div className="relative rounded-3xl bg-card p-5 shadow-[0_30px_80px_-40px_rgba(22,33,59,0.45)] ring-1 ring-line sm:p-7">
-      <div className="flex items-center justify-between gap-3">
-        <div className="text-[13px] text-ink-3">Live from the graph</div>
-        {verdict && <span className={cx("rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold", style.soft, style.fg)}>{style.word}</span>}
-      </div>
-      <p className="mt-1 text-[15px] font-medium">Why a hiring screener has duties</p>
-      <ol className="relative mt-5">
-        {chain.map((node, i) => (
-          <motion.li
-            key={node.id}
-            initial={reduce ? false : { opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.25 + i * 0.22, duration: 0.35 }}
-            className="relative flex gap-4 pb-4 last:pb-0"
-          >
-            <div className="relative flex w-4 flex-col items-center">
-              <span className={cx("z-10 mt-1.5 size-3 rounded-full ring-4 ring-card", node.type === "Obligation" ? "bg-gold" : "bg-ink")} />
-              {i < chain.length - 1 && (
-                <motion.span
-                  initial={reduce ? false : { scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  transition={{ delay: 0.4 + i * 0.22, duration: 0.3 }}
-                  style={{ originY: 0 }}
-                  className="absolute top-3 h-[calc(100%+4px)] w-[2px] bg-gold"
-                />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[12px] text-ink-3">{kind[node.type] ?? node.type}</div>
-              <div className="truncate text-[14.5px] font-medium">{node.type === "ApplicationDate" ? formatDate(node.effective_date, true) : node.plain_title || node.title}</div>
-              {node.article && node.type !== "ApplicationDate" && <div className="truncate font-mono text-[12px] text-ink-3">{node.article}</div>}
-            </div>
-          </motion.li>
-        ))}
-      </ol>
-      <div className="mt-5 flex items-center justify-between border-t border-line-2 pt-3 text-[12.5px] text-ink-3">
-        <span>{screen.provenance.query_count} Cypher queries</span>
-        <span>{screen.meta.nodes.toLocaleString("en")} nodes · {screen.meta.relationships.toLocaleString("en")} relationships</span>
-      </div>
-    </div>
-  );
-}
-
-const QUICK = ["recruitment-screening", "credit-scoring", "customer-support-chatbot", "cv-formatting-tool"];
-
+/** The home page is a form with one field. Left: the question, set large. Right: the place to answer it. */
 export default function Landing({ judge, onAsk, onDemo, onExplore }: {
   judge: boolean; onAsk: (text: string) => void; onDemo: (s: Subject) => void; onExplore: () => void;
 }) {
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
-  const [hero, setHero] = useState<ScreenResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [today, setToday] = useState<string | null>(null);
 
   useEffect(() => {
+    setToday(todayIso());
     api.benchmark().then(setBench).catch(() => setBench(null));
-    api.screen({ demo_id: "recruitment-screening" }).then(setHero).catch(() => setHero(null));
-    api.demos().then((d) => setDemos(d.demos)).catch(() => setDemos([]));
+    api.demos().then(async (d) => {
+      setDemos(d.demos);
+      const picked = SCALE.map((id) => d.demos.find((x) => x.id === id)).filter(Boolean) as DemoItem[];
+      const screens = await Promise.all(picked.map((demo) => api.screen({ demo_id: demo.id }).then((screen) => ({ demo, screen })).catch(() => null)));
+      setRows(screens.filter(Boolean) as Row[]);
+    }).catch(() => { setDemos([]); setRows([]); });
   }, []);
 
+  const open = (demo: DemoItem) => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id });
   const ev = bench?.evaluation;
 
   return (
-    <div>
-      <section className="relative overflow-hidden bg-ink text-white">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,#2a3a66_0%,transparent_60%)]" />
-        <Backdrop tone="dark" />
-        <div className="relative mx-auto max-w-4xl px-5 pb-20 pt-16 text-center sm:px-8 sm:pb-24 sm:pt-24">
-          <h1 className="display text-[42px] font-semibold leading-[1.02] sm:text-[68px]">
+    <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <section className="grid grid-cols-1 gap-x-12 pt-10 sm:pt-16 lg:grid-cols-12 lg:pt-20" aria-labelledby="ask-title">
+        <div className="lg:col-span-5">
+          <h1 id="ask-title" className="display text-[46px] font-semibold leading-[0.98] tracking-[-0.02em] sm:text-[72px] lg:text-[84px]">
             Is your AI legal in the&nbsp;EU?
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] text-white/70 sm:text-[19px]">Tell us what it does. Get the answer, with the law behind it.</p>
-          <div className="mt-10"><AskBox onAsk={onAsk} /></div>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <span className="mr-1 text-[13.5px] text-white/50">Or open</span>
-            {demos.filter((d) => QUICK.includes(d.id)).map((demo) => (
-              <button key={demo.id} onClick={() => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id })}
-                className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] py-1.5 pl-2.5 pr-3.5 text-[13.5px] text-white/85 ring-1 ring-white/15 transition-colors hover:bg-white/15 hover:text-white">
-                <DemoIcon id={demo.id} className="size-3.5 text-gold" />{demo.title}
-              </button>
-            ))}
-          </div>
-          <p className="mt-8 inline-flex items-center gap-2 text-[13px] text-white/50">
-            <Globe2 className="size-3.5 shrink-0 text-gold" aria-hidden /> US companies too, if the output is used in the EU (Art. 2(1)(c)).
+          <p className="mt-6 max-w-[34ch] text-[17px] leading-relaxed text-ink-2 sm:text-[18px]">
+            Describe it, answer at most three questions, and get the verdict, your duties and their dates, each traced to the Act.
           </p>
+        </div>
+        <div className="mt-9 lg:col-span-7 lg:mt-3">
+          <AskBox onAsk={onAsk} rows={4} note={today ? <>The AI Act as it applies on {formatDate(today, true)}</> : null} />
         </div>
       </section>
 
-      <section className="relative mx-auto -mt-8 max-w-4xl px-5 sm:px-8" aria-label="Measured results">
-        <div className="grid grid-cols-3 gap-3 rounded-3xl bg-card px-4 py-6 ring-1 ring-line sm:gap-8 sm:px-10 sm:py-8">
-          {ev ? (
-            <>
-              <Counter value={ev.verdict_correctness.count} suffix={`/${ev.verdict_correctness.total}`} label="Correct verdicts" detail="on the authored evaluation set" />
-              <Counter value={ev.graph_backed_claims.count} suffix={`/${ev.graph_backed_claims.total}`} label="Claims with a graph path" detail="every claim re-checked by Cypher" />
-              <Counter value={bench.commission_examples.count} suffix={`/${bench.commission_examples.total}`} label="Commission examples" detail="official examples reproduced" />
-            </>
-          ) : (
-            [0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)
-          )}
+      <section className="mt-20 grid grid-cols-1 gap-x-12 border-t border-ink pt-6 sm:mt-28 lg:grid-cols-12" aria-labelledby="scale-title">
+        <div className="lg:col-span-5">
+          <h2 id="scale-title" className="display text-[26px] font-semibold leading-tight sm:text-[28px]">What the answer can be</h2>
+          <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">From banned outright to no duties beyond the basics. Open an example to see a full answer.</p>
         </div>
-        {judge && ev && (
-          <p className="mt-3 px-2 text-[13px] text-ink-3">
-            Also: {ev.traps_fallen.count}/{ev.traps_fallen.total} legal traps fallen into, {ev.independent_engine_parity.count}/{ev.independent_engine_parity.total} parity with an independent engine. Numbers come live from <code className="font-mono">/api/benchmark</code>, parsed from the generated reports in the repository.
-          </p>
-        )}
+        <ol className="mt-6 lg:col-span-7 lg:mt-0">
+          {rows === null
+            ? SCALE.map((id) => <li key={id} className="border-b border-line py-4"><Skeleton className="h-8 w-3/4" /></li>)
+            : rows.map(({ demo, screen }) => {
+              const style = verdictStyle(screen.verdict?.label);
+              return (
+                <li key={demo.id} className="border-b border-line first:border-t first:lg:border-t-0">
+                  <button onClick={() => open(demo)}
+                    className="group grid w-full grid-cols-1 items-baseline gap-x-6 gap-y-0.5 py-4 text-left sm:grid-cols-[240px_1fr_auto]">
+                    <span className={cx("display text-[24px] font-semibold leading-tight", style.fg)}>{style.word}</span>
+                    <span className="text-[16px] text-ink underline decoration-transparent underline-offset-4 group-hover:decoration-ink-3">{demo.title}</span>
+                    <span className="tnum text-[14px] text-ink-3">{screen.verdict?.label === "PROHIBITED" ? "" : screen.duties.length === 1 ? "1 duty" : `${screen.duties.length} duties`}</span>
+                  </button>
+                </li>
+              );
+            })}
+        </ol>
       </section>
+
+      {judge && (
+        <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="checked-title">
+          <h2 id="checked-title" className="display text-[22px] font-semibold lg:col-span-5">How it is checked</h2>
+          <div className="mt-3 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2 lg:col-span-7 lg:mt-0">
+            {ev && bench ? (
+              <p>
+                <strong className="font-semibold text-ink">{ev.verdict_correctness.count} of {ev.verdict_correctness.total}</strong> verdicts correct on the evaluation set,{" "}
+                <strong className="font-semibold text-ink">{ev.graph_backed_claims.count} of {ev.graph_backed_claims.total}</strong> claims traced to a path in the graph,{" "}
+                <strong className="font-semibold text-ink">{bench.commission_examples.count} of {bench.commission_examples.total}</strong> Commission examples reproduced,{" "}
+                {ev.traps_fallen.count} of {ev.traps_fallen.total} legal traps fallen into, and {ev.independent_engine_parity.count} of {ev.independent_engine_parity.total} cases where an independent engine agrees.
+                Live from <code className="font-mono text-[13px]">/api/benchmark</code>, parsed from the generated reports in the repository.
+              </p>
+            ) : <Skeleton className="h-16" />}
+          </div>
+        </section>
+      )}
 
       {judge && <JudgeIntro onDemo={onDemo} onExplore={onExplore} />}
 
-      {judge && <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="how-title">
-        <h2 id="how-title" className="display text-[30px] font-semibold">How an answer is made</h2>
-        <ol className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {[
-            ["Describe it", "Plain words in. A local search suggests which use listed in the Act matches, and asks only the facts that change the answer."],
-            ["Walk the graph", "Cypher rules walk a hand-checked graph of the Act: your use, its risk class, every duty for your role and the date each one starts."],
-            ["Check the path", "Every verdict and duty carries the path that proves it. One click re-runs it and shows the exact paragraph of the official text."],
-          ].map(([title, body], i) => (
-            <li key={title} className="flex gap-4">
-              <span className="display grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-semibold text-white">{i + 1}</span>
-              <span><span className="block text-[16px] font-medium">{title}</span><span className="mt-1 block text-[14.5px] leading-relaxed text-ink-2">{body}</span></span>
-            </li>
-          ))}
-        </ol>
-      </section>}
-
-      {judge && <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-[26px] font-semibold">All examples</h2>
-          <Button variant="ghost" onClick={onExplore}><Search className="size-4" aria-hidden /> Search the whole Act</Button>
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-          {demos.length === 0
-            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-16" />)
-            : demos.filter((d) => d.id !== "ambiguous-hiring-role").slice(0, 9).map((demo) => (
-              <button
-                key={demo.id}
-                onClick={() => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id })}
-                className="group flex items-center gap-3 rounded-2xl bg-card p-3 text-left ring-1 ring-line transition-shadow hover:shadow-[0_12px_30px_-18px_rgba(22,33,59,0.45)] hover:ring-ink-3"
-              >
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-line-2 text-ink group-hover:bg-gold-soft group-hover:text-gold-ink">
-                  <DemoIcon id={demo.id} />
+      {judge && (
+        <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="how-title">
+          <h2 id="how-title" className="display text-[22px] font-semibold lg:col-span-5">How an answer is made</h2>
+          <ol className="mt-3 lg:col-span-7 lg:mt-0">
+            {[
+              ["Describe it", "Plain words in. A local search suggests which use listed in the Act matches, and asks only the facts that change the answer."],
+              ["Walk the graph", "Cypher rules walk a hand-checked graph of the Act: your use, its risk class, every duty for your role and the date each one starts."],
+              ["Check the path", "Every verdict and duty carries the path that proves it. One click re-runs it and shows the exact paragraph of the official text."],
+            ].map(([title, body], i) => (
+              <li key={title} className="grid grid-cols-[28px_1fr] gap-x-2 border-b border-line py-4 first:pt-0">
+                <span className="display tnum text-[18px] text-ink-3">{i + 1}</span>
+                <span>
+                  <span className="block text-[16px] font-semibold">{title}</span>
+                  <span className="mt-1 block max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{body}</span>
                 </span>
-                <span className="min-w-0 truncate text-[14px] font-medium sm:text-[15px]" title={demo.description}>{demo.title}</span>
-              </button>
+              </li>
             ))}
-        </div>
-      </section>}
+          </ol>
+        </section>
+      )}
 
-      {judge && <section className="mx-auto max-w-xl px-5 pt-14 sm:px-8"><HeroPath screen={hero} /></section>}
+      {judge && (
+        <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="all-title">
+          <div className="lg:col-span-5">
+            <h2 id="all-title" className="display text-[22px] font-semibold">All examples</h2>
+            <button onClick={onExplore} className="mt-2 rounded-tag text-[15px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Search the whole Act</button>
+          </div>
+          <ul className="mt-4 lg:col-span-7 lg:mt-0">
+            {demos.length === 0
+              ? Array.from({ length: 6 }).map((_, i) => <li key={i} className="border-b border-line py-3"><Skeleton className="h-5 w-2/3" /></li>)
+              : demos.filter((d) => d.id !== "ambiguous-hiring-role").map((demo) => (
+                <li key={demo.id} className="border-b border-line first:pt-0">
+                  <button onClick={() => open(demo)} className="group block w-full py-3 text-left">
+                    <span className="block text-[15.5px] font-medium group-hover:underline group-hover:decoration-ink-3 group-hover:underline-offset-4">{demo.title}</span>
+                    <span className="mt-0.5 block truncate text-[13.5px] text-ink-3">{demo.description}</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

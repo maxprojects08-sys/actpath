@@ -1,68 +1,67 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CornerDownLeft } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
-const EXAMPLES = [
-  "It ranks job applicants and shortlists them for interviews.",
-  "It scores loan applicants and suggests who gets credit.",
-  "Our chatbot answers customer questions on our website.",
-  "It flags students who look away during online exams.",
-];
+const MIN = 12;
+const FULL = 60;
+const LINE = 44; // px between ruled lines; the textarea's line height
 
-/** Types example descriptions into the placeholder, one after another, while the box is empty. */
-function useTypedPlaceholder(active: boolean) {
-  const reduce = useReducedMotion();
-  const [text, setText] = useState(EXAMPLES[0]);
-  useEffect(() => {
-    if (!active || reduce) { setText(EXAMPLES[0]); return; }
-    let example = 0, chars = 0, deleting = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const full = EXAMPLES[example];
-      if (!deleting && chars < full.length) { chars += 1; timer = setTimeout(tick, 34); }
-      else if (!deleting) { deleting = true; timer = setTimeout(tick, 2200); }
-      else if (chars > 0) { chars -= 2; timer = setTimeout(tick, 14); }
-      else { deleting = false; example = (example + 1) % EXAMPLES.length; chars = 0; timer = setTimeout(tick, 300); }
-      setText(full.slice(0, Math.max(0, chars)));
-    };
-    timer = setTimeout(tick, 600);
-    return () => clearTimeout(timer);
-  }, [active, reduce]);
-  return text;
-}
-
-/** The home page's one job: say what the AI does. A gold thread under the text grows as the description gets usable. */
-export default function AskBox({ onAsk }: { onAsk: (text: string) => void }) {
-  const [text, setText] = useState("");
-  const [focused, setFocused] = useState(false);
+/**
+ * The one place to write, set like a form you fill in: ruled lines, the description in the serif.
+ * A gold rule under the lines grows as the description gets long enough to check.
+ */
+export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = true, label = "Describe what your AI does", submitLabel = "Check", note, rows = 3 }: {
+  onAsk: (text: string) => void; initial?: string; busy?: boolean; autoFocus?: boolean; label?: string; submitLabel?: string; note?: ReactNode; rows?: number;
+}) {
+  const [text, setText] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
-  const ready = text.trim().length >= 12;
-  const placeholder = useTypedPlaceholder(text.length === 0);
-  const progress = Math.min(1, text.trim().length / 40);
-  const submit = () => { if (ready) onAsk(text.trim()); };
+  const id = useId();
+  const reduce = useReducedMotion();
+  const length = text.trim().length;
+  const ready = length >= MIN;
+  const progress = Math.min(1, length / FULL);
+  const submit = () => { if (ready && !busy) onAsk(text.trim()); };
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit(); }}
-      className={"relative mx-auto w-full max-w-[720px] rounded-[26px] bg-white text-left shadow-[0_40px_90px_-30px_rgba(5,10,30,0.75)] ring-gold/70 transition-shadow " + (focused ? "ring-4" : "ring-0")}>
-      <label htmlFor="ask" className="sr-only">What does your AI do?</label>
-      <textarea id="ask" ref={ref} value={text} rows={3} autoFocus
-        onChange={(e) => setText(e.target.value)}
-        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-        placeholder={placeholder}
-        className="block w-full resize-none rounded-t-[26px] bg-transparent px-6 pb-2 pt-6 text-[19px] leading-relaxed text-ink placeholder:text-ink-3/70 focus-visible:outline-none sm:px-8 sm:pt-7 sm:text-[22px]" />
-      <div className="mx-6 h-[3px] overflow-hidden rounded-full bg-line-2 sm:mx-8" aria-hidden>
-        <motion.div className="h-full rounded-full bg-gold" animate={{ width: `${progress * 100}%` }} transition={{ type: "spring", damping: 30, stiffness: 220 }} />
+    <form
+      onSubmit={(e) => { e.preventDefault(); submit(); }}
+      className="rounded-sheet bg-card px-5 pb-5 pt-5 text-left shadow-[0_24px_50px_-36px_rgb(20_35_75/0.5)] ring-1 ring-line transition-shadow focus-within:ring-[1.5px] focus-within:ring-ink/80 sm:px-8 sm:pb-6 sm:pt-7"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <label htmlFor={id} className="text-[15px] font-semibold text-ink">{label}</label>
+        {note && <span className="text-[13.5px] text-ink-3">{note}</span>}
       </div>
-      <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <span className="hidden items-center gap-1.5 pl-2 text-[13px] text-ink-3 sm:inline-flex">
-          <CornerDownLeft className="size-3.5" aria-hidden /> Enter to check
+      <div className="relative mt-2">
+        <textarea
+          id={id} ref={ref} value={text} rows={rows} autoFocus={autoFocus}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
+          placeholder="For example: it ranks job applicants and shortlists them for interviews."
+          aria-describedby={`${id}-hint`}
+          style={{
+            lineHeight: `${LINE}px`,
+            backgroundImage: `linear-gradient(to bottom, transparent ${LINE - 1}px, var(--color-line) ${LINE - 1}px)`,
+            backgroundSize: `100% ${LINE}px`,
+            backgroundAttachment: "local",
+          }}
+          className="display block w-full resize-none bg-transparent text-[21px] tracking-normal text-ink placeholder:text-ink-3/85 focus-visible:outline-none sm:text-[24px]"
+        />
+        <motion.span
+          aria-hidden
+          className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-gold"
+          initial={false}
+          animate={{ scaleX: progress }}
+          transition={reduce ? { duration: 0 } : { type: "spring", damping: 34, stiffness: 260 }}
+        />
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <span id={`${id}-hint`} className="text-[14px] text-ink-3">
+          {ready ? <span className="hidden sm:inline">Press Enter to check</span> : <><span className="sm:hidden">A sentence or two</span><span className="hidden sm:inline">One or two sentences is enough</span></>}
         </span>
-        <button type="submit" disabled={!ready}
-          className="ml-auto inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-[16px] font-semibold text-ink shadow-[0_10px_24px_-10px_rgba(217,154,6,0.9)] transition-all hover:-translate-y-px hover:bg-[#e8a80c] disabled:translate-y-0 disabled:bg-line-2 disabled:text-ink-3 disabled:shadow-none">
-          Check my AI <ArrowRight className="size-4" aria-hidden />
+        <button type="submit" disabled={!ready || busy}
+          className="inline-flex min-h-11 items-center rounded-control bg-ink px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1d3166] disabled:cursor-not-allowed disabled:bg-line-2 disabled:text-ink-3">
+          {busy ? "Reading" : submitLabel}
         </button>
       </div>
     </form>
