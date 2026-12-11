@@ -285,7 +285,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
       {verdict && screen && openDuty === null && (
         <>
-          <div ref={sections} className="no-print sticky top-16 z-20 -mx-5 mt-14 scroll-mt-20 bg-paper px-5 pt-2 sm:-mx-8 sm:px-8">
+          <div ref={sections} className="no-print sticky top-[88px] z-20 -mx-5 mt-14 scroll-mt-28 bg-paper/75 px-5 backdrop-blur-md lg:top-[144px] pt-2 sm:-mx-8 sm:px-8">
             <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={chooseTab} />
           </div>
 

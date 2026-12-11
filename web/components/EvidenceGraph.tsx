@@ -270,8 +270,8 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
           strokeOpacity: bulk && vertical && !hot ? 0.55 : 1,
           strokeDasharray: edge.status === "removed" ? "4 4" : undefined,
         },
-        labelStyle: { fontSize: 10, fill: "#5f6985", fontFamily: "var(--font-mono)" },
-        labelBgStyle: { fill: "#ffffff" }, labelBgPadding: [4, 2] as [number, number],
+        labelStyle: { fontSize: 10, fill: "#c3c8d4", fontFamily: "var(--font-mono)" },
+        labelBgStyle: { fill: "#111622" }, labelBgPadding: [4, 2] as [number, number],
       };
     });
     const dimmed = flowNodes.filter((n) => n.data.dim).length;
@@ -322,8 +322,8 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
           nodesConnectable={false}
           proOptions={{ hideAttribution: true }}
         >
-          <Background gap={24} size={1} color="#d6dce6" />
-          <Controls showInteractive={false} position="top-right" className="!shadow-sm max-sm:[&_button]:!size-11 max-sm:[&_svg]:!size-4" aria-label="Zoom controls" />
+          <Background gap={24} size={1} color="rgba(255,255,255,0.12)" />
+          <Controls showInteractive={false} position="top-right" className="!shadow-none overflow-hidden rounded-[12px] border border-white/10 [&_button]:!border-white/10 [&_button]:!bg-[#111622] [&_button]:!fill-[#f4f6fb] [&_button:hover]:!bg-[#1b2232] [&_svg]:!fill-[#f4f6fb] max-sm:[&_button]:!size-11 max-sm:[&_svg]:!size-4" aria-label="Zoom controls" />
         </ReactFlow>
 
         {selected && (
