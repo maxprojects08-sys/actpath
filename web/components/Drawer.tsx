@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, ExternalLink, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { api } from "@/lib/api";
 import { formatDate, ms } from "@/lib/format";
 import type { DutyGroundingResponse, EvidenceNode, VerifyResponse } from "@/lib/types";
@@ -138,13 +139,18 @@ function GroundBody({ dutyId, judge }: { dutyId: string; judge: boolean }) {
 }
 
 export default function Drawer({ request, judge, onClose }: { request: DrawerRequest | null; judge: boolean; onClose: () => void }) {
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  // Portal to <body>: the page transition transforms <main>, which would trap position: fixed.
+  return createPortal(
     <AnimatePresence>
       {request && (
         <Shell key="drawer" title={request.title} onClose={onClose}>
           {request.kind === "verify" ? <VerifyBody claimId={request.claimId} judge={judge} /> : <GroundBody dutyId={request.dutyId} judge={judge} />}
         </Shell>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

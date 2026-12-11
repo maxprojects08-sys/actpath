@@ -117,7 +117,7 @@ export default function Landing({ judge, onStart, onDemo, onExplore }: {
     <div>
       <section className="relative overflow-hidden">
         <div className="grain pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-20">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:pt-20">
           <div>
             <h1 className="display text-[44px] font-semibold leading-[1.02] sm:text-[64px] lg:text-[72px]">
               Is your AI legal in the&nbsp;EU?

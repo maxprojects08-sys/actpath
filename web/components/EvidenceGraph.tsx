@@ -115,7 +115,7 @@ export default function EvidenceGraph({ nodes, edges, asOf, highlightIds, height
         edges={flowEdges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.12 }}
+        fitViewOptions={{ padding: 0.1, minZoom: 0.55, maxZoom: 1 }}
         minZoom={0.2}
         maxZoom={1.6}
         nodesConnectable={false}

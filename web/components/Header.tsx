@@ -1,6 +1,6 @@
 "use client";
 
-import { Code2 } from "lucide-react";
+import { Code2, Search } from "lucide-react";
 import type { View } from "./App";
 import { cx } from "./ui";
 
@@ -39,6 +39,9 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
             {link("wizard", "Screen a system")}
             {link("explore", "Explore the Act")}
           </span>
+          <button onClick={() => onNavigate("explore")} className="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-line-2 sm:hidden" aria-label="Explore the Act">
+            <Search className="size-4" aria-hidden />
+          </button>
           <button
             role="switch"
             aria-checked={judge}
@@ -52,7 +55,8 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
               <span className={cx("absolute size-4 rounded-full bg-white shadow transition-transform", judge ? "translate-x-[18px]" : "translate-x-0.5")} />
             </span>
             <Code2 className="size-4" aria-hidden />
-            <span>Under the hood</span>
+            <span className="hidden min-[400px]:inline">Under the hood</span>
+            <span className="min-[400px]:hidden">Judge</span>
           </button>
         </nav>
       </div>

@@ -10,6 +10,14 @@ import EvidenceGraph from "./EvidenceGraph";
 import { StorePanel } from "./Judge";
 import { Button, CypherBlock, ErrorNote, Pill, Skeleton, cx } from "./ui";
 
+/** Break the official wording at its own numbered paragraphs and lettered points for reading. */
+function paragraphs(text: string): string[] {
+  return text
+    .replace(/ (\d{1,2})\. (?=[A-Z])/g, "\n$1. ")
+    .replace(/ \(([a-z]|[ivx]+)\) (?=[a-z])/g, "\n($1) ")
+    .split("\n").map((p) => p.trim()).filter(Boolean);
+}
+
 const SUGGESTIONS = ["human oversight", "emotion recognition", "deployers inform workers", "fines", "general-purpose AI model"];
 
 function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: (id: string) => void }) {
@@ -36,7 +44,9 @@ function ActReader({ id, judge, onOpen }: { id: string; judge: boolean; onOpen: 
         <span className="text-ink">{node.reference}</span>
       </nav>
       <h2 className="display mt-3 text-[26px] font-semibold leading-tight">{node.title && node.title !== node.reference ? node.title : node.reference}</h2>
-      <p className="mt-4 whitespace-pre-line text-[16px] leading-[1.7]">{node.text}</p>
+      <div className="mt-4 max-w-[68ch] space-y-3 text-[16px] leading-[1.7]">
+        {paragraphs(node.text).map((p, i) => <p key={i} className={/^\([a-z]+\)/.test(p) ? "pl-6" : undefined}>{p}</p>)}
+      </div>
       {node.source_url && (
         <a href={node.source_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-medium underline underline-offset-2">
           Official text on EUR-Lex <ExternalLink className="size-3.5" aria-hidden />
