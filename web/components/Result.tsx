@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, BadgeCheck, CalendarClock, ChevronDown, Code2, GitCompareArrows, ListChecks, Network, Route, Download, ExternalLink, FileText, History, Printer, RotateCcw } from "lucide-react";
+import { BadgeCheck, CalendarClock, ChevronDown, ListChecks, Network, Route, ExternalLink, FileText, History } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { countdownLabel, daysBetween, formatDate, todayIso } from "@/lib/format";
@@ -11,11 +11,20 @@ import Drawer, { type DrawerRequest } from "./Drawer";
 import EvidenceGraph from "./EvidenceGraph";
 import { AgentPanel, Capabilities, QueryList, Results, StorePanel } from "./Judge";
 import WhatIf from "./WhatIf";
+import VerdictPath from "./result/VerdictPath";
 import { Button, CypherBlock, ErrorNote, Pill, Skeleton, Tabs, cx, verdictStyle, type TabItem } from "./ui";
 
 const OPTION_LABEL: Record<string, string> = {
   provider: "We built it or sell it (provider)", deployer: "We use someone else's AI (deployer)", yes: "Yes", no: "No",
 };
+
+function TextButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...props} className="rounded-md px-2 py-1 font-medium text-ink-2 hover:bg-line-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
+      {children}
+    </button>
+  );
+}
 
 function VerifiedBadge({ verified, onClick, label = "Verified" }: { verified: boolean; onClick: () => void; label?: string }) {
   return (
@@ -291,43 +300,62 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   })();
   const omnibus = screen?.omnibus_changes ?? [];
   const tabs: TabItem<Tab>[] = [
-    { id: "duties", label: "Duties", icon: ListChecks, count: duties.length },
-    ...(omnibus.length > 0 ? [{ id: "law" as Tab, label: "Law change", icon: History }] : []),
-    { id: "whatif", label: "What if", icon: GitCompareArrows },
-    { id: "graph", label: "Graph", icon: Network },
-    ...(judge ? [{ id: "hood" as Tab, label: "Under the hood", icon: Code2 }] : []),
+    { id: "duties", label: "Duties", count: duties.length },
+    ...(omnibus.length > 0 ? [{ id: "law" as Tab, label: "Law change" }] : []),
+    { id: "whatif", label: "What if" },
+    { id: "graph", label: "Graph" },
+    ...(judge ? [{ id: "hood" as Tab, label: "Under the hood" }] : []),
   ];
 
+  const upcoming = groups.filter((g) => g.status === "upcoming" && g.date);
+  const nowCount = groups.filter((g) => g.status === "in_force").reduce((n, g) => n + g.duty_ids.length, 0);
+  const summary = (() => {
+    if (!duties.length) return "No duties were found for these facts.";
+    const parts = [
+      ...(nowCount ? [`${nowCount} ${nowCount === 1 ? "applies" : "apply"} now`] : []),
+      ...upcoming.map((g) => `${g.duty_ids.length} from ${formatDate(g.date, true)}`),
+    ];
+    const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] ?? "";
+    return `${duties.length} ${duties.length === 1 ? "duty" : "duties"} for you${list ? `: ${list}` : ""}.`;
+  })();
+  const pathPart = (() => {
+    if (!screen || !verdict?.evidence) return null;
+    const ids = new Set(verdict.evidence.path_node_ids);
+    const full = screen.evidence_graph.full;
+    return { nodes: full.nodes.filter((n) => ids.has(n.id)), edges: full.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) };
+  })();
+
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-5 pt-8 sm:px-8">
-      {/* Verdict */}
+    <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
       <section aria-labelledby="verdict-title">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-[13px] text-ink-3">Screening result</div>
-            <h1 id="verdict-title" className="display mt-1 text-[30px] font-semibold leading-tight sm:text-[36px]">{name}</h1>
-            {description && <p className="mt-1 line-clamp-1 max-w-2xl text-[15px] text-ink-2" title={description}>{description}</p>}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <div className="min-w-0 max-w-2xl">
+            <p className="text-[15px] font-medium text-ink">{name}</p>
+            {description && <p className="mt-0.5 line-clamp-2 text-[14px] text-ink-3" title={description}>{description}</p>}
           </div>
-          <div className="no-print flex gap-2">
-            <Button variant="secondary" onClick={downloadChecklist} disabled={!verdict || checklistBusy} aria-label="Download checklist"><Download className="size-4" aria-hidden /><span className="hidden sm:inline">Checklist</span></Button>
-            <Button variant="secondary" onClick={() => window.print()} disabled={!verdict} aria-label="Save as PDF"><Printer className="size-4" aria-hidden /><span className="hidden sm:inline">PDF</span></Button>
-            <Button variant="ghost" onClick={onRestart} aria-label="Check another AI"><RotateCcw className="size-4" aria-hidden /><span className="hidden sm:inline">New</span></Button>
+          <div className="no-print -ml-2 flex shrink-0 items-center gap-1 text-[14px] sm:ml-0 sm:-mr-2">
+            <TextButton onClick={downloadChecklist} disabled={!verdict || checklistBusy}>Checklist</TextButton>
+            <TextButton onClick={() => window.print()} disabled={!verdict}>Save as PDF</TextButton>
+            <TextButton onClick={onRestart}>New check</TextButton>
           </div>
         </div>
 
-        {error && <div className="mt-6"><ErrorNote message={error} onRetry={() => void load()} /></div>}
-        {!screen && !error && <Skeleton className="mt-6 h-48 rounded-3xl" />}
+        {error && <div className="mt-8"><ErrorNote message={error} onRetry={() => void load()} /></div>}
+        {!screen && !error && (
+          <div className="mt-10 space-y-4" aria-label="Loading the result">
+            <Skeleton className="h-16 w-72" /><Skeleton className="h-5 w-[min(100%,36rem)]" /><Skeleton className="mt-10 h-28" />
+          </div>
+        )}
 
         {screen?.needs_more_fact && (
-          <div className="mt-6 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
-            <div className="text-[13px] text-ink-3">Needs one more fact</div>
-            <div className="display mt-1 text-[26px] font-semibold">{screen.needs_more_fact.question}</div>
-            <div className="mt-6 grid max-w-xl grid-cols-1 gap-3">
+          <div className="mt-10 max-w-2xl">
+            <p className="text-[14px] text-ink-3">One more fact decides the result</p>
+            <h1 id="verdict-title" className="display mt-2 text-[28px] font-semibold leading-tight sm:text-[34px]">{screen.needs_more_fact.question}</h1>
+            <div className="mt-6 divide-y divide-line border-y border-line">
               {screen.needs_more_fact.options.map((o) => (
                 <button key={o} onClick={() => void answer(o)}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-paper px-5 py-4 text-left text-[16.5px] font-medium ring-1 ring-line transition-all hover:ring-2 hover:ring-ink">
+                  className="block w-full px-1 py-4 text-left text-[17px] font-medium transition-colors hover:bg-card hover:px-3 focus-visible:px-3">
                   {OPTION_LABEL[o] ?? o.charAt(0).toUpperCase() + o.slice(1)}
-                  <ArrowRight className="size-4 shrink-0 text-ink-3" aria-hidden />
                 </button>
               ))}
             </div>
@@ -335,39 +363,46 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
         )}
 
         {verdict && (
-          <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
-            className={cx("relative mt-5 overflow-hidden rounded-3xl p-5 ring-1 sm:mt-6 sm:p-9", style.soft, style.ring)}>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-3xl">
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className={cx("display text-[46px] font-semibold leading-none sm:text-[64px]", style.fg)}>
-                  {style.word}
-                </motion.div>
-                <div className="mt-3 text-[16px] font-medium">{verdict.plain_label}</div>
-                <p className="mt-2 text-[16px] leading-relaxed text-ink-2">{verdict.why}</p>
+          <>
+            <div className="mt-8 sm:mt-10">
+              <h1 id="verdict-title" className={cx("display text-[52px] font-semibold leading-[0.95] tracking-[-0.03em] sm:text-[80px]", style.fg)}>
+                {style.word}
+              </h1>
+              <p className="mt-4 max-w-3xl text-[18px] font-medium leading-snug text-ink sm:text-[20px]">{verdict.plain_label}</p>
+              <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink-2">{verdict.why} {summary}</p>
+              {judge && (
+                <button onClick={() => setTab("hood")} className="no-print mt-3 text-[14px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
+                  See the {screen.provenance.query_count} Cypher queries behind this answer
+                </button>
+              )}
+            </div>
+
+            {pathPart && pathPart.nodes.length > 0 && (
+              <div className="mt-10 border-t border-line pt-6 sm:mt-12">
+                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <h2 className="text-[15px] font-semibold text-ink">The path through the Act</h2>
+                  <p className="text-[13.5px] text-ink-3">
+                    {verdict.verified ? "Each step is a relationship stored in the legal graph." : "This path could not be confirmed in the graph."}{" "}
+                    <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}` })}
+                      className="no-print font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                      Re-check it
+                    </button>
+                  </p>
+                </div>
+                <VerdictPath nodes={pathPart.nodes} edges={pathPart.edges} order={verdict.evidence?.path_node_ids} label={verdict.label} judge={judge} />
               </div>
-              <VerifiedBadge verified={verdict.verified} label="Verified path" onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}` })} />
-            </div>
-            {judge && (
-              <button onClick={() => setTab("hood")} className="no-print mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#22305a]">
-                See the {screen.provenance.query_count} Cypher queries behind this answer
-              </button>
             )}
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
-              <span><span className="display text-[22px] font-semibold">{duties.length}</span> <span className="text-ink-2">duties for you</span></span>
-              <span><span className="display text-[22px] font-semibold">{groups.filter((g) => g.status === "upcoming").length}</span> <span className="text-ink-2">{groups.filter((g) => g.status === "upcoming").length === 1 ? "deadline" : "deadlines"} ahead</span></span>
-              <span className="hidden sm:inline"><span className="display text-[22px] font-semibold">{screen.provenance.query_count}</span> <span className="text-ink-2">graph queries, {Math.round(screen.provenance.total_ms)} ms</span></span>
-            </div>
-          </motion.div>
+          </>
         )}
       </section>
 
       {verdict && screen && (
         <>
-          <div className="no-print sticky top-16 z-20 -mx-5 bg-paper/90 px-5 pt-2 backdrop-blur-md sm:-mx-8 sm:px-8">
+          <div className="no-print sticky top-16 z-20 -mx-5 mt-14 bg-paper px-5 pt-2 sm:-mx-8 sm:px-8">
             <Tabs variant="bar" group="result" label="Result sections" items={tabs} value={tab} onChange={setTab} />
           </div>
 
-          <div id="panel-duties" role="tabpanel" className={cx("-mt-3", tab === "duties" ? "" : "hidden print:block")}>
+          <div id="panel-duties" role="tabpanel" className={cx("mt-8", tab === "duties" ? "" : "hidden print:block")}>
             <TimeTravel dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} />
             <LayoutGroup>
               <div className="mt-8 space-y-6">
@@ -393,12 +428,12 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           </div>
 
           {omnibus.length > 0 && (
-            <div id="panel-law" role="tabpanel" className={cx("-mt-3", tab === "law" ? "" : "hidden print:block")}>
+            <div id="panel-law" role="tabpanel" className={cx("mt-8", tab === "law" ? "" : "hidden print:block")}>
               <LawChangePanel dutyIds={duties.map((d) => d.id)} currentDate={omnibus[0]?.current_date ?? undefined} judge={judge} />
             </div>
           )}
 
-          <div id="panel-whatif" role="tabpanel" className={cx("-mt-3", tab === "whatif" ? "" : "hidden")}>
+          <div id="panel-whatif" role="tabpanel" className={cx("mt-8", tab === "whatif" ? "" : "hidden")}>
             {profiles ? (
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-card p-6 ring-1 ring-line">
                 <p className="text-[16px] font-medium">See one fact flip the verdict</p>
@@ -410,7 +445,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           </div>
 
           {tab === "graph" && (
-            <div id="panel-graph" role="tabpanel" className="-mt-3 no-print">
+            <div id="panel-graph" role="tabpanel" className="mt-8 no-print">
               <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
                 items={[{ id: "path", label: "Verdict path", icon: Route }, { id: "chain", label: "With duties", icon: ListChecks }, { id: "full", label: "Full graph", icon: Network }]} />
               {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
@@ -418,7 +453,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           )}
 
           {judge && tab === "hood" && (
-            <div id="panel-hood" role="tabpanel" className="-mt-3 space-y-14">
+            <div id="panel-hood" role="tabpanel" className="mt-8 space-y-14">
               <Section id="how-computed" title="How this answer was computed" lead="Every step is a read-only Cypher query on the embedded store.">
                 <QueryList provenance={screen.provenance} />
               </Section>
