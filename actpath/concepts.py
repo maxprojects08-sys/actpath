@@ -225,7 +225,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "scrape", "scraping", "crawl", "crawler", "harvest", "collect from the internet", "download from",
         "pull from", "trawl", "mass collect", "grab photo", "social media photos", "off the internet",
         "from the web", "from instagram", "from facebook", "from online",
-        "scraper", "bulk download", "indiscriminately collect", "every photo", "all photos online",
+        "scraper", "bulk download", "collect", "download", "grab", "pull", "mass harvest", "copies every", "indiscriminately collect", "every photo", "all photos online",
     ),
     "SENSITIVE": (
         "race", "racial", "ethnic", "ethnicity", "religion", "religious", "faith", "muslim", "jewish", "christian",

@@ -25,14 +25,16 @@ from actpath.concepts import Vocabulary, lexicon_vocabulary, normalise, raw_toke
 
 EXEMPLARS_PATH = Path(__file__).resolve().parent / "intake_exemplars.json"
 
-# Tuned by scripts/eval_intent_match.py (10-fold cross-validation over the exemplar bank, then
-# checked on tests/intake_dev_200.json). See that script for the printed numbers.
-K_NEIGHBOURS = 7
+# Chosen with `python -m scripts.eval_intent_match --grid` (stratified 10-fold cross-validation over
+# the exemplar bank), then checked on tests/intake_dev_200.json. Confidence is monotone with
+# precision in cross-validation; the script prints the table. Raise ABSTAIN_THRESHOLD to trade
+# coverage for precision.
+K_NEIGHBOURS = 5
 PAIR_WINDOW = 3
-PAIR_WEIGHT = 0.6
-CONCEPT_WEIGHT = 1.0
-KEEP_WORDS = False  # also keep the surface stems of words mapped to concepts
-SIMILARITY_FLOOR = 0.12  # below this best similarity the confidence ramps down linearly to 0
+PAIR_WEIGHT = 0.3
+CONCEPT_WEIGHT = 1.5
+KEEP_WORDS = True  # also keep the surface stems of words mapped to concepts
+SIMILARITY_FLOOR = 0.08  # below this best similarity the confidence ramps down linearly to 0
 SIMILARITY_FULL = 0.40  # at or above this best similarity the ramp is 1
 ABSTAIN_THRESHOLD = 0.30  # minimum confidence to report any category
 PROHIBITED_THRESHOLD = 0.45  # minimum confidence to report an Article 5 practice
@@ -190,7 +192,7 @@ PROHIBITED_ELEMENTS: dict[str, tuple[tuple[str, ...], ...]] = {
     "art5:real_time_remote_biometric": (("FACE", "BIOMETRIC", "IDENTIFY"), ("LIVE",), ("POLICE",)),
     "art5:sensitive_biometric_inference": (("SENSITIVE",), ("FACE", "BIOMETRIC")),
     "art5:emotion_workplace_or_school": (("EMOTION",), ("WORKER", "EMPLOYER", "STUDENT", "SCHOOL", "INTERVIEW")),
-    "art5:untargeted_facial_scraping": (("FACE", "BIOMETRIC"), ("SCRAPE", "WATCHLIST")),
+    "art5:untargeted_facial_scraping": (("FACE", "BIOMETRIC"), ("SCRAPE",)),
     "art5:predictive_crime_risk": (("CRIME", "FRAUD"), ("PERSONALITY", "PROFILE", "PREDICT")),
     "art5:manipulation_or_deception": (("MANIPULATE", "HARM"),),
     "art5:exploitation_of_vulnerability": (("MINOR", "VULNERABLE", "STUDENT"), ("EXPLOIT", "HARM", "MANIPULATE")),

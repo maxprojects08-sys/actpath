@@ -80,6 +80,8 @@ def score_dev(cases: list[dict[str, Any]], index: Any, *, failures: bool = False
 def cross_validate(bank: dict[str, Any]) -> dict[str, Any]:
     """Stratified 10-fold CV: exemplar i of each category goes to fold i % 10; the index is rebuilt per fold."""
     correct = confident = confident_correct = total = false_prohibited = 0
+    bins = [(0.3, 0.5), (0.5, 0.7), (0.7, 0.9), (0.9, 1.01)]
+    reliability = {f"{lo:.1f}-{min(hi, 1.0):.1f}": [0, 0] for lo, hi in bins}
     for fold in range(FOLDS):
         train: dict[str, Any] = {"categories": {}}
         held: list[tuple[str, str]] = []
@@ -96,6 +98,10 @@ def cross_validate(bank: dict[str, Any]) -> dict[str, Any]:
             total += 1
             correct += (got == cat) or (got is None and cat == "minimal")
             if got:
+                for lo, hi in bins:
+                    if lo <= decision["confidence"] < hi:
+                        reliability[f"{lo:.1f}-{min(hi, 1.0):.1f}"][0] += 1
+                        reliability[f"{lo:.1f}-{min(hi, 1.0):.1f}"][1] += got == cat
                 confident += 1
                 confident_correct += got == cat
                 false_prohibited += got.startswith("art5:") and got != cat
@@ -103,6 +109,7 @@ def cross_validate(bank: dict[str, Any]) -> dict[str, Any]:
         "folds": FOLDS, "exemplars": total, "accuracy": round(correct / total, 4),
         "coverage": round(confident / total, 4), "precision_when_confident": round(confident_correct / max(1, confident), 4),
         "false_prohibited": false_prohibited,
+        "precision_by_confidence": {b: {"answers": n, "correct": c, "precision": round(c / n, 4) if n else None} for b, (n, c) in reliability.items()},
     }
 
 
@@ -123,7 +130,7 @@ def main() -> None:
     bank = im.load_bank()
     cases = json.loads(DEV_PATH.read_text(encoding="utf-8"))["cases"]
     if args.grid:
-        grid = itertools.product((False, True), (5, 7, 11), (0.3, 0.6, 1.0), (1.0, 1.5), (0.08, 0.14), (0.35, 0.5), (0.25, 0.3, 0.35))
+        grid = itertools.product((False, True), (5, 7, 9), (0.3, 0.6), (1.0, 1.5), (0.08,), (0.35, 0.4), (0.25, 0.3))
         for keep, k, pw, cw, floor, full, thr in grid:
             im.KEEP_WORDS, im.K_NEIGHBOURS, im.PAIR_WEIGHT, im.CONCEPT_WEIGHT = keep, k, pw, cw
             im.SIMILARITY_FLOOR, im.SIMILARITY_FULL, im.ABSTAIN_THRESHOLD = floor, full, thr
@@ -134,7 +141,7 @@ def main() -> None:
     dev = score_dev(cases, im.default_index(), failures=args.failures)
     result = {
         "parameters": {
-            "k_neighbours": im.K_NEIGHBOURS, "pair_window": im.PAIR_WINDOW, "pair_weight": im.PAIR_WEIGHT,
+            "keep_words": im.KEEP_WORDS, "concept_weight": im.CONCEPT_WEIGHT, "k_neighbours": im.K_NEIGHBOURS, "pair_window": im.PAIR_WINDOW, "pair_weight": im.PAIR_WEIGHT,
             "similarity_floor": im.SIMILARITY_FLOOR, "similarity_full": im.SIMILARITY_FULL,
             "abstain_threshold": im.ABSTAIN_THRESHOLD, "prohibited_threshold": im.PROHIBITED_THRESHOLD,
         },
