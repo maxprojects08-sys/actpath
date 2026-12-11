@@ -20,6 +20,10 @@ DEFAULT_DATABASE = ROOT / "data" / "ai_act.rl"
 VECTOR_DIMENSIONS = 512
 TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
 MIN_RELATED_TEXT_SCORE = 0.018
+# Relate rejects full-text queries with more than 1024 clauses (one per term). Long descriptions,
+# doubled by the audit's purpose + description concatenation, are reduced to unique terms in
+# first-occurrence order and capped well below that limit.
+MAX_FULLTEXT_TERMS = 512
 STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "been", "being", "by", "for", "from", "has", "have",
     "in", "into", "is", "it", "its", "may", "must", "of", "on", "or", "that", "the", "their", "them",
@@ -32,6 +36,17 @@ STOP_WORDS = {
 def _features(text: str) -> list[str]:
     tokens = [token for token in TOKEN_PATTERN.findall(text.casefold()) if len(token) > 2 and token not in STOP_WORDS]
     return tokens + [f"{left}_{right}" for left, right in zip(tokens, tokens[1:])]
+
+
+def fulltext_query_text(tokens: list[str]) -> str:
+    """Join tokens into a Relate full-text query that stays within the engine's clause limit.
+
+    Queries at or under ``MAX_FULLTEXT_TERMS`` are passed through unchanged, so ordinary inputs
+    keep their exact ranking; longer ones keep unique terms in order, up to the cap.
+    """
+    if len(tokens) > MAX_FULLTEXT_TERMS:
+        tokens = list(dict.fromkeys(tokens))[:MAX_FULLTEXT_TERMS]
+    return " ".join(tokens)
 
 
 def hashed_embedding(text: str) -> list[float]:
@@ -144,7 +159,7 @@ def retrieve_legal_nodes(
     runs the Cypher RRF oracle over the same candidate lists.
     """
     query_tokens = TOKEN_PATTERN.findall(query.casefold())
-    fulltext_query = " ".join(query_tokens)
+    fulltext_query = fulltext_query_text(query_tokens)
     if not fulltext_query:
         return []
     vector = hashed_embedding(query)
@@ -278,7 +293,7 @@ def annex_iii_match_provenance(
         if tokens:
             rows = connection.execute(
                 ANNEX_III_MATCH_QUERY,
-                vector_params | {"query": " ".join(tokens)},
+                vector_params | {"query": fulltext_query_text(tokens)},
             ).fetchall()
             index_names = ["legal_node_embedding", "legal_node_text"]
         else:
