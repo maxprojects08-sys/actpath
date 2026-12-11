@@ -31,7 +31,7 @@ function title(node: EvidenceNode) {
 }
 
 function Citation({ node, className }: { node: EvidenceNode; className?: string }) {
-  if (!node.article || node.type === "Article") return null;
+  if (!node.article || node.type === "Article" || node.article === title(node)) return null;
   return node.eurlex_url ? (
     <a href={node.eurlex_url} target="_blank" rel="noreferrer" className={cx("underline decoration-line-2 decoration-1 underline-offset-[3px] hover:text-ink hover:decoration-ink-3", className)}>
       {node.article}
@@ -57,8 +57,13 @@ function StationBody({ station, judge }: { station: Station; judge: boolean }) {
         <ul className="mt-3 space-y-1.5 border-l border-line pl-3">
           {station.branches.map((b) => (
             <li key={b.node.id} className={cx("text-[13px] leading-snug text-ink-2", b.depth > 1 && "ml-3")}>
-              <span className={cx("text-ink-3", judge && "font-mono text-[11.5px]")}>{judge ? b.rel : relWords(b.rel)}</span>{" "}
-              <span className="text-ink">{title(b.node)}</span>
+              {b.outgoing ? (
+                <><span className={cx("text-ink-3", judge && "font-mono text-[11.5px]")}>{judge ? b.rel : relWords(b.rel)}</span>{" "}
+                <span className="text-ink">{title(b.node)}</span></>
+              ) : (
+                <><span className="text-ink">{title(b.node)}</span>{" "}
+                <span className={cx("text-ink-3", judge && "font-mono text-[11.5px]")}>{judge ? b.rel : relWords(b.rel)} this</span></>
+              )}
               {b.node.article && b.node.type !== "Article" && b.node.article !== title(b.node) && (
                 <> <Citation node={b.node} className="cite text-ink-3" /></>
               )}
@@ -75,12 +80,15 @@ function StationBody({ station, judge }: { station: Station; judge: boolean }) {
  * first fact to the date the duties apply, each station carrying its citation. This is the one
  * orchestrated motion on the page: the thread draws itself once when the verdict arrives.
  */
-export default function VerdictPath({ nodes, edges, order, label, judge }: {
+export default function VerdictPath({ nodes, edges, order, label, judge, vertical = false, ariaLabel = "How the Act leads to this verdict" }: {
   nodes: EvidenceNode[]; edges: EvidenceEdge[]; order?: string[]; label?: string; judge: boolean;
+  /** Always stack the stations, for narrow containers such as the drawer. */
+  vertical?: boolean; ariaLabel?: string;
 }) {
   const stations = useMemo(() => buildPath(nodes, edges, order), [nodes, edges, order]);
   const reduce = useReducedMotion();
-  const wide = useMedia(stations.length > 4 ? "(min-width: 1024px)" : "(min-width: 768px)");
+  const wideScreen = useMedia(stations.length > 4 ? "(min-width: 1024px)" : "(min-width: 768px)");
+  const wide = wideScreen && !vertical;
   if (!stations.length) return null;
   const step = 0.32;
   const draw = (i: number) => (reduce ? { duration: 0 } : { delay: 0.25 + i * step, duration: step, ease: [0.45, 0, 0.2, 1] as const });
@@ -88,7 +96,7 @@ export default function VerdictPath({ nodes, edges, order, label, judge }: {
 
   return (
     <ol
-      aria-label="How the Act leads to this verdict"
+      aria-label={ariaLabel}
       className={cx(wide ? "grid gap-x-6" : "flex flex-col")}
       style={wide ? { gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` } : undefined}
     >

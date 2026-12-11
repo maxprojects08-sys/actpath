@@ -51,7 +51,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
   const [travelling, setTravelling] = useState(false);
   const [drawer, setDrawer] = useState<DrawerRequest | null>(null);
   const [demo, setDemo] = useState<DemoItem | null>(null);
-  const [graphView, setGraphView] = useState<"path" | "chain" | "full">("path");
+  const [graphView, setGraphView] = useState<"path" | "chain" | "full">("chain");
   const [checklistBusy, setChecklistBusy] = useState(false);
   type Tab = "duties" | "law" | "whatif" | "graph" | "hood";
   const [tab, setTab] = useState<Tab>("duties");
@@ -207,7 +207,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
                   <h2 className="text-[15px] font-semibold text-ink">The path through the Act</h2>
                   <p className="text-[13.5px] text-ink-3">
                     {verdict.verified ? "Each step is a relationship stored in the legal graph." : "This path could not be confirmed in the graph."}{" "}
-                    <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}` })}
+                    <button onClick={() => verdict.evidence && setDrawer({ kind: "verify", claimId: verdict.evidence.claim_id, title: `Why: ${style.word}`, edges: screen.evidence_graph.full.edges })}
                       className="no-print font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
                       Re-check it
                     </button>
@@ -230,7 +230,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             <TimeRail dates={dates} value={asOf} onChange={(d) => void travel(d)} total={duties.length} active={active} loading={travelling} />
             <div className="mt-10">
               <DutyLedger groups={groups} duties={duties} asOf={asOf}
-                onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title })}
+                onVerify={(duty) => duty.evidence && setDrawer({ kind: "verify", claimId: duty.evidence.claim_id, title: duty.plain_title, edges: screen.evidence_graph.full.edges })}
                 onGround={(duty) => setDrawer({ kind: "ground", dutyId: duty.id, title: duty.plain_title })} />
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
           {tab === "graph" && (
             <div id="panel-graph" role="tabpanel" className="mt-8 no-print">
               <Tabs className="mb-4" group="graph" label="Graph view" value={graphView} onChange={setGraphView}
-                items={[{ id: "path", label: "Verdict path" }, { id: "chain", label: "With duties" }, { id: "full", label: "Full graph" }]} />
+                items={[{ id: "chain", label: "Path and duties" }, { id: "path", label: "Path only" }, { id: "full", label: "Everything cited" }]} />
               {graph && <EvidenceGraph key={graphView} nodes={graph.nodes} edges={graph.edges} asOf={asOf} highlightIds={verdict.evidence?.path_node_ids} height={graphView === "full" ? 640 : graphView === "path" ? 400 : 480} label="Evidence graph for this result" />}
             </div>
           )}
