@@ -25,7 +25,7 @@ LEXICON: dict[str, tuple[str, ...]] = {
         "student", "pupil", "kid", "child", "children", "teen", "teenager", "schoolkid", "schoolchild",
         "schoolchildren", "learner", "undergrad", "undergraduate", "candidate sitting", "trainee", "apprentice",
         "class", "classroom", "freshman", "sixth former", "school kid", "test taker", "exam taker",
-        "kiddo", "youngster", "scholar", "exam candidate", "course participant", "schoolgirl", "schoolboy", "grad student", "postgrad", "examinee",
+        "kiddo", "youngster", "scholar", "exam candidate", "course participant", "schoolgirl", "schoolboy", "graduate student", "postgrad", "examinee",
     ),
     "SCHOOL": (
         "school", "college", "university", "uni", "academy", "campus", "faculty", "kindergarten", "nursery",

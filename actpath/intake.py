@@ -134,15 +134,23 @@ MATCHER_PRECISION_BY_SCORE = ((0.9, 0.9906), (0.7, 0.9581), (0.5, 0.7893), (0.3,
 
 # The same, measured only on the Annex III readings whose area a rule topic of the same area corroborates (e.g. the
 # "hiring" topic next to a 4(a) reading): 10-fold cross-validation over the exemplar bank, topics from the rules.
-# Corroborated also needs an affirmed action concept (ACTION_CONCEPTS) in the text.
-MATCHER_PRECISION_CORROBORATED = ((0.9, 0.992), (0.7, 0.941), (0.5, 0.852), (0.3, 0.75))
+# Corroborated: a rule topic of the same area plus an affirmed action concept (ACTION_CONCEPTS), or a concept of the same
+# area (AREA_CONCEPTS) plus an affirmed decision about people (PERSON_DECISION_CONCEPTS).
+MATCHER_PRECISION_CORROBORATED = ((0.9, 0.99), (0.7, 0.957), (0.5, 0.819), (0.3, 0.703))
 # Concepts (actpath.concepts) that say the system decides about, sorts or evaluates people. Read only in clauses without a
 # negation, so "it doesn't rank or filter anything" carries none.
+# (GRADE, STREAM, PROMOTE and ALLOCATE are left out here: "points", "level", "rewards" and "schedule" are everyday words too.)
 PERSON_DECISION_CONCEPTS = frozenset((
-    "DECISION_ABOUT_PERSON", "DENIAL", "SCREEN", "ADMIT", "GRADE", "STREAM", "FIRE", "PROMOTE", "ALLOCATE", "SCORE_PEOPLE", "PENALISE",
+    "DECISION_ABOUT_PERSON", "DENIAL", "SCREEN", "ADMIT", "FIRE", "SCORE_PEOPLE", "PENALISE",
     "REVOKE", "PROFILE", "IDENTIFY", "WATCHLIST", "CONTROL", "LIE", "CHEAT", "PROCTOR"))
 ACTION_CONCEPTS = PERSON_DECISION_CONCEPTS | frozenset((
-    "MONITOR", "PREDICT", "INFER", "EMOTION", "PRICE", "VERIFY", "SECURITY_RISK", "PERSUADE", "EVIDENCE"))
+    "GRADE", "STREAM", "PROMOTE", "ALLOCATE", "MONITOR", "PREDICT", "INFER", "EMOTION", "PRICE", "VERIFY", "SECURITY_RISK", "PERSUADE", "EVIDENCE"))
+AREA_CONCEPTS = {
+    "1": frozenset(("FACE", "BIOMETRIC", "EMOTION", "WATCHLIST", "SENSITIVE")), "2": frozenset(("INFRASTRUCTURE",)),
+    "3": frozenset(("STUDENT", "SCHOOL", "EXAM", "ADMIT", "GRADE", "STREAM", "PROCTOR", "CHEAT")),
+    "4": frozenset(("JOB", "APPLICANT", "CV", "INTERVIEW", "WORKER", "EMPLOYER", "FIRE", "PROMOTE", "PRODUCTIVITY")),
+    "5": frozenset(("CREDIT", "INSURANCE", "BENEFIT", "EMERGENCY")), "6": frozenset(("POLICE", "CRIME", "VICTIM", "EVIDENCE")),
+    "7": frozenset(("MIGRANT", "BORDER")), "8": frozenset(("COURT", "LAW", "ELECTION"))}
 _NEGATED_CLAUSE = re.compile(r"\b(no|not|never|without|nothing|doesn't|does not|don't|do not|isn't|is not|won't|cannot|can't|nor)\b")
 
 
@@ -232,7 +240,8 @@ def apply_intent_matcher(facts: dict[str, Any], description: str) -> dict[str, A
         # reading too at MATCHER_OVERRIDE (the person picks in the wizard); rule readings are never removed.
         if (not rule_signal and confidence >= MATCHER_SUGGEST) or (not practices and confidence >= MATCHER_OVERRIDE):
             facts["annex_iii_points"] = sorted(set(points) | {point})
-            corroborated = any(TOPIC_AREA.get(topic) == point[0] for topic in topic_ids) and bool(concepts & ACTION_CONCEPTS)
+            corroborated = ((any(TOPIC_AREA.get(topic) == point[0] for topic in topic_ids) and bool(concepts & ACTION_CONCEPTS))
+                            or (bool(concepts & AREA_CONCEPTS.get(point[0], frozenset())) and bool(concepts & PERSON_DECISION_CONCEPTS)))
             confidence_by_point[point] = matcher_precision(confidence, corroborated=corroborated)
             facts.setdefault("fact_reasons", {})[f"Annex III {point}"] = reason
             facts["human_decision_unclear"] = bool(set(facts["annex_iii_points"]) & {"4(a)", "4(b)"}) and facts.get("human_final_decision") is None
