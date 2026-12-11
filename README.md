@@ -12,15 +12,20 @@ Under Article 2(1)(c) the AI Act also reaches providers and deployers outside th
 
 | Measured result | Value | Reproduce |
 |---|---|---|
-| Verdicts correct (authored set) | 30/30 | `python -m scripts.run_eval` |
-| Claims backed by a re-checked graph path | 808/808 | `python -m scripts.run_eval` |
-| Legal traps fallen into | 0/17 | `python -m scripts.run_eval` |
-| Parity with an independent Python engine | 45/45 | `python -m scripts.run_eval` |
-| Commission guidance examples | 9/10 | `python -m scripts.run_commission_examples` |
-| Held-out descriptions written by another model: exact verdict before any follow-up answer | 5/30 (24 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
-| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 after 30 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Verdicts correct (authored set) | 30/30 (95% CI 88.6–100%) | `python -m scripts.run_eval` |
+| Claims backed by a re-checked graph path | 808/808 (95% CI 99.5–100%) | `python -m scripts.run_eval` |
+| Legal traps fallen into | 0/17 (95% CI 0–18.4%) | `python -m scripts.run_eval` |
+| Parity with an independent Python engine | 45/45 (95% CI 92.1–100%) | `python -m scripts.run_eval` |
+| Exhaustive engine parity: every valid combination of Annex III point, Article 5 practice, role, public body, profiling, Article 6(3) exception and four dates | 17776/17776 profiles matching (whole input space, so no interval) | `python -m scripts.exhaustive_parity` |
+| Commission guidance examples | 9/10 (95% CI 59.6–98.2%) | `python -m scripts.run_commission_examples` |
+| Held-out descriptions written by another model: exact verdict before any follow-up answer | 5/30 (95% CI 7.3–33.6%; 24 ask a question instead, 1 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Same 30 descriptions, measured as the app is used: intake questions answered only from each case's own text (`tests/heldout_nl_answers.json`) | 22/30 (95% CI 55.6–85.8%) after 30 questions (4 still unresolved, 4 wrong) | `python -m scripts.run_heldout_nl_eval` |
+| Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 (95% CI 74.5–94.7%) on the structured screen (17/17 expected prohibitions caught, 95% CI 81.6–100%); 25/41 (95% CI 45.7–74.3%) from the raw text | `python -m scripts.run_commission_extra` |
+| Same Cypher, native Relate vs Relate WASM in the browser | 863/863 (95% CI 99.6–100%) identical | `python -m scripts.parity_wasm` |
 
-Sources: `submission/eval_results.md`, `submission/commission_examples.md`. Per-case held-out results: `submission/heldout_eval.md`.
+Sources: `submission/eval_results.md`, `submission/commission_examples.md`, `submission/commission_extra.md`, `submission/parity_wasm.md`. Exhaustive parity: `submission/exhaustive_parity.md`. Per-case held-out results: `submission/heldout_eval.md`. `tests/test_readme_numbers.py` checks the numbers in this README and in `submission/DEVPOST_FINAL.md` against these generated files.
+
+95% CI: Wilson score interval, the range of true rates consistent with the observed k/n. The case sets are small and were chosen by us (most were written by us), so an interval describes uncertainty on cases like these only, not accuracy on real-world systems.
 
 ## Run locally in 30 seconds
 
@@ -36,13 +41,26 @@ ACTPATH_API_ORIGIN=http://localhost:8000 npm run build && npm start   # Windows 
 # open http://localhost:3000/?mode=judge
 ```
 
-## Architecture
+## One command
+
+```bash
+./setup.sh                               # macOS / Linux
+API_PORT=8120 WEB_PORT=8121 ./setup.sh   # other ports
+./setup.sh --no-start                    # install and verify only
+```
+
+`setup.sh` checks for Python 3.12 (3.11+ accepted, with a note) and Node 20+, creates `.venv`, installs `requirements.txt` and `requirements-api.txt`, checks the SHA-256 of `data/ai_act.rl` against the published value in `data/ai_act.rl.sha256` and runs the read-only judge smoke (`python -m actpath.judge`, integrity seal included), runs `npm ci` in `web/`, builds the web app with `ACTPATH_API_ORIGIN` pointing at the local API, then starts `uvicorn api.index:app` and `next start` on 127.0.0.1 and prints the judge-mode URL (`http://127.0.0.1:8101/?mode=judge` with the default ports 8100 for the API and 8101 for the web app). Ctrl-C stops both servers. A second run skips pip, `npm ci` and `next build` when their inputs have not changed. The API is started with `ACTPATH_EXPECTED_STORE_SHA256` set, so `/api/verify` also pins the store hash.
+
+Windows: `powershell -ExecutionPolicy Bypass -File .\setup.ps1` (same steps; `$env:API_PORT` / `$env:WEB_PORT`, `-NoStart`). **`setup.ps1` is untested:** it parses under PowerShell 7.4, but it has not been run on Windows.
+
 
 ```
 Next.js app (web/, Vercel)  --/api/*-->  FastAPI (api/index.py, Vercel Python)  --read-only Cypher-->  data/ai_act.rl (Relate, single file)
 ```
 
-The web app never contains legal text, articles or dates: everything on screen comes from the API, and every API answer comes from Cypher on the Relate file. The older Streamlit interface is kept as a legacy local UI (see "Legacy local UI (Streamlit) and full local setup" below).
+The web app never contains legal text, articles or dates: everything on screen comes from the API, and every API answer comes from Cypher on the Relate file.
+
+Before asking anything, the web wizard reads the description back under **What we understood**, highlighting the user's own phrases that led to each fact (`suggested_facts.fact_reasons`). The offline intake also names 79 everyday uses (`suggested_facts.topics`, from spam filtering to credit scoring), so a harmless description gets a plain answer such as "You're talking about email spam filtering. In principle, email spam filtering raises no problem under the AI Act", and it reads a wider range of everyday phrasings for Article 5, Article 50, general-purpose AI, Annex I and role words. It then asks at most three questions, one per screen (four if the user rejects the use it suggests). The web app now uses a new dark visual design, still being finished; the screenshots below still show the previous design. The older Streamlit interface is kept as a legacy local UI (see "Legacy local UI (Streamlit) and full local setup" below).
 
 ## Inspect the graph in 10 seconds
 
@@ -58,7 +76,7 @@ For the full integrity report, run `python -m actpath.verify`. It checks the shi
 
 In the browser, `web/components/RelateConsole.tsx` runs Relate itself, compiled to WebAssembly (`@relate/relate-wasm` 1.5.0, vendored unchanged in `web/public/relate-wasm/`), over the decision layer: it checks the SHA-256 of `web/public/decision.cypher` (168 nodes, 498 relationships, 171 KB, generated by `python scripts/export_decision_layer.py`) against `decision.cypher.json`, loads it into an in-memory store and runs Cypher locally. The WebAssembly build opens in-memory or OPFS stores only and cannot open an `.rl` file, so the decision layer ships as a Cypher script rather than a `.rl` file.
 
-Native vs WASM parity: 863/863 read-only queries return identical results on native `relate-db` 1.5.0 and the vendored WebAssembly build, both loaded from the same `decision.cypher` (726/726 of them also match native `data/ai_act.rl`); reproduce with `python -m scripts.parity_wasm`, report in [`submission/parity_wasm.md`](submission/parity_wasm.md).
+Native vs WASM parity: 863/863 (95% CI 99.6–100%) read-only queries return identical results on native `relate-db` 1.5.0 and the vendored WebAssembly build, both loaded from the same `decision.cypher` (726/726 (95% CI 99.5–100%) of them also match native `data/ai_act.rl`); reproduce with `python -m scripts.parity_wasm`, report in [`submission/parity_wasm.md`](submission/parity_wasm.md).
 
 ## Relate at a glance
 
@@ -82,6 +100,8 @@ The graph includes typed `AnnexIIIPoint`, `AnnexIIIArea`, `RiskCategory`, `Oblig
 Articles 53 and 55 remain on the existing GPAI provider audit path. Article 54(1)'s authorised-representative obligation is separately cited and scoped to GPAI model providers established outside the Union; it is not shown as a universal duty in the current screening verdict.
 
 The official text layer is generated by `python scripts/import_act_text.py --write` from the checked-in EUR-Lex XHTML under `data/sources/`; run `python scripts/build_graph.py` afterwards to rebuild the Relate store. It includes 119 consolidated article units (including inserted lettered articles), 552 numbered paragraphs, 638 enumerated points and subpoints, 25 section headings, all 180 original recitals, 50 cited external-instrument reference nodes, 69 Article 3 definition nodes, six cited Article 99/101 penalty nodes, and the four articles of Regulation (EU) 2026/1744. `REFERS_TO`, `RECITAL_EXPLAINS`, `AMENDS`, `GROUNDED_IN`, `DEFINED_IN`, `USES_TERM` and `PENALISED_BY` edges retain the exact source phrase where applicable. These official-text nodes are searchable through the same full-text and deterministic vector indexes. The graph currently has 1,838 nodes and 4,199 relationships; it is smaller than the exploratory 3,000–5,000-node target because this import models legal provisions and explicit references, not sentence-level filler nodes.
+
+Official text coverage, checked against the local EUR-Lex XHTML by `python -m scripts.coverage_report` (report in [`submission/coverage.md`](submission/coverage.md)): 119 of 119 articles, 552 of 552 numbered paragraphs, 14 of 14 annexes and 180 of 180 recitals present, each with wording identical to the official text; 125 of 187 annex points are separate nodes (the rest, all of Annex I and VI, most of Annex VII and the repeated point numbers of sectioned annexes, exist only inside their annex's full text). Obligations with a `GROUNDED_IN` link to official text: 39/39 (19 to a paragraph, 20 to the whole article they cite).
 
 Relate also maintains local vector and full-text indexes. A deterministic 512-dimensional feature-hash vector suggests the three closest Annex III **points** for user confirmation. Retrieval helps find legal text; it does not determine risk. The bounded **Explore the graph** console runs read-only Cypher and displays graph/table results and schema counts. Saved audits use separate `.rl` files in `data/audits/`; **Re-verify against current law** reruns their saved facts and cited paths, then reports **still holds**, **changed**, or **no longer supported** with the current evidence graph.
 
@@ -148,27 +168,28 @@ flowchart LR
 
 The evaluation includes 30 authored adversarial and representative cases in `tests/eval_traps.json`, with 17 explicit traps. It covers Article 6(3), profiling, original and amended dates with `as_of` / `as_known_on`, downstream GPAI information rights, public/private deployers, Annex III point 2, prohibited/high-risk precedence, transparency, role boundaries, and minimal-risk duties. The cases were authored by the ActPath project author; they are a reproducible regression set, not an independent legal benchmark or proof of legal completeness.
 
-`python -m scripts.run_eval` reruns both ActPath and a deliberately simple baseline that searches `data/ai_act.json` by keywords only; the baseline does not use a graph or dates. The generated `submission/eval_results.md` records verdict correctness, exact required/forbidden article assertions, exact key dates, traps fallen, and the share of ActPath conclusion claims backed by returned Relate paths. LLM answers are not generated by the evaluator (no API key is used). Answers collected by hand from four general-purpose models, with tools off, are scored separately by `python -m scripts.score_llm_baseline` in [`submission/llm_baseline.md`](submission/llm_baseline.md), with an exact McNemar test per run; on this small, self-written set every run returned the expected verdict in 29-30/30 cases and all expected verdicts, provisions and dates in 13-22/30 (strict) against ActPath's 30/30.
+`python -m scripts.run_eval` reruns both ActPath and a deliberately simple baseline that searches `data/ai_act.json` by keywords only; the baseline does not use a graph or dates. The generated `submission/eval_results.md` records verdict correctness, exact required/forbidden article assertions, exact key dates, traps fallen, and the share of ActPath conclusion claims backed by returned Relate paths. LLM answers are not generated by the evaluator (no API key is used). Answers collected by hand from four general-purpose models, with tools off, are scored separately by `python -m scripts.score_llm_baseline` in [`submission/llm_baseline.md`](submission/llm_baseline.md), with an exact McNemar test per run; on this small, self-written set every run returned the expected verdict in 29-30/30 cases and all expected verdicts, provisions and dates in 13-22/30 (strict) against ActPath's 30/30 (95% CI 88.6–100%). Only one of the ten exact McNemar tests is not significant at 0.05 (Sonnet, lenient scoring: 25/30, p = 0.06); with a Bonferroni correction, 5 of the 10 stay significant. Scored exactly like the models (listed duties only), ActPath gets 29/30, and the report shows the tests again under that scoring.
 
 | Evaluation set | Correct | Accuracy | Command |
 | --- | ---: | ---: | --- |
-| ActPath 30-case evaluation | 30/30 | 100% | `python -m scripts.run_eval` |
-| ActPath graph-backed claims | 808/808 | 100% | `python -m scripts.run_eval` |
-| Qwen held-out verdicts (no answers; unresolved counts as a miss) | 5/30 | 16.7% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Annex III point sets (non-low-confidence) | 22/29 | 75.9% | `python -m scripts.run_heldout_nl_eval` |
-| Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 | 89.7% | `python -m scripts.run_heldout_nl_eval` |
-| Keyword JSON baseline verdicts | 17/30 | 56.7% | `python -m scripts.run_eval` |
-| Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 | 100% | `python -m scripts.run_eval` |
-| Natural-language descriptions, no API key (5 challenge prompts + 30 reworded variants + 9 demo descriptions) | 44/44 | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
-| Held-out point and prohibited-practice suggestions (27 unseen paraphrases + 8 new diagnostics) | 35/35 | 100%; 0 incorrect confident detections | `python -m scripts.run_heldout_eval` |
+| ActPath 30-case evaluation | 30/30 (95% CI 88.6–100%) | 100% | `python -m scripts.run_eval` |
+| ActPath graph-backed claims | 808/808 (95% CI 99.5–100%) | 100% | `python -m scripts.run_eval` |
+| Qwen held-out verdicts (no answers; unresolved counts as a miss) | 5/30 (95% CI 7.3–33.6%) | 16.7% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Annex III point sets (non-low-confidence) | 22/29 (95% CI 57.9–87.8%) | 75.9% | `python -m scripts.run_heldout_nl_eval` |
+| Qwen held-out Article 5 practice sets (non-low-confidence) | 26/29 (95% CI 73.6–96.4%) | 89.7% | `python -m scripts.run_heldout_nl_eval` |
+| Keyword JSON baseline verdicts | 17/30 (95% CI 39.2–72.6%) | 56.7% | `python -m scripts.run_eval` |
+| Independent JSON rule engine parity (30 eval + 15 golden) | 45/45 (95% CI 92.1–100%) | 100% | `python -m scripts.run_eval` |
+| Exhaustive engine parity (every valid input combination; whole space, so no interval) | 17776/17776 | 100% | `python -m scripts.exhaustive_parity` |
+| Natural-language descriptions, no API key (5 challenge prompts + 30 reworded variants + 9 demo descriptions) | 44/44 (95% CI 92.0–100%) | 100% | `python -m pytest -q tests/test_natural_language_intake.py` |
+| Held-out point and prohibited-practice suggestions (27 unseen paraphrases + 8 new diagnostics) | 35/35 (95% CI 90.1–100%) | 100%; 0 incorrect confident detections | `python -m scripts.run_heldout_eval` |
 
 The 30 Qwen-written descriptions are kept separate in `tests/heldout_nl_cases.json`; none were used to tune extraction rules. This held-out run has no scripted answers, so the evaluator reports a question instead of guessing when a decisive fact is missing. Per-case misses and point/practice detections are recorded in [`submission/heldout_eval.md`](submission/heldout_eval.md). No plain-text LLM answers were collected for this held-out set; when available, score saved runs with `python -m scripts.score_heldout_llm_answers --cases tests/heldout_nl_cases.json --answers-dir PATH` (one subfolder per run, containing `<case-id>.txt`).
 
-The evaluation tests enforce at least 29/30 correct ActPath cases, zero fallen traps, graph evidence for every reported conclusion claim, and exact parity from a pure-Python rules engine that reads `data/ai_act.json` without Relate. The two independent verdict paths, article sets, and dates match across all 30 evaluation and 15 golden profiles. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md).
+The evaluation tests enforce at least 29/30 correct ActPath cases, zero fallen traps, graph evidence for every reported conclusion claim, and exact parity from a pure-Python rules engine that reads `data/ai_act.json` without Relate. The two independent verdict paths, article sets, and dates match across all 30 evaluation and 15 golden profiles. Full per-case results are in [`submission/eval_results.md`](submission/eval_results.md). `python -m scripts.exhaustive_parity` extends the parity check from 45 profiles to every valid combination of the input facts it varies: 17776/17776 profiles matching. [`submission/exhaustive_parity.md`](submission/exhaustive_parity.md) defines the valid combinations and documents the reference-engine fix the run led to (13776/17776 before, 17776/17776 after; the product's conclusions did not change).
 
-The 44 offline intake cases include the five challenge prompts, 30 differently worded scenarios across Annex III areas, Article 5 prohibitions, transparency, third-party GPAI and minimal-risk use, plus all nine prepared demos. On the five newly supplied challenge prompts, the previous text-only keyword flow matched 2/5 expected verdicts (40%); the new extraction plus at most two answers reaches 5/5, and the full natural-language set passes 44/44. The downstream customer-service tool remains a minimal-risk result for its deployer while showing the Article 53(1)(b) information reference: provider-only duties are not assigned to a downstream user. The tests clear `OPENAI_API_KEY`; this authored regression set is not an independent benchmark.
+The 44 offline intake cases include the five challenge prompts, 30 differently worded scenarios across Annex III areas, Article 5 prohibitions, transparency, third-party GPAI and minimal-risk use, plus all nine prepared demos. On the five newly supplied challenge prompts, the previous text-only keyword flow matched 2/5 (95% CI 11.8–76.9%) expected verdicts (40%); the new extraction plus at most two answers reaches 5/5 (95% CI 56.6–100%), and the full natural-language set passes 44/44 (95% CI 92.0–100%). The downstream customer-service tool remains a minimal-risk result for its deployer while showing the Article 53(1)(b) information reference: provider-only duties are not assigned to a downstream user. The tests clear `OPENAI_API_KEY`; this authored regression set is not an independent benchmark.
 
-The separate held-out extraction set is not used to author or tune the 44-case intake set. It checks 35 descriptions (including eight new diagnostics) against expected Annex III points and Article 5 practices: 35/35 matched and no extra point or practice was selected. A place-only police-crime heatmap remains unclassified under the person-focused Annex III 6(a)-(e) and Article 5(1)(d) rules and prompts for clarification. These are authored offline regression examples, not an independent legal benchmark.
+The separate held-out extraction set is not used to author or tune the 44-case intake set. It checks 35 descriptions (including eight new diagnostics) against expected Annex III points and Article 5 practices: 35/35 (95% CI 90.1–100%) matched and no extra point or practice was selected. A place-only police-crime heatmap remains unclassified under the person-focused Annex III 6(a)-(e) and Article 5(1)(d) rules and prompts for clarification. These are authored offline regression examples, not an independent legal benchmark.
 
 ## Demos
 
@@ -182,6 +203,7 @@ The separate held-out extraction set is not used to author or tune the 44-case i
 - **Electoral microtargeting** — Annex III point 8(b).
 - **Spam filter** — minimum-risk baseline and Article 4 literacy.
 - **Biometric policing scenario** — potentially prohibited use requiring urgent human legal review.
+- **General-purpose AI model provider** — Article 53 model-provider duties.
 
 These are illustrative scenarios. Review each fact and legal citation against the official text and the real deployment context.
 
@@ -284,11 +306,14 @@ Start the API from the repository root with `./run.sh --api` on macOS/Linux or `
 
 The HTTP contract, example requests and responses, CORS policy, and read-only Cypher examples are documented in [`docs/API.md`](docs/API.md). The API reads the canonical Relate graph and caches a fingerprinted copy in a writable temp directory (or `ACTPATH_DATA_DIR`) for serverless deployments. Set comma-separated browser origins in `ACTPATH_CORS_ORIGINS`; the demo default is `*`. No Vercel deployment has been made as part of this backend work.
 
+**What-if in a rolled-back transaction.** `POST /api/what-if` never runs against the canonical store. It copies the served store to a disposable file in `/tmp` (or `ACTPATH_DATA_DIR`), opens one writable Relate connection on the copy with `autocommit = False` (the Relate 1.5.0 Python API: the first statement begins the transaction, `rollback()` ends it), and routes every query of both screenings and their evidence replays through that connection. After the comparison it writes a probe node inside the same transaction, rolls back, and checks the probe is gone; if it survived, the request fails and the copy is discarded. The response reports this in `execution` (`{"transaction": "rolled_back", "store": "disposable copy", "write_probe": "discarded"}`). The copy and its connection are reused across requests on one worker thread, because opening a writable store costs far more than copying it; `python -m scripts.measure_what_if_latency` prints both on your machine. `tests/test_what_if_transaction.py` checks that the SHA-256 of `data/ai_act.rl` is unchanged after a what-if, that writes inside the transaction are discarded, that a failed rollback fails closed, and (with `pytest -m slow`) that every demo what-if returns the same response as the old direct read. The judge-mode record is [`submission/what_if_transaction.json`](submission/what_if_transaction.json), written by `python -m scripts.export_what_if_transaction`. The Streamlit What-if panel uses the same envelope.
+
 ## Audited our own graph
 
 - **Graph integrity:** 0 errors and 0 warnings — `python scripts/validate_graph.py`.
-- **Graph evidence:** 808/808 claims have graph paths, and independent rule-engine parity is 45/45 — `python -m scripts.run_eval`.
-- **Commission draft examples:** 9/10 broad readings reproduced — `python -m scripts.run_commission_examples`. The CV-formatting example is the miss because its paragraph does not establish all cumulative Article 6(3) conditions.
+- **Graph evidence:** 808/808 (95% CI 99.5–100%) claims have graph paths, and independent rule-engine parity is 45/45 (95% CI 92.1–100%) — `python -m scripts.run_eval`; exhaustive parity over every valid input combination is 17776/17776 — `python -m scripts.exhaustive_parity`.
+- **Commission draft examples:** 9/10 (95% CI 59.6–98.2%) broad readings reproduced — `python -m scripts.run_commission_examples`. The CV-formatting example is the miss because its paragraph does not establish all cumulative Article 6(3) conditions.
+- **Blind Commission prohibited-practice examples:** 41 examples from the Commission's Article 5 guidelines, committed before ActPath was first run on them and published as they came out: 36/41 (95% CI 74.5–94.7%) on the structured screen (17/17 expected prohibitions caught, 95% CI 81.6–100%), 25/41 (95% CI 45.7–74.3%) from the raw text through the offline intake — `python -m scripts.run_commission_extra`, report in [`submission/commission_extra.md`](submission/commission_extra.md).
 
 These are project-authored consistency checks, not independent legal benchmarks.
 
@@ -319,6 +344,97 @@ The MCP server exposes only `get_schema` and `read_cypher`. `python scripts/chec
 
 For ready-to-paste Claude Code and Codex configs, example agent questions, and a transcript of actual read-only Cypher calls and graph results, see [`docs/AGENT_DEMO.md`](docs/AGENT_DEMO.md).
 
+## Connect with Neo4j tools
+
+The `relate` CLI (1.5.0, not the `relate-db` pip package) can serve `data/ai_act.rl` over Bolt and the Neo4j HTTP Query API v2, so cypher-shell, Neo4j Browser and the official Neo4j drivers can query the legal graph read-only. Everything below was run with the v1.5.0 release binary `relate-linux-amd64` (SHA-256 checked against the release's `SHA256SUMS`), cypher-shell 5.26.35 from the `neo4j:5` Docker image and the `neo4j` Python driver 6.4.1.
+
+```bash
+DO_NOT_TRACK=1 relate serve --database data/ai_act.rl --read-only \
+  --bolt 8187 --http 8174 --auth relate:actpath --bolt-identity Neo4j/5.26.0
+```
+
+```text
+serve: opened the store read-only — no writer lease and never creates the store; every write fails
+auth: basic (from --auth)
+HTTP enabled on 127.0.0.1:8174.
+Bolt enabled on 127.0.0.1:8187.
+```
+
+(It also prints one `hint:` line about agent feedback.)
+
+- `relate serve` has no positional store argument: the store goes in `--database`, and at least one surface (`--bolt`, `--http`, `--mcp`) is required. It binds 127.0.0.1 only and has no TLS.
+- `--bolt-identity Neo4j/5.26.0` is needed for cypher-shell, which otherwise refuses with `Server does not identify as a genuine Neo4j instance: 'Relate/1.5.0'`. The Python driver connects either way.
+- Pass `--auth`. Without it the server generates a token and writes it to `data/ai_act.rl.auth-token` beside the store (now ignored by `.gitignore`). With `--auth` and `--read-only` it creates no file; the store's SHA-256 was unchanged after every run.
+- `DO_NOT_TRACK=1` turns off the CLI's anonymous usage metrics.
+
+**cypher-shell** (here from the Neo4j image: `docker run --rm --network host neo4j:5 cypher-shell ...`):
+
+```text
+$ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "MATCH (n) RETURN count(n) AS nodes;"
+nodes
+1838
+
+$ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "MATCH p=(:RiskCategory {id: 'prohibited_practices'})-[:INCLUDES]->(practice:ProhibitedPractice {id: 'prohibited_article5_f'})-[:APPLIES_FROM]->(date:ApplicationDate) RETURN [n IN nodes(p) | n.id] AS path, practice.article AS article, date.effective_date AS applies_from;"
+path, article, applies_from
+["prohibited_practices", "prohibited_article5_f", "date_article5_general"], "Article 5(1)(f)", "2025-02-02"
+
+$ cypher-shell -a bolt://127.0.0.1:8187 -u relate -p actpath "CREATE (:Probe {id: 'write-test'});"
+semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance.
+(exit code 1; a follow-up MATCH (n:Probe) RETURN count(n) returns 0)
+```
+
+**Neo4j Python driver** (`pip install neo4j`):
+
+```python
+import neo4j
+from neo4j import GraphDatabase
+
+with GraphDatabase.driver("bolt://127.0.0.1:8187", auth=("relate", "actpath")) as driver:
+    print(driver.get_server_info().agent)                                    # Neo4j/5.26.0
+    with driver.session() as session:
+        print(session.run("MATCH (n) RETURN count(n) AS nodes").single()["nodes"])  # 1838
+        try:
+            session.run("CREATE (:Probe {id: 'write-test'})").consume()
+        except neo4j.exceptions.Neo4jError as error:
+            print(type(error).__name__, error.code)  # ClientError Neo.ClientError.Statement.SemanticError
+```
+
+**HTTP Query API v2** (curl):
+
+```text
+$ curl -s -u relate:actpath -H 'Content-Type: application/json' \
+    -d '{"statement":"MATCH (n) RETURN count(n) AS nodes"}' http://127.0.0.1:8174/db/neo4j/query/v2
+{"data":{"fields":["nodes"],"values":[[1838]]},"bookmarks":[],"timings":{...},"planCache":"miss"}
+```
+
+A `CREATE` over HTTP returns HTTP 400 with code `42N18` and the same read-only message.
+
+**Neo4j Browser.** Open https://browser.neo4j.io (or a local Neo4j Browser), choose the `bolt://` scheme, connect URL `127.0.0.1:8187`, user `relate`, password `actpath`. The browser connects with Bolt over WebSocket on the same port; Relate admits the origins `https://browser.neo4j.io`, `https://console.neo4j.io` and loopback by default (add others with `--ws-allow-origin`). We checked the WebSocket handshake only: the upgrade from origin `https://browser.neo4j.io` answers `101`, from an unknown origin `403`. We have not clicked through Neo4j Browser itself.
+
+**Copy the graph into Neo4j (`relate push`).** Push writes through the Neo4j HTTP Query API v2 with typed values. Tested against a local `neo4j:2026-community` container (Neo4j 2026.11.0): every node and relationship arrived, and the Article 5(1)(f) query above returns the same row. Against `neo4j:5` (5.26.35) push fails with `HTTP 415 Unsupported Media Type`, because 5.26 does not accept the typed request format push sends.
+
+```bash
+docker run -d --name actpath-neo4j -p 127.0.0.1:8176:7474 -p 127.0.0.1:8177:7687 \
+  -e NEO4J_AUTH=neo4j/actpath-push neo4j:2026-community
+printf 'NEO4J_URI=http://127.0.0.1:8176\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=actpath-push\n' > .env.neo4j
+chmod 600 .env.neo4j     # push warns about group/world-readable credential files
+relate push --to .env.neo4j --database data/ai_act.rl --dry-run     # plan only
+DO_NOT_TRACK=1 relate push --to .env.neo4j --database data/ai_act.rl --rel-mode create
+```
+
+Push prints a per-label and per-type table, then a `pushed ... rows` summary, and exits 0. Checked in the Neo4j container afterwards:
+
+```text
+$ cypher-shell -a bolt://127.0.0.1:8177 -u neo4j -p actpath-push "MATCH (n) RETURN count(n) AS nodes;"
+nodes
+1838
+$ cypher-shell -a bolt://127.0.0.1:8177 -u neo4j -p actpath-push "MATCH ()-[r]->() RETURN count(r) AS relationships;"
+relationships
+4199
+```
+
+`--rel-mode create` is for an empty target database: it copies every relationship but is not idempotent. The default keyed mode is safe to re-run but merges parallel relationships of one type between the same two nodes, which the official-text layer has (for example two `REFERS_TO` edges with different source phrases), so it ends with fewer relationships than the store. Push only reads the store; the `.env.neo4j` file is ignored by git.
+
 ## Use ActPath from an AI agent
 
 ActPath also includes a separate Python MCP server (`scripts/actpath_mcp.py`) for higher-level screening and legal graph questions. It exposes read-only tools for system screening, obligations, application-date changes, portfolio blast radius, saved-audit verification, and article usage. The legal database is always queried read-only. Two proposal tools can submit a fact correction or a portfolio entry to a separate `data/proposals.rl` queue; an agent cannot apply them. Reviewers approve or reject them in the **Proposals** tab, and an exact repeat of a rejected proposal is blocked.
@@ -346,6 +462,8 @@ codex mcp list
 
 Replace `.venv311` with the virtual environment used for installation. The detailed agent setup and tool-use guidance is in [`skills/actpath/SKILL.md`](skills/actpath/SKILL.md). Example questions: “Which deployer duties apply to Annex III point 4(a)?” and “What changed in high-risk application dates?” Ask agents to distinguish screening results from legal advice and to label proposals as pending until a reviewer decides them.
 
+**Agent demo transcript:** [`submission/agent_demo.md`](submission/agent_demo.md) shows every call, in order, that a scripted agent sends to this server through a real MCP client session over stdio, for three cases (an employer deploying an AI that ranks job applicants, a CV tool that profiles candidates, a customer chatbot), with parameters and trimmed results; full results are in [`submission/agent_demo.json`](submission/agent_demo.json). It is a demo of tool use, not an A/B test or an evaluation, and no LLM is involved: the call sequence is scripted in `scripts/agent_demo.py`. Regenerate it with `python -m scripts.agent_demo`; `python -m scripts.agent_demo --check` (and `pytest -m slow tests/test_agent_demo.py`) confirms the committed transcript matches a fresh run. `screen_system` takes optional facts (`profiles_natural_persons`, `direct_human_interaction`, `generates_synthetic_content`, `deployer_is_employer`, all false by default).
+
 ## Use the ActPath graph from an AI agent (MCP)
 
 The following questions were sent through the Relate CLI's MCP `read_cypher` tool against `data/ai_act.rl`; answers below are the rows returned by the database, not hand-written sample output.
@@ -368,13 +486,13 @@ To reproduce the transcript, run `python scripts/check_mcp.py --query "MATCH (ri
 
 - **Not legal advice:** ActPath is a curated legal-information screening prototype, not legal advice or a formal conformity assessment. Always verify applicability and deadlines against the official EU Official Journal text.
 - **Annex I is a screen, not a product catalogue:** The Annex I path checks user-confirmed Article 6(1)–(1c) eligibility criteria rather than enumerating individual sector-specific products under Annex I Sections A and B.
-- **Keyword-based local extraction:** Local fact extraction uses deterministic keyword rules, and vector retrieval uses a 512-dimensional lexical baseline—not semantic legal reasoning or automatic classification.
+- **Keyword-based local extraction:** Local fact extraction uses deterministic keyword rules (including the 79 everyday-use topics, which only name the subject and never decide risk), and vector retrieval uses a 512-dimensional lexical baseline—not semantic legal reasoning or automatic classification.
 - **Independent parity oracle:** A pure-Python reference ruleset under `actpath/eval/` exists only to compare results during evaluation; it does not run in production screening. Deterministic extraction proposes facts in Python, and runtime screening resolves their legal intake codes with parameterized Cypher. Presentation helpers and migration rehearsals remain Python utilities.
 - **Selected, non-exhaustive obligations:** The graph models key high-risk, Article 5, Article 50, GPAI, and baseline duties (including Article 49(3) public-authority registration), not an exhaustive transcription of every article, exemption, or national rule.
 - **User-supplied facts and optional LLM:** The form cannot independently verify intended purpose, deployment context, or whether an Article 6(3) exception applies. Optional OpenAI suggestions require explicit opt-in and remain user-confirmed inputs.
 - **Evaluation scope:** The 15 golden scenarios and 44 natural-language cases verify prototype regression behavior, not legal completeness.
 - **Dual-schedule dates:** When one duty is reached through both Annex I and Annex III, the current result presents one effective date; it does not yet expose both applicable schedules side by side.
-- **Browser (WASM) scope:** the in-browser console (Explore → "Run it in your browser") runs Relate compiled to WebAssembly (`@relate/relate-wasm` 1.5.0) over the **decision layer** (168 nodes, 498 relationships), loaded from a hash-checked `decision.cypher`; 863/863 read-only queries match native `relate-db` ([`submission/parity_wasm.md`](submission/parity_wasm.md)). The WASM build opens only in-memory or OPFS stores, so it cannot yet open the full `data/ai_act.rl` file: the official-text layer, embeddings and the screening engine stay on the API.
+- **Browser (WASM) scope:** the in-browser console (Explore → "Relate in your browser") runs Relate compiled to WebAssembly (`@relate/relate-wasm` 1.5.0) over the **decision layer** (168 nodes, 498 relationships), loaded from a hash-checked `decision.cypher`; 863/863 (95% CI 99.6–100%) read-only queries match native `relate-db` ([`submission/parity_wasm.md`](submission/parity_wasm.md)). The WASM build opens only in-memory or OPFS stores, so it cannot yet open the full `data/ai_act.rl` file: the official-text layer, embeddings and the screening engine stay on the API.
 
 ## Legal source and dates
 
@@ -400,7 +518,7 @@ Screenshots of the web app are stored in [`submission/screenshots/`](submission/
 - **Claude** (Anthropic): planning and documentation throughout the project; code from 11 December 2026.
 - **Qwen**: wrote the unseen held-out test descriptions (`tests/heldout_nl_cases.json`).
 - **Perplexity**: searching for legal sources.
-- **GPT-6 Astra and Claude Haiku / Sonnet / Opus 5.5**: answers for the AI-alone comparison ([`submission/llm_baseline.md`](submission/llm_baseline.md)), collected by hand with tools off.
+- **ChatGPT 6 Astra and Claude Haiku / Sonnet / Opus 5.5**: answers for the AI-alone comparison ([`submission/llm_baseline.md`](submission/llm_baseline.md)), collected by hand with tools off.
 - **Video**: made with Remotion, with help from Claude.
 
 No LLM decides any verdict: every verdict, duty and date comes from Cypher over the Relate graph. The optional OpenAI extraction only suggests form facts after explicit opt-in.

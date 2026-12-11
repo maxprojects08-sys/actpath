@@ -64,6 +64,17 @@ export function buildPath(nodes: EvidenceNode[], edges: EvidenceEdge[], order: s
       else if (b && !a && !spine.has(e.from)) { placed.set(e.from, { station: b.station, depth: b.depth + 1 }); b.station.branches.push({ node: byId.get(e.from)!, rel: e.type, outgoing: false, depth: b.depth + 1 }); grew = true; }
     }
   }
+  // A second date reached the same way as the final date (the same relationship from the same station)
+  // is an earlier version of it whose SUPERSEDED_BY link was not part of this subgraph: show it as "Was".
+  const end = stations[stations.length - 1];
+  const beforeEnd = stations[stations.length - 2];
+  if (end?.node.type === "ApplicationDate" && beforeEnd && end.relIn) {
+    beforeEnd.branches = beforeEnd.branches.filter((b) => {
+      const twin = b.depth === 1 && b.outgoing && b.rel === end.relIn && b.node.type === "ApplicationDate" && !!b.node.effective_date && b.node.effective_date < (end.node.effective_date ?? "");
+      if (twin) end.supersedes.push(b.node);
+      return !twin;
+    });
+  }
   // Orphans (no edge to anything shown) go on the first station so no cited node disappears.
   for (const n of nodes) if (!placed.has(n.id)) stations[0].branches.push({ node: n, rel: "", outgoing: true, depth: 1 });
   return stations;

@@ -11,6 +11,8 @@ htmlcov/
 !.env.example
 audits/*.rl
 audits/*.rl-*
+# relate serve without --auth writes <store>.auth-token beside the store
+*.auth-token
 /data/audits/
 *.rl
 *.rl-*

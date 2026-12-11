@@ -36,14 +36,27 @@ def screen_system(
     intended_purpose: str,
     role: str = "provider",
     annex_iii_points: list[str] | None = None,
+    profiles_natural_persons: bool = False,
+    direct_human_interaction: bool = False,
+    generates_synthetic_content: bool = False,
+    deployer_is_employer: bool = False,
 ) -> dict[str, Any]:
-    """Screen one described system and return its verified graph conclusions."""
+    """Screen one described system and return its verified graph conclusions.
+
+    The optional facts default to False: profiling of natural persons (Article 6(3) last
+    subparagraph), direct interaction with people and synthetic content (Article 50), and a
+    deployer that is the employer of the affected workers (Article 26(7)).
+    """
     if role.casefold() not in {"provider", "deployer"}:
         raise ValueError("Role must be provider or deployer.")
     result = run_audit(AuditProfile(
         system_name=system_name, system_description=system_description,
         intended_purpose=intended_purpose, role=role.casefold(),
         annex_iii_points=tuple(annex_iii_points or ()),
+        profiles_natural_persons=profiles_natural_persons,
+        direct_human_interaction=direct_human_interaction,
+        generates_synthetic_content=generates_synthetic_content,
+        deployer_is_employer=deployer_is_employer,
     ), LEGAL_DATABASE)
     return {
         "system_name": result.system_name,

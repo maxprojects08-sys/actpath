@@ -1,100 +1,208 @@
 @import "tailwindcss";
-@import "@fontsource-variable/source-serif-4/opsz.css";
-@import "@fontsource-variable/source-serif-4/opsz-italic.css";
-@import "@fontsource-variable/schibsted-grotesk/wght.css";
-@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
 @import "@xyflow/react/dist/style.css";
 
 /*
- * ActPath design tokens. The system is written up in web/DESIGN_NOTES.md.
+ * ActPath design tokens: the demo-video look (dark glass, a spectrum light floor, gold path).
+ * The system is written up in web/DESIGN_NOTES.md.
  * Token NAMES are a contract with every component: change values, never names.
  *
- * Three colour jobs, never mixed:
- *   ink  (Official Journal navy)  for reading and for things you press;
- *   gold (the path)               for the thread of a legal path and "you are here";
- *   risk-*                        only for verdicts and statuses.
+ * Colour jobs, never mixed:
+ *   ink-*      text on the dark background (ink is near white);
+ *   gold       the path, the main accent, the active choice;
+ *   risk-high / risk-banned (one red)  only High-risk and Prohibited;
+ *   risk-ok (teal)                     only Not high-risk, In force, Verified.
+ * Fonts are loaded with next/font in app/layout.tsx and exposed as CSS variables.
  */
 @theme {
-  /* Source Serif 4 for the law and the question; Schibsted Grotesk for the interface. */
-  --font-display: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Ink: a deep navy taken from the EU's reflex blue, used as the text colour. */
-  --color-ink: #14234b;
-  --color-ink-2: #3f4a68;
-  --color-ink-3: #5f6985;
-  /* Paper: a cool, slightly blue white; cards are plain white. */
-  --color-paper: #f4f6f9;
-  --color-card: #ffffff;
-  --color-line: #d6dce6;
-  --color-line-2: #e8ecf2;
-  /* Gold: the path. Strokes and fills only; text in gold uses gold-ink. */
-  --color-gold: #e0a100;
-  --color-gold-soft: #fdf3d4;
-  --color-gold-ink: #6b4a00;
+  /* Text on the near-black page. ink-3 is the quietest text that still passes AA on glass. */
+  --color-ink: #f4f6fb;
+  --color-ink-2: #c3c8d4;
+  --color-ink-3: #8d93a1;
+  /* The page and its glass. card is the flat fallback of the glass gradient. */
+  --color-paper: #05070d;
+  --color-card: #111622;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-line-2: rgba(255, 255, 255, 0.06);
+  /* Gold: bright for fills and text, deep for pressed states. */
+  --color-gold: #f5b915;
+  --color-gold-deep: #d99a06;
+  --color-gold-soft: rgba(245, 185, 21, 0.14);
+  --color-gold-ink: #f5b915;
 
-  /* Risk colours: each AA (>= 4.5:1) as text on white and on its own soft tint. */
-  --color-risk-high: #a3420c;
-  --color-risk-high-soft: #fcefe6;
-  --color-risk-banned: #9c1a33;
-  --color-risk-banned-soft: #fbeaed;
-  --color-risk-ok: #11674f;
-  --color-risk-ok-soft: #e4f2ec;
-  --color-risk-info: #5a3c9c;
-  --color-risk-info-soft: #f0ecfa;
+  /* Verdict colours. Each is AA as text on the page and on glass. */
+  --color-risk-high: #ff2b3d;
+  --color-risk-high-soft: rgba(255, 43, 61, 0.14);
+  --color-risk-banned: #ff2b3d;
+  --color-risk-banned-soft: rgba(255, 43, 61, 0.14);
+  --color-risk-ok: #19c3b0;
+  --color-risk-ok-soft: rgba(25, 195, 176, 0.14);
+  --color-risk-info: #9d91ff;
+  --color-risk-info-soft: rgba(124, 108, 255, 0.16);
 
-  --color-code: #0e1733;
+  /* The spectrum of the light floor and the animated borders. */
+  --color-spec-gold: #f5b915;
+  --color-spec-orange: #ff8a3d;
+  --color-spec-pink: #ff4f6d;
+  --color-spec-violet: #7c6cff;
+  --color-spec-teal: #19c3b0;
 
-  /* Radius hierarchy: the bigger and more important the surface, the rounder it is. */
-  --radius-sheet: 18px;   /* the one writing surface (ask box) and the verdict sheet */
-  --radius-panel: 12px;   /* panels, drawers, code blocks */
-  --radius-control: 8px;  /* buttons, inputs, answer options, tabs */
-  --radius-tag: 4px;      /* status tags and citations */
+  --color-code: #080b14;
 
-  --ease-out-path: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Large, soft radii. Pills are rounded-full. */
+  --radius-sheet: 36px;   /* the ask pill and the verdict pill */
+  --radius-panel: 24px;   /* glass cards and panels */
+  --radius-control: 16px; /* rows, answer options */
+  --radius-tag: 9999px;   /* chips and status tags are pills */
+
+  --ease-out-path: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 88px; }
+html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 104px; color-scheme: dark; }
 body {
+  position: relative;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "kern";
+}
+
+/* The light floor: a blurred spectrum glow along the bottom edge, behind everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: auto -10vw -18vh -10vw;
+  height: 70vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 80% at 10% 100%, rgba(245, 185, 21, 0.75), transparent 72%),
+    radial-gradient(36% 70% at 36% 100%, rgba(255, 138, 61, 0.6), transparent 72%),
+    radial-gradient(36% 70% at 60% 100%, rgba(255, 79, 109, 0.55), transparent 72%),
+    radial-gradient(36% 70% at 84% 100%, rgba(124, 108, 255, 0.6), transparent 72%),
+    radial-gradient(28% 60% at 100% 100%, rgba(25, 195, 176, 0.4), transparent 72%);
+  filter: blur(56px);
+  opacity: 1;
 }
 
 @layer base {
-  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-  ::selection { background: var(--color-gold-soft); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+  ::selection { background: rgba(245, 185, 21, 0.35); color: #fff; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
 }
 
-/* Headings and the verdict: the serif with optical sizing, so large sizes get the display cut. */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spectrum-turn { to { --spin: 360deg; } }
+
+@layer components {
+/* Headings and big numbers: Bricolage, bold and tight. */
 .display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   font-variant-numeric: lining-nums;
 }
 
-/* A legal reference ("Article 26(1)", "Annex III 4(a)"): the serif keeps I, l and 1 apart. */
+/* A legal reference ("Art 26(1)", "Annex III 4(a)"): mono, so I, l and 1 stay apart. */
 .cite {
-  font-family: var(--font-serif);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Small uppercase mono label: "EU AI ACT SCREENING", "VERDICT · DEPLOYER". */
+.label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .tnum { font-variant-numeric: tabular-nums; }
 
+/* Dark glass card. */
+.glass {
+  background: linear-gradient(180deg, rgba(20, 26, 40, 0.92), rgba(9, 12, 20, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-panel);
+  backdrop-filter: blur(12px);
+}
+
+/* Pill chip and the segmented pill nav. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-ink-2);
+  transition: background-color 300ms var(--ease-out-path), color 300ms var(--ease-out-path), border-color 300ms var(--ease-out-path);
+}
+.pill:hover { background: rgba(255, 255, 255, 0.1); color: var(--color-ink); }
+.pill[aria-pressed="true"], .pill[aria-checked="true"], .pill[aria-current="page"], .pill-on {
+  background: var(--color-gold); border-color: var(--color-gold); color: #120d00;
+}
+.seg {
+  display: inline-flex;
+  padding: 5px;
+  gap: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Animated conic spectrum border. Put on any element with a border radius; --spectrum-w sets the width. */
+.spectrum { position: relative; isolation: isolate; }
+.spectrum::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--spin), #7c6cff, #19c3b0, #f5b915, #ff8a3d, #ff4f6d, #7c6cff);
+  animation: spectrum-turn 7s linear infinite;
+}
+.spectrum::before {
+  padding: var(--spectrum-w, 2px);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* Soft spectrum glow around an element. */
+.spectrum-glow {
+  box-shadow: -24px 0 60px -18px rgba(245, 185, 21, 0.45), 24px 0 60px -18px rgba(124, 108, 255, 0.45),
+    0 18px 50px -24px rgba(255, 79, 109, 0.4);
+}
+
+/* Glossy orb: white highlight top-left, a coloured body, an outer glow. */
+.orb {
+  --orb: #f5b915; --orb-hi: #ffe08a; --orb-lo: #a86f00; --orb-glow: rgba(245, 185, 21, 0.55);
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #fff 0 5%, var(--orb-hi) 20%, var(--orb) 52%, var(--orb-lo) 100%);
+  box-shadow: 0 0 18px var(--orb-glow), 0 0 42px color-mix(in srgb, var(--orb-glow) 50%, transparent);
+}
+.orb-gold { --orb: #f5b915; --orb-hi: #ffe08a; --orb-lo: #a86f00; --orb-glow: rgba(245, 185, 21, 0.55); }
+.orb-red { --orb: #ff2b3d; --orb-hi: #ff8a95; --orb-lo: #9e0012; --orb-glow: rgba(255, 43, 61, 0.55); }
+.orb-teal { --orb: #19c3b0; --orb-hi: #8ff0e4; --orb-lo: #07705f; --orb-glow: rgba(25, 195, 176, 0.5); }
+
+}
+
 .cypher { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; }
-.cypher .kw { color: #f2c24b; }
-.cypher .lbl { color: #8fd0c4; }
-.cypher .rel { color: #c3b6fb; }
-.cypher .par { color: #f7a8b5; }
+.cypher .kw { color: #f5b915; }
+.cypher .lbl { color: #5fe0cf; }
+.cypher .rel { color: #b3a9ff; }
+.cypher .par { color: #ff8fa0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -102,7 +210,8 @@ body {
 
 @media print {
   header, .no-print { display: none !important; }
-  body { background: white; }
+  html, body { background: white; color: black; }
+  body::before { display: none; }
   .print-break { break-inside: avoid; }
 }
 

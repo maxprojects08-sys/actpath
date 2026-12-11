@@ -1,0 +1,97 @@
+{
+ "profiles": 17776,
+ "matching": 17776,
+ "field_matching": {
+  "verdict": 17776,
+  "articles": 17776,
+  "date": 17776
+ },
+ "all_combinations": 18304,
+ "excluded_invalid": 528,
+ "validity_rule": "Profiling and the Article 6(3) exception are facts about an Annex III use (Article 6(3) only derogates from Article 6(2) and Annex III), so with no Annex III point both must be 'no'. Every other combination is valid and screened.",
+ "dimensions": {
+  "annex_iii_points": [
+   "1(a)",
+   "1(b)",
+   "1(c)",
+   "2",
+   "3(a)",
+   "3(b)",
+   "3(c)",
+   "3(d)",
+   "4(a)",
+   "4(b)",
+   "5(a)",
+   "5(b)",
+   "5(c)",
+   "5(d)",
+   "6(a)",
+   "6(b)",
+   "6(c)",
+   "6(d)",
+   "6(e)",
+   "7(a)",
+   "7(b)",
+   "7(c)",
+   "7(d)",
+   "8(a)",
+   "8(b)",
+   "none"
+  ],
+  "article_5_practices": [
+   "child_sexual_abuse_material_generation",
+   "emotion_workplace_or_school",
+   "exploitation_of_vulnerability",
+   "manipulation_or_deception",
+   "nonconsensual_intimate_material",
+   "predictive_crime_risk",
+   "real_time_remote_biometric",
+   "sensitive_biometric_inference",
+   "social_scoring",
+   "untargeted_facial_scraping",
+   "none"
+  ],
+  "roles": [
+   "provider",
+   "deployer"
+  ],
+  "public_body": [
+   false,
+   true
+  ],
+  "profiling": [
+   false,
+   true
+  ],
+  "article_6_3_exception": [
+   false,
+   true
+  ],
+  "as_of_dates": [
+   "2025-03-01",
+   "2026-09-01",
+   "2027-12-03",
+   "2028-08-03"
+  ]
+ },
+ "exception_facts": {
+  "exception_no_significant_risk": true,
+  "exception_no_material_influence": true,
+  "exception_task_codes": [
+   "narrow_procedural"
+  ],
+  "human_final_decision": true
+ },
+ "graph_verdicts": {
+  "HIGH-RISK": 1200,
+  "MINIMAL": 16,
+  "NOT HIGH-RISK": 400,
+  "PROHIBITED": 16160
+ },
+ "comparison": "scripts.run_eval.parity_row: verdict label, exact article set, key application date",
+ "retrieval_cached_per_worker": true,
+ "workers": 4,
+ "seconds": 37.4,
+ "mismatch_patterns": [],
+ "mismatches": []
+}

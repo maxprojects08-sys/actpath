@@ -1,0 +1,57 @@
+{
+  "generated_by": "python -m scripts.export_what_if_transaction",
+  "endpoint": "POST /api/what-if",
+  "request": {
+    "demo_id": "cv-formatting-tool",
+    "changes": {
+      "profiles_natural_persons": true
+    },
+    "as_of": "2027-12-02"
+  },
+  "execution": {
+    "transaction": "rolled_back",
+    "store": "disposable copy",
+    "write_probe": "discarded"
+  },
+  "steps": [
+    "Copy the served Relate store to a disposable file in /tmp (reused across requests, never committed).",
+    "Open one writable connection on the copy with autocommit off; the first statement begins the transaction.",
+    "Run both audits (before and after the change) and the evidence replays through that connection.",
+    "Write a probe node inside the same transaction, then roll back.",
+    "Check that the probe node is gone; if it survived, the request fails and the copy is discarded."
+  ],
+  "verdict_before": "NOT HIGH-RISK",
+  "verdict_after": "HIGH-RISK",
+  "added_duties": [
+    "accuracy_robustness_cybersecurity",
+    "data_governance",
+    "human_oversight",
+    "provider_authority_cooperation",
+    "provider_ce_marking",
+    "provider_conformity_assessment",
+    "provider_corrective_action",
+    "provider_documentation_retention",
+    "provider_eu_declaration",
+    "provider_logs_retention",
+    "provider_obligations",
+    "provider_post_market_monitoring",
+    "provider_quality_management",
+    "provider_registration",
+    "provider_serious_incidents",
+    "record_keeping",
+    "risk_management",
+    "technical_documentation",
+    "transparency_instructions"
+  ],
+  "removed_duties": [
+    "article_49_2_exception_registration",
+    "article_6_4_assessment_record"
+  ],
+  "canonical_store": {
+    "path": "data/ai_act.rl",
+    "sha256_unchanged": true
+  },
+  "served_snapshot": {
+    "sha256_unchanged": true
+  }
+}
