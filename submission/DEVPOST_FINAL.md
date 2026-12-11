@@ -39,7 +39,7 @@ You describe your AI system in plain words. ActPath reads it back under **What w
 
 ## How it uses Relate
 
-The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 relationships), opened **read-only** through `relate-db`. Every answer is a parameterised Cypher query that returns native paths; the app never decides a verdict outside the graph.
+The legal graph is **one embedded file**, `data/ai_act.rl` (2,938 nodes, 5,350 relationships), opened **read-only** through `relate-db`. Every answer is a parameterised Cypher query that returns native paths; the app never decides a verdict outside the graph.
 
 | Relate capability | Where it is used | How to check |
 |---|---|---|
@@ -51,7 +51,7 @@ The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 r
 | WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally; 863/863 queries identical to native Relate | Explore → Relate in your browser |
 | MCP | Relate's read-only MCP server plus `scripts/actpath_mcp.py`, so an agent queries the same file | README → MCP |
 
-**Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it. Coverage, checked by `python -m scripts.coverage_report`, is two separate measures. Full text, identical to the official text: 14/14 annexes, 119/119 articles, 552/552 numbered paragraphs and 180/180 recitals. Annex points as their own nodes: 125/187; the wording of all 187 is inside the full annex text, so this counts how finely the annexes are split, not missing text.
+**Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it. Coverage, checked by `python -m scripts.coverage_report`, is two separate measures. Full text, identical to the official text: 14/14 annexes, 119/119 articles, 552/552 numbered paragraphs and 180/180 recitals. Annex points as their own nodes: 187/187; the wording of all 187 is inside the full annex text, and each point node matches the official wording.
 
 **Why a single read-only file.** The law changes rarely and an answer about it must be reproducible. Shipping the whole graph as one file in the repository means anyone can open the same store offline, check its hash and re-run every path, and get the same answer tomorrow.
 
