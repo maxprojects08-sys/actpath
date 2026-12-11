@@ -5,7 +5,7 @@ Source: https://github.com/maxprojects08-sys/actpath
 
 ## Inspiration
 
-Maria runs HR at a 12-person startup in Barcelona. Her team uses an AI tool that ranks job applicants, and she has one question: is our AI legal in the EU? The answer is spread across 113 articles, 13 annexes, 180 recitals and a 2026 amendment that moved key dates. ActPath gives her an answer she can check: on our evaluation set it gets 30/30 verdicts right, backs 808/808 claims with a graph path, and reproduces 9/10 official Commission guidance examples (`submission/eval_results.md`, `submission/commission_examples.md`).
+Maria runs HR at a 12-person startup in Barcelona. Her team uses an AI tool that ranks job applicants, and she has one question: is our AI legal in the EU? The answer is spread across 113 articles, 13 annexes, 180 recitals and a 2026 amendment that moved key dates. ActPath gives her an answer she can check: on our evaluation set it gets 30/30 verdicts right, backs 808/808 claims with a graph path, and reproduces 9/10 European Commission guidance examples (`submission/eval_results.md`, `submission/commission_examples.md`).
 
 It answers the "Legal Citation Graphs" idea in Michael Hunger's relate-ideas list: whether a duty applies to you on a given date is not stored anywhere, it is computed per query, as a path through the law.
 
@@ -21,6 +21,7 @@ You describe your AI system in plain words. ActPath suggests which use listed in
 - **what-if**: a CV formatting tool is not high-risk under Article 6(3); switch on "It profiles people" and it becomes high-risk, with the added and removed duties shown in a diff graph;
 - "When the law changes": which duties moved when the Digital Omnibus replaced the Annex III date;
 - "Explore the whole Act": full-text search over the official wording and navigation through CONTAINS and REFERS_TO;
+- an evidence graph that opens on the verdict's own proof path, with views for all duties and the full graph;
 - an "Under the hood" mode for judges with every Cypher query, its rows and timing, the store's SHA-256, layer counts, indexes, measured results and the MCP setup.
 
 ## How we built it
