@@ -1,6 +1,6 @@
 # Devpost gallery
 
-Upload in this order. All images are 2880x1800 (1440x900 at 2x) except the 3:2 thumbnail. Apart from the 3:2 thumbnail, these screenshots show the previous light design; retake them in the new dark design before uploading.
+Upload in this order. All images are 1920x1080 in the dark design, except the 3:2 thumbnail (2400x1600).
 
 | File | Caption |
 |---|---|
