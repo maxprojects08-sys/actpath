@@ -19,6 +19,19 @@ export default function WhatIf({ input, currentlyProfiles, asOf, judge }: {
 
   useEffect(() => { setOn(currentlyProfiles); setData(null); }, [currentlyProfiles, input]);
 
+  // After time travel, recompute an open comparison for the new date instead of showing the old one.
+  useEffect(() => {
+    if (on === currentlyProfiles) return;
+    let live = true;
+    setLoading(true); setError(null);
+    api.whatIf(input, { profiles_natural_persons: on }, asOf)
+      .then((d) => { if (live) setData(d); })
+      .catch((e: Error) => { if (live) setError(e.message); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asOf]);
+
   const flip = async () => {
     const next = !on;
     setOn(next);

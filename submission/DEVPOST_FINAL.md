@@ -9,11 +9,11 @@ Maria runs HR at a 12-person startup in Barcelona. Her team uses an AI tool that
 
 It answers the "Legal Citation Graphs" idea in Michael Hunger's relate-ideas list: whether a duty applies to you on a given date is not stored anywhere, it is computed per query, as a path through the law.
 
-The AI Act applies to any company whose AI system is used in the EU, so US companies selling into Europe need the same answer.
+Under Article 2(1)(c) the Act also reaches companies outside the EU whose AI output is used in the EU, so US companies need it too.
 
 ## What it does
 
-You describe your AI system in plain words. ActPath suggests which use listed in the Act matches, asks at most two facts that change the answer (your role, whether it profiles people), and returns:
+You describe your AI system in plain words. ActPath suggests which use listed in the Act matches, asks only the facts that change the answer, and returns:
 
 - a verdict (prohibited, high-risk, transparency, minimal) with a one-sentence reason and a "Verified path" button that re-runs the Cypher and draws the path;
 - every duty for your role, grouped by the date it starts, each linked to EUR-Lex and to the exact paragraph of the official text that creates it;

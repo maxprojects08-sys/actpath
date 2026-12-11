@@ -95,7 +95,10 @@ function VerifyBody({ claimId, judge }: { claimId: string; judge: boolean }) {
         <BadgeCheck className="size-5" aria-hidden />
         <span className="font-medium">{data.evidence.verified ? "Re-checked just now: this path exists in the graph." : "This path could not be found again."}</span>
       </div>
-      <p className="mt-4 text-[14px] text-ink-2">The claim carries a signed reference to the query that produced it. We ran that query again on the read-only graph and got the same path back.</p>
+      <p className="mt-4 text-[14px] text-ink-2">
+        The claim carries a signed reference to the query that produced it. We ran that query again on the read-only graph
+        {data.evidence.verified ? " and got the same path back." : ", but it did not return this path. Treat this claim as unconfirmed."}
+      </p>
       <div className="mt-5"><PathChain nodes={ordered} /></div>
       <div className="mt-6">
         <CypherBlock cypher={data.evidence.cypher} params={data.evidence.params} meta={`${data.evidence.query_name} · ${ms(data.evidence.ms)} in the engine${took ? ` · ${ms(took)} round trip` : ""}`} />

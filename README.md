@@ -8,7 +8,7 @@
 
 **Live, zero install, no login:** https://actpath-eu.vercel.app — judge view with every Cypher query: https://actpath-eu.vercel.app/?mode=judge
 
-The AI Act applies to any company whose AI system is used in the EU, US companies included. ActPath is legal information, not legal advice.
+Under Article 2(1)(c) the AI Act also reaches providers and deployers outside the EU, US companies included, when their AI system's output is used in the EU. ActPath is legal information, not legal advice.
 
 | Measured result | Value | Reproduce |
 |---|---|---|

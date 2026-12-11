@@ -41,3 +41,6 @@ export interface StoreStats {
   headline_queries: { name: string; rows: unknown[]; row_count: number; ms: number }[];
   cypher_queries: number;
 }
+
+export interface FactReason { fact: string; node_id: string; text: string; article: string }
+export interface FactReasonsResponse { reasons: Record<string, FactReason>; cypher: string; cypher_queries: number }

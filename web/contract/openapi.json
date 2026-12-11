@@ -1108,6 +1108,68 @@
         "title": "ExploreRunResponse",
         "type": "object"
       },
+      "FactReason": {
+        "properties": {
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "fact": {
+            "title": "Fact",
+            "type": "string"
+          },
+          "node_id": {
+            "title": "Node Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact",
+          "node_id",
+          "text",
+          "article"
+        ],
+        "title": "FactReason",
+        "type": "object"
+      },
+      "FactReasonsResponse": {
+        "properties": {
+          "cypher": {
+            "title": "Cypher",
+            "type": "string"
+          },
+          "cypher_queries": {
+            "title": "Cypher Queries",
+            "type": "integer"
+          },
+          "reasons": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FactReason"
+            },
+            "title": "Reasons",
+            "type": "object"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QueryStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reasons",
+          "cypher",
+          "steps",
+          "cypher_queries"
+        ],
+        "title": "FactReasonsResponse",
+        "type": "object"
+      },
       "GraphStatsResponse": {
         "properties": {
           "cross_layer_relationships": {
@@ -1464,6 +1526,19 @@
       },
       "LawChangeRequest": {
         "properties": {
+          "current_date": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pick the superseded date by its current value instead of by schedule.",
+            "title": "Current Date"
+          },
           "duty_ids": {
             "items": {
               "type": "string"
@@ -2580,6 +2655,25 @@
           }
         },
         "summary": "Intake"
+      }
+    },
+    "/api/intake/reasons": {
+      "get": {
+        "description": "Explain each wizard question with the summary of the graph node the answer feeds.",
+        "operationId": "fact_reasons_api_intake_reasons_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactReasonsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fact Reasons"
       }
     },
     "/api/law-change": {

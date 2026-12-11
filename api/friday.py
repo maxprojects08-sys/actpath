@@ -13,6 +13,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from actpath.db import read_connection
+from actpath.presentation import article_sort_key
 
 router = APIRouter()
 
@@ -234,7 +235,7 @@ GROUNDING_CYPHER = (
     "RETURN duty.id AS duty_id, duty.plain_title AS duty_title, duty.article AS duty_article,\n"
     "       text.id AS text_id, labels(text) AS text_labels, text.article AS text_ref,\n"
     "       left(coalesce(text.verbatim_text, ''), 900) AS wording, text.source_url AS source_url,\n"
-    "       [n IN nodes(container) | {id: n.id, ref: n.article, title: n.title}] AS container_nodes,\n"
+    "       [n IN nodes(container) | {id: n.id, ref: n.article, title: n.title, labels: labels(n)}] AS container_nodes,\n"
     "       penalty.id AS penalty_id, penalty.article AS penalty_ref, penalty.title AS penalty_title"
 )
 
@@ -264,7 +265,7 @@ def duty_grounding(duty_id: str = Query(min_length=1, max_length=120)) -> DutyGr
         for parent, child in zip(chain, chain[1:]):
             for item in (parent, child):
                 if item["id"] not in nodes:
-                    nodes[item["id"]] = GroundingNode(id=item["id"], type="TextArticle" if item["id"].count("_") <= 2 else "TextParagraph",
+                    nodes[item["id"]] = GroundingNode(id=item["id"], type=_kind(item.get("labels") or ["TextParagraph"]),
                                                       title=item["ref"] or item["id"], plain_title=item["ref"] or item["id"],
                                                       article=item["ref"] or "")
             edges[(parent["id"], child["id"], "CONTAINS")] = {"from": parent["id"], "to": child["id"], "type": "CONTAINS"}
@@ -279,6 +280,8 @@ def duty_grounding(duty_id: str = Query(min_length=1, max_length=120)) -> DutyGr
 
 class LawChangeRequest(BaseModel):
     schedule: str = Field(default="annex_iii", pattern="^[a-z0-9_]{1,40}$")
+    current_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$",
+                                     description="Pick the superseded date by its current value instead of by schedule.")
     duty_ids: list[str] = Field(default_factory=list, max_length=80)
 
 
@@ -304,11 +307,12 @@ class LawChangeResponse(BaseModel):
 
 
 LAW_CHANGE_CYPHER = (
-    "MATCH change = (old:ApplicationDate)-[:SUPERSEDED_BY]->(current:ApplicationDate {schedule: $schedule})\n"
+    "MATCH change = (old:ApplicationDate)-[:SUPERSEDED_BY]->(current:ApplicationDate)\n"
+    "WHERE CASE WHEN $current_date IS NULL THEN current.schedule = $schedule ELSE current.effective_date = $current_date END\n"
     "MATCH (duty:Obligation)-[:APPLIES_FROM]->(current)\n"
     "WHERE EXISTS { (duty)-[:APPLIES_FROM]->(old) }\n"
     "OPTIONAL MATCH (version:LegalVersion)-[:GOVERNS_APPLICATION]->(current)\n"
-    "RETURN old.effective_date AS original_date, current.effective_date AS current_date,\n"
+    "RETURN current.schedule AS schedule, old.effective_date AS original_date, current.effective_date AS current_date,\n"
     "       old.source AS original_source, current.source AS current_source,\n"
     "       collect(DISTINCT version.title) AS versions,\n"
     "       collect(DISTINCT {id: duty.id, title: duty.plain_title, article: duty.article}) AS duties"
@@ -318,24 +322,30 @@ LAW_CHANGE_CYPHER = (
 @router.post("/api/law-change", response_model=LawChangeResponse)
 def law_change(request: LawChangeRequest) -> LawChangeResponse:
     """Show which duties moved when an amendment superseded an application date, read as one graph pattern."""
-    rows, step = _run(LAW_CHANGE_CYPHER, {"schedule": request.schedule})
+    rows, step = _run(LAW_CHANGE_CYPHER, {"schedule": request.schedule, "current_date": request.current_date})
     if not rows:
-        raise ValueError(f"No superseded application date is recorded for schedule '{request.schedule}'.")
+        wanted_date = f"date {request.current_date}" if request.current_date else f"schedule '{request.schedule}'"
+        raise ValueError(f"No superseded application date is recorded for {wanted_date}.")
     row = rows[0]
     wanted = set(request.duty_ids)
     duties = sorted(
         (LawChangeDuty(id=d["id"], plain_title=d["title"] or d["id"], article=d["article"] or "",
                        in_your_result=d["id"] in wanted) for d in row["duties"] if d.get("id")),
-        key=lambda d: (not d.in_your_result, d.article),
+        key=lambda d: (not d.in_your_result, article_sort_key({"article": d.article})),
     )
     versions = [v for v in row["versions"] if v]
     return LawChangeResponse(
-        schedule=request.schedule, amending_act=versions[0] if versions else "Regulation (EU) 2026/1744",
+        schedule=row.get("schedule") or request.schedule, amending_act=versions[0] if versions else "Regulation (EU) 2026/1744",
         original_date=row["original_date"], current_date=row["current_date"],
         original_source=row["original_source"] or "", current_source=row["current_source"] or "",
         affected_duties=duties, affected_in_result=sum(1 for d in duties if d.in_your_result),
         path_cypher=LAW_CHANGE_CYPHER, steps=[QueryStep(**step)], cypher_queries=1,
     )
+
+
+def _natural(expr: str) -> str:
+    """Cypher sort keys that put Article 9 before 10 and 26(2) before 26(11)."""
+    return f"toInteger(split(split({expr}, ' ')[1], '(')[0]), size({expr}), {expr}"
 
 
 # Saved questions that show modern Cypher on the same read-only store. They are merged into
@@ -344,7 +354,7 @@ MODERN_EXPLORE_QUERIES: dict[str, dict[str, Any]] = {
     "quantified_path_duties": {
         "title": "Which duties are reachable from Annex III point 4(a) in 1 to 4 hops?",
         "description": "Quantified path pattern: (()-[]->()){1,4} walks the decision layer without fixing the route.",
-        "cypher": "MATCH p = (pt:AnnexIIIPoint {point_code: $point_code})(()-[]->()){1,4}(duty:Obligation)-[:BINDS]->(role:Role {id: $role_id})\nRETURN p, duty.plain_title AS duty, duty.article AS article, length(p) AS hops\nORDER BY hops, article LIMIT 40",
+        "cypher": "MATCH p = (pt:AnnexIIIPoint {point_code: $point_code})(()-[]->()){1,4}(duty:Obligation)-[:BINDS]->(role:Role {id: $role_id})\nRETURN p, duty.plain_title AS duty, duty.article AS article, length(p) AS hops\nORDER BY hops, " + _natural("article") + " LIMIT 40",
         "params": {"point_code": "4(a)", "role_id": "role_deployer"},
         "allowed_params": {"point_code": str, "role_id": str},
         "features": ["Quantified path pattern"],
@@ -360,17 +370,17 @@ MODERN_EXPLORE_QUERIES: dict[str, dict[str, Any]] = {
     "count_subquery_articles": {
         "title": "Which articles create the most duties?",
         "description": "COUNT { } subqueries rank articles by how many modelled duties are defined in them.",
-        "cypher": "MATCH (a:Article)\nWHERE COUNT { (a)<-[:DEFINED_IN]-(:Obligation) } > 0\nRETURN a.article AS article, a.title AS title, COUNT { (a)<-[:DEFINED_IN]-(:Obligation) } AS duties\nORDER BY duties DESC, article LIMIT 12",
+        "cypher": "MATCH (a:Article)\nWHERE COUNT { (a)<-[:DEFINED_IN]-(:Obligation) } > 0\nRETURN a.article AS article, a.title AS title, COUNT { (a)<-[:DEFINED_IN]-(:Obligation) } AS duties\nORDER BY duties DESC, " + _natural("article") + " LIMIT 12",
         "params": {},
         "allowed_params": {},
         "features": ["COUNT { } subquery"],
     },
     "exists_penalties": {
-        "title": "Which duties carry a fine if you ignore them?",
-        "description": "EXISTS { } keeps duties linked to a penalty tier in Article 99 or 101 of the official text.",
-        "cypher": "MATCH (duty:Obligation)\nWHERE EXISTS { (duty)-[:PENALISED_BY]->(:Penalty) }\nMATCH p = (duty)-[:PENALISED_BY]->(penalty:Penalty)\nRETURN p, duty.plain_title AS duty, duty.article AS article, penalty.article AS penalty\nORDER BY article LIMIT 25",
-        "params": {},
-        "allowed_params": {},
+        "title": "Which deployer duties carry a fine if you ignore them?",
+        "description": "EXISTS { } keeps only duties that bind the deployer; each path then reaches a penalty tier in Article 99 or 101.",
+        "cypher": "MATCH p = (duty:Obligation)-[:PENALISED_BY]->(penalty:Penalty)\nWHERE EXISTS { (duty)-[:BINDS]->(:Role {id: $role_id}) }\nRETURN p, duty.plain_title AS duty, duty.article AS article, penalty.article AS penalty\nORDER BY " + _natural("article") + " LIMIT 25",
+        "params": {"role_id": "role_deployer"},
+        "allowed_params": {"role_id": str},
         "features": ["EXISTS { } subquery"],
     },
     "text_layer_grounding": {
@@ -420,3 +430,41 @@ def heldout() -> HeldoutResponse:
         if match:
             metrics.append(HeldoutMetric(label=match.group(1), count=int(match.group(2)), total=int(match.group(3))))
     return HeldoutResponse(source="submission/heldout_eval.md", summary=summary, metrics=metrics, cypher_queries=0)
+
+
+class FactReason(BaseModel):
+    fact: str
+    node_id: str
+    text: str
+    article: str
+
+
+class FactReasonsResponse(BaseModel):
+    reasons: dict[str, FactReason]
+    cypher: str
+    steps: list[QueryStep]
+    cypher_queries: int
+
+
+# Which graph node explains why the wizard asks for each fact. The wording is the node's own summary.
+FACT_REASON_NODES = {
+    "profiles_natural_persons": "profiling_natural_persons",
+    "human_final_decision": "exception_no_material_influence",
+}
+FACT_REASONS_CYPHER = (
+    "MATCH (n:LegalNode) WHERE n.id IN $ids\n"
+    "RETURN n.id AS id, n.summary AS text, n.article AS article"
+)
+
+
+@router.get("/api/intake/reasons", response_model=FactReasonsResponse)
+def fact_reasons() -> FactReasonsResponse:
+    """Explain each wizard question with the summary of the graph node the answer feeds."""
+    rows, step = _run(FACT_REASONS_CYPHER, {"ids": sorted(FACT_REASON_NODES.values())})
+    by_id = {row["id"]: row for row in rows}
+    reasons = {
+        fact: FactReason(fact=fact, node_id=node_id, text=str(by_id[node_id]["text"] or ""),
+                         article=str(by_id[node_id]["article"] or ""))
+        for fact, node_id in FACT_REASON_NODES.items() if node_id in by_id
+    }
+    return FactReasonsResponse(reasons=reasons, cypher=FACT_REASONS_CYPHER, steps=[QueryStep(**step)], cypher_queries=1)

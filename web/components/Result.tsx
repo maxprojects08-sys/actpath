@@ -142,11 +142,19 @@ function DutyRow({ duty, asOf, onVerify, onGround }: { duty: DutyPayload; asOf: 
   );
 }
 
-function LawChangePanel({ dutyIds, judge }: { dutyIds: string[]; judge: boolean }) {
+function LawChangePanel({ dutyIds, currentDate, judge }: { dutyIds: string[]; currentDate?: string; judge: boolean }) {
   const [data, setData] = useState<LawChangeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const key = dutyIds.join(",");
-  useEffect(() => { api.lawChange("annex_iii", key ? key.split(",") : []).then(setData).catch((e: Error) => setError(e.message)); }, [key]);
+  useEffect(() => {
+    let live = true;
+    setData(null); setError(null);
+    // The screen result names the date that moved, so an Annex I product gets the Annex I schedule.
+    api.lawChange(key ? key.split(",") : [], currentDate)
+      .then((d) => { if (live) setData(d); })
+      .catch((e: Error) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [key, currentDate]);
   if (error) return <ErrorNote message={error} />;
   if (!data) return <Skeleton className="h-40" />;
   const mine = data.affected_duties.filter((d) => d.in_your_result);
@@ -354,7 +362,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
 
           {omnibus.length > 0 && (
             <Section id="law-title" title="When the law changes" lead="The EU moved some start dates after the Act was adopted. ActPath keeps both versions and tells you which duties moved.">
-              <LawChangePanel dutyIds={duties.map((d) => d.id)} judge={judge} />
+              <LawChangePanel dutyIds={duties.map((d) => d.id)} currentDate={omnibus[0]?.current_date ?? undefined} judge={judge} />
             </Section>
           )}
 
@@ -362,7 +370,7 @@ export default function Result({ judge, subject, onRestart, onSubject }: {
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
               <div className="max-w-xl">
                 <h2 className="display text-[24px] font-semibold">See one fact flip the verdict</h2>
-                <p className="mt-1 text-[15px] text-ink-2">This system profiles people, which keeps it in the high-risk class. Try a CV formatting tool that only reformats CVs, then switch on profiling.</p>
+                <p className="mt-1 text-[15px] text-ink-2">You told us this system profiles people. To watch a single fact change the answer, open a CV formatting tool that only reformats CVs, then switch on profiling.</p>
               </div>
               <Button variant="secondary" onClick={() => onSubject({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })}>Open the what-if demo</Button>
             </section>

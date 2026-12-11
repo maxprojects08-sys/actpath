@@ -7,7 +7,7 @@ Record at 1440x900, browser zoom 100%, in a private window. Speak slowly; captio
 | Time | Screen and click | Voice-over (simple spoken English) | Caption |
 |---|---|---|---|
 | 0:00-0:10 | Landing page, cursor still on the headline | "Meet Maria. She runs HR at a twelve-person startup in Barcelona. They use AI to sort job applicants. Her question: is our AI legal in the EU?" | Is my AI legal in the EU? |
-| 0:10-0:18 | Point at the line "Even US companies must comply" | "And it is not only European companies. The AI Act applies to any company whose AI is used in the EU, US companies included." | US companies too |
+| 0:10-0:18 | Point at the line "US companies are covered too" | "And it is not only European companies. When an AI system's output is used in the EU, the Act covers its provider wherever it is, US companies included." | US companies too |
 | 0:18-0:26 | Hover the live path card on the right, then the three counters | "ActPath answers with a path through the law, not a guess. Thirty out of thirty verdicts right, and eight hundred and eight claims, each backed by a graph path." | Every answer is a graph path |
 | 0:26-0:40 | Click "Screen my AI system", click the "Recruitment screening" example chip, Continue, pick "We use someone else's AI", Continue | "Maria describes her tool in plain words. ActPath suggests the matching use in the Act, but the search only suggests. The graph rules decide." | Plain words in, facts out |
 | 0:40-0:50 | Answer the two checks (Yes, Yes), click "See my result". Verdict card animates in | "High-risk. And here is why, in one sentence, with the articles behind it." | High-risk, with the reason |

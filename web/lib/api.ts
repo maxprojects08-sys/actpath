@@ -2,7 +2,7 @@
 import type {
   ActNodeResponse, ActSearchResponse, AuditProfilePayload, BenchmarkResponse, DemosResponse,
   DutyGroundingResponse, ExploreQueriesResponse, ExploreRunResponse, HealthResponse, IntakeResponse,
-  LawChangeResponse, ScreenResponse, StoreStats, TimelineResponse, VerifyResponse, WhatIfResponse,
+  FactReasonsResponse, LawChangeResponse, ScreenResponse, StoreStats, TimelineResponse, VerifyResponse, WhatIfResponse,
 } from "./types";
 
 export class ApiError extends Error {
@@ -58,5 +58,7 @@ export const api = {
   actNode: (id: string) => call<ActNodeResponse>(`/api/act/node?id=${encodeURIComponent(id)}`),
   grounding: (dutyId: string) => call<DutyGroundingResponse>(`/api/duty/grounding?duty_id=${encodeURIComponent(dutyId)}`),
   heldout: () => call<{ source: string; summary: string; metrics: { label: string; count: number; total: number }[] }>("/api/heldout"),
-  lawChange: (schedule: string, dutyIds: string[]) => post<LawChangeResponse>("/api/law-change", { schedule, duty_ids: dutyIds }),
+  lawChange: (dutyIds: string[], currentDate?: string) =>
+    post<LawChangeResponse>("/api/law-change", { duty_ids: dutyIds, ...(currentDate ? { current_date: currentDate } : {}) }),
+  intakeReasons: () => call<FactReasonsResponse>("/api/intake/reasons"),
 };

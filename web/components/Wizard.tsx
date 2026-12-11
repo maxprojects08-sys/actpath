@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, HelpCircle, Loader2, Store, Wrench } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import type { AuditProfilePayload, DemoItem, IntakeResponse, Role } from "@/lib/types";
+import type { AuditProfilePayload, DemoItem, FactReason, IntakeResponse, Role } from "@/lib/types";
 import type { Subject } from "./App";
 import { DemoIcon } from "./icons";
 import { Button, ErrorNote, Pill, cx } from "./ui";
@@ -40,7 +40,7 @@ function Stepper({ step }: { step: number }) {
   );
 }
 
-function Why({ children }: { children: React.ReactNode }) {
+function Why({ reason }: { reason: FactReason }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-2">
@@ -50,7 +50,8 @@ function Why({ children }: { children: React.ReactNode }) {
       <AnimatePresence>
         {open && (
           <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden text-[13.5px] leading-relaxed text-ink-2">
-            <span className="block pt-1.5">{children}</span>
+            <span className="block pt-1.5">Your answer feeds this rule in the graph: {reason.text}</span>
+            <span className="block pt-1 font-mono text-[11.5px] text-ink-3">{reason.article}</span>
           </motion.p>
         )}
       </AnimatePresence>
@@ -89,6 +90,9 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
   const [humanDecides, setHumanDecides] = useState<boolean | null>(null);
 
   useEffect(() => { api.demos().then((d) => setExamples(d.demos.slice(1, 7))).catch(() => undefined); }, []);
+  // "Why we ask" is the summary of the graph node each answer feeds, not text written in the app.
+  const [reasons, setReasons] = useState<Record<string, FactReason>>({});
+  useEffect(() => { api.intakeReasons().then((r) => setReasons(r.reasons)).catch(() => undefined); }, []);
 
   const analyse = async () => {
     setLoading(true); setError(null);
@@ -123,7 +127,6 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
 
   const finish = () => onDone({ input: { profile }, name: "Your AI system", description: text.trim() });
   const suggestions = intake?.annex_iii_points ?? [];
-  const why = intake?.why_we_ask ?? [];
 
   return (
     <div className="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
@@ -232,13 +235,13 @@ export default function Wizard({ judge, onDone, onCancel }: { judge: boolean; on
                 <div className="text-[15px] font-medium">Does it build a picture of individual people?</div>
                 <p className="mt-1 text-[13.5px] text-ink-3">For example scoring their skills, behaviour, reliability or personality.</p>
                 <YesNo value={profiles} onChange={setProfiles} />
-                <Why>{why[0] ?? "Profiling people removes the narrow exception that lets some listed uses avoid the high-risk class. It is the single fact that most often flips the verdict."}</Why>
+                {reasons.profiles_natural_persons && <Why reason={reasons.profiles_natural_persons} />}
               </div>
               <div className="mt-4 rounded-2xl bg-card p-5 ring-1 ring-line">
                 <div className="text-[15px] font-medium">Does a person make the final decision?</div>
                 <p className="mt-1 text-[13.5px] text-ink-3">A human reviews every case and can ignore what the AI suggests.</p>
                 <YesNo value={humanDecides} onChange={setHumanDecides} />
-                <Why>{why[1] ?? "When the AI only prepares work and a person decides, some uses may fall outside the high-risk class. We record your answer so the graph can test that exception."}</Why>
+                {reasons.human_final_decision && <Why reason={reasons.human_final_decision} />}
               </div>
 
               <div className="mt-8 flex justify-between">

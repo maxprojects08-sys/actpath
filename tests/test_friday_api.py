@@ -72,3 +72,30 @@ def test_heldout_report_is_parsed_from_the_file():
     labels = {metric["label"]: (metric["count"], metric["total"]) for metric in body["metrics"]}
     assert labels["Exact verdict match, all cases (unresolved counts as a miss)"] == (3, 30)
     assert labels["Exact Annex III point-set match, non-low-confidence"] == (22, 29)
+
+
+def test_law_change_picks_the_schedule_from_the_current_date():
+    body = client.post("/api/law-change", json={"current_date": "2028-08-02"}).json()
+    assert body["schedule"] == "annex_i"
+    assert body["original_date"] == "2027-08-02"
+    assert body["current_date"] == "2028-08-02"
+
+
+def test_law_change_lists_duties_in_article_order():
+    body = client.post("/api/law-change", json={"schedule": "annex_iii"}).json()
+    numbers = [int(d["article"].split()[1].split("(")[0]) for d in body["affected_duties"] if d["article"].startswith("Article ")]
+    assert numbers == sorted(numbers)
+
+
+def test_saved_questions_sort_articles_naturally():
+    body = client.post("/api/explore/run", json={"query_id": "exists_penalties"}).json()
+    articles = [row["article"] for row in body["rows"]]
+    assert articles.index("Article 26(2)") < articles.index("Article 26(11)")
+
+
+def test_intake_reasons_come_from_graph_nodes():
+    body = client.get("/api/intake/reasons").json()
+    assert body["reasons"]["profiles_natural_persons"]["node_id"] == "profiling_natural_persons"
+    assert "profiling" in body["reasons"]["profiles_natural_persons"]["text"]
+    assert body["reasons"]["human_final_decision"]["article"].startswith("Article 6(3)")
+    assert body["cypher_queries"] == 1

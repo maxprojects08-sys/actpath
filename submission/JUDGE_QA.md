@@ -14,7 +14,7 @@
 
 7. **How does time travel work?** Application dates are nodes. When the Digital Omnibus (Regulation (EU) 2026/1744) moved a date, we added the new date node and linked the old one with SUPERSEDED_BY. A query with `as_of` returns what applies on that date. This bitemporal pattern is our own modelling choice, not a Relate feature.
 
-8. **Which dates are modelled?** Annex III high-risk duties from 2 December 2027, Annex I from 2 August 2028, the new Article 5 prohibitions from 2 December 2026. Articles 43, 47, 48, 49, 72, 73 and 86 duties follow their own schedules and are not moved to 2 August 2026.
+8. **Which dates are modelled?** Annex III high-risk duties from 2 December 2027, Annex I from 2 August 2028, the new Article 5 prohibitions from 2 December 2026. Duties from Articles 43, 47, 48, 49, 72, 73 and 86 follow the Annex III date (2 December 2027) or the Annex I date (2 August 2028) of the system they attach to; none of them is dated 2 August 2026.
 
 9. **Is the vector search deciding the risk class?** No. The 512-dimension vector is a deterministic feature-hash vector; with the full-text index it only suggests Annex III points. The graph rules decide, and the user confirms the point.
 
@@ -26,7 +26,7 @@
 
 13. **What is the 45/45 parity?** An independent pure-Python engine reads `data/ai_act.json` without Relate or Cypher; its outputs match the graph on all 45 profiles.
 
-14. **Does it apply to US companies?** Yes. The AI Act applies to providers and deployers whose AI system's output is used in the EU, wherever they are established.
+14. **Does it apply to US companies?** Yes. Article 2(1)(c) covers providers and deployers established outside the EU where the output of their AI system is used in the EU.
 
 15. **Is this legal advice?** No. It is legal information to prepare a review with a qualified person. Every answer links to the official text on EUR-Lex.
 
