@@ -50,6 +50,7 @@ KEY_FACTS = (
 )
 OUTCOME = ("verdict", "articles", "date")
 CHUNK = 60
+ENGINE_ERROR = "ENGINE ERROR"
 
 # Written after the single run, from the failures it published (see the report).
 ANALYSIS: dict[str, str] = {}
@@ -76,9 +77,18 @@ def _facts(text: str) -> dict[str, Any]:
 
 def _screen(profile: Any) -> dict[str, Any]:
     from actpath.audit import run_audit
+    from actpath.eval.reference_rules import evaluate
+    from scripts.build_graph import DEFAULT_SOURCE
     from scripts.run_eval import parity_row
 
-    row = parity_row("variant", profile, run_audit(profile, DEFAULT_DATABASE))
+    try:
+        result = run_audit(profile, DEFAULT_DATABASE)
+    except ValueError as error:  # the engine refuses the profile: published as an outcome, not hidden
+        decision = evaluate(profile, DEFAULT_SOURCE)
+        return {"graph": {"verdict": ENGINE_ERROR, "articles": [], "date": None, "error": str(error)},
+                "reference": {"verdict": decision.verdict, "articles": sorted(decision.articles),
+                              "date": decision.key_date}}
+    row = parity_row("variant", profile, result)
     return {"graph": {"verdict": row["graph_verdict"], "articles": row["graph_articles"], "date": row["graph_date"]},
             "reference": {"verdict": row["reference_verdict"], "articles": row["reference_articles"],
                           "date": row["reference_date"]}}
@@ -203,6 +213,8 @@ def evaluate_variant(variant: dict[str, Any], result: dict[str, Any], base: dict
         row.update(ok=not facts, facts_diff=facts,
                    points_ok="annex_iii_points" not in facts,
                    practices_ok="possible_prohibited_practices" not in facts)
+    if "error" in result.get("graph", {}):
+        row["engine_error"] = result["graph"]["error"]
     if not row["ok"] or not row.get("outcome_ok", True) or not row.get("facts_ok", True):
         row["input"] = variant.get("text") or variant.get("description")
         if family in ("profile_invariance", "decisive"):
