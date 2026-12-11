@@ -1,81 +1,151 @@
-# ActPath — Devpost final text
+# ActPath — Devpost text v2
 
-Live app (no login, no install): https://actpath-eu.vercel.app — judge view: https://actpath-eu.vercel.app/?mode=judge
-Source: https://github.com/maxprojects08-sys/actpath
-
-## Inspiration
-
-Maria runs HR at a 12-person startup in Barcelona. Her team uses an AI tool that ranks job applicants, and she has one question: is our AI legal in the EU? The answer is spread across 113 articles, 13 annexes, 180 recitals and a 2026 amendment that moved key dates. ActPath gives her an answer she can check: on our evaluation set it gets 30/30 verdicts right, backs 808/808 claims with a graph path, and reproduces 9/10 European Commission guidance examples (`submission/eval_results.md`, `submission/commission_examples.md`).
-
-It answers the "Legal Citation Graphs" idea in Michael Hunger's relate-ideas list: whether a duty applies to you on a given date is not stored anywhere, it is computed per query, as a path through the law.
-
-Under Article 2(1)(c) the Act also reaches companies outside the EU whose AI output is used in the EU, so US companies need it too.
-
-## What it does
-
-You describe your AI system in plain words. ActPath suggests which use listed in the Act matches, asks only the facts that change the answer, and returns:
-
-- a verdict (prohibited, high-risk, transparency, minimal) with a one-sentence reason and a "Verified path" button that re-runs the Cypher and draws the path;
-- every duty for your role, grouped by the date it starts, each linked to EUR-Lex and to the exact paragraph of the official text that creates it;
-- **time travel**: pick any date and watch duties switch on, because the graph keeps both the original and the amended application dates;
-- **what-if**: a CV formatting tool is not high-risk under Article 6(3); switch on "It profiles people" and it becomes high-risk, with the added and removed duties shown in a diff graph;
-- "When the law changes": which duties moved when the Digital Omnibus replaced the Annex III date;
-- "Explore the whole Act": full-text search over the official wording and navigation through CONTAINS and REFERS_TO;
-- an evidence graph that opens on the verdict's own proof path, with views for all duties and the full graph;
-- an "Under the hood" mode for judges with every Cypher query, its rows and timing, the store's SHA-256, layer counts, indexes, measured results and the MCP setup.
-
-## How we built it
-
-**Relate first.** The whole store is one embedded file, `data/ai_act.rl` (1,838 nodes, 4,199 relationships), opened read-only through `relate-db`. It has two layers: a hand-checked decision layer (Annex III points, risk classes, duties, roles, articles, dates, exceptions) where every legal node carries its exact citation, and the official text layer (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex snapshots. GROUNDED_IN, CONTAINS, USES_TERM and PENALISED_BY bridge them.
-
-Every conclusion comes from parameterised Cypher returning native paths. Verification re-runs the cited query and compares the path. Saved questions in Explore use quantified path patterns, ANY SHORTEST, COUNT { } and EXISTS { }. A deterministic feature-hash vector index plus a full-text index suggest Annex III points; they never decide the risk class. Bitemporal date nodes (our own modelling pattern) give the time-travel view. Relate's read-only MCP server lets an agent ask the same file.
-
-A FastAPI layer serves the engine on Vercel; the Next.js app calls it through one domain.
-
-## Measured results
-
-| Measure | Result | Source |
-|---|---|---|
-| Verdicts correct (authored set) | 30/30 | `submission/eval_results.md` |
-| Claims backed by a graph path | 808/808 | `submission/eval_results.md` |
-| Legal traps fallen into | 0/17 | `submission/eval_results.md` |
-| Parity with an independent Python engine | 45/45 | `submission/eval_results.md` |
-| Commission guidance examples | 9/10 | `submission/commission_examples.md` |
-| Keyword baseline, verdicts | 17/30 | `submission/eval_results.md` |
-| Held-out descriptions written by another model, exact Annex III point set | 22/29 | `submission/heldout_eval.md` |
-
-Reproduce: `python -m scripts.run_eval`, `python -m scripts.run_commission_examples`, `python scripts/verify_store.py`.
-
-## Challenges
-
-- The Digital Omnibus moved Annex III duties to 2 December 2027 and Annex I to 2 August 2028 while other dates stayed. We keep both versions as linked date nodes instead of overwriting.
-- Keeping retrieval honest: search suggests, rules decide, and unclear facts become a question instead of a guess.
-- Importing the full official text without breaking the hand-checked decision layer.
-
-## What we learned
-
-A frontier LLM alone gets most verdicts right. What it cannot give you is the same answer tomorrow, offline, for a specific date, with a path you can re-run. Modelling the law as a graph made the dependency on role, date and one or two facts visible.
-
-## What's next
-
-- Expert review of every decision-layer node.
-- Load the `.rl` file in the browser when Relate WASM can open bundles.
-- Track delegated acts and new Commission guidance as new graph versions.
-
-## Tools and AI use
-
-Relate (single file, read-only, Cypher paths, vector and full-text indexes, MCP), Python, FastAPI, Next.js, React Flow, Vercel. AI tools used while building: Codex, Claude, Qwen (held-out test descriptions), Perplexity (source finding). No LLM decides any verdict; the app needs no API key.
-
-## Limitations
-
-Legal information, not legal advice. The decision layer covers the provisions modelled and hand-checked, not every situation. The offline intake is keyword and vector based; on the held-out set it asks for one more fact in most cases instead of guessing (5/30 exact verdicts without answering those questions).
+> Paste each section into the matching Devpost field. Lines starting with `[OPTIONAL]` go in only if the cloud session confirms the number; otherwise delete them. Everything else is already measured in the repo.
 
 ---
 
-## Devpost form answers
+**Tagline (≤200 chars):** Is your AI legal in the EU? ActPath answers with a path you can re-run: verdict, duties, dates and the exact paragraph of the AI Act, from one embedded Relate file.
 
-- **Elevator pitch (≤200 chars):** Is your AI legal in the EU? ActPath answers with a path you can check: verdict, duties, dates and the exact paragraph, from one embedded Relate graph. No login, no API key.
-- **Built with:** relate, cypher, python, fastapi, nextjs, react, typescript, tailwindcss, react-flow, vercel, mcp
-- **Relate mode:** Single file
+**Try it out:**
+- Live app, judge view (no login, no install, no API key): https://actpath-eu.vercel.app/?mode=judge
+- What-if demo, one click: https://actpath-eu.vercel.app/?demo=cv-formatting-tool&mode=judge
+- Source: https://github.com/maxprojects08-sys/actpath
+
+---
+
+## Inspiration
+
+From 2 December 2027, an AI tool that ranks job applicants in the EU is high-risk under Annex III 4(a), and the company that deploys it has duties it can be fined for missing. Most of the companies using such tools are small: an HR lead at a 12-person startup, with no in-house lawyer, and one question: *is our AI legal in the EU, and what do we have to do, by when?*
+
+The answer is spread across 113 articles, 13 annexes and 180 recitals, and the 2026 Digital Omnibus moved some of the key dates. Whether a duty applies to you is not written anywhere in the law: it depends on your role, your use and the date, so it has to be *computed*. That is a path question, which is why we built ActPath as a graph. It answers the "Legal Citation Graphs" idea in Michael Hunger's relate-ideas list.
+
+The Act also reaches companies outside the EU whose AI output is used in the EU (Article 2(1)(c)), so this is not only a European problem.
+
+## What it does
+
+You describe your AI system in plain words. ActPath suggests which listed use matches, asks only the facts that would change the answer (three questions at most), and returns:
+
+- **a verdict** (prohibited, high-risk, transparency, minimal) with one sentence of reasoning and a **Verified path** button that re-runs the Cypher live and draws the path, node by node;
+- **every duty for your role**, grouped by the date it starts, each linked to EUR-Lex and to the exact paragraph of the official text that creates it;
+- **time travel**: pick any date and watch duties switch on. The graph keeps both the original and the amended application dates, so you can also ask what the law said on a past date;
+- **what-if**: a CV formatting tool is not high-risk under the Article 6(3) exception. Switch on "it profiles people" and it becomes high-risk: 19 duties appear and 2 exemption duties fall away, shown as a diff graph;
+- **explore the whole Act**: full-text search over the official wording and navigation through the paragraphs and their cross-references;
+- **AI alone vs ActPath**: the same 30 questions answered by frontier models with no tools, scored the same way (see below);
+- **under the hood** (judge view): every parameterised Cypher query with its rows and milliseconds, the store's SHA-256, layer counts, indexes and the MCP setup;
+- **Relate in your browser**: the decision layer runs in Relate compiled to WebAssembly, so you can type Cypher against it with no server.
+
+**Worked example you can check in 30 seconds:** open the what-if link above. The CV formatting tool starts at *not high-risk*. Toggle profiling: the verdict flips to *high-risk*, and the diff graph shows why: profiling overrides the Article 6(3) exception, so the Annex III risk class and its 19 duties apply.
+
+## How it uses Relate
+
+The legal graph is **one embedded file**, `data/ai_act.rl` (1,838 nodes, 4,199 relationships), opened **read-only** through `relate-db`. Every answer is a parameterised Cypher query that returns native paths; the app never decides a verdict outside the graph.
+
+| Relate capability | Where it is used | How to check |
+|---|---|---|
+| Single-file embedded store, read-only | Whole app and API open `data/ai_act.rl` read-only; SHA-256 shown in judge view | `python scripts/verify_store.py` |
+| Cypher paths as evidence | Each conclusion returns its path; Verified path re-runs it and compares | 808/808 claims backed, `python -m scripts.run_eval` |
+| Quantified path patterns, ANY SHORTEST, COUNT { }, EXISTS { } | Saved questions in Explore | Judge view → Explore |
+| Full-text + vector indexes, hybrid retrieval (RRF written in Cypher) | Suggesting the Annex III point from a plain description; search over the official text | `actpath/retrieval.py` |
+| Bitemporal date nodes | Time travel (`as_of`) and "what was known on" (`as_known_on`) | Time-travel tab |
+| WebAssembly (`@relate/relate-wasm`) | Decision layer (168 nodes, 498 relationships) loaded in the browser, SHA-256 checked, Cypher run locally | Judge view → Relate in your browser |
+| MCP | Relate's read-only MCP server plus `scripts/actpath_mcp.py`, so an agent queries the same file | README → MCP |
+
+**Two layers, bridged.** A hand-checked *decision layer* (Annex III points, risk classes, duties, roles, articles, dates, exceptions), where every legal node carries its exact citation, and the *official text layer* (articles, paragraphs, points, recitals, definitions, penalties) imported from EUR-Lex. `GROUNDED_IN`, `CONTAINS`, `USES_TERM` and `PENALISED_BY` connect a duty to the words that create it.
+
+**Why a single read-only file.** The law changes rarely and an answer about it must be reproducible. Shipping the whole graph as one file in the repository means anyone can open the same store offline, check its hash and re-run every path, and get the same answer tomorrow.
+
+## Measured results
+
+Every number links to a generated file in the repo and is re-checked in CI.
+
+| Measure | Result | Source |
+|---|---|---|
+| Verdicts correct, 30-case authored set | 30/30 | `submission/eval_results.md` |
+| Legal traps fallen into | 0/17 | `submission/eval_results.md` |
+| Conclusion claims backed by a re-checked graph path | 808/808 | `submission/eval_results.md` |
+| Parity with an independent pure-Python engine that never touches Relate | 45/45 | `submission/eval_results.md` |
+| European Commission guidance examples | 9/10 | `submission/commission_examples.md` |
+| Held-out descriptions written by another model (Qwen): right verdict before any question | 3/30 (26 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
+| Same 30, answering the questions only from each case's own text | 22/30 (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
+| [OPTIONAL] Same Cypher, native Relate vs Relate WASM in the browser | X/X identical | `scripts/parity_wasm.py` |
+
+**AI alone vs ActPath.** We gave the same 30 cases to frontier models with no tools and scored their answers with the same script (`scripts/score_llm_baseline.py`). All three must be right: verdict, required articles, and the key date.
+
+| System | Verdict | Verdict + articles + date | Traps fallen (of 17) | Exact McNemar vs ActPath |
+|---|---|---|---|---|
+| ActPath | 30/30 | 30/30 | 0 | – |
+| Claude Opus 5.5 (run 1) | 30/30 | 22/30 | 4 | p = 0.008 |
+| Claude Opus 5.5 (run 2, same prompt) | 30/30 | 14/30 | 7 | p < 0.001 |
+| Claude Sonnet 5.5 | 30/30 | 18/30 | 4 | p < 0.001 |
+| Claude Haiku 5.5 | 30/30 | 21/30 | 5 | p = 0.004 |
+| GPT-6 Astra | 29/30 | 13/30 | 8 | p < 0.001 |
+
+The models mostly get the *verdict* right. Where they differ from ActPath is the exact article and the date, and between runs: two runs of the same model gave the same verdicts and dates but different article lists on 13 of 30 cases. If you only require the article number and not the paragraph, the gap shrinks (Sonnet 25/30, p = 0.06, not significant). The test set is ours and small, so read this as "the graph makes the answer exact and repeatable", not "LLMs are wrong". Full report: `submission/llm_baseline.md`.
+
+## For judges: where to look
+
+| Criterion | Look here | One action |
+|---|---|---|
+| Relate and connected context (30) | Judge view → Under the hood; table above | Click "Verified path" on any verdict |
+| Functionality and completeness (25) | Live app, 10 demos | Open the what-if link and toggle profiling |
+| Usefulness (20) | Duties by date, linked to EUR-Lex | Pick a date in Time travel |
+| Documentation and reproducibility (15) | README "Run locally in 30 seconds" | `python -m scripts.run_eval` |
+| Creativity (10) | Bitemporal law, what-if diff graph, Relate in the browser | Judge view → Relate in your browser |
+
+Run locally: clone, `pip install -r requirements.txt`, start the API and the web app as in the README (two commands each). The graph file is already in the repo, so there is no import step and no API key.
+
+## How we built it
+
+Relate first: we modelled the legal reasoning as nodes and relationships before writing any UI, then imported the official text and bridged the two layers. A FastAPI layer serves the engine; the Next.js app calls it. Both run on Vercel. An independent Python engine, which reads the legal JSON and never touches Relate, recomputes every verdict, article set and date so the Cypher can be checked against something we did not write in Cypher.
+
+## Challenges
+
+- **A law that changes its own dates.** The Digital Omnibus moved Annex III duties to 2 December 2027 and Annex I to 2 August 2028 while other dates stayed. Overwriting would lose history, so we keep both versions as linked date nodes.
+- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (3/30) and the wrong-answer count stays small.
+- **Two layers without breaking either.** Importing the full official text without touching the hand-checked decision layer needed its own bridge relationships and tests.
+
+## What we learned
+
+A frontier model alone gets most verdicts right. What a graph adds is the exact paragraph, the right date for a given day, the same answer on every run, and a path anyone can re-run offline.
+
+## What's next
+
+- Expert legal review of every decision-layer node.
+- Load the full `.rl` file in the browser once Relate WASM can open file bundles (today it opens in-memory and OPFS stores only, so we ship the decision layer as a Cypher script).
+- Add delegated acts and new Commission guidance as new graph versions.
+
+## Honest limits
+
+- Legal information, not legal advice.
+- The decision layer covers the provisions we modelled and checked, not every situation or national rule.
+- The 30-case set and the trap list were written by us. The held-out set (written by another model) and the Commission examples are the independent checks, and we report them as they came out.
+- Intake from plain text is keyword and vector based, with no LLM. It prefers asking a question to guessing.
+
+## Relate capabilities, tools and AI use
+
+**Relate:** single-file embedded store (`relate-db` 1.5.0, read-only), Cypher with native paths, quantified path patterns, ANY SHORTEST, full-text and vector indexes, Relate WASM in the browser, Relate MCP server.
+
+**Other tools:** Python, FastAPI, Next.js, React, TypeScript, React Flow, Vercel, Remotion (video).
+
+**AI use.** No language model runs inside the product: verdicts come from Cypher and rules, and the app needs no API key. An optional OpenAI extraction helper (OpenAI, `gpt-6.2-sol`, key set as `OPENAI_API_KEY`, off by default) only suggests facts and never classifies. While building: OpenAI Codex wrote most of the code until 10 December; Claude (Anthropic) helped with planning and documentation throughout and wrote code, tests and documentation from 11 December; I directed and reviewed the work and ran every result. Qwen wrote the 30 held-out descriptions. Perplexity helped find sources. GPT-6 Astra and Claude Haiku, Sonnet and Opus 5.5 produced the "AI alone" answers. The video was built in code with Remotion, with help from Claude.
+
+---
+
+## Devpost form fields
+
+- **Built with:** relate, cypher, relate-wasm, mcp, python, fastapi, nextjs, react, typescript, react-flow, vercel, remotion
+- **Relate mode:** Single file (plus WebAssembly in the browser)
 - **Store path:** `data/ai_act.rl`
-- **Why this mode:** The law changes rarely and must be reproducible, so the whole legal graph ships as one read-only file in the repository: anyone can open the same store offline, verify its SHA-256 and re-run every path.
+
+## Gallery captions (upload in this order)
+
+1. `web-00-thumbnail-3x2.png`: Is your AI legal in the EU?
+2. `web-05-what-if.png`: A CV formatting tool is not high-risk. Switch on profiling and it becomes high-risk: 19 duties appear.
+3. `web-04-verified-path.png`: Every claim is a path: the verdict re-checked live, node by node, with its Cypher and timing.
+4. `web-03-time-travel.png`: Pick a date and watch duties switch on. The Digital Omnibus moved Annex III to 2 December 2027.
+5. `web-02-verdict.png`: A hiring screener is high-risk under Annex III 4(a). One sentence why, one click to re-run the proof.
+6. `web-09-what-if-graph.png`: Why it flipped: profiling overrides Article 6(3), so the Annex III class and its duties apply.
+7. `web-07-explore-act.png`: The whole official Act is in the graph: search a paragraph and see which duties it creates.
+8. `web-06-under-the-hood.png`: Under the hood: every Cypher query with its rows and milliseconds, from one Relate file.
+9. `web-10-one-question.png`: One plain question per screen, three at most. ActPath asks instead of guessing.
+10. `web-08-judge-tour.png`: Judge view: where to look first, and the live store's SHA-256, layers and indexes.
