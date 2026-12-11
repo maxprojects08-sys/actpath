@@ -1,35 +1,33 @@
 "use client";
 
-import { ArrowRight, FlaskConical, GitCompareArrows, Search } from "lucide-react";
 import type { Subject } from "./App";
 import { StorePanel } from "./Judge";
-import { Pill } from "./ui";
 
 /** Shown on the landing page in judge mode: where to look first, and the live store. */
 export default function JudgeIntro({ onDemo, onExplore }: { onDemo: (s: Subject) => void; onExplore: () => void }) {
-  const tours: [typeof FlaskConical, string, string, () => void][] = [
-    [FlaskConical, "Hiring screener, end to end", "Verdict, time travel, verified paths and every Cypher query behind them.",
+  const tours: [string, string, () => void][] = [
+    ["Hiring screener, end to end", "The verdict path, time travel, re-checked claims and every Cypher query behind them.",
       () => onDemo({ input: { demo_id: "recruitment-screening" }, name: "", description: "", demoId: "recruitment-screening" })],
-    [GitCompareArrows, "One fact flips the verdict", "CV formatting tool: switch on profiling and watch the graph diff.",
+    ["One fact flips the verdict", "A CV formatting tool: switch on profiling and compare the two paths and the graph diff.",
       () => onDemo({ input: { demo_id: "cv-formatting-tool" }, name: "", description: "", demoId: "cv-formatting-tool" })],
-    [Search, "The whole Act as a graph", "Full-text search over the official wording, CONTAINS and REFERS_TO navigation, modern Cypher questions.", onExplore],
+    ["The whole Act as a graph", "Full-text search over the official wording, CONTAINS and REFERS_TO navigation, saved Cypher questions and Relate in the browser.", onExplore],
   ];
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8" aria-labelledby="judge-intro">
-      <div className="rounded-[28px] bg-line-2/60 p-5 ring-1 ring-line sm:p-8">
-        <Pill className="bg-ink text-white">Under the hood</Pill>
-        <h2 id="judge-intro" className="display mt-3 text-[30px] font-semibold">For judges: three places to look</h2>
-        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {tours.map(([Icon, title, body, go]) => (
-            <button key={title} onClick={go} className="group flex flex-col rounded-2xl bg-card p-5 text-left ring-1 ring-line hover:ring-ink-3">
-              <Icon className="size-5 text-gold" aria-hidden />
-              <span className="mt-3 text-[16px] font-medium">{title}</span>
-              <span className="mt-1 flex-1 text-[14px] leading-relaxed text-ink-2">{body}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-medium">Open <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
-            </button>
+    <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" aria-labelledby="judge-intro">
+      <div className="border-t border-ink pt-8">
+        <h2 id="judge-intro" className="display text-[28px] font-semibold leading-tight">For judges: where to look</h2>
+        <p className="mt-2 max-w-[62ch] text-[16px] text-ink-2">Under the hood is on, so every screen also shows the queries and the store that answered.</p>
+        <ul className="mt-6 grid grid-cols-1 gap-x-10 md:grid-cols-3">
+          {tours.map(([title, body, go]) => (
+            <li key={title} className="border-t border-line">
+              <button onClick={go} className="group block w-full py-4 text-left">
+                <span className="block text-[17px] font-semibold text-ink underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-gold">{title}</span>
+                <span className="mt-1 block text-[14.5px] leading-relaxed text-ink-2">{body}</span>
+              </button>
+            </li>
           ))}
-        </div>
-        <div className="mt-8"><StorePanel /></div>
+        </ul>
+        <div className="mt-12"><StorePanel /></div>
       </div>
     </section>
   );

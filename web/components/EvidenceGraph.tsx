@@ -1,10 +1,10 @@
 "use client";
 
 import { Background, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps, type ReactFlowInstance } from "@xyflow/react";
-import { ExternalLink } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "@/lib/format";
 import type { EvidenceEdge, EvidenceNode } from "@/lib/types";
+import { kindOf } from "./result/labels";
 import { cx } from "./ui";
 
 type Status = "added" | "removed" | "unchanged";
@@ -20,12 +20,6 @@ const COLUMNS: string[][] = [
   ["Role", "Article", "VoluntaryCode", "TextArticle", "TextParagraph", "TextPoint", "Penalty"],
   ["ApplicationDate"],
 ];
-const TYPE_LABEL: Record<string, string> = {
-  AnnexIIIPoint: "Listed use", AnnexIIIArea: "Area", RiskCategory: "Risk class", Obligation: "Duty", Role: "Role",
-  Article: "Article", ApplicationDate: "Date", Profiling: "Profiling rule", Exception: "Exception", LegalVersion: "Law version",
-  VoluntaryCode: "Voluntary code", ProhibitedPractice: "Prohibited practice", TextParagraph: "Official text", TextArticle: "Official text",
-  TextPoint: "Official text", Penalty: "Penalty", Transition: "Transition",
-};
 
 function columnOf(type: string) {
   const index = COLUMNS.findIndex((c) => c.includes(type));
@@ -43,9 +37,9 @@ const LegalNodeCard = memo(function LegalNodeCard({ data }: NodeProps<Node<Data>
     <button
       onClick={() => onSelect(node)}
       className={cx(
-        "rounded-xl border bg-card px-3 py-2 text-left shadow-sm transition-all hover:-translate-y-px hover:shadow-md focus-visible:outline-2 focus-visible:outline-gold",
+        "rounded-control border bg-card px-3 py-2 text-left transition-colors hover:border-ink-3 focus-visible:outline-2 focus-visible:outline-ink",
         compact ? "w-[184px]" : "w-[204px]",
-        highlight ? "border-gold ring-2 ring-gold/40" : "border-line",
+        highlight ? "border-2 border-gold" : "border-line",
         node.type === "Obligation" && !status && "border-l-[3px] border-l-gold",
         status === "added" && "border-risk-ok bg-risk-ok-soft",
         status === "removed" && "border-risk-banned/50 bg-risk-banned-soft opacity-70",
@@ -53,14 +47,14 @@ const LegalNodeCard = memo(function LegalNodeCard({ data }: NodeProps<Node<Data>
       )}
     >
       <Handle type="target" position={vertical ? Position.Top : Position.Left} className="!size-1.5 !border-0 !bg-ink-3" />
-      <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink-3">
-        <span>{TYPE_LABEL[node.type] ?? node.type}</span>
+      <div className="flex items-center justify-between gap-2 text-[11.5px] text-ink-3">
+        <span>{kindOf(node.type)}</span>
         {status && status !== "unchanged" && <span className={status === "added" ? "text-risk-ok" : "text-risk-banned"}>{status}</span>}
       </div>
       <div className={cx("line-clamp-2 text-[13px] font-medium leading-snug", status === "removed" && "line-through")}>
         {node.type === "ApplicationDate" ? formatDate(node.effective_date) : node.plain_title || node.title}
       </div>
-      {node.article && node.type !== "ApplicationDate" && <div className="truncate font-mono text-[10.5px] text-ink-3">{node.article}</div>}
+      {node.article && node.type !== "ApplicationDate" && <div className="cite truncate text-[12px] text-ink-2">{node.article}</div>}
       <Handle type="source" position={vertical ? Position.Bottom : Position.Right} className="!size-1.5 !border-0 !bg-ink-3" />
     </button>
   );
@@ -69,7 +63,7 @@ const LegalNodeCard = memo(function LegalNodeCard({ data }: NodeProps<Node<Data>
 const nodeTypes = { legal: LegalNodeCard };
 
 // Card geometry used by the layout (px at zoom 1).
-const CARD_W = 204, CARD_H = 84, COL_STEP = 262, ROW_STEP = 100;
+const CARD_W = 204, CARD_H = 84, COL_STEP = 290, ROW_STEP = 100;
 const GRID_W = 184, GRID_STEP_X = 202, GRID_STEP_Y = 100, BAND_GAP = 60;
 // Below this zoom a left-to-right layout gets hard to read, so dense graphs switch to top-to-bottom.
 const READABLE_ZOOM = 0.72;
@@ -92,6 +86,23 @@ function foldCitationLeaves(nodes: GraphNode[], edges: GraphEdge[]) {
     edges: edges.filter((e) => !fold.has(e.from) && !fold.has(e.to)),
     folded: fold.size,
   };
+}
+
+/** Longest-path layering: each node sits one column right of its furthest predecessor. */
+function rankByEdges(nodes: GraphNode[], edges: GraphEdge[]) {
+  const ids = new Set(nodes.map((n) => n.id));
+  const live = edges.filter((e) => ids.has(e.from) && ids.has(e.to) && e.from !== e.to);
+  const rank = new Map(nodes.map((n) => [n.id, 0]));
+  // Bellman-Ford style relaxation, bounded so a cycle cannot loop forever.
+  for (let pass = 0; pass < nodes.length; pass++) {
+    let changed = false;
+    for (const e of live) {
+      const next = (rank.get(e.from) ?? 0) + 1;
+      if (next > (rank.get(e.to) ?? 0) && next < nodes.length) { rank.set(e.to, next); changed = true; }
+    }
+    if (!changed) break;
+  }
+  return rank;
 }
 
 type Placed = { node: GraphNode; x: number; y: number; compact: boolean };
@@ -147,11 +158,13 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
     return () => observer.disconnect();
   }, []);
 
-  const { flowNodes, flowEdges, vertical, frameHeight, folded } = useMemo(() => {
+  const { flowNodes, flowEdges, vertical, frameHeight, folded, dimmed } = useMemo(() => {
     const { nodes, edges, folded } = foldCitationLeaves(rawNodes, rawEdges);
     const byColumn = new Map<number, GraphNode[]>();
+    // Small graphs (a single path) read best ranked by distance along their edges; large ones by node type.
+    const ranks = nodes.length <= 14 ? rankByEdges(nodes, edges) : null;
     for (const node of nodes) {
-      const col = columnOf(node.type);
+      const col = ranks ? ranks.get(node.id) ?? 0 : columnOf(node.type);
       byColumn.set(col, [...(byColumn.get(col) ?? []), node]);
     }
     // Compact the layout: only columns that hold nodes take space.
@@ -178,13 +191,13 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
     }));
     const ids = new Set(nodes.map((n) => n.id));
     const type = new Map(nodes.map((n) => [n.id, n.type]));
-    const band = new Map(nodes.map((n) => [n.id, columnOf(n.type)]));
+    const band = new Map(nodes.map((n) => [n.id, ranks ? ranks.get(n.id) ?? 0 : columnOf(n.type)]));
     const flowEdges: Edge[] = edges.filter((e) => ids.has(e.from) && ids.has(e.to)).map((edge, i) => {
       const hot = Boolean(highlightIds?.includes(edge.from) && highlightIds?.includes(edge.to));
       const changed = Boolean(edge.status && edge.status !== "unchanged");
       // Duty edges repeat by the dozen; their type is in the legend, so only the structural ones carry a label.
       const bulk = type.get(edge.from) === "Obligation" || type.get(edge.to) === "Obligation";
-      const color = edge.status === "added" ? "#0f6e66" : edge.status === "removed" ? "#9b1c3a" : hot ? "#d99a06" : "#b7bfcd";
+      const color = edge.status === "added" ? "#11674f" : edge.status === "removed" ? "#9c1a33" : hot ? "#e0a100" : "#b4bdcc";
       return {
         id: `${edge.from}-${edge.type}-${edge.to}-${i}`, source: edge.from, target: edge.to,
         // In the vertical layout an edge inside one band is a short hop between neighbours: no room for a label.
@@ -196,11 +209,12 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
           strokeOpacity: bulk && vertical && !hot ? 0.55 : 1,
           strokeDasharray: edge.status === "removed" ? "4 4" : undefined,
         },
-        labelStyle: { fontSize: 9.5, fill: "#66718c", fontFamily: "var(--font-mono)" },
-        labelBgStyle: { fill: "#f6f7f9" },
+        labelStyle: { fontSize: 10, fill: "#5f6985", fontFamily: "var(--font-mono)" },
+        labelBgStyle: { fill: "#ffffff" }, labelBgPadding: [4, 2] as [number, number],
       };
     });
-    return { flowNodes, flowEdges, vertical, frameHeight, folded };
+    const dimmed = flowNodes.filter((n) => n.data.dim).length;
+    return { flowNodes, flowEdges, vertical, frameHeight, folded, dimmed };
   }, [rawNodes, rawEdges, asOf, highlightIds, frameWidth, height]);
 
   // The frame is measured after the first paint, so fit again whenever the layout or the frame changes.
@@ -230,7 +244,7 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
 
   return (
     <div>
-      <div ref={frame} className="relative overflow-hidden rounded-2xl bg-paper ring-1 ring-line" style={{ height: shownHeight }} role="figure" aria-label={label}>
+      <div ref={frame} className="relative overflow-hidden rounded-panel border border-line bg-card" style={{ height: shownHeight }} role="figure" aria-label={label}>
         <ReactFlow
           key={vertical ? "v" : "h"}
           nodes={flowNodes}
@@ -247,35 +261,37 @@ export default function EvidenceGraph({ nodes: rawNodes, edges: rawEdges, asOf, 
           nodesConnectable={false}
           proOptions={{ hideAttribution: true }}
         >
-          <Background gap={22} size={1} color="#d5dae3" />
+          <Background gap={24} size={1} color="#d6dce6" />
           <Controls showInteractive={false} position="top-right" className="!shadow-sm" aria-label="Zoom controls" />
         </ReactFlow>
 
         {selected && (
-          <div className="absolute bottom-3 left-3 right-3 z-10 rounded-xl bg-card p-4 shadow-lg ring-1 ring-line sm:left-auto sm:w-80" role="dialog" aria-label="Node details">
+          <div className="absolute bottom-3 left-3 right-3 z-10 rounded-panel border border-line bg-card p-4 shadow-[0_24px_60px_-24px_rgb(20_35_75/0.35)] sm:left-auto sm:w-80" role="dialog" aria-label="Node details">
             <div className="flex items-start justify-between gap-3">
-              <div className="text-[11.5px] text-ink-3">{TYPE_LABEL[selected.type] ?? selected.type}</div>
+              <div className="text-[12.5px] text-ink-3">{kindOf(selected.type)}</div>
               <button onClick={() => setSelected(null)} className="text-[12px] text-ink-3 hover:text-ink" aria-label="Close details">Close</button>
             </div>
             <div className="mt-1 text-[14px] font-medium">{selected.plain_title || selected.title}</div>
             {selected.title !== selected.plain_title && <div className="mt-0.5 text-[12.5px] text-ink-3">{selected.title}</div>}
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12.5px]">
-              {selected.article && <><dt className="text-ink-3">Source</dt><dd className="font-mono">{selected.article}</dd></>}
+              {selected.article && <><dt className="text-ink-3">Source</dt><dd className="cite">{selected.article}</dd></>}
               {selected.effective_date && <><dt className="text-ink-3">Applies from</dt><dd>{formatDate(selected.effective_date, true)}</dd></>}
               <dt className="text-ink-3">Node id</dt><dd className="truncate font-mono">{selected.id}</dd>
             </dl>
             {selected.eurlex_url && (
-              <a href={selected.eurlex_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-ink underline underline-offset-2">
-                Read it on EUR-Lex <ExternalLink className="size-3.5" aria-hidden />
+              <a href={selected.eurlex_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-[13.5px] font-medium text-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink">
+                Read it on EUR-Lex
               </a>
             )}
           </div>
         )}
       </div>
-      {folded > 0 && (
-        <p className="mt-2 text-[12px] text-ink-3">
-          {folded} Article {folded === 1 ? "node is" : "nodes are"} folded into the duty cards: each duty shows the article that defines it.
-        </p>
+      {(folded > 0 || dimmed > 0 || highlightIds?.length) && (
+        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-ink-3">
+          {highlightIds?.length ? <span className="inline-flex items-center gap-2"><span aria-hidden className="h-[3px] w-5 bg-gold" /> The verdict path</span> : null}
+          {dimmed > 0 && asOf && <span>Faded: not yet in force on {formatDate(asOf, true)}</span>}
+          {folded > 0 && <span>{folded} Article {folded === 1 ? "node is" : "nodes are"} folded into the duty that cites it</span>}
+        </div>
       )}
     </div>
   );

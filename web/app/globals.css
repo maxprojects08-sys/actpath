@@ -1,60 +1,100 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
 @import "@xyflow/react/dist/style.css";
 
+/*
+ * ActPath design tokens. The system is written up in web/DESIGN_NOTES.md.
+ * Token NAMES are a contract with every component: change values, never names.
+ *
+ * Three colour jobs, never mixed:
+ *   ink  (Official Journal navy)  for reading and for things you press;
+ *   gold (the path)               for the thread of a legal path and "you are here";
+ *   risk-*                        only for verdicts and statuses.
+ */
 @theme {
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Source Serif 4 for the law and the question; Schibsted Grotesk for the interface. */
+  --font-display: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, monospace;
 
-  /* Institutional ink, cool paper, one accent: the gold of a legal path. */
-  --color-ink: #16213b;
-  --color-ink-2: #3a4664;
-  --color-ink-3: #66718c;
-  --color-paper: #f6f7f9;
+  /* Ink: a deep navy taken from the EU's reflex blue, used as the text colour. */
+  --color-ink: #14234b;
+  --color-ink-2: #3f4a68;
+  --color-ink-3: #5f6985;
+  /* Paper: a cool, slightly blue white; cards are plain white. */
+  --color-paper: #f4f6f9;
   --color-card: #ffffff;
-  --color-line: #dfe3ea;
-  --color-line-2: #eceff4;
-  --color-gold: #d99a06;
-  --color-gold-soft: #fff4d6;
-  --color-gold-ink: #7a5300;
+  --color-line: #d6dce6;
+  --color-line-2: #e8ecf2;
+  /* Gold: the path. Strokes and fills only; text in gold uses gold-ink. */
+  --color-gold: #e0a100;
+  --color-gold-soft: #fdf3d4;
+  --color-gold-ink: #6b4a00;
 
-  --color-risk-high: #b4410e;
-  --color-risk-high-soft: #fdeee6;
-  --color-risk-banned: #9b1c3a;
-  --color-risk-banned-soft: #fbe9ee;
-  --color-risk-ok: #0f6e66;
-  --color-risk-ok-soft: #e3f4f1;
-  --color-risk-info: #3949a8;
-  --color-risk-info-soft: #e9ecfb;
+  /* Risk colours: each AA (>= 4.5:1) as text on white and on its own soft tint. */
+  --color-risk-high: #a3420c;
+  --color-risk-high-soft: #fcefe6;
+  --color-risk-banned: #9c1a33;
+  --color-risk-banned-soft: #fbeaed;
+  --color-risk-ok: #11674f;
+  --color-risk-ok-soft: #e4f2ec;
+  --color-risk-info: #5a3c9c;
+  --color-risk-info-soft: #f0ecfa;
 
-  --color-code: #0f172a;
+  --color-code: #0e1733;
+
+  /* Radius hierarchy: the bigger and more important the surface, the rounder it is. */
+  --radius-sheet: 18px;   /* the one writing surface (ask box) and the verdict sheet */
+  --radius-panel: 12px;   /* panels, drawers, code blocks */
+  --radius-control: 8px;  /* buttons, inputs, answer options, tabs */
+  --radius-tag: 4px;      /* status tags and citations */
+
+  --ease-out-path: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 88px; }
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern";
+}
 
 @layer base {
-  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  ::selection { background: var(--color-gold-soft); color: var(--color-ink); }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 }
 
-.display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.025em; }
-
-.grain {
-  background-image: radial-gradient(rgba(22, 33, 59, 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Headings and the verdict: the serif with optical sizing, so large sizes get the display cut. */
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+  font-variant-numeric: lining-nums;
 }
 
-.cypher { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; }
-.cypher .kw { color: #f5c451; }
-.cypher .lbl { color: #8bd3c7; }
-.cypher .rel { color: #c4b5fd; }
-.cypher .par { color: #fda4af; }
+/* A legal reference ("Article 26(1)", "Annex III 4(a)"): the serif keeps I, l and 1 apart. */
+.cite {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+.cypher { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; }
+.cypher .kw { color: #f2c24b; }
+.cypher .lbl { color: #8fd0c4; }
+.cypher .rel { color: #c3b6fb; }
+.cypher .par { color: #f7a8b5; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -70,3 +110,4 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-
 .react-flow__edge-path { stroke-linecap: round; }
 @keyframes dash { to { stroke-dashoffset: 0; } }
 .edge-draw { stroke-dasharray: 400; stroke-dashoffset: 400; animation: dash 0.9s ease-out forwards; }
+@keyframes thread { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }

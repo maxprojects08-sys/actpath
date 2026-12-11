@@ -53,14 +53,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      <a href="#main" className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
       <Header judge={judge} onToggleJudge={toggleJudge} view={view} onNavigate={go} />
       <AnimatePresence mode="wait">
         <motion.main
+          id="main"
+          tabIndex={-1}
+          className="focus:outline-none"
           key={view + (subject?.demoId ?? subject?.name ?? "")}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: "linear" }}
         >
           {view === "home" && <Landing judge={judge} onAsk={(text) => { setDraft(text); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
           {view === "wizard" && <Wizard judge={judge} initialText={draft} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
@@ -68,12 +72,12 @@ export default function App() {
           {view === "explore" && <Explore judge={judge} />}
         </motion.main>
       </AnimatePresence>
-      <footer className="no-print mx-auto max-w-6xl px-5 pb-12 pt-20 text-[13px] text-ink-3 sm:px-8">
-        <div className="flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:justify-between">
-          <p>Legal information, not legal advice. Every answer links to the official text on EUR-Lex.</p>
+      <footer className="no-print mx-auto max-w-6xl px-5 pb-10 pt-24 text-[14px] text-ink-3 sm:px-8">
+        <div className="flex flex-col gap-2 border-t border-line pt-5 sm:flex-row sm:items-baseline sm:justify-between">
+          <p><span className="font-medium text-ink-2">Legal information, not legal advice.</span> Every answer links to the official text on EUR-Lex.</p>
           <p>
-            <a className="underline-offset-2 hover:underline" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
-            {" "}· Built on one embedded Relate file
+            Built on one embedded Relate file.{" "}
+            <a className="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink-3" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
           </p>
         </div>
       </footer>

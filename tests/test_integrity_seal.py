@@ -15,6 +15,13 @@ STORE = Path(__file__).resolve().parents[1] / "data" / "ai_act.rl"
 client = TestClient(app)
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _keep_client_open():
+    """One portal and worker thread for the module, so pooled store connections are reused."""
+    with client:
+        yield
+
+
 @pytest.fixture(autouse=True)
 def fresh_seal():
     api_index._integrity_seal.cache_clear()

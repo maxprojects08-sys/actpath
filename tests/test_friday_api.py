@@ -1,10 +1,18 @@
 """Read-only API additions used by the React app."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from api.index import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _keep_client_open():
+    """One portal and worker thread for the module, so pooled store connections are reused."""
+    with client:
+        yield
 
 
 def test_act_search_returns_official_wording_with_cypher():
