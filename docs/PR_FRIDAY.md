@@ -11,12 +11,12 @@
 - Documents: `submission/DEVPOST_FINAL.md`, `VIDEO_PLAN.md`, `LINKS.md`, `JUDGE_QA.md`, `GALLERY.md`, `FRIDAY_CHECKLIST.md`, captures `submission/screenshots/web-*.png`, README nou.
 
 **No fet / limitacions**
-- No tenia permís de push a GitHub: el codi va en un patch (`actpath-claude-friday.patch`). Instruccions a `submission/FRIDAY_CHECKLIST.md`.
+- El codi ja és a GitHub, a la branca `claude/new-session-pdgz2k` (la sessió nova només pot pujar a aquesta branca).
 - `actpath.vercel.app` és d'un altre compte, per això el domini és `actpath-eu.vercel.app`.
 - No hi ha `submission/llm_baseline.md`, així que no hi ha taula "LLM sol vs ActPath".
 - L'app a Vercel es desplega des de fitxers (no des de Git): després del merge no cal fer res perquè continuï funcionant.
 
-**El que has de fer tu avui**: aplicar el patch i fer merge, gravar el vídeo amb `VIDEO_PLAN.md`, omplir Devpost amb `DEVPOST_FINAL.md` i enviar abans de les 23:00.
+**El que has de fer tu avui**: fer merge d'aquest PR, gravar el vídeo amb `VIDEO_PLAN.md`, omplir Devpost amb `DEVPOST_FINAL.md` i enviar abans de les 23:00.
 
 ## What exists after this branch
 

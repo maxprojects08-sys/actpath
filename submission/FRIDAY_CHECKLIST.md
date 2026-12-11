@@ -4,13 +4,7 @@ Termini: divendres 11/12 a les 18:00 PST = dissabte 12/12 a les 03:00 a Barcelon
 
 ## Ara mateix
 
-1. **Codi a GitHub.** Aquesta execució no tenia permís de push al repo. Aplica el patch que et vaig enviar (`actpath-claude-friday.patch`):
-   ```
-   git checkout -b claude-friday origin/main
-   git am actpath-claude-friday.patch
-   git push -u origin claude-friday
-   ```
-   Obre la PR "Friday: React app on Vercel (Claude)" i fes merge (o demana-ho a Codex). Si `git am` falla per conflictes amb canvis de Codex: `git am --3way`.
+1. **Codi a GitHub.** Ja és a la branca `claude/new-session-pdgz2k` amb la PR "Friday: React app on Vercel (Claude)". Revisa-la i fes merge a `main` (o demana-ho a Codex).
 2. **Comprova l'app en una finestra privada:** https://actpath-eu.vercel.app/?mode=judge (ha de carregar sense login).
 3. Obre https://actpath-api.vercel.app/api/health (ha de dir `"ok":true`).
 
