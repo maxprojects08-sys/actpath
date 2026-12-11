@@ -34,15 +34,15 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
 
   return (
     <header className="sticky top-0 z-40 bg-paper/70 backdrop-blur-md">
-      <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 sm:px-8 lg:h-[68px]">
-        <button onClick={() => onNavigate("home")} className="flex min-h-11 min-w-11 items-center justify-self-start rounded-full px-1 py-1 text-[24px]" aria-label="ActPath, start a new check">
+      <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 min-[480px]:gap-3 min-[480px]:px-4 sm:px-8 lg:h-[68px]">
+        <button onClick={() => onNavigate("home")} className="flex min-h-11 min-w-11 items-center justify-self-start rounded-full py-1 text-[24px] min-[480px]:px-1" aria-label="ActPath, start a new check">
           <Logo compact intro />
         </button>
         <nav aria-label="Main" className="justify-self-center">
           <div className="seg">
             {items.map(({ target, label, on }) => (
               <button key={target} onClick={() => onNavigate(target)} aria-current={on ? "page" : undefined}
-                className={cx("min-h-9 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold transition-[color,background-color,transform] duration-300 active:scale-[0.96] sm:px-4 sm:text-[14.5px]",
+                className={cx("min-h-9 whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold min-[480px]:px-3 min-[480px]:text-[14px] transition-[color,background-color,transform] duration-300 active:scale-[0.96] sm:px-4 sm:text-[14.5px]",
                   on ? "bg-gold text-[#120d00]" : "text-ink-2 hover:text-ink")}>
                 {label}
               </button>
