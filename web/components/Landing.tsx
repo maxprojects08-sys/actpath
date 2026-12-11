@@ -17,24 +17,34 @@ const SCALE = ["school-exam-emotion-monitoring", "recruitment-screening", "custo
 
 interface Row { demo: DemoItem; screen: ScreenResponse }
 
+/** Kept for the whole visit, so coming back to the home page does not screen the examples again. */
+let cachedRows: Row[] | null = null;
+
 /** The home page is a form with one field. Left: the question, set large. Right: the place to answer it. */
 export default function Landing({ judge, onAsk, onDemo, onExplore }: {
   judge: boolean; onAsk: (text: string) => void; onDemo: (s: Subject) => void; onExplore: () => void;
 }) {
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(cachedRows);
   const [today, setToday] = useState<string | null>(null);
 
   useEffect(() => {
     setToday(todayIso());
     api.benchmark().then(setBench).catch(() => setBench(null));
-    api.demos().then(async (d) => {
+    let cancelled = false;
+    api.demos().then((d) => {
+      if (cancelled) return;
       setDemos(d.demos);
+      if (cachedRows) return;
+      // The verdicts below the ask box come second: screen the examples once the browser is idle.
       const picked = SCALE.map((id) => d.demos.find((x) => x.id === id)).filter(Boolean) as DemoItem[];
-      const screens = await Promise.all(picked.map((demo) => api.screen({ demo_id: demo.id }).then((screen) => ({ demo, screen })).catch(() => null)));
-      setRows(screens.filter(Boolean) as Row[]);
+      const run = () => Promise.all(picked.map((demo) => api.screen({ demo_id: demo.id }).then((screen) => ({ demo, screen })).catch(() => null)))
+        .then((screens) => { cachedRows = screens.filter(Boolean) as Row[]; if (!cancelled) setRows(cachedRows); });
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (idle) idle(() => void run(), { timeout: 800 }); else setTimeout(() => void run(), 200);
     }).catch(() => { setDemos([]); setRows([]); });
+    return () => { cancelled = true; };
   }, []);
 
   const open = (demo: DemoItem) => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id });
@@ -62,21 +72,27 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
           <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">From banned outright to no duties beyond the basics. Open an example to see a full answer.</p>
         </div>
         <ol className="mt-6 lg:col-span-7 lg:mt-0">
-          {rows === null
-            ? SCALE.map((id) => <li key={id} className="border-b border-line py-4"><Skeleton className="h-8 w-3/4" /></li>)
-            : rows.map(({ demo, screen }) => {
-              const style = verdictStyle(screen.verdict?.label);
-              return (
-                <li key={demo.id} className="border-b border-line first:border-t first:lg:border-t-0">
-                  <button onClick={() => open(demo)}
-                    className="group grid w-full grid-cols-1 items-baseline gap-x-6 gap-y-0.5 py-4 text-left sm:grid-cols-[240px_1fr_auto]">
-                    <span className={cx("display text-[24px] font-semibold leading-tight", style.fg)}>{style.word}</span>
-                    <span className="text-[16px] text-ink underline decoration-transparent underline-offset-4 group-hover:decoration-ink-3">{demo.title}</span>
-                    <span className="tnum text-[14px] text-ink-3">{screen.verdict?.label === "PROHIBITED" ? "" : screen.duties.length === 1 ? "1 duty" : `${screen.duties.length} duties`}</span>
-                  </button>
-                </li>
-              );
-            })}
+          {SCALE.map((id) => {
+            const row = rows?.find((r) => r.demo.id === id);
+            const demo = row?.demo ?? demos.find((d) => d.id === id);
+            if (rows && !row) return null;
+            const style = row ? verdictStyle(row.screen.verdict?.label) : null;
+            const duties = row && row.screen.verdict?.label !== "PROHIBITED" ? (row.screen.duties.length === 1 ? "1 duty" : `${row.screen.duties.length} duties`) : "";
+            return (
+              <li key={id} className="border-b border-line first:border-t first:lg:border-t-0">
+                <button onClick={() => demo && open(demo)} disabled={!demo} aria-busy={!row}
+                  className="group grid min-h-[64px] w-full grid-cols-1 items-baseline gap-x-6 gap-y-0.5 py-4 text-left sm:grid-cols-[240px_1fr_auto]">
+                  {style
+                    ? <span className={cx("display text-[24px] font-semibold leading-tight", style.fg)}>{style.word}</span>
+                    : <span className="flex h-[30px] items-center"><span aria-hidden className="block h-5 w-32 animate-pulse rounded-control bg-line-2" /><span className="sr-only">Screening this example</span></span>}
+                  <span className="text-[16px] text-ink underline decoration-transparent underline-offset-4 group-hover:decoration-ink-3">
+                    {demo?.title ?? <span aria-hidden className="inline-block h-4 w-48 animate-pulse rounded-control bg-line-2 align-middle" />}
+                  </span>
+                  <span className="tnum min-w-[4.5rem] text-[14px] text-ink-3 sm:text-right">{duties}</span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
