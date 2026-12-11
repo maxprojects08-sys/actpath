@@ -1,22 +1,16 @@
 "use client";
 
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
-import dynamic from "next/dynamic";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useReducedMotion } from "framer-motion";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { ms } from "@/lib/format";
-import type { ActNodeResponse, ActSearchResponse, ExploreQuery, ExploreRunResponse } from "@/lib/types";
-import EvidenceGraph from "./EvidenceGraph";
+import type { ActNodeResponse, ActSearchResponse } from "@/lib/types";
 import { StorePanel } from "./Judge";
 import Constellation from "./explore/Constellation";
-import Rows from "./explore/Rows";
 import Fold from "./judge/Fold";
-import VerdictPath, { useMedia } from "./result/VerdictPath";
+import { useMedia } from "./result/VerdictPath";
 import { CypherBlock, ErrorNote, Skeleton, cx } from "./ui";
-
-// The WebAssembly engine loads only when its panel opens.
-const RelateConsole = dynamic(() => import("./RelateConsole"), { ssr: false, loading: () => <Skeleton className="h-64" /> });
 
 /** Break the official wording at its own numbered paragraphs and lettered points for reading. */
 function paragraphs(text: string): string[] {
@@ -119,8 +113,27 @@ function ActReader({ id, judge, onOpen, onDuties }: { id: string; judge: boolean
   );
 }
 
-
-type Pick = { kind: "search"; q: string } | { kind: "question"; id: string };
+/**
+ * A local error boundary for the graph picture: if drawing it ever throws, only the frame shows a short
+ * note with a retry, and the search and the rest of the page keep working.
+ */
+class GraphBoundary extends Component<{ children: ReactNode }, { failed: boolean; attempt: number }> {
+  state = { failed: false, attempt: 0 };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: unknown) { console.error("Explore graph", error); }
+  render() {
+    if (!this.state.failed) return <div key={this.state.attempt} className="contents">{this.props.children}</div>;
+    return (
+      <div className="absolute inset-0 grid place-items-center p-6 text-center" role="alert">
+        <p className="max-w-sm text-[15px] text-white/70">
+          The graph picture stopped. Search still works.
+          <button onClick={() => this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }))}
+            className="mt-3 block w-full text-[14px] text-white/85 underline underline-offset-4 hover:text-white">Draw it again</button>
+        </p>
+      </div>
+    );
+  }
+}
 
 /** Results of a search of the official wording: the passages, and the one being read. */
 function SearchResults({ result, judge, onDuties }: { result: ActSearchResponse; judge: boolean; onDuties: (ids: string[]) => void }) {
@@ -170,104 +183,60 @@ function SearchResults({ result, judge, onDuties }: { result: ActSearchResponse;
   );
 }
 
-/** The answer to a ready-made graph question: rows first, the path or graph it walked, the Cypher folded. */
-function Answer({ query, run, judge }: { query: ExploreQuery; run: ExploreRunResponse; judge: boolean }) {
-  const n = run.graph.nodes.length;
-  const columns = Object.keys(run.rows[0] ?? {}).filter((c) => !["p", "q"].includes(c));
-  return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="display text-[26px] leading-tight text-ink sm:text-[34px]">{query.title}</h2>
-        <p className="mt-2 text-[15px] text-ink-3">{run.rows.length} {run.rows.length === 1 ? "row" : "rows"} in {ms(run.elapsed_ms)}</p>
-      </div>
-      {n > 0 && n <= 8 && <div className="glass rounded-[24px] p-6"><VerdictPath vertical nodes={run.graph.nodes} edges={run.graph.edges} judge={judge} ariaLabel="Path returned by the query" /></div>}
-      {n > 8 && <EvidenceGraph nodes={run.graph.nodes} edges={run.graph.edges} height={560} label="Paths returned by the query" />}
-      {columns.length > 0 && <Rows columns={columns} rows={run.rows} />}
-      <Fold key={query.id} title="The Cypher query" hint={judge ? undefined : "The exact query the graph ran."} open={judge}>
-        <CypherBlock cypher={run.cypher ?? query.cypher} params={query.params} meta={`${run.rows.length} ${run.rows.length === 1 ? "row" : "rows"} in ${ms(run.elapsed_ms)}`} />
-      </Fold>
-    </div>
-  );
-}
-
-/** "Ask the graph": one button over the graph that opens the ready-made questions. */
-function AskGraph({ queries, selected, onPick }: { queries: ExploreQuery[] | null; selected: string | null; onPick: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const reduce = useReducedMotion();
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("keydown", close); document.addEventListener("pointerdown", close);
-    return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", close); };
-  }, [open]);
-  return (
-    <div ref={box} className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="ask-graph-list"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-[#0b1020]/80 px-5 text-[15px] font-semibold text-ink backdrop-blur-md transition-colors hover:border-white/30">
-        Ask the graph a question
-        <ChevronDown aria-hidden className={cx("size-4 text-ink-3 transition-transform duration-300", open && "rotate-180")} />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.ul id="ask-graph-list" initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.2 }}
-            className="glass absolute left-0 top-full z-20 mt-2 w-[min(28rem,calc(100vw-3rem))] overflow-hidden rounded-[20px] p-1.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
-            {!queries && <li className="p-3"><Skeleton className="h-24" /></li>}
-            {queries?.map((q) => (
-              <li key={q.id}>
-                <button onClick={() => { setOpen(false); onPick(q.id); }} aria-current={selected === q.id}
-                  className={cx("block w-full rounded-[14px] px-4 py-2.5 text-left text-[15px] leading-snug transition-colors hover:bg-white/[0.07]", selected === q.id ? "text-gold" : "text-ink")}>
-                  {q.title}
-                </button>
-              </li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 export default function Explore({ judge }: { judge: boolean }) {
   const reduce = useReducedMotion();
   const wide = useMedia("(min-width: 768px)");
   const [q, setQ] = useState("");
-  const [pick, setPick] = useState<Pick | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [search, setSearch] = useState<ActSearchResponse | null>(null);
-  const [queries, setQueries] = useState<ExploreQuery[] | null>(null);
-  const [run, setRun] = useState<ExploreRunResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [duties, setDuties] = useState<string[]>([]);
+  const [full, setFull] = useState(false);
+  // In full screen the drawing takes the window's shape, so the graph fills it.
+  const [screen, setScreen] = useState<{ w: number; h: number } | null>(null);
   const results = useRef<HTMLDivElement>(null);
-  useEffect(() => { api.exploreQueries().then((r) => setQueries(r.queries)).catch(() => setQueries([])); }, []);
+  const stage = useRef<HTMLElement>(null);
+
+  // Full screen: Esc closes it, the page behind does not scroll, and focus stays with the graph.
+  useEffect(() => {
+    if (!full) return;
+    const el = stage.current;
+    const opener = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); setFull(false); } };
+    const measure = () => setScreen({ w: window.innerWidth, h: window.innerHeight });
+    measure();
+    window.addEventListener("resize", measure);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    el?.querySelector<HTMLElement>("[aria-label='Exit full screen']")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", measure);
+      document.body.style.overflow = overflow;
+      requestAnimationFrame(() => (el?.querySelector<HTMLElement>("[aria-label='Full screen']") ?? opener)?.focus());
+    };
+  }, [full]);
 
   const reveal = () => requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
-  // Only the newest search or question may fill the results: fast clicks must not leave an older answer on top.
+  // Only the newest search may fill the results: fast clicks must not leave an older answer on top.
   const latest = useRef(0);
-  const runSearch = async (text: string) => {
+  const runSearch = async (raw: string) => {
+    // The search endpoint takes at most 200 characters; longer pasted text is cut, not refused.
+    const text = raw.slice(0, 200).trim();
     const ticket = ++latest.current;
-    setQ(text); setPick({ kind: "search", q: text }); setLoading(true); setError(null); setRun(null); setSearch(null); setDuties([]);
+    setQ(text); setPicked(text); setLoading(true); setError(null); setSearch(null); setDuties([]);
     reveal();
     try { const found = await api.actSearch(text); if (ticket === latest.current) setSearch(found); }
     catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The search failed."); }
     finally { if (ticket === latest.current) setLoading(false); }
   };
-  const runQuestion = async (id: string) => {
-    const ticket = ++latest.current;
-    setPick({ kind: "question", id }); setLoading(true); setError(null); setSearch(null); setRun(null); setDuties([]);
-    // On a wide screen the lit graph is the first answer; on a narrow one the rows below are brought into view.
-    if (!wide) reveal();
-    try { const answer = await api.exploreRun(id); if (ticket === latest.current) setRun(answer); }
-    catch (e) { if (ticket === latest.current) setError(e instanceof Error ? e.message : "The query failed."); }
-    finally { if (ticket === latest.current) setLoading(false); }
-  };
   const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim().length >= 2) void runSearch(q.trim()); };
   const onDuties = useCallback((ids: string[]) => setDuties(ids), []);
 
-  const lit = useMemo(() => new Set(run ? run.graph.nodes.map((n) => n.id) : duties), [run, duties]);
-  const query = pick?.kind === "question" ? queries?.find((x) => x.id === pick.id) : undefined;
-  const litLabel = run && lit.size ? `${lit.size} ${lit.size === 1 ? "node" : "nodes"} lit` : duties.length ? `${duties.length} ${duties.length === 1 ? "duty" : "duties"} from this passage lit` : null;
+  const lit = useMemo(() => new Set(duties), [duties]);
+  const litLabel = duties.length ? `${duties.length} ${duties.length === 1 ? "duty" : "duties"} from this passage lit` : null;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-10">
@@ -276,9 +245,9 @@ export default function Explore({ judge }: { judge: boolean }) {
         <form onSubmit={submit} role="search" className="mt-7 flex items-center gap-2 rounded-full border border-white/15 bg-[#0b1020]/80 p-1.5 pl-5 text-left backdrop-blur-md focus-within:border-gold">
           <Search aria-hidden className="size-5 shrink-0 text-ink-3" />
           <label htmlFor="act-q" className="sr-only">Search the AI Act</label>
-          <input id="act-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official text"
+          <input id="act-q" type="search" maxLength={200} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the official text"
             className="min-w-0 flex-1 bg-transparent py-2 text-[17px] text-ink placeholder:text-ink-3 focus:outline-none sm:text-[18px]" />
-          <button type="submit" disabled={q.trim().length < 2 || (loading && pick?.kind === "search")}
+          <button type="submit" disabled={q.trim().length < 2 || loading}
             className="min-h-11 shrink-0 rounded-full bg-gold px-5 text-[15px] font-semibold text-[#120d00] transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-50 sm:px-6">
             Search
           </button>
@@ -286,32 +255,36 @@ export default function Explore({ judge }: { judge: boolean }) {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="mr-1 text-[14px] text-ink-3">Try</span>
           {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => void runSearch(s)} aria-pressed={pick?.kind === "search" && pick.q === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
+            <button key={s} onClick={() => void runSearch(s)} aria-pressed={picked === s} className="pill min-h-11 px-4 text-[14.5px] font-medium">{s}</button>
           ))}
         </div>
       </section>
 
-      <section aria-label="The decision layer as a graph" className="graph-stage relative mt-8 h-[520px] rounded-[32px] sm:mt-10 md:h-[min(72vh,760px)]">
-        <Constellation highlight={lit} className="absolute inset-0 p-2 sm:p-4" width={wide ? 1400 : 640} height={wide ? 760 : 820} />
-        <div className="absolute left-3 top-3 z-10 sm:left-5 sm:top-5"><AskGraph queries={queries} selected={pick?.kind === "question" ? pick.id : null} onPick={(id) => void runQuestion(id)} /></div>
+      <section ref={stage} aria-label="The decision layer as a graph" {...(full ? { role: "dialog", "aria-modal": true } : {})}
+        // .graph-stage sets the background shorthand, so the opaque full-screen floor goes inline.
+        style={full ? { backgroundColor: "var(--color-paper)" } : undefined}
+        className={cx("graph-stage", full ? "fixed inset-0 z-[60] rounded-none" : "relative mt-8 h-[520px] rounded-[32px] sm:mt-10 md:h-[min(72vh,760px)]")}>
+        <GraphBoundary>
+          <Constellation highlight={lit} className="absolute inset-0 p-2 sm:p-4" width={wide ? 1400 : 640}
+            height={full && screen ? Math.round((wide ? 1400 : 640) * Math.max(0.4, (screen.h - (wide ? 32 : 72)) / screen.w)) : wide ? 760 : 820}
+            fullscreen={full} onToggleFullscreen={() => setFull((f) => !f)} />
+        </GraphBoundary>
         {litLabel && (
-          <p className="pointer-events-none absolute right-3 top-16 rounded-full border border-gold/40 bg-black/60 px-4 py-2 font-mono text-[13px] text-gold sm:right-5 sm:top-5">{litLabel}</p>
+          <p className="pointer-events-none absolute right-3 top-3 rounded-full border border-gold/40 bg-black/60 px-4 py-2 font-mono text-[13px] text-gold sm:right-5 sm:top-5">{litLabel}</p>
         )}
       </section>
 
       <div ref={results} className="mt-12 min-w-0 scroll-mt-28" aria-live="polite">
         {error && <ErrorNote message={error} />}
         {loading && <Skeleton className="h-48" />}
-        {pick?.kind === "question" && query && run && <Answer query={query} run={run} judge={judge} />}
-        {pick?.kind === "search" && search && <SearchResults result={search} judge={judge} onDuties={onDuties} />}
+        {search && <SearchResults result={search} judge={judge} onDuties={onDuties} />}
       </div>
 
-      <div className="mt-16 space-y-3">
-        <Fold title="Write your own query" hint="Relate runs in this tab as WebAssembly; nothing is sent to a server." open={judge}>
-          <RelateConsole judge={judge} bare />
-        </Fold>
-        {judge && <Fold title="The store that answered" hint="One file, opened read-only, checked against its source."><StorePanel /></Fold>}
-      </div>
+      {judge && (
+        <div className="mt-16 space-y-3">
+          <Fold title="The store that answered" hint="One file, opened read-only, checked against its source."><StorePanel /></Fold>
+        </div>
+      )}
     </div>
   );
 }
