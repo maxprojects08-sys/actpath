@@ -295,7 +295,9 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
   );
 }
 
-export default function Wizard({ judge, initialText = "", onDone, onCancel }: { judge: boolean; initialText?: string; onDone: (s: Subject) => void; onCancel: () => void }) {
+export default function Wizard({ judge, initialText = "", initialRole, onDone, onCancel }: {
+  judge: boolean; initialText?: string; initialRole?: Role; onDone: (s: Subject) => void; onCancel: () => void;
+}) {
   const [step, setStep] = useState(0);
   const [text, setText] = useState(initialText);
   const [examples, setExamples] = useState<DemoItem[]>([]);
@@ -331,7 +333,8 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       setIntake(result);
       const facts = result.suggested_facts as Record<string, unknown>;
       const conf = (facts.fact_confidence ?? {}) as { role?: number; annex_iii_points?: Record<string, number> };
-      const sureRole = facts.role && !facts.role_unclear && (conf.role ?? 1) >= SURE ? (facts.role as Role) : null;
+      // A role picked on the home page wins over a role read from the text.
+      const sureRole = initialRole ?? (facts.role && !facts.role_unclear && (conf.role ?? 1) >= SURE ? (facts.role as Role) : null);
       const sureUses = ((facts.annex_iii_points as string[]) ?? []).filter((c) => (conf.annex_iii_points?.[c] ?? 1) >= SURE);
       setRole(sureRole); setRoleFromText(!!sureRole);
       setDetected(sureUses);
@@ -369,7 +372,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     if (!intake) return [];
     const out: Understood[] = readTopics(facts, reasons).slice(0, 3)
       .map((t) => ({ key: `topic-${t.id}`, label: t.label, phrase: t.phrase, kind: "topic" as const }));
-    if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: phraseOf(reasons.role), edit: "role" });
+    if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: initialRole === role ? undefined : phraseOf(reasons.role), edit: "role" });
     for (const code of detected) {
       const point = allSuggestions.find((p) => p.point_code === code);
       out.push({ key: `use-${code}`, label: plainUse(point, code, facts), cite: point?.title, phrase: phraseOf(reasons[`Annex III ${code}`]), edit: "use" });
@@ -381,7 +384,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
     }
     for (const [key, label] of FLAG_LABEL) if (facts[key] === true) out.push({ key, label, phrase: phraseOf(reasons[key]) });
     return out;
-  }, [intake, facts, reasons, role, roleFromText, detected, allSuggestions]);
+  }, [intake, initialRole, facts, reasons, role, roleFromText, detected, allSuggestions]);
 
   const profile = useMemo<AuditProfilePayload>(() => {
     const out: Record<string, unknown> = {};

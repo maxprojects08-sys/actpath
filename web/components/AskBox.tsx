@@ -1,77 +1,68 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const MIN = 12;
-const FULL = 60;
-const LINE = 44; // px between ruled lines; the textarea's line height
 
 /**
- * The one place to write, set like a form you fill in: ruled lines, the description in the serif.
- * A gold rule under the lines grows as the description gets long enough to check.
+ * The one place to write: a large pill with a slowly turning spectrum border and a round gold send
+ * button. The text area grows with the description; Enter sends, Shift+Enter breaks the line.
  */
-export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = true, label = "Describe what your AI does", submitLabel = "Check", note, rows = 3 }: {
-  onAsk: (text: string) => void; initial?: string; busy?: boolean; autoFocus?: boolean; label?: string; submitLabel?: string; note?: ReactNode; rows?: number;
+export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = true, label = "Describe what your AI does", submitLabel = "Check", note, rows = 1, size = "lg" }: {
+  onAsk: (text: string) => void; initial?: string; busy?: boolean; autoFocus?: boolean; label?: string; submitLabel?: string;
+  note?: ReactNode; rows?: number; size?: "lg" | "md";
 }) {
   const [text, setText] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const reduce = useReducedMotion();
-  const length = text.trim().length;
-  const ready = length >= MIN;
-  const progress = Math.min(1, length / FULL);
+  const ready = text.trim().length >= MIN;
   const [nudge, setNudge] = useState(false);
-  // The button is always shown as the action; pressed too early it points back to the lines instead.
+  // The button is always shown as the action; pressed too early it points back to the text instead.
   const submit = () => {
     if (busy) return;
     if (!ready) { setNudge(true); ref.current?.focus(); return; }
     onAsk(text.trim());
   };
+  // Grow with the text, from one line up to five.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [text]);
+  const lg = size === "lg";
 
   return (
-    <form
-      onSubmit={(e) => { e.preventDefault(); submit(); }}
-      className="rounded-sheet bg-card px-5 pb-5 pt-5 text-left shadow-[0_24px_50px_-36px_rgb(20_35_75/0.5)] ring-1 ring-line transition-shadow focus-within:ring-[1.5px] focus-within:ring-ink/80 sm:px-8 sm:pb-6 sm:pt-7"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <label htmlFor={id} className="text-[15px] font-semibold text-ink">{label}</label>
-        {note && <span className="text-[13.5px] text-ink-3">{note}</span>}
-      </div>
-      <div className="relative mt-2">
+    <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="text-left">
+      <motion.div
+        initial={reduce ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        style={{ ["--spectrum-w" as string]: "2.5px" }}
+        className={"spectrum spectrum-glow flex items-center gap-3 rounded-[64px] bg-[linear-gradient(180deg,#0f1424,#0a0d18)] " +
+          (lg ? "py-3 pl-6 pr-3 sm:py-4 sm:pl-12 sm:pr-4" : "py-2.5 pl-5 pr-2.5 sm:pl-8")}>
+        <label htmlFor={id} className="sr-only">{label}</label>
         <textarea
           id={id} ref={ref} value={text} rows={rows} autoFocus={autoFocus}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => { setText(e.target.value); if (nudge) setNudge(false); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-          placeholder="For example: it ranks job applicants and shortlists them for interviews."
+          placeholder="Our AI ranks job applicants"
           aria-describedby={`${id}-hint`}
-          style={{
-            lineHeight: `${LINE}px`,
-            backgroundImage: `linear-gradient(to bottom, transparent ${LINE - 1}px, var(--color-line) ${LINE - 1}px)`,
-            backgroundSize: `100% ${LINE}px`,
-            backgroundAttachment: "local",
-          }}
-          className="display block w-full resize-none bg-transparent text-[21px] tracking-normal text-ink placeholder:text-ink-3/85 focus-visible:outline-none sm:text-[24px]"
+          className={"block max-h-[40vh] min-w-0 flex-1 resize-none bg-transparent font-medium leading-[1.3] tracking-[-0.01em] text-ink caret-gold placeholder:text-ink-3 focus-visible:outline-none " +
+            (lg ? "py-3 text-[22px] sm:text-[30px] xl:text-[40px]" : "py-2 text-[19px] sm:text-[24px]")}
         />
-        <motion.span
-          aria-hidden
-          className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-gold"
-          initial={false}
-          animate={{ scaleX: progress }}
-          transition={reduce ? { duration: 0 } : { type: "spring", damping: 34, stiffness: 260 }}
-        />
-      </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span id={`${id}-hint`} aria-live="polite" className={nudge && !ready ? "text-[14px] font-medium text-ink" : "text-[14px] text-ink-3"}>
-          {ready ? <span className="hidden sm:inline">Press Enter to {submitLabel.toLowerCase()}</span>
-            : nudge ? "Write a sentence about what it does first"
-              : "A sentence or two is enough"}
-        </span>
-        <button type="submit" aria-disabled={!ready || busy}
-          className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-ink px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1d3166] aria-disabled:hover:bg-ink">
-          {busy ? "Reading" : submitLabel}
+        <button type="submit" aria-disabled={!ready || busy} aria-label={busy ? "Reading your description" : submitLabel}
+          className={"grid shrink-0 place-items-center self-end rounded-full bg-gold text-[#120d00] shadow-[0_0_30px_rgba(245,185,21,0.35)] transition-[background-color,transform] duration-300 hover:bg-[#ffc93a] active:scale-95 aria-disabled:hover:bg-gold " +
+            (lg ? "size-14 sm:size-20 xl:size-[96px]" : "size-12 sm:size-14")}>
+          {busy
+            ? <span aria-hidden className="size-5 animate-spin rounded-full border-2 border-[#120d00]/30 border-t-[#120d00]" />
+            : <svg aria-hidden viewBox="0 0 40 16" className={lg ? "w-7 sm:w-9 xl:w-11" : "w-7"} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 8h35M30 2l7 6-7 6" /></svg>}
         </button>
-      </div>
+      </motion.div>
+      <p id={`${id}-hint`} aria-live="polite" className={"mt-4 min-h-6 text-center text-[15px] " + (nudge && !ready ? "font-medium text-gold" : "text-ink-3")}>
+        {nudge && !ready ? "Write a sentence about what it does first" : note ?? <span className="sr-only">Press Enter to {submitLabel.toLowerCase()}</span>}
+      </p>
     </form>
   );
 }

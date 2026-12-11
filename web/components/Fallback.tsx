@@ -16,7 +16,7 @@ export default function Fallback({ heading, body, children }: { heading: string;
           <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-2">{body}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6">
             {children}
-            <Link href="/" className="inline-flex min-h-11 items-center rounded-control bg-ink px-6 text-[16px] font-semibold text-white hover:bg-[#1d3166]">Check an AI</Link>
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-gold px-6 text-[16px] font-semibold text-[#120d00] hover:bg-[#ffc93a]">Check an AI</Link>
             <Link href="/?view=explore" className="rounded-tag text-[15.5px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink-3">Explore the Act</Link>
           </div>
         </div>

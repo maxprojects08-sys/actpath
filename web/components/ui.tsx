@@ -12,15 +12,15 @@ export function cx(...parts: (string | false | null | undefined)[]) {
 type Variant = "primary" | "secondary" | "ghost";
 export function Button({ variant = "primary", className, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   const styles: Record<Variant, string> = {
-    primary: "bg-ink text-white hover:bg-[#1d3166] active:bg-[#0e1a3a]",
-    secondary: "bg-card text-ink ring-1 ring-inset ring-line hover:ring-ink-3",
-    ghost: "text-ink-2 hover:text-ink hover:bg-line-2/70",
+    primary: "bg-gold font-semibold text-[#120d00] hover:bg-[#ffc93a] active:bg-gold-deep",
+    secondary: "bg-white/[0.06] text-ink ring-1 ring-inset ring-line hover:bg-white/10",
+    ghost: "text-ink-2 hover:text-ink hover:bg-white/[0.06]",
   };
   return (
     <button
       {...props}
       className={cx(
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-4 py-2 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-[15px] font-medium transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-45",
         styles[variant], className,
       )}
     >
@@ -148,15 +148,15 @@ export function Tabs<T extends string>({ items, value, onChange, label, variant 
     );
   }
   return (
-    <div role="tablist" aria-label={label} onKeyDown={move} className={cx("inline-flex max-w-full gap-0.5 overflow-x-auto rounded-control bg-line-2 p-[3px] [scrollbar-width:none]", className)}>
+    <div role="tablist" aria-label={label} onKeyDown={move} className={cx("seg max-w-full overflow-x-auto [scrollbar-width:none]", className)}>
       {items.map(({ id, label: text, count }) => {
         const on = id === value;
         return (
           <button key={id} data-tab={id} role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onChange(id)}
-            className={cx("relative flex shrink-0 items-baseline gap-1.5 whitespace-nowrap rounded-[6px] px-3 py-1.5 text-[14px] transition-colors", on ? "font-medium text-ink" : "text-ink-2 hover:text-ink")}>
-            {on && <motion.span layoutId={`${group}-pill`} transition={spring} className="absolute inset-0 rounded-[6px] bg-card shadow-[0_0_0_1px_var(--color-line)]" />}
+            className={cx("relative flex shrink-0 items-baseline gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium transition-colors duration-300", on ? "text-[#120d00]" : "text-ink-2 hover:text-ink")}>
+            {on && <motion.span layoutId={`${group}-pill`} transition={spring} className="absolute inset-0 rounded-full bg-gold" />}
             <span className="relative">{text}</span>
-            {count !== undefined && <span className="tnum relative text-[12.5px] text-ink-3">{count}</span>}
+            {count !== undefined && <span className={cx("tnum relative text-[12.5px]", on ? "text-[#120d00]/70" : "text-ink-3")}>{count}</span>}
           </button>
         );
       })}

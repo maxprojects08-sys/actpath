@@ -1,53 +1,71 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 import type { View } from "./App";
 import { Logo } from "./Logo";
 import { cx } from "./ui";
 
-/** A quiet masthead: the mark, two places to go, and the "Under the hood" switch. No icons, no pills. */
+/** Graph size for the masthead, summed from /api/graph/stats. Read once per page load. */
+let cachedStats: { nodes: number; rels: number } | null = null;
+
+/** Masthead: the mark, a segmented pill nav in the centre, graph stats and the "Under the hood" switch on the right. */
 export default function Header({ judge, onToggleJudge, view, onNavigate }: {
   judge: boolean; onToggleJudge: () => void; view: View; onNavigate: (view: View) => void;
 }) {
-  const link = (target: View, label: string, short?: string) => {
-    const on = view === target || (target === "home" && (view === "wizard" || view === "result"));
-    return (
-      <button
-        onClick={() => onNavigate(target)}
-        aria-current={on ? "page" : undefined}
-        className={cx(
-          "relative h-16 px-1 text-[15px] transition-colors",
-          "after:absolute after:inset-x-1 after:bottom-0 after:h-[3px] after:transition-colors",
-          on ? "text-ink after:bg-gold" : "text-ink-2 after:bg-transparent hover:text-ink hover:after:bg-line",
-        )}
-      >
-        {short ? <><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></> : label}
-      </button>
-    );
-  };
+  const [stats, setStats] = useState(cachedStats);
+  useEffect(() => {
+    if (cachedStats) return;
+    api.stats().then((s) => {
+      cachedStats = {
+        nodes: s.nodes.reduce((n, x) => n + x.node_count, 0),
+        rels: s.relationships.reduce((n, x) => n + x.relationship_count, 0),
+      };
+      setStats(cachedStats);
+    }).catch(() => undefined);
+  }, []);
+
+  const items: { target: View; label: string; on: boolean }[] = [
+    { target: "home", label: "Screen", on: view === "home" || view === "wizard" || (view === "result") },
+    { target: "whatif", label: "What-if", on: view === "whatif" },
+    { target: "explore", label: "Explore", on: view === "explore" },
+  ];
+  const fmt = (n: number) => n.toLocaleString("en");
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
-        <button onClick={() => onNavigate("home")} className="-ml-1 flex items-center gap-2 rounded-control px-1 py-1" aria-label="ActPath, start a new check">
-          <Logo size={26} />
-          {/* Below 380 px the mark stands alone so the nav fits even with enlarged text spacing. */}
-          <span className="display hidden text-[21px] font-semibold leading-none tracking-[-0.01em] min-[380px]:inline">ActPath</span>
+    <header className="sticky top-0 z-40 bg-paper/70 backdrop-blur-md">
+      <div className="mx-auto grid h-[88px] max-w-[1920px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-8 lg:h-[144px] lg:px-16">
+        <button onClick={() => onNavigate("home")} className="flex items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
+          <Logo size={34} />
+          <span className="display hidden text-[30px] leading-none tracking-[-0.03em] text-ink min-[420px]:inline lg:text-[34px]">ActPath</span>
         </button>
-        <nav className="flex items-center gap-4 sm:gap-6" aria-label="Main">
-          <span className="hidden sm:contents">{link("home", "Check an AI")}</span>
-          {link("explore", "Explore the Act", "Explore")}
-          <button
-            role="switch"
-            aria-checked={judge}
-            onClick={onToggleJudge}
-            className="group inline-flex items-center gap-2 rounded-control py-1.5 text-[15px] text-ink-2 hover:text-ink"
-          >
-            <span aria-hidden className={cx("relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full ring-1 ring-inset transition-colors",
-              judge ? "bg-ink ring-ink" : "bg-card ring-ink-3/60 group-hover:ring-ink-3")}>
-              <span className={cx("absolute size-3 rounded-full transition-transform", judge ? "translate-x-[16px] bg-gold" : "translate-x-[3px] bg-ink-3")} />
-            </span>
-            <span className={judge ? "text-ink" : undefined}>Under the hood</span>
-          </button>
+        <nav aria-label="Main" className="justify-self-center">
+          <div className="seg">
+            {items.map(({ target, label, on }) => (
+              <button key={target} onClick={() => onNavigate(target)} aria-current={on ? "page" : undefined}
+                className={cx("whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold transition-colors duration-300 sm:px-7 sm:py-2.5 sm:text-[20px]",
+                  on ? "bg-gold text-[#120d00]" : "text-ink-2 hover:text-ink")}>
+                {label}
+              </button>
+            ))}
+          </div>
         </nav>
+        <div className="flex items-center justify-end gap-5">
+          {stats && (
+            <span className="label hidden whitespace-nowrap text-[15px] tracking-[0.12em] xl:inline">
+              Graph · {fmt(stats.nodes)} nodes · {fmt(stats.rels)} rels
+            </span>
+          )}
+          <button role="switch" aria-checked={judge} onClick={onToggleJudge} title="Under the hood"
+            className="group inline-flex items-center gap-2 rounded-full py-1.5 text-ink-3 hover:text-ink">
+            <span aria-hidden className={cx("relative inline-flex h-[20px] w-9 shrink-0 items-center rounded-full ring-1 ring-inset transition-colors duration-300",
+              judge ? "bg-gold ring-gold" : "bg-white/[0.06] ring-white/25 group-hover:ring-white/40")}>
+              <span className={cx("absolute size-3.5 rounded-full transition-transform duration-300", judge ? "translate-x-[19px] bg-[#120d00]" : "translate-x-[3px] bg-ink-3")} />
+            </span>
+            <span className="label hidden text-[12px] 2xl:inline">Under the hood</span>
+            <span className="sr-only 2xl:hidden">Under the hood</span>
+          </button>
+        </div>
       </div>
     </header>
   );
