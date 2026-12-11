@@ -1,0 +1,88 @@
+{
+  "overall": {
+    "understood": 172,
+    "total": 200,
+    "pct": 86.0
+  },
+  "by_category": {
+    "art5": {
+      "understood": 21,
+      "total": 25,
+      "pct": 84.0
+    },
+    "annex_iii": {
+      "understood": 78,
+      "total": 90,
+      "pct": 86.7
+    },
+    "annex_i": {
+      "understood": 7,
+      "total": 7,
+      "pct": 100.0
+    },
+    "gpai": {
+      "understood": 8,
+      "total": 8,
+      "pct": 100.0
+    },
+    "art50": {
+      "understood": 16,
+      "total": 16,
+      "pct": 100.0
+    },
+    "minimal": {
+      "understood": 42,
+      "total": 54,
+      "pct": 77.8
+    }
+  },
+  "by_language": {
+    "en": {
+      "understood": 172,
+      "total": 200,
+      "pct": 86.0
+    }
+  },
+  "lookalikes": {
+    "understood": 0,
+    "total": 0,
+    "pct": 0.0
+  },
+  "lookalike_false_prohibited": 0,
+  "wrong_confident": {
+    "false_prohibited": 0,
+    "false_high_risk": 4,
+    "wrong_point": 1
+  },
+  "cases_file": "intake_holdout2_200.json",
+  "failure_ids": [
+    "h005",
+    "h007",
+    "h011",
+    "h020",
+    "h031",
+    "h036",
+    "h038",
+    "h039",
+    "h041",
+    "h042",
+    "h043",
+    "h049",
+    "h058",
+    "h063",
+    "h086",
+    "h088",
+    "h109",
+    "h115",
+    "h121",
+    "h129",
+    "h138",
+    "h158",
+    "h164",
+    "h165",
+    "h169",
+    "h177",
+    "h183",
+    "h185"
+  ]
+}

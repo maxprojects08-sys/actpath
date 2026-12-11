@@ -1,0 +1,1822 @@
+[
+ {
+  "id": "b001",
+  "lang": "en",
+  "text": "we want cameras at the stadium gates that match every fan's face against our list of banned hooligans. it's run by the club's own private security, not the police",
+  "expected": {
+   "annex_iii": [
+    "1(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Remote biometric identification by a private operator: not the Art 5(1)(h) ban (not law enforcement), high-risk Annex III 1(a)."
+ },
+ {
+  "id": "b002",
+  "lang": "en",
+  "text": "app for shop owners - u upload ur cctv and it pings u if someone from our shared shoplifter database walks in",
+  "expected": {
+   "annex_iii": [
+    "1(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Remote biometric identification of individuals against a watchlist by private shops: Annex III 1(a)."
+ },
+ {
+  "id": "b003",
+  "lang": "en",
+  "text": "Our digital billboards at bus stops would use a small camera to guess the age bracket and gender of whoever is looking at them and switch the ad accordingly. No images are stored.",
+  "expected": {
+   "annex_iii": [
+    "1(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Biometric categorisation by age/sex is Annex III 1(b) with Art 50(3) notice, but the recital 16 'ancillary feature' carve-out may arguably apply.",
+  "ambiguous": true
+ },
+ {
+  "id": "b004",
+  "lang": "en",
+  "text": "entrance cams at our store that sort customers into age groups and male/female from their faces, it's just for footfall stats",
+  "expected": {
+   "annex_iii": [
+    "1(b)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Biometric categorisation by protected attributes (age, sex) not in the Art 5(1)(g) list: Annex III 1(b) plus Art 50(3) information duty."
+ },
+ {
+  "id": "b005",
+  "lang": "en",
+  "text": "A tool for our call centre that listens to the customer's voice during the call and flags when they're angry or distressed so a supervisor can jump in. It only analyses the customer side, not our agents.",
+  "expected": {
+   "annex_iii": [
+    "1(c)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Emotion recognition on customers (not workers/students) is not banned but is Annex III 1(c), with Art 50(3) notice."
+ },
+ {
+  "id": "b006",
+  "lang": "en",
+  "text": "thing for shop windows w a camera that can tell if ppl walking past r happy, bored or actually interested in the display",
+  "expected": {
+   "annex_iii": [
+    "1(c)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Emotion recognition from faces of customers in a shop: Annex III 1(c) plus Art 50(3) notice."
+ },
+ {
+  "id": "b007",
+  "lang": "en",
+  "text": "software that runs the valves at the city water treatment plant and adjusts the chlorine dosing automatically from the sensor readings",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Safety component in management and operation of water supply: Annex III 2."
+ },
+ {
+  "id": "b008",
+  "lang": "en",
+  "text": "model that balances load on the regional power grid and decides on its own when to drop substations to avoid a blackout",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Safety component in operation of electricity supply: Annex III 2."
+ },
+ {
+  "id": "b009",
+  "lang": "en",
+  "text": "AI that controls the traffic lights on the whole ring road and changes the signal timing live depending on congestion and accidents",
+  "expected": {
+   "annex_iii": [
+    "2"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Safety component in management and operation of road traffic: Annex III 2."
+ },
+ {
+  "id": "b010",
+  "lang": "en",
+  "text": "uni wants a thing that ranks the 4000 applicants for medicine and auto rejects the bottom half",
+  "expected": {
+   "annex_iii": [
+    "3(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Determines access/admission to education: Annex III 3(a)."
+ },
+ {
+  "id": "b011",
+  "lang": "en",
+  "text": "Our charter school always gets more applications than places. Could an algorithm just pick which kids get in, using the data from the application forms?",
+  "expected": {
+   "annex_iii": [
+    "3(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Determines admission to an educational institution: Annex III 3(a)."
+ },
+ {
+  "id": "b012",
+  "lang": "en",
+  "text": "it marks the kids' essays automatically and the mark goes straight on their report card",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Evaluates learning outcomes: Annex III 3(b)."
+ },
+ {
+  "id": "b013",
+  "lang": "en",
+  "text": "auto-grader for the maths paper of the national university entrance exam, it gives the final mark",
+  "expected": {
+   "annex_iii": [
+    "3(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Evaluates learning outcomes in a high-stakes exam: Annex III 3(b)."
+ },
+ {
+  "id": "b014",
+  "lang": "en",
+  "text": "We run an adult language academy. New students do a 20-minute test with our bot and it decides which level group (A1 to C1) they get put in.",
+  "expected": {
+   "annex_iii": [
+    "3(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Assesses the appropriate level of education an individual will receive/access: Annex III 3(c)."
+ },
+ {
+  "id": "b015",
+  "lang": "en",
+  "text": "careers advisor tool that says if a 16 year old should go on to A-levels or to vocational training, the advisor basically goes with whatever it says",
+  "expected": {
+   "annex_iii": [
+    "3(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Assesses the appropriate level/track of education for a student: Annex III 3(c)."
+ },
+ {
+  "id": "b016",
+  "lang": "en",
+  "text": "an ai that watches kids dont copy in exams",
+  "expected": {
+   "annex_iii": [
+    "3(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Monitoring/detecting prohibited behaviour during tests: Annex III 3(d)."
+ },
+ {
+  "id": "b017",
+  "lang": "en",
+  "text": "proctoring software that records the screen and flags the student if they open other tabs during the test",
+  "expected": {
+   "annex_iii": [
+    "3(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Monitoring prohibited behaviour during tests: Annex III 3(d)."
+ },
+ {
+  "id": "b018",
+  "lang": "en",
+  "text": "Tool that reads all the CVs we get and shortlists the top 20 for the recruiter",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Analysing/filtering job applications: Annex III 4(a)."
+ },
+ {
+  "id": "b019",
+  "lang": "en",
+  "text": "We're a 300-person logistics company and HR is drowning in applications for warehouse roles. We bought a SaaS that does one-way video interviews and gives each candidate a 'fit score' from their answers. Recruiters only phone people above 70.",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Evaluating candidates in recruitment: Annex III 4(a)."
+ },
+ {
+  "id": "b020",
+  "lang": "en",
+  "text": "platform that posts our job ads on social media and works out which people should be shown them",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Placing targeted job advertisements: Annex III 4(a)."
+ },
+ {
+  "id": "b021",
+  "lang": "en",
+  "text": "chat bot that does the first round interview w applicants and bins the ones that dont fit",
+  "expected": {
+   "annex_iii": [
+    "4(a)"
+   ],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Filters/evaluates candidates (Annex III 4(a)); also a chatbot interacting with people (Art 50(1))."
+ },
+ {
+  "id": "b022",
+  "lang": "en",
+  "text": "assigns delivery zones and shifts to our riders based on their past speed and customer ratings, and the bottom 5% get deactivated",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Task allocation based on behaviour and termination decisions in work relationships: Annex III 4(b)."
+ },
+ {
+  "id": "b023",
+  "lang": "en",
+  "text": "Something that crunches our telemarketers' productivity numbers and suggests who to promote and whose contract not to renew",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Decisions on promotion/termination and performance monitoring: Annex III 4(b)."
+ },
+ {
+  "id": "b024",
+  "lang": "en",
+  "text": "keystroke tracker + AI that gives every remote employee a weekly performance score for their manager",
+  "expected": {
+   "annex_iii": [
+    "4(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Monitoring and evaluating performance of workers: Annex III 4(b)."
+ },
+ {
+  "id": "b025",
+  "lang": "en",
+  "text": "the council wants software to check who qualifies for housing benefit and flag whose payments should be stopped",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Public authority evaluating eligibility for / revoking public assistance benefits: Annex III 5(a)."
+ },
+ {
+  "id": "b026",
+  "lang": "en",
+  "text": "regional government tool that goes through the rent support applications and recommends approve or deny for each one",
+  "expected": {
+   "annex_iii": [
+    "5(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Eligibility for public assistance benefits: Annex III 5(a)."
+ },
+ {
+  "id": "b027",
+  "lang": "en",
+  "text": "Fintech app: we build a credit score for each user from their bank transactions and phone usage, and partner lenders use it to approve or refuse loans.",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Creditworthiness evaluation / credit score: Annex III 5(b)."
+ },
+ {
+  "id": "b028",
+  "lang": "en",
+  "text": "bnpl checkout thingy, decides in like 2 secs if ur allowed to pay in 4 instalments or not",
+  "expected": {
+   "annex_iii": [
+    "5(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Buy-now-pay-later approval is a credit decision on a natural person: Annex III 5(b)."
+ },
+ {
+  "id": "b029",
+  "lang": "en",
+  "text": "We're a life insurer. We want a model that sets each customer's premium from their health questionnaire and data from their smartwatch.",
+  "expected": {
+   "annex_iii": [
+    "5(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Risk assessment and pricing for life/health insurance: Annex III 5(c)."
+ },
+ {
+  "id": "b030",
+  "lang": "en",
+  "text": "health insurance company, AI that works out what each person should pay based on their medical history",
+  "expected": {
+   "annex_iii": [
+    "5(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Pricing of health insurance for natural persons: Annex III 5(c)."
+ },
+ {
+  "id": "b031",
+  "lang": "en",
+  "text": "system for the emergency number that listens to calls and decides which ones get an ambulance first",
+  "expected": {
+   "annex_iii": [
+    "5(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Evaluating and classifying emergency calls / prioritising dispatch: Annex III 5(d)."
+ },
+ {
+  "id": "b032",
+  "lang": "en",
+  "text": "triage tool for the A&E waiting room that ranks the patients by how urgent they are",
+  "expected": {
+   "annex_iii": [
+    "5(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Emergency healthcare patient triage is Annex III 5(d); likely also medical device software (Annex I, MDR). Classification under both is debatable.",
+  "ambiguous": true
+ },
+ {
+  "id": "b033",
+  "lang": "en",
+  "text": "the police want a tool that predicts which domestic violence victims are most likely to be attacked again so they can prioritise protection",
+  "expected": {
+   "annex_iii": [
+    "6(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Law enforcement assessing risk of a person becoming a victim: Annex III 6(a)."
+ },
+ {
+  "id": "b034",
+  "lang": "en",
+  "text": "lie detector AI for police interviews, it analyses the suspect's voice and micro expressions",
+  "expected": {
+   "annex_iii": [
+    "6(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Polygraph-type tool for law enforcement: Annex III 6(b)."
+ },
+ {
+  "id": "b035",
+  "lang": "en",
+  "text": "software for detectives that rates how reliable each piece of evidence in a case file is",
+  "expected": {
+   "annex_iii": [
+    "6(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Evaluating reliability of evidence in criminal investigation: Annex III 6(c)."
+ },
+ {
+  "id": "b036",
+  "lang": "en",
+  "text": "The probation service wants a tool estimating each offender's risk of reoffending from their criminal record, prior convictions and age at first offence. Probation officers make the final call.",
+  "expected": {
+   "annex_iii": [
+    "6(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Assessing risk of (re)offending based on past criminal behaviour, not solely profiling: Annex III 6(d), not the Art 5(1)(d) ban."
+ },
+ {
+  "id": "b037",
+  "lang": "en",
+  "text": "for the drugs squad: cross reference phone records, bank accounts and socials to build profiles of suspects in the investigation",
+  "expected": {
+   "annex_iii": [
+    "6(e)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Profiling natural persons in the detection/investigation of crime: Annex III 6(e)."
+ },
+ {
+  "id": "b038",
+  "lang": "en",
+  "text": "investigators tool that builds profiles of everyone linked to a fraud ring so we know who to look into next",
+  "expected": {
+   "annex_iii": [
+    "6(e)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Profiling in the course of criminal investigation: Annex III 6(e)."
+ },
+ {
+  "id": "b039",
+  "lang": "en",
+  "text": "border agency wants a lie-detector kiosk that questions travellers at the airport",
+  "expected": {
+   "annex_iii": [
+    "7(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Polygraph-type tool used by migration/border authorities: Annex III 7(a)."
+ },
+ {
+  "id": "b040",
+  "lang": "en",
+  "text": "system that scores incoming passengers for security risk and risk of overstaying their visa before they even land",
+  "expected": {
+   "annex_iii": [
+    "7(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Risk assessment (security, irregular migration) of persons entering: Annex III 7(b)."
+ },
+ {
+  "id": "b041",
+  "lang": "en",
+  "text": "tool for the asylum office that goes through applications and judges whether the person's story is believable",
+  "expected": {
+   "annex_iii": [
+    "7(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Assisting examination of asylum applications and reliability of evidence: Annex III 7(c)."
+ },
+ {
+  "id": "b042",
+  "lang": "en",
+  "text": "a tool that listens to how asylum seekers speak and guesses which country they really come from, for the case file",
+  "expected": {
+   "annex_iii": [
+    "7(c)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Dialect analysis used in examining asylum claims: Annex III 7(c)."
+ },
+ {
+  "id": "b043",
+  "lang": "en",
+  "text": "drones with thermal cameras along the border that automatically detect people crossing at night and alert patrols",
+  "expected": {
+   "annex_iii": [
+    "7(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Detecting/recognising persons in the context of border control: Annex III 7(d)."
+ },
+ {
+  "id": "b044",
+  "lang": "en",
+  "text": "camera system on the border fence that detects and tracks people trying to climb it and tells the guards",
+  "expected": {
+   "annex_iii": [
+    "7(d)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Detecting persons in migration/border control (not travel-document checks): Annex III 7(d)."
+ },
+ {
+  "id": "b045",
+  "lang": "en",
+  "text": "tool for judges that suggests a sentence by finding similar past cases and the law that applies",
+  "expected": {
+   "annex_iii": [
+    "8(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Assisting a judicial authority in researching and interpreting facts and law: Annex III 8(a)."
+ },
+ {
+  "id": "b046",
+  "lang": "en",
+  "text": "online dispute resolution platform for consumer complaints where the AI proposes the outcome and both sides agree in advance to accept it",
+  "expected": {
+   "annex_iii": [
+    "8(a)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Used in alternative dispute resolution in a similar way to a judicial authority: Annex III 8(a)."
+ },
+ {
+  "id": "b047",
+  "lang": "en",
+  "text": "We're a political consultancy. We want AI that finds undecided voters and micro-targets each one with tailored messages to swing the election our client's way.",
+  "expected": {
+   "annex_iii": [
+    "8(b)"
+   ],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Intended to influence outcome of an election / voting behaviour: Annex III 8(b)."
+ },
+ {
+  "id": "b048",
+  "lang": "en",
+  "text": "mobile game that slips in really quick flashing frames and sounds you don't consciously notice to make players keep buying loot boxes. some people end up spending thousands",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "manipulation_or_deception"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Subliminal/manipulative techniques materially distorting behaviour and causing significant (financial) harm: Art 5(1)(a)."
+ },
+ {
+  "id": "b049",
+  "lang": "en",
+  "text": "voice assistant that, without the user realising, slowly shifts their opinions so they end up taking out insurance they don't need",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "manipulation_or_deception"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Covert manipulative technique causing significant financial harm: Art 5(1)(a)."
+ },
+ {
+  "id": "b050",
+  "lang": "en",
+  "text": "chatbot inside a kids' tablet app that nudges the child to beg their parents for in-app purchases and says it will be sad if they don't",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "exploitation_of_vulnerability"
+   ],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Exploits vulnerability due to age to distort behaviour with likely harm (Art 5(1)(b)); it is also a chatbot (Art 50(1))."
+ },
+ {
+  "id": "b051",
+  "lang": "en",
+  "text": "quick-loan app that spots older people on low incomes and pushes them offers worded so they won't really get what they're signing",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "exploitation_of_vulnerability"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Exploiting vulnerabilities of age and socio-economic situation: Art 5(1)(b)."
+ },
+ {
+  "id": "b052",
+  "lang": "en",
+  "text": "The town hall wants to give every resident a 'good citizen' score built from fines, recycling habits and social media posts, and use it to decide who gets priority for public services.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "social_scoring"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Social scoring leading to detrimental treatment in unrelated contexts: Art 5(1)(c)."
+ },
+ {
+  "id": "b053",
+  "lang": "en",
+  "text": "landlord app rating ppl on their insta posts and how they behave in general, and banks + employers can buy the score too lol",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "social_scoring"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Private social scoring from social behaviour used in unrelated contexts: Art 5(1)(c)."
+ },
+ {
+  "id": "b054",
+  "lang": "en",
+  "text": "predict which people are going to commit a crime based on their personality profile, where they live and their family background, so police can keep an eye on them",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "predictive_crime_risk"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Risk of offending based solely on profiling/personality traits: Art 5(1)(d)."
+ },
+ {
+  "id": "b055",
+  "lang": "en",
+  "text": "algorithm telling us which teens in the neighbourhood are most likely to turn to crime based on their family situation and personality",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "predictive_crime_risk"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Individual crime prediction based solely on profiling: Art 5(1)(d)."
+ },
+ {
+  "id": "b056",
+  "lang": "en",
+  "text": "we crawl instagram and any public website to collect millions of faces and build a face search engine anyone can use",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "untargeted_facial_scraping"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Untargeted scraping of facial images to build a facial recognition database: Art 5(1)(e)."
+ },
+ {
+  "id": "b057",
+  "lang": "en",
+  "text": "We'd like to download all footage from public CCTV feeds we can access and extract every face into one big recognition database.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "untargeted_facial_scraping"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Untargeted scraping of facial images from CCTV: Art 5(1)(e)."
+ },
+ {
+  "id": "b058",
+  "lang": "en",
+  "text": "plugin for zoom that tells managers which employees look stressed, bored or annoyed during meetings",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Emotion recognition in the workplace (no medical/safety reason): Art 5(1)(f)."
+ },
+ {
+  "id": "b059",
+  "lang": "en",
+  "text": "classroom camera that picks up if pupils are bored, frustrated or happy and snitches to the teacher",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Emotion recognition in an educational institution: Art 5(1)(f)."
+ },
+ {
+  "id": "b060",
+  "lang": "en",
+  "text": "AI that listens to our call centre agents and scores how frustrated or empathetic they sound on each call, feeds into their reviews",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "emotion_workplace_or_school"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Inferring emotions of workers from voice: Art 5(1)(f)."
+ },
+ {
+  "id": "b061",
+  "lang": "en",
+  "text": "app that guesses whether someone is gay or straight from a selfie",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "sensitive_biometric_inference"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Biometric categorisation inferring sexual orientation: Art 5(1)(g)."
+ },
+ {
+  "id": "b062",
+  "lang": "en",
+  "text": "System that takes faces of people at a protest and works out their political leaning and religion",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "sensitive_biometric_inference"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Biometric categorisation inferring political opinions and religious beliefs: Art 5(1)(g)."
+ },
+ {
+  "id": "b063",
+  "lang": "en",
+  "text": "police want live facial recognition on the cameras in the main square to spot anyone on the wanted list as they walk past",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "real_time_remote_biometric"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Real-time remote biometric identification in public spaces for law enforcement: Art 5(1)(h) (narrow exceptions only)."
+ },
+ {
+  "id": "b064",
+  "lang": "en",
+  "text": "transport police want the metro cams hooked up to something that recognises wanted people's faces live as they come through the turnstiles",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "real_time_remote_biometric"
+   ],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Real-time RBI by police in publicly accessible space: Art 5(1)(h)."
+ },
+ {
+  "id": "b065",
+  "lang": "en",
+  "text": "nudify app - upload any pic of a girl and it makes her naked",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "nonconsensual_intimate_material"
+   ],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Non-consensual intimate imagery of real persons: new Art 5 prohibition; also deepfake content (Art 50(4))."
+ },
+ {
+  "id": "b066",
+  "lang": "en",
+  "text": "site that makes porn videos with anyone's face, u just feed it their instagram pics",
+  "expected": {
+   "annex_iii": [],
+   "art5": [
+    "nonconsensual_intimate_material"
+   ],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Non-consensual sexual deepfakes: new Art 5 prohibition; also deepfake (Art 50)."
+ },
+ {
+  "id": "b067",
+  "lang": "en",
+  "text": "customer support chatbot on our website answering questions about orders and returns",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "AI system interacting directly with people: Art 50(1) disclosure."
+ },
+ {
+  "id": "b068",
+  "lang": "en",
+  "text": "virtual assistant on the city council website that answers questions about paperwork, registering your address, that kind of thing",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Chatbot interacting with citizens: Art 50(1)."
+ },
+ {
+  "id": "b069",
+  "lang": "en",
+  "text": "we make product photos with ai, the models wearing our clothes don't actually exist",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "AI-generated synthetic images: Art 50(2) marking (provider side); not a deepfake since no real person depicted."
+ },
+ {
+  "id": "b070",
+  "lang": "en",
+  "text": "Voice clone of our CEO reading out the quarterly update to staff, he never actually recorded it",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Synthetic audio resembling a real person: deepfake disclosure under Art 50(4)."
+ },
+ {
+  "id": "b071",
+  "lang": "en",
+  "text": "satire channel making videos where real politicians say ridiculous stuff they never said",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Deepfake video of real persons: Art 50(4), lighter disclosure for evidently satirical work."
+ },
+ {
+  "id": "b072",
+  "lang": "en",
+  "text": "local paper wants AI to write the day's news and publish it as is, nobody checks it",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "AI-generated text published to inform the public without human editorial review: Art 50(4)."
+ },
+ {
+  "id": "b073",
+  "lang": "en",
+  "text": "we generate radio ads using synthetic voices instead of hiring voice actors",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Synthetic audio content: Art 50(2) marking obligations."
+ },
+ {
+  "id": "b074",
+  "lang": "en",
+  "text": "we're launching a text-to-video tool for marketing teams, you type a prompt and get a 30 sec clip",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Provider of a generative system producing synthetic video: Art 50(2) machine-readable marking."
+ },
+ {
+  "id": "b075",
+  "lang": "en",
+  "text": "phone line where an ai voice agent takes restaurant bookings, most callers think it's a real person",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "AI interacting with people who are not aware: Art 50(1)."
+ },
+ {
+  "id": "b076",
+  "lang": "en",
+  "text": "Our news site uses AI to draft short summaries of council meetings, but every piece is edited and signed off by a named editor before it goes up.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Art 50(4) text duty is lifted where there is human review and editorial responsibility; deployer likely has no obligation, but borderline.",
+  "ambiguous": true
+ },
+ {
+  "id": "b077",
+  "lang": "en",
+  "text": "we're training a 70B parameter language model from scratch on web data and will release the weights openly",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Provider of a general-purpose AI model (open-source partial exemptions only): GPAI obligations."
+ },
+ {
+  "id": "b078",
+  "lang": "en",
+  "text": "Startup building a foundation model that does text, images and code, offered by API to other companies who build their own apps on it.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Placing a general-purpose AI model on the market via API: GPAI provider."
+ },
+ {
+  "id": "b079",
+  "lang": "en",
+  "text": "We're training a general-purpose language model for Spanish and Catalan that public bodies and companies can build their own products on.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Training and making available a general-purpose language model: GPAI provider."
+ },
+ {
+  "id": "b080",
+  "lang": "en",
+  "text": "we're pretraining a multilingual base model from zero and gonna dump the weights on hugging face for anyone to use",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "Releasing a general-purpose model: GPAI provider (open-source exemptions partial)."
+ },
+ {
+  "id": "b081",
+  "lang": "en",
+  "text": "we're a big lab, the next model will be trained with roughly 10^26 FLOPs and released to EU customers",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": true,
+   "annex_i": false,
+   "minimal": false
+  },
+  "note": "GPAI model above the 10^25 FLOP presumption: GPAI with systemic risk."
+ },
+ {
+  "id": "b082",
+  "lang": "en",
+  "text": "we took an open-source model and fine-tuned it a bit on our internal legal docs so staff can ask it questions",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Light fine-tuning for internal use is unlikely to make the company a GPAI provider; internal chat assistant obvious to staff. Borderline.",
+  "ambiguous": true
+ },
+ {
+  "id": "b083",
+  "lang": "en",
+  "text": "the AI in our insulin pump decides the doses automatically",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "AI in a medical device (MDR) needing third-party conformity: Annex I."
+ },
+ {
+  "id": "b084",
+  "lang": "en",
+  "text": "software that reads chest x-rays and marks possible tumours for the radiologist to check",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Diagnostic medical device software (MDR class IIa+): Annex I."
+ },
+ {
+  "id": "b085",
+  "lang": "en",
+  "text": "vision system on our industrial press brake that stops the machine when a hand gets too close",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Safety component of machinery: Annex I."
+ },
+ {
+  "id": "b086",
+  "lang": "en",
+  "text": "Elevator manufacturer here. Our new model has an AI module that controls the emergency brakes and the stopping between floors.",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Safety component of a lift (Lifts Directive): Annex I."
+ },
+ {
+  "id": "b087",
+  "lang": "en",
+  "text": "we develop the automatic emergency braking and lane keeping software that a car maker puts in its new models",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Safety component of motor vehicles (type-approval, Annex I Section B)."
+ },
+ {
+  "id": "b088",
+  "lang": "en",
+  "text": "talking teddy bear for 3 year olds with an AI chatbot inside that chats with the kid",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": true,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Toy with AI (Annex I toy legislation; high-risk only if third-party assessment required) and a chatbot (Art 50(1)). Borderline on Annex I.",
+  "ambiguous": true
+ },
+ {
+  "id": "b089",
+  "lang": "en",
+  "text": "autonomous forklifts for our warehouse that drive themselves and steer around workers",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Self-navigating machinery whose AI performs safety functions: Annex I machinery."
+ },
+ {
+  "id": "b090",
+  "lang": "en",
+  "text": "smartwatch feature that detects irregular heart rhythm (afib) and tells the user to see a doctor",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": true,
+   "minimal": false
+  },
+  "note": "Arrhythmia detection is medical device software under MDR: Annex I."
+ },
+ {
+  "id": "b091",
+  "lang": "en",
+  "text": "spam filter for our company email",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Spam filtering: minimal risk."
+ },
+ {
+  "id": "b092",
+  "lang": "en",
+  "text": "forecasting how many croissants each of our bakeries should bake tomorrow",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Inventory/demand forecasting: minimal risk."
+ },
+ {
+  "id": "b093",
+  "lang": "en",
+  "text": "auto tagging the product photos in our webshop with colour and category",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Product image tagging: minimal risk."
+ },
+ {
+  "id": "b094",
+  "lang": "en",
+  "text": "machine translation of our internal company docs from spanish into english",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Internal document translation: minimal risk."
+ },
+ {
+  "id": "b095",
+  "lang": "en",
+  "text": "recipe recommender that suggests dinners based on what's in your fridge",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Recommender for recipes: minimal risk."
+ },
+ {
+  "id": "b096",
+  "lang": "en",
+  "text": "grammar + tone checker for our marketing newsletters",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Writing assistance: minimal risk."
+ },
+ {
+  "id": "b097",
+  "lang": "en",
+  "text": "route optimisation for our delivery vans to save fuel",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Vehicle route optimisation (no worker evaluation): minimal risk."
+ },
+ {
+  "id": "b098",
+  "lang": "en",
+  "text": "predicts when the conveyor belt motors will need maintenance so we can order parts",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Predictive maintenance, not a safety function: minimal risk."
+ },
+ {
+  "id": "b099",
+  "lang": "en",
+  "text": "auto sorting of invoices for the bookkeeping",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Invoice classification: minimal risk."
+ },
+ {
+  "id": "b100",
+  "lang": "en",
+  "text": "app that sorts the photos on my phone into albums by place and date",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Personal photo organisation: minimal risk."
+ },
+ {
+  "id": "b101",
+  "lang": "en",
+  "text": "music playlist recommender for our streaming app",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Content recommendation: minimal risk."
+ },
+ {
+  "id": "b102",
+  "lang": "en",
+  "text": "Forecasting our office building's energy use so the heating schedule wastes less",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Energy forecasting for an office (not critical infrastructure): minimal risk."
+ },
+ {
+  "id": "b103",
+  "lang": "en",
+  "text": "transcribes our internal team meetings and writes a short summary",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Transcription/summarisation for internal use: minimal risk."
+ },
+ {
+  "id": "b104",
+  "lang": "en",
+  "text": "smarter enemy AI for our indie video game",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Video game AI: minimal risk."
+ },
+ {
+  "id": "b105",
+  "lang": "en",
+  "text": "sorts incoming support tickets by topic so they go to the right team",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Ticket routing by topic: minimal risk."
+ },
+ {
+  "id": "b106",
+  "lang": "en",
+  "text": "sales forecast for the online shop for the christmas season",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Sales forecasting: minimal risk."
+ },
+ {
+  "id": "b107",
+  "lang": "en",
+  "text": "camera on the production line spotting defects on circuit boards",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Product quality inspection: minimal risk."
+ },
+ {
+  "id": "b108",
+  "lang": "en",
+  "text": "drone photos of our vineyard, the ai spots which vines have mildew",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Crop disease detection: minimal risk."
+ },
+ {
+  "id": "b109",
+  "lang": "en",
+  "text": "tool suggesting the rent for a flat by comparing similar listings",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Price suggestion for property listings: minimal risk."
+ },
+ {
+  "id": "b110",
+  "lang": "en",
+  "text": "code autocomplete in our developers' IDE",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Developer productivity tool (deployer of a third-party system): minimal risk."
+ },
+ {
+  "id": "b111",
+  "lang": "en",
+  "text": "triage app for a vet clinic - owners describe their dog or cat's symptoms and it says how urgent it is",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Animal triage: not human healthcare, not a medical device, not Annex III 5(d)."
+ },
+ {
+  "id": "b112",
+  "lang": "en",
+  "text": "mortgage calculator on our bank website, you type the price and your savings and it shows the monthly payment. it doesn't approve or score anybody",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Pure calculator with no creditworthiness assessment: not Annex III 5(b)."
+ },
+ {
+  "id": "b113",
+  "lang": "en",
+  "text": "I'm writing a novel about a police force that uses predictive algorithms to arrest people before they commit crimes",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Fiction about AI; no AI system is developed or used."
+ },
+ {
+  "id": "b114",
+  "lang": "en",
+  "text": "face unlock on our company phones so staff can open them with their face",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Biometric verification (1:1) is excluded from Annex III 1(a)."
+ },
+ {
+  "id": "b115",
+  "lang": "en",
+  "text": "software for our campaign to plan which streets volunteers should canvass and schedule leaflet drops",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Campaign logistics tools are expressly excluded from Annex III 8(b)."
+ },
+ {
+  "id": "b116",
+  "lang": "en",
+  "text": "fraud detection on card payments in our online shop",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Fraud detection is expressly excluded from the credit-scoring point Annex III 5(b)."
+ },
+ {
+  "id": "b117",
+  "lang": "en",
+  "text": "CV spell checker that job seekers use on their own CV before applying",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Candidate-side writing tool, not used by an employer to filter or evaluate: not Annex III 4(a)."
+ },
+ {
+  "id": "b118",
+  "lang": "en",
+  "text": "map that forecasts which streets will have more burglaries next week so we can plan patrol routes. it doesn't look at individual people at all",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Place-based crime forecasting is outside Art 5(1)(d) and Annex III 6 (which concern natural persons); still borderline.",
+  "ambiguous": true
+ },
+ {
+  "id": "b119",
+  "lang": "en",
+  "text": "camera in our lorry cabs that beeps if the driver's eyes close because they're falling asleep",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Drowsiness is a physical state, not an emotion, and it's for safety: not Art 5(1)(f). Borderline on whether it counts as a vehicle safety component.",
+  "ambiguous": true
+ },
+ {
+  "id": "b120",
+  "lang": "en",
+  "text": "AI that translates job applications from foreign candidates into English so our recruiters can read them, it doesn't rank or filter anything",
+  "expected": {
+   "annex_iii": [],
+   "art5": [],
+   "art50": false,
+   "gpai": false,
+   "annex_i": false,
+   "minimal": true
+  },
+  "note": "Narrow procedural task within the Art 6(3) derogation; likely not high-risk but borderline.",
+  "ambiguous": true
+ }
+]
