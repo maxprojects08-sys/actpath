@@ -92,7 +92,7 @@ export function CypherBlock({ cypher, params, meta, className }: { cypher: strin
         <span className="font-mono">{meta ?? "Cypher"}</span>
         <button
           onClick={() => { void navigator.clipboard?.writeText(cypher); setCopied(true); setTimeout(() => setCopied(false), 1400); }}
-          className="inline-flex items-center gap-1 rounded-tag px-1.5 py-0.5 hover:bg-white/10 hover:text-white"
+          className="-my-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-tag px-3 hover:bg-white/10 hover:text-white"
           aria-label="Copy Cypher"
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}

@@ -35,7 +35,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
   return (
     <header className="sticky top-0 z-40 bg-paper/70 backdrop-blur-md">
       <div className="mx-auto grid h-[88px] max-w-[1920px] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-8 lg:h-[144px] lg:px-16">
-        <button onClick={() => onNavigate("home")} className="flex items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
+        <button onClick={() => onNavigate("home")} className="flex min-h-11 min-w-11 items-center gap-2.5 rounded-full px-1 py-1" aria-label="ActPath, start a new check">
           <Logo size={34} />
           <span className="display hidden text-[30px] leading-none tracking-[-0.03em] text-ink min-[420px]:inline lg:text-[34px]">ActPath</span>
         </button>
@@ -43,7 +43,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
           <div className="seg">
             {items.map(({ target, label, on }) => (
               <button key={target} onClick={() => onNavigate(target)} aria-current={on ? "page" : undefined}
-                className={cx("whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold transition-colors duration-300 sm:px-7 sm:py-2.5 sm:text-[20px]",
+                className={cx("min-h-11 whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold transition-colors duration-300 sm:px-7 sm:py-2.5 sm:text-[20px]",
                   on ? "bg-gold text-[#120d00]" : "text-ink-2 hover:text-ink")}>
                 {label}
               </button>
@@ -57,7 +57,7 @@ export default function Header({ judge, onToggleJudge, view, onNavigate }: {
             </span>
           )}
           <button role="switch" aria-checked={judge} onClick={onToggleJudge} title="Under the hood"
-            className="group inline-flex items-center gap-2 rounded-full py-1.5 text-ink-3 hover:text-ink">
+            className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full py-1.5 text-ink-3 hover:text-ink">
             <span aria-hidden className={cx("relative inline-flex h-[20px] w-9 shrink-0 items-center rounded-full ring-1 ring-inset transition-colors duration-300",
               judge ? "bg-gold ring-gold" : "bg-white/[0.06] ring-white/25 group-hover:ring-white/40")}>
               <span className={cx("absolute size-3.5 rounded-full transition-transform duration-300", judge ? "translate-x-[19px] bg-[#120d00]" : "translate-x-[3px] bg-ink-3")} />
