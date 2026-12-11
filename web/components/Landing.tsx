@@ -71,6 +71,12 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
           <h2 id="scale-title" className="display text-[26px] font-semibold leading-tight sm:text-[28px]">What the answer can be</h2>
           <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">From banned outright to no duties beyond the basics. Open an example to see a full answer.</p>
         </div>
+        {rows && rows.length === 0 ? (
+          <p className="mt-6 border-y border-line py-5 text-[15.5px] text-ink-2 lg:col-span-7 lg:mt-0">
+            The examples could not be loaded just now.{" "}
+            <button onClick={() => window.location.reload()} className="rounded-tag font-medium text-ink underline decoration-ink-3 underline-offset-4">Reload the page</button>
+          </p>
+        ) : (
         <ol className="mt-6 lg:col-span-7 lg:mt-0">
           {SCALE.map((id) => {
             const row = rows?.find((r) => r.demo.id === id);
@@ -94,6 +100,7 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
             );
           })}
         </ol>
+        )}
       </section>
 
       {judge && (
