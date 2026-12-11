@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { BenchmarkResponse, DemoItem, Role } from "@/lib/types";
@@ -20,7 +20,6 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
   const [bench, setBench] = useState<BenchmarkResponse | null>(null);
   const [demos, setDemos] = useState<DemoItem[]>([]);
   const [role, setRole] = useState<Role | null>(null);
-  const reduce = useReducedMotion();
 
   useEffect(() => {
     api.demos().then((d) => setDemos(d.demos)).catch(() => setDemos([]));
@@ -30,7 +29,8 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
   const open = (demo: DemoItem) => onDemo({ input: { demo_id: demo.id }, name: demo.title, description: demo.description, demoId: demo.id });
   const ev = bench?.evaluation;
   const chips = CHIPS.map((id) => demos.find((d) => d.id === id)).filter(Boolean) as DemoItem[];
-  const rise = (i: number) => (reduce ? {} : {
+  // Same props on the server and the client (no hydration mismatch); MotionConfig in App drops the rise for reduced motion.
+  const rise = (i: number) => ({
     initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay: 0.06 * i },
   });
 

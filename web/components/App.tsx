@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "./Header";
@@ -30,7 +30,6 @@ export default function App() {
   const [subject, setSubject] = useState<Subject | null>(null);
   const [draft, setDraft] = useState("");
   const [draftRole, setDraftRole] = useState<Role | undefined>(undefined);
-  const reduce = useReducedMotion();
 
   // Read the address once, on arrival. Later URL updates (replaceState) are written by the app itself
   // and must not pull the view back to a demo result.
@@ -93,6 +92,7 @@ export default function App() {
   }, [go]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen">
       <a href="#main" className="sr-only z-50 rounded-full bg-gold px-4 py-2 font-semibold text-[#120d00] focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
       <IntroGate />
@@ -105,10 +105,11 @@ export default function App() {
           className="focus:outline-none"
           key={(view === "whatif" ? "result" : view) + (subject?.demoId ?? subject?.name ?? "")}
           // One motion for every change of view: a short fade with a slight lift (a plain fade with reduced motion).
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          // MotionConfig reducedMotion="user" drops the lift for people who ask for less motion; the fade stays.
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-          transition={{ duration: reduce ? 0.12 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
           {view === "home" && <Landing judge={judge} onAsk={(text, role) => { setDraft(text); setDraftRole(role); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
           {view === "wizard" && <Wizard judge={judge} initialText={draft} initialRole={draftRole} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
@@ -126,5 +127,6 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }

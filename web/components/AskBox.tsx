@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const MIN = 12;
@@ -16,7 +16,6 @@ export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = 
   const [text, setText] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
   const id = useId();
-  const reduce = useReducedMotion();
   const ready = text.trim().length >= MIN;
   const [nudge, setNudge] = useState(false);
   // The button is always shown as the action; pressed too early it points back to the text instead.
@@ -37,7 +36,7 @@ export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = 
   return (
     <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="text-left">
       <motion.div
-        initial={reduce ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
+        initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         style={{ ["--spectrum-w" as string]: "2px" }}
         className={"spectrum spectrum-glow flex items-end gap-3 rounded-[40px] bg-[linear-gradient(180deg,#0f1424,#0a0d18)] " +
