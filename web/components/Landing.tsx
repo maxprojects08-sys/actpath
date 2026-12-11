@@ -61,16 +61,19 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
       </section>
 
       {judge && (
-        <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="checked-title">
-          <h2 id="checked-title" className="display text-[22px] font-semibold lg:col-span-5">How it is checked</h2>
-          <div className="mt-3 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-2 lg:col-span-7 lg:mt-0">
+        <section className="glass mt-16 grid grid-cols-1 gap-x-12 gap-y-6 rounded-[36px] p-6 sm:p-10 lg:grid-cols-12" aria-labelledby="checked-title">
+          <div className="lg:col-span-5">
+            <p className="label">Benchmark</p>
+            <h2 id="checked-title" className="display mt-3 text-[30px] leading-tight text-ink sm:text-[40px]">How it is <span className="text-gold">checked</span></h2>
+          </div>
+          <div className="max-w-[62ch] text-[16px] leading-relaxed text-ink-2 lg:col-span-7">
             {ev && bench ? (
               <p>
                 <strong className="font-semibold text-ink">{ev.verdict_correctness.count} of {ev.verdict_correctness.total}</strong> verdicts correct on the evaluation set,{" "}
                 <strong className="font-semibold text-ink">{ev.graph_backed_claims.count} of {ev.graph_backed_claims.total}</strong> claims traced to a path in the graph,{" "}
                 <strong className="font-semibold text-ink">{bench.commission_examples.count} of {bench.commission_examples.total}</strong> Commission examples reproduced,{" "}
                 {ev.traps_fallen.count} of {ev.traps_fallen.total} legal traps fallen into, and {ev.independent_engine_parity.count} of {ev.independent_engine_parity.total} cases where an independent engine agrees.
-                Live from <code className="font-mono text-[13px]">/api/benchmark</code>, parsed from the generated reports in the repository.
+                Live from <code className="cite text-[13px] text-ink">/api/benchmark</code>, parsed from the generated reports in the repository.
               </p>
             ) : <Skeleton className="h-16" />}
           </div>
@@ -80,18 +83,21 @@ export default function Landing({ judge, onAsk, onDemo, onExplore }: {
       {judge && <JudgeIntro onDemo={onDemo} onExplore={onExplore} />}
 
       {judge && (
-        <section className="mt-16 grid grid-cols-1 gap-x-12 border-t border-line pt-6 lg:grid-cols-12" aria-labelledby="how-title">
-          <h2 id="how-title" className="display text-[22px] font-semibold lg:col-span-5">How an answer is made</h2>
-          <ol className="mt-3 lg:col-span-7 lg:mt-0">
+        <section className="glass mt-16 grid grid-cols-1 gap-x-12 gap-y-6 rounded-[36px] p-6 sm:p-10 lg:grid-cols-12" aria-labelledby="how-title">
+          <div className="lg:col-span-5">
+            <p className="label">Three steps</p>
+            <h2 id="how-title" className="display mt-3 text-[30px] leading-tight text-ink sm:text-[40px]">How an answer is <span className="text-gold">made</span></h2>
+          </div>
+          <ol className="grid gap-3 lg:col-span-7">
             {[
               ["Describe it", "Plain words in. A local search suggests which use listed in the Act matches, and asks only the facts that change the answer."],
               ["Walk the graph", "Cypher rules walk a hand-checked graph of the Act: your use, its risk class, every duty for your role and the date each one starts."],
               ["Check the path", "Every verdict and duty carries the path that proves it. One click re-runs it and shows the exact paragraph of the official text."],
             ].map(([title, body], i) => (
-              <li key={title} className="grid grid-cols-[28px_1fr] gap-x-2 border-b border-line py-4 first:pt-0">
-                <span className="display tnum text-[18px] text-ink-3">{i + 1}</span>
+              <li key={title} className="grid grid-cols-[40px_1fr] items-start gap-x-3 rounded-[20px] border border-line bg-white/[0.03] px-5 py-4">
+                <span aria-hidden className="tnum grid size-9 place-items-center rounded-full border border-gold/50 font-mono text-[14px] font-medium text-gold">{i + 1}</span>
                 <span>
-                  <span className="block text-[16px] font-semibold">{title}</span>
+                  <span className="block text-[17px] font-semibold text-ink">{title}</span>
                   <span className="mt-1 block max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{body}</span>
                 </span>
               </li>

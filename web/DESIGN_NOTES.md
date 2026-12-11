@@ -210,6 +210,12 @@ questions change that, and the area question comes with "None of these" first an
 it is one tap. The topic travels on `Subject.understood` with `kind: "topic"`. Without topics the
 wizard behaves as before.
 
+Area and use are one question. When the text named no use, the wizard asks for the area; if that
+area lists several uses, they open right under it, on the same screen, ranked by how close each is
+to the description, and the closest is marked "Closest to what you wrote" when it is clearly ahead.
+The longest path is now two screens (area with its use, then role), and the role screen disappears
+when "I built it" or "I use it" was picked on the home page.
+
 ## Copy
 
 Plain, specific, sentence case, active voice. One verb per action, everywhere: "Check" sends a

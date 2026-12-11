@@ -65,17 +65,23 @@ export default function App() {
 
   const go = useCallback((next: View) => {
     moved.current = true;
-    // What-if is a tab of the result: open the current subject (or an example) and ask the result for that tab,
-    // by URL (?tab=whatif) and by an "actpath:tab" event the result can listen for.
+    // What-if is a page of the result: open the current subject (or an example) on it. The result is told by
+    // its `page` prop; ?tab=whatif keeps the address shareable.
     const url = new URL(window.location.href);
     if (next === "whatif") {
       setSubject((s) => s ?? { input: { demo_id: WHATIF_DEMO }, name: "", description: "", demoId: WHATIF_DEMO });
       url.searchParams.set("tab", "whatif");
-      setTimeout(() => window.dispatchEvent(new CustomEvent("actpath:tab", { detail: "whatif" })), 0);
     } else url.searchParams.delete("tab");
     window.history.replaceState(null, "", url.toString());
     setView(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  // The result can leave its What-if page on its own (an "actpath:view" event): keep the header in step.
+  useEffect(() => {
+    const onView = (e: Event) => { if ((e as CustomEvent).detail === "result") setView((v) => (v === "whatif" ? "result" : v)); };
+    window.addEventListener("actpath:view", onView);
+    return () => window.removeEventListener("actpath:view", onView);
   }, []);
 
   const openResult = useCallback((next: Subject) => {
@@ -94,7 +100,7 @@ export default function App() {
           ref={mainRef}
           tabIndex={-1}
           className="focus:outline-none"
-          key={view + (subject?.demoId ?? subject?.name ?? "")}
+          key={(view === "whatif" ? "result" : view) + (subject?.demoId ?? subject?.name ?? "")}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -102,7 +108,7 @@ export default function App() {
         >
           {view === "home" && <Landing judge={judge} onAsk={(text, role) => { setDraft(text); setDraftRole(role); go("wizard"); }} onDemo={openResult} onExplore={() => go("explore")} />}
           {view === "wizard" && <Wizard judge={judge} initialText={draft} initialRole={draftRole} onDone={openResult} onCancel={() => { setDraft(""); go("home"); }} />}
-          {(view === "result" || view === "whatif") && subject && <Result judge={judge} subject={subject} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} />}
+          {(view === "result" || view === "whatif") && subject && <Result judge={judge} subject={subject} page={view === "whatif" ? "whatif" : "result"} onPage={(p) => go(p)} onRestart={() => { setDraft(""); go("home"); }} onSubject={openResult} />}
           {view === "explore" && <Explore judge={judge} />}
         </motion.main>
       </AnimatePresence>
@@ -111,7 +117,7 @@ export default function App() {
           <p className="font-medium text-ink-2">Legal-information screening, not legal advice.</p>
           <p>
             Every answer links to the official text on EUR-Lex.{" "}
-            <a className="underline decoration-white/20 underline-offset-4 hover:text-ink hover:decoration-white/60" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
+            <a className="inline-flex min-h-11 items-center underline decoration-white/20 underline-offset-4 hover:text-ink hover:decoration-white/60" href="https://github.com/maxprojects08-sys/actpath">Source on GitHub</a>
           </p>
         </div>
       </footer>
