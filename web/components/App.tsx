@@ -6,8 +6,11 @@ import { useSearchParams } from "next/navigation";
 import Header from "./Header";
 import Landing from "./Landing";
 import Wizard from "./Wizard";
-import Result from "./Result";
-import Explore from "./Explore";
+import dynamic from "next/dynamic";
+
+// The result and the explorer carry the graph renderer; load them when first needed, not on the home page.
+const Result = dynamic(() => import("./Result"), { ssr: false });
+const Explore = dynamic(() => import("./Explore"), { ssr: false });
 import type { ScreenInput } from "@/lib/api";
 import type { Role } from "@/lib/types";
 
@@ -27,14 +30,19 @@ export default function App() {
   const [draft, setDraft] = useState("");
   const [draftRole, setDraftRole] = useState<Role | undefined>(undefined);
 
+  // Read the address once, on arrival. Later URL updates (replaceState) are written by the app itself
+  // and must not pull the view back to a demo result.
+  const readUrl = useRef(false);
   useEffect(() => {
+    if (readUrl.current) return;
+    readUrl.current = true;
     setJudge(params.get("mode") === "judge");
     const initial = params.get("view");
     if (initial === "explore") setView("explore");
     const demo = params.get("demo");
     if (demo) {
       setSubject({ input: { demo_id: demo }, name: "", description: "", demoId: demo });
-      setView("result");
+      setView(params.get("tab") === "whatif" ? "whatif" : "result");
     }
   }, [params]);
 
