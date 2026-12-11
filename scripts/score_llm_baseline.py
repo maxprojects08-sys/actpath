@@ -1,77 +1,86 @@
-"""Score saved plain-text LLM answers without making or inventing model runs."""
+"""Score plain LLM answers (no tools) on the 30 eval cases, the same way ActPath is scored.
+
+Usage: python scripts/score_llm_baseline.py submission/llm_baseline/respostes_*.json
+"""
 
 from __future__ import annotations
 
-import argparse
 import json
 import re
-from itertools import combinations
+import sys
 from pathlib import Path
 from typing import Any
 
-EXPECTED = {
-    "prohibited": "PROHIBITED",
-    "high-risk": "HIGH-RISK",
-    "transparency": "TRANSPARENCY",
-    "minimal": "MINIMAL",
-}
+ROOT = Path(__file__).resolve().parents[1]
+CASES = json.loads((ROOT / "tests" / "eval_traps.json").read_text(encoding="utf-8"))
 
 
-def _canonical(text: str) -> str:
-    value = re.sub(r"[^a-z]+", " ", text.casefold()).strip()
-    for label in ("prohibited", "high risk", "transparency", "minimal"):
-        if re.search(rf"\b{label}\b", value):
-            if label == "high risk" and re.search(r"\bnot high risk\b", value):
-                continue
-            return label.upper().replace("HIGH RISK", "HIGH-RISK")
-    return ""
+def load_answers(path: Path) -> dict[str, dict[str, Any]]:
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r"\[.*\]", text, re.S)
+    if not match:
+        raise ValueError(f"no JSON array in {path}")
+    return {item["id"]: item for item in json.loads(match.group(0))}
 
 
-def score(cases: list[dict[str, Any]], answers_dir: Path) -> dict[str, Any]:
-    runs: dict[str, dict[str, str]] = {}
-    for path in sorted(answers_dir.glob("**/*.txt")):
-        run_name = path.parent.name if path.parent != answers_dir else "default"
-        runs.setdefault(run_name, {})[path.stem] = path.read_text(encoding="utf-8")
-    outputs = [
-        (run_name, case, answers.get(str(case.get("id", case.get("name", "")))))
-        for run_name, answers in sorted(runs.items())
-        for case in cases
-    ]
-    available = [(run, case, text) for run, case, text in outputs if text is not None]
-    strict_hits = 0
-    lenient_hits = 0
-    for _, case, text in available:
-        expected = EXPECTED.get(str(case.get("expected_verdict", case.get("expected_category", ""))).casefold(), "")
-        strict_hits += int(text.strip().casefold() == expected.casefold())
-        lenient_hits += int(_canonical(text) == expected)
-    by_case: dict[str, list[str]] = {}
-    for _, case, text in available:
-        case_id = str(case.get("id", case.get("name", "")))
-        by_case.setdefault(case_id, []).append(_canonical(text))
-    pairs = [pair for values in by_case.values() for pair in combinations(values, 2)]
-    consistent = sum(left == right for left, right in pairs)
+def _norm(value: str) -> str:
+    return re.sub(r"\s+", " ", value.strip())
+
+
+def score(answers: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    out = {"verdict": 0, "articles_strict": 0, "articles_lenient": 0, "date_dated": 0, "dated": 0,
+           "all_strict": 0, "all_lenient": 0, "traps": 0, "traps_fallen": 0}
+    for index, case in enumerate(CASES, start=1):
+        answer = answers.get(f"case_{index:02d}", {})
+        articles = [_norm(item) for item in answer.get("articles", [])]
+        verdict_ok = answer.get("verdict") == case["expected_verdict"]
+        forbidden = any(any(f == a or a.startswith(f + "(") for a in articles)
+                        for f in case.get("forbidden_articles", []))
+
+        def has(required: str, lenient: bool) -> bool:
+            base = re.match(r"Article \d+", required)
+            return any(required in a or (lenient and base is not None and a == base.group(0)) for a in articles)
+
+        strict_ok = all(has(r, False) for r in case.get("required_articles", [])) and not forbidden
+        lenient_ok = all(has(r, True) for r in case.get("required_articles", [])) and not forbidden
+        expected_date = case.get("expected_date")
+        date_strict = answer.get("key_date") == expected_date
+        if expected_date:
+            out["dated"] += 1
+            out["date_dated"] += int(date_strict)
+        date_lenient = date_strict if expected_date else True
+        all_strict = verdict_ok and strict_ok and date_strict
+        out["verdict"] += int(verdict_ok)
+        out["articles_strict"] += int(strict_ok)
+        out["articles_lenient"] += int(lenient_ok)
+        out["all_strict"] += int(all_strict)
+        out["all_lenient"] += int(verdict_ok and lenient_ok and date_lenient)
+        if case.get("trap"):
+            out["traps"] += 1
+            out["traps_fallen"] += int(not all_strict)
+    return out
+
+
+def consistency(first: dict[str, dict[str, Any]], second: dict[str, dict[str, Any]]) -> dict[str, int]:
+    keys = sorted(first)
+    same = lambda k, f: f(first[k]) == f(second.get(k, {}))  # noqa: E731
     return {
-        "runs": sorted(runs),
-        "available_answers": len(available),
-        "expected_answers": len(runs) * len(cases),
-        "strict": {"correct": strict_hits, "total": len(available)},
-        "lenient": {"correct": lenient_hits, "total": len(available)},
-        "consistency": {"matching_pairs": consistent, "pairs": len(pairs)},
+        "same_verdict": sum(same(k, lambda a: a.get("verdict")) for k in keys),
+        "same_date": sum(same(k, lambda a: a.get("key_date")) for k in keys),
+        "same_articles": sum(same(k, lambda a: sorted(a.get("articles", []))) for k in keys),
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cases", type=Path, required=True, help="JSON cases with expected_verdict or expected_category")
-    parser.add_argument("--answers-dir", type=Path, required=True, help="One directory per run, containing <case-id>.txt answers")
-    args = parser.parse_args()
-    cases = json.loads(args.cases.read_text(encoding="utf-8"))
-    result = score(cases, args.answers_dir)
-    print(json.dumps(result, indent=2))
-    if not result["available_answers"]:
-        print("No answer files found; no LLM baseline scores were computed.")
-    return 0
+def main(paths: list[str]) -> None:
+    loaded = {Path(p).name: load_answers(Path(p)) for p in paths}
+    for name, answers in loaded.items():
+        print(name, json.dumps(score(answers)))
+    names = sorted(loaded)
+    for a in names:
+        for b in names:
+            if a < b and a.rsplit("_", 1)[0] == b.rsplit("_", 1)[0]:
+                print("consistency", a, b, json.dumps(consistency(loaded[a], loaded[b])))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main(sys.argv[1:])
