@@ -129,6 +129,31 @@ function plainUse(point: PointSuggestion | undefined, code: string, facts: Recor
   return (point?.description || point?.title || code).split(/[;,]/)[0].trim();
 }
 
+interface Topic { id: string; label: string; phrase?: string }
+
+/** The everyday subject the text is about ("Email spam filtering"), when the engine names one. Read defensively. */
+function readTopics(facts: Record<string, unknown>, reasons: Record<string, string>): Topic[] {
+  const raw = facts.topics;
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((t): Topic[] => {
+    if (!t || typeof t !== "object") return [];
+    const { id, label, phrase } = t as Record<string, unknown>;
+    if (typeof id !== "string" || typeof label !== "string" || !label.trim()) return [];
+    return [{ id, label: label.trim(), phrase: (typeof phrase === "string" && phrase.trim()) || phraseOf(reasons[`topic:${id}`]) }];
+  });
+}
+
+/** Facts that can lift an AI above minimal risk: Article 5, Annex III, Annex I, Article 50 and general-purpose AI. */
+const LEGAL_FLAGS = ["annex_i_product", "direct_human_interaction", "generates_synthetic_content", "emotion_recognition",
+  "biometric_categorisation", "public_interest_text", "provides_gpai_model", "uses_gpai_model"];
+function hasLegalSignal(facts: Record<string, unknown>): boolean {
+  const listed = (k: string) => Array.isArray(facts[k]) && (facts[k] as unknown[]).length > 0;
+  return listed("possible_prohibited_practices") || listed("annex_iii_points") || LEGAL_FLAGS.some((k) => facts[k] === true);
+}
+
+/** "Email spam filtering" reads as "email spam filtering" mid-sentence; "GPT chatbots" keeps its capital. */
+const midSentence = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+
 interface Mark { start: number; end: number; n: number; first: boolean }
 
 /** Lower case, curly quotes straightened, so "Employees’" in the text matches "employees'" in a reason. */
@@ -175,9 +200,9 @@ function locate(text: string, facts: Understood[]): Mark[] {
  * "What we understood": the person's sentence, annotated like a careful reader would, with numbered
  * marks that point to the plain fact each phrase settled. Facts found without a phrase follow.
  */
-function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
+function Reading({ text, facts: given, onEdit, judge, confidence, remaining, clear }: {
   text: string; facts: Understood[]; onEdit: (f: Understood) => void; judge: boolean;
-  confidence: (f: Understood) => number | undefined; remaining: number;
+  confidence: (f: Understood) => number | undefined; remaining: number; clear: boolean;
 }) {
   const reduce = useReducedMotion();
   // The marks are drawn in one by one once the reading is shown: the answer to pressing Check.
@@ -185,7 +210,8 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
   useEffect(() => { const t = setTimeout(() => setShown(true), 30); return () => clearTimeout(t); }, []);
   // Number the notes in reading order: facts found in the sentence first, by where they appear.
   const firstAt = new Map(locate(text, given).filter((m) => m.first).map((m) => [given[m.n - 1].key, m.start]));
-  const facts = [...given].sort((a, b) => (firstAt.get(a.key) ?? Infinity) - (firstAt.get(b.key) ?? Infinity));
+  const facts = [...given].sort((a, b) => Number(b.kind === "topic") - Number(a.kind === "topic")
+    || (firstAt.get(a.key) ?? Infinity) - (firstAt.get(b.key) ?? Infinity));
   const marks = locate(text, facts);
   const marked = new Set(marks.map((m) => m.n));
   const [hot, setHot] = useState<number | null>(null);
@@ -228,7 +254,9 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
                   className={cx("grid grid-cols-[20px_1fr_auto] items-baseline gap-x-2 border-b border-line py-2.5 transition-colors", hot === n && "bg-gold-soft/60")}>
                   <span className="tnum text-[12px] font-semibold text-gold-ink">{marked.has(n) ? n : ""}</span>
                   <span className="min-w-0 text-[15px] leading-snug">
-                    <span className="font-medium text-ink">{f.label}</span>
+                    {f.kind === "topic"
+                      ? <span className="text-ink-2">You&rsquo;re describing <span className="font-semibold text-ink">{midSentence(f.label)}</span></span>
+                      : <span className="font-medium text-ink">{f.label}</span>}
                     {f.cite && <span className="cite ml-1.5 whitespace-nowrap text-[14px] text-ink-3">{f.cite}</span>}
                     {f.detail && <span className="block text-[13.5px] text-ink-2">{f.detail}</span>}
                     {!marked.has(n) && f.phrase && <span className="block text-[13px] text-ink-3">From the words &ldquo;{f.phrase}&rdquo;</span>}
@@ -242,6 +270,11 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining }: {
               );
             })}
           </ol>
+          {clear && (
+            <p className="mt-4 max-w-[48ch] border-l-2 border-risk-ok pl-3 text-[15px] leading-relaxed text-ink">
+              Nothing in this matches a banned practice or a use the Act lists as high-risk. Unless the questions change that, it is likely minimal risk.
+            </p>
+          )}
           <p className="mt-3 text-[14px] text-ink-3">
             {remaining === 0 ? "Your description covered everything we need."
               : remaining === 1 ? "Only one question left: your description covered the rest."
@@ -289,9 +322,12 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       const sureUses = ((facts.annex_iii_points as string[]) ?? []).filter((c) => (conf.annex_iii_points?.[c] ?? 1) >= SURE);
       setRole(sureRole); setRoleFromText(!!sureRole);
       setDetected(sureUses);
+      // A known everyday topic and nothing the Act looks at: the area answer is pre-set to "none of these",
+      // so confirming it is one tap.
+      const calm = readTopics(facts, (facts.fact_reasons ?? {}) as Record<string, string>).length > 0 && !hasLegalSignal(facts);
       // One clear use: pre-select it so confirming is one tap. Several: the person picks.
       setPoints(sureUses.length === 1 ? sureUses : []);
-      setUsePicked(sureUses.length === 1);
+      setUsePicked(sureUses.length === 1 || calm);
       setArea(null);
       const next: QuestionId[] = [sureUses.length > 0 ? "use" : "area"];
       if (!sureRole) next.push("role");
@@ -317,7 +353,8 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   // Everything the text settled, in reading order of importance, with the phrase that settled it.
   const understood = useMemo<Understood[]>(() => {
     if (!intake) return [];
-    const out: Understood[] = [];
+    const out: Understood[] = readTopics(facts, reasons).slice(0, 1)
+      .map((t) => ({ key: `topic-${t.id}`, label: t.label, phrase: t.phrase, kind: "topic" as const }));
     if (roleFromText && role) out.push({ key: "role", label: ROLE_LABEL[role] ?? role, phrase: phraseOf(reasons.role), edit: "role" });
     for (const code of detected) {
       const point = allSuggestions.find((p) => p.point_code === code);
@@ -354,6 +391,8 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
   useEffect(() => { if (finishing) { setFinishing(false); finish(); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
   const guessed = detected.length > 0;
+  // The text named a topic and nothing the Act looks at, and no answer has said otherwise.
+  const clear = intake !== null && readTopics(facts, reasons).length > 0 && !hasLegalSignal(facts) && points.length === 0 && area === null;
   const suggestions = guessed
     ? allSuggestions.filter((p) => detected.includes(p.point_code)).slice(0, 3)
     : allSuggestions.filter((p) => p.area === area);
@@ -400,8 +439,11 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
 
   const question: { title: string; choices: Choice[]; value: string | null; pick: (v: string) => void; note?: string } | null =
     current === "area" ? {
-      title: understood.length ? "Is it also used in any of these areas?" : "Is it used in any of these areas?",
-      choices: [...areas.map((a) => ({ value: a, label: a })), { value: "none", label: "None of these" }],
+      title: clear ? "Is it used in any of these areas? We read it as none of them."
+        : understood.some((f) => f.kind !== "topic") ? "Is it also used in any of these areas?" : "Is it used in any of these areas?",
+      choices: clear
+        ? [{ value: "none", label: "None of these" }, ...areas.map((a) => ({ value: a, label: a }))]
+        : [...areas.map((a) => ({ value: a, label: a })), { value: "none", label: "None of these" }],
       value: usePicked ? (area ?? "none") : null,
       pick: pickArea,
     } : confirming ? {
@@ -486,7 +528,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       {step === 1 && (
         <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 sm:mt-12 lg:grid-cols-12">
           <div className="self-start lg:sticky lg:top-24 lg:col-span-5">
-            <Reading text={text} facts={understood} judge={judge} confidence={confidence} remaining={queue.length - at}
+            <Reading text={text} facts={understood} judge={judge} confidence={confidence} remaining={queue.length - at} clear={clear}
               onEdit={(f) => f.edit && ask(f.edit as QuestionId)} />
             <button onClick={() => setStep(0)} className="mt-3 rounded-tag text-[14px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink hover:decoration-ink">Edit the description</button>
           </div>

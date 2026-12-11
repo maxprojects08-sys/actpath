@@ -11,8 +11,9 @@ import Explore from "./Explore";
 import type { ScreenInput } from "@/lib/api";
 
 export type View = "home" | "wizard" | "result" | "explore";
-/** A fact the wizard read from the person's own description, and the words it came from. */
-export interface Understood { key: string; label: string; phrase?: string; cite?: string; detail?: string; edit?: string }
+/** A fact the wizard read from the person's own description, and the words it came from. `kind: "topic"`
+ * is the everyday subject ("Email spam filtering"), listed first; the rest are facts the Act looks at. */
+export interface Understood { key: string; label: string; phrase?: string; cite?: string; detail?: string; edit?: string; kind?: "topic" | "fact" }
 export interface Subject { input: ScreenInput; name: string; description: string; demoId?: string; understood?: Understood[] }
 
 export default function App() {

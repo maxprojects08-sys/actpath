@@ -174,6 +174,14 @@ the description covered the rest. Phrases come from `suggested_facts.fact_reason
 short UI labels, use names come from the graph. The wizard passes `understood` on `Subject` for the
 result page.
 
+When the intake names an everyday topic (`suggested_facts.topics`, e.g. "Email spam filtering"),
+the list leads with "You're describing email spam filtering" and its phrase is mark 1. If nothing
+the Act looks at was found (no Article 5 practice, Annex III use, Annex I product, Article 50 or
+general-purpose AI signal), a short note with a green rule says it is likely minimal risk unless the
+questions change that, and the area question comes with "None of these" first and pre-selected, so
+it is one tap. The topic travels on `Subject.understood` with `kind: "topic"`. Without topics the
+wizard behaves as before.
+
 ## Copy
 
 Plain, specific, sentence case, active voice. Buttons say what happens: "Check", "Next",
