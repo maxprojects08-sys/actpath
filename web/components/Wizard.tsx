@@ -243,7 +243,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
       <p className="display mt-3 text-[19px] leading-[1.6] text-ink-2 sm:text-[21px]">{parts}</p>
       {settled === 0 ? (
         <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-ink-2">
-          Nothing here matched what the Act looks at yet. {capital(countWord(remaining))} {remaining === 1 ? "question" : "questions"} will fill the gaps.
+          Nothing in your description matched what the Act looks at. {capital(countWord(remaining))} {remaining === 1 ? "question" : "questions"} will fill the gaps.
         </p>
       ) : (
         <>
@@ -278,7 +278,7 @@ function Reading({ text, facts: given, onEdit, judge, confidence, remaining, cle
             </p>
           )}
           <p className="mt-3 text-[14px] text-ink-3">
-            {remaining === 0 ? "Your description covered everything we need."
+            {remaining === 0 ? "Your description covered everything."
               : remaining === 1 ? "Only one question left: your description covered the rest."
                 : `${capital(countWord(remaining))} questions left: your description covered the rest.`}
           </p>
@@ -464,7 +464,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       title: `We read this as ${onlyLabel.charAt(0).toLowerCase() + onlyLabel.slice(1)}. Is that right?`,
       choices: [
         { value: detected[0], label: "Yes, that's it", hint: [only?.description?.split(";")[0].trim(), only?.title].filter(Boolean).join(", ") },
-        { value: "else", label: "No, it is something else" },
+        { value: "else", label: "No, it's something else" },
         { value: "none", label: "None of the uses the Act lists" },
       ],
       value: usePicked ? (points[0] ?? "none") : null,
@@ -477,7 +477,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
       value: points[0] ?? (pointNone ? "none" : null),
       pick: (v) => { setUsePicked(true); setPointNone(v === "none"); setPoints(v === "none" ? [] : [v]); },
     } : current === "role" ? {
-      title: "Who are you?",
+      title: "Did you build it, or do you use it?",
       choices: [{ value: "provider", label: ROLE_LABEL.provider }, { value: "deployer", label: ROLE_LABEL.deployer }],
       value: role,
       pick: (v) => { setRole(v as Role); },
@@ -522,7 +522,7 @@ export default function Wizard({ judge, initialText = "", onDone, onCancel }: { 
           {describing && (
             <section className="grid grid-cols-1 gap-x-12 lg:grid-cols-12">
               <h1 className="display text-[36px] font-semibold leading-[1.04] tracking-[-0.015em] sm:text-[52px] lg:col-span-5">What does your AI do?</h1>
-              <div className="mt-7 lg:col-span-7 lg:mt-2"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Continue" />
+              <div className="mt-7 lg:col-span-7 lg:mt-2"><AskBox key={draftKey} initial={text} onAsk={(t) => void analyse(t)} busy={loading} submitLabel="Check" />
                 {examples.length > 0 && (
                   <p className="mt-5 text-[14.5px] leading-relaxed text-ink-2">
                     <span className="text-ink-3">Start from an example: </span>

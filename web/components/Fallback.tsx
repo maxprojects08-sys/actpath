@@ -7,7 +7,7 @@ export default function Fallback({ heading, body, children }: { heading: string;
     <div className="min-h-screen">
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-5 sm:px-8">
-          <Link href="/" className="rounded-tag" aria-label="ActPath home"><Wordmark /></Link>
+          <Link href="/" className="rounded-tag" aria-label="ActPath, start a new check"><Wordmark /></Link>
         </div>
       </header>
       <main id="main" className="mx-auto grid max-w-6xl grid-cols-1 gap-x-12 px-5 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-12">

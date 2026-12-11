@@ -184,7 +184,11 @@ wizard behaves as before.
 
 ## Copy
 
-Plain, specific, sentence case, active voice. Buttons say what happens: "Check", "Next",
+Plain, specific, sentence case, active voice. One verb per action, everywhere: "Check" sends a
+description (home and wizard), "Change" reopens one fact, "Edit the description" goes back to the
+text, "Next" and "See result" move through the questions, "Cancel" leaves. Small counts are words
+("two questions"); the progress label keeps digits ("Question 1 of 2"). Contractions are used the
+same way in a set of answers ("Yes, that's it" / "No, it's something else"). Buttons say what happens: "Check", "Next",
 "See result". No "Unlock", "Seamless", "Supercharge", "Effortless". No emojis. "Legal
 information, not legal advice." stays visible in the footer. No legal wording in the frontend:
 titles, citations and summaries come from the API.

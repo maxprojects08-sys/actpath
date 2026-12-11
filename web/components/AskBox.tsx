@@ -63,9 +63,9 @@ export default function AskBox({ onAsk, initial = "", busy = false, autoFocus = 
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span id={`${id}-hint`} aria-live="polite" className={nudge && !ready ? "text-[14px] font-medium text-ink" : "text-[14px] text-ink-3"}>
-          {ready ? <span className="hidden sm:inline">Press Enter to check</span>
+          {ready ? <span className="hidden sm:inline">Press Enter to {submitLabel.toLowerCase()}</span>
             : nudge ? "Write a sentence about what it does first"
-              : <><span className="sm:hidden">A sentence or two</span><span className="hidden sm:inline">One or two sentences is enough</span></>}
+              : "A sentence or two is enough"}
         </span>
         <button type="submit" aria-disabled={!ready || busy}
           className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-ink px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1d3166] aria-disabled:hover:bg-ink">
