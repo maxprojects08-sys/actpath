@@ -23,10 +23,12 @@ claude mcp add --transport http actpath https://mcp.atlassian.com/forge/<appId>
 | Tool | Use it when | Key inputs |
 |---|---|---|
 | `classify-ai-system` | The user describes a system in words | `description` (required), `role`, `annexIiiPoints`, `answersJson`, `asOf` |
-| `classify-jira-issue` | The system is described in a Jira work item | `issueKey`, plus the same optional inputs |
+| `classify-jira-issue-with-context` | The system is described in a Jira work item (preferred): also reads the parent epic, linked items, comments, goals, pull requests and linked pages from Teamwork Graph | `issueKey`, `role`, `annexIiiPoints`, `answersJson` |
+| `classify-jira-issue` | Same, from the work item alone; fallback when the Teamwork Graph tool errors | `issueKey`, plus the same optional inputs |
 | `classify-confluence-page` | The system is described in a Confluence page | `pageId`, plus the same optional inputs |
 | `compare-what-if` | "What if we stop profiling people / become the provider / a human decides?" | `change` (required, JSON object of the facts that differ), plus `description`, `issueKey` or `pageId` |
 | `save-classification-to-issue` | The user asks to save, record or label the result | `issueKey`, same optional inputs. Writes an issue property, an `aiact-*` label and a comment |
+| `publish-finding-to-graph` | The user asks to publish or share the finding with the organisation | `issueKey`, same optional inputs. Needs the ActPath findings connector |
 | `list-classified-issues` | Portfolio questions: "which AI work items are high-risk?", "what is due next?" | `projectKey`, `riskLabel` |
 
 All inputs are strings. `role` is `provider` (builds or sells the AI) or `deployer` (uses an AI built by someone else). `annexIiiPoints` is a comma-separated list such as `4(a), 5(b)`, or `none`. `asOf` is `YYYY-MM-DD`.
@@ -34,9 +36,9 @@ All inputs are strings. `role` is `provider` (builds or sells the AI) or `deploy
 ## Workflow
 
 1. Pick the tool for where the system is described. Pass the user's own words; do not summarise them first, since the wording is evidence.
-2. If the result has `status: "needs_input"`, ask the user `question.question` and offer the `question.options` by their `label`. Never choose for the user. Call the same tool again with the chosen option's `facts` merged into `answersJson` (a JSON string), keeping earlier answers. Ask one question at a time.
-3. If `status: "classified"`, answer in this order: `verdict.label` and `verdict.why`; the duties grouped by `appliesFrom` (in force first), each with its `article` linked to `url`; `nextDeadline`; and, if `candidateUses` is present, offer to re-check with the Annex III use the user confirms.
-4. For what-if questions call `compare-what-if` with only the facts that change in `change`, for example `{"profiles_natural_persons": true}`, `{"role": "provider"}`, `{"human_final_decision": true}` or `{"annex_iii_points": ["4(a)"]}`. Lead with `headline`, then list `dutiesAdded` and `dutiesRemoved` with their articles. If `complete` is false, say that only the first duties were compared. If it returns `needs_input`, `which` says whether the question is about the system as it is (`before`, answer via `answersJson`) or the scenario (`after`, add the answer to `change`).
+2. If the result has `status: "needs_input"`, ask the user `question.question` and offer the `question.options` by their `label`. Never choose for the user. Call the same tool again with the chosen option's `answersJson` exactly as given: it already merges every earlier answer with that option's `facts`. Ask one question at a time.
+3. If `status: "classified"`, answer in this order: `verdict.label` and `verdict.why`; the duties grouped by `appliesFrom` (in force first), each with its `article` linked to `url`; `nextDeadline`; and, if `candidateUses` is present, offer to re-check with the Annex III use the user confirms. Keep the result's `answersJson` and pass it unchanged in later calls about the same system.
+4. For what-if questions call `compare-what-if` with only the facts that change in `change`, for example `{"profiles_natural_persons": true}`, `{"role": "provider"}`, `{"human_final_decision": true}` or `{"annex_iii_points": ["4(a)"]}`. Lead with `headline`, then list `dutiesAdded` and `dutiesRemoved` with their articles. If `complete` is false, say that only the first duties were compared. If it returns `needs_input`, `which` says whether the question is about the system as it is (`before`: call again with the option's `answersJson`) or the scenario (`after`: call again with the option's `change`). To continue with the scenario, pass its `scenarioAnswersJson` as `answersJson`.
 5. For questions about a date ("what applies on 2 August 2027?") pass `asOf`.
 6. Only call `save-classification-to-issue` after the user asked to save. Afterwards give them the label and the JQL, for example `aiActRisk = "HIGH-RISK"`.
 7. If a tool returns `status: "error"`, report the `error` text and do not guess the answer.
@@ -49,8 +51,9 @@ Only set a fact the user confirmed. A missing fact is not a "no": leave it out a
 
 ## Examples
 
-- "Is the CV ranker in AI-12 high-risk?" → `classify-jira-issue {"issueKey": "AI-12"}`.
-- "We are building it, not buying it" after a role question → same tool, `answersJson: "{\"role\": \"provider\"}"`.
+- "Is the CV ranker in AI-12 high-risk?" → `classify-jira-issue-with-context {"issueKey": "AI-12"}`.
+- "We are building it, not buying it" after a role question → same tool, with the "We build it or sell it" option's `answersJson`.
 - "What if a recruiter always makes the final decision?" → `compare-what-if {"issueKey": "AI-12", "change": "{\"human_final_decision\": true}"}`.
-- "Save that on the ticket" → `save-classification-to-issue {"issueKey": "AI-12", "answersJson": "<the answers used>"}`.
+- "Save that on the ticket" → `save-classification-to-issue {"issueKey": "AI-12", "answersJson": "<answersJson of the result>"}`.
+- "Share this with the org" → `publish-finding-to-graph {"issueKey": "AI-12", "answersJson": "<answersJson of the result>"}`.
 - "Which of our AI items are high-risk?" → `list-classified-issues {"riskLabel": "HIGH-RISK"}`.
