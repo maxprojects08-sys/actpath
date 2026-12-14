@@ -70,8 +70,11 @@ export const PERSISTED_QUERIES = [
     id: 'linkedConfluencePages',
     name: 'actpath-work-item-linked-confluence-pages',
     envVar: 'TWG_QUERY_KEY_LINKED_PAGES',
+    // Undirected patterns are refused at registration ("Bidirectional relationships are not supported"), so both
+    // directions are matched and joined with UNION. Registered on the demo site on 14 Dec 2026 (HTTP 201).
     cypher:
-      'MATCH (item:JiraWorkItem {ari: $workItemAri})-[:content_entity_links_entity]-(page:ConfluencePage) RETURN page',
+      'MATCH (item:JiraWorkItem {ari: $workItemAri})-[:content_entity_links_entity]->(page:ConfluencePage) RETURN page'
+      + ' UNION MATCH (page:ConfluencePage)-[:content_entity_links_entity]->(item:JiraWorkItem {ari: $workItemAri}) RETURN page',
     paramsSchema: [{ name: 'workItemAri', type: 'ARI', required: true }],
   },
 ];
