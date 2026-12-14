@@ -63,16 +63,25 @@ Mark every line PASS or FAIL with the time. Seed texts: the demo texts in `cases
 
 ## 5. Teamwork Graph
 
-Seed AI-1 and AI-12 as in `forge/TEAMWORK_GRAPH.md` (epic, story, comment, goal, linked Confluence page).
+Teamwork Graph refuses API tokens, so this section can only be checked by a person signed in to
+https://one-atlas-swun.atlassian.net in any browser. Rovo is needed only for 5.6.
+Demo data is already seeded (`scripts/seed-twg-demo.mjs`, idempotent): epic PLAT-33510, story PLAT-33511 with a
+comment and a remote link to the Confluence page "Candidate ranking model spec" (space MSD, page 3899393).
 
 | # | Do | Must happen |
 | --- | --- | --- |
-| 5.1 | On AI-12 ask the agent "Is this high-risk under the EU AI Act?" | Calls classify-jira-issue-with-context; HIGH-RISK 4(a), provider, no question; line "Used ... related work item, ... comment, ... goal ... from Teamwork Graph". |
-| 5.2 | Ask the same with the plain classify-jira-issue (say "only use the ticket text") | Stops with a follow-up question. This contrast is the prize demo. |
-| 5.3 | With the Teamwork Graph scopes removed | Still classifies the ticket's own text and says the graph returned nothing; no error. |
-| 5.4 | Ask "Publish this finding to the organisation" | Calls publish-finding-to-graph; reports it was published (not "not_connected"). |
-| 5.5 | Atlassian search "EU AI Act: AI-12" | The finding appears, linked to AI-12, and does not repeat the ticket's description. |
-| 5.6 | If 5.1 shows no linked Confluence page | Persisted query not registered: run `scripts/register-twg-queries.mjs` and `forge variables set TWG_QUERY_KEY_LINKED_PAGES`. |
+| 5.0 | admin.atlassian.com > Apps > ActPath | Teamwork Graph read scopes granted and the "ActPath findings" connector connected. Without the connector, 5.4 says it is not connected (expected, not a bug). |
+| 5.1 | Open PLAT-33511, open the "EU AI Act check" panel, look at the "Teamwork Graph" box under the result | A line such as "Used 1 comment and 1 related work item ... from Teamwork Graph", and one lozenge per source: "used", "nothing found" or "not available". |
+| 5.2 | Read the lozenges | Related work items and comments: "used". All "nothing found": scopes not granted (a missing scope returns nothing, not an error) or the graph has not indexed the seed yet; check 5.0, wait 10 minutes, reload. "not available" means that query failed: see 5.8. |
+| 5.3 | Read the panel verdict above the box | The panel classifies the story text alone, so it asks the role question. Click "We build it or sell it". |
+| 5.4 | As a project admin, click "Publish to Teamwork Graph" | "Published to Teamwork Graph". The server re-classifies with the graph context before publishing. A non-admin gets a refusal message instead. |
+| 5.5 | Atlassian search (top bar): "EU AI Act screening of Jira work item PLAT-33511" | The finding appears, linked to PLAT-33511, and does not repeat the ticket's description. Click "Withdraw"; it leaves search within a few minutes. |
+| 5.6 | Rovo: on PLAT-33511 ask "Is this high-risk under the EU AI Act?", then "only use the ticket text" | With context: calls classify-jira-issue-with-context, HIGH-RISK Annex III 4(a)/4(b) as provider, no question, "Used ... from Teamwork Graph". Ticket text only: asks the role question. This contrast is the prize demo. |
+| 5.7 | Linked Confluence page source says "nothing found" or is missing | Expected until the saved query is registered in TWG Labs Query Builder and `forge variables set TWG_QUERY_KEY_LINKED_PAGES <key>` is run. Everything else works without it. |
+| 5.8 | `forge logs -e development --since 15m` after 5.1 | No errors from the Teamwork Graph queries. Any error line names the query that failed. |
+
+If 5.1 to 5.6 cannot be run before Submit, the submission text says the Teamwork Graph integration is covered by
+automated tests with simulated graph responses (`test/twg-*.test.js`) and was not verified on a live site.
 
 ## 6. Atlassian MCP
 
@@ -85,6 +94,6 @@ Seed AI-1 and AI-12 as in `forge/TEAMWORK_GRAPH.md` (epic, story, comment, goal,
 
 - [ ] Sections 0 to 3 all PASS (the app is testable by judges without Rovo).
 - [ ] Section 4 PASS, or the Best Agents text and video scenes 7 to 9 cut.
-- [ ] Section 5 PASS, or the Teamwork Graph prize text cut (Read half and Write half judged separately).
+- [ ] Section 5 PASS, or the Teamwork Graph text says "tested with simulated graph responses, not verified live" (Read half and Write half judged separately).
 - [ ] Section 6 PASS, or the MCP prize text and video scene 10 cut.
 - [ ] Update the status table in the submission doc with the result of each section.
