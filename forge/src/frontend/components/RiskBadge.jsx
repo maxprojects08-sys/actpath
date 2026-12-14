@@ -1,6 +1,6 @@
 import React from 'react';
 import { Heading, Inline, Lozenge, Stack, Text } from '@forge/react';
-import { riskStyle } from './model';
+import { riskStyle } from './model.js';
 
 /** Verdict header: a bold lozenge with the label as text (never colour alone), the plain label and what it means. */
 /** @param {{ verdict: any, headingLevel?: 'h2' | 'h3' | 'h4' }} props */

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke as bridgeInvoke } from '@forge/bridge';
-import { mergeAnswers, requestPayload, viewState } from './model';
+import { mergeAnswers, requestPayload, viewState } from './model.js';
 
 /**
  * State machine shared by the Jira and Confluence panels.

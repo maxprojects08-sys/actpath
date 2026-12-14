@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Heading, Inline, Link, List, ListItem, Lozenge, Stack, Strong, Text, xcss } from '@forge/react';
-import { groupDuties, plural } from './model';
+import { groupDuties, plural } from './model.js';
 
 const groupStyle = xcss({
   borderLeftWidth: 'border.width.selected',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Heading, Inline, Link, Stack, Text } from '@forge/react';
-import { citationGroups } from './model';
+import { citationGroups } from './model.js';
 
 /**
  * Every legal source behind the verdict and the duties, one link per article or annex, so the list stays short.
