@@ -7,5 +7,6 @@ export { QuestionCard } from './QuestionCard';
 export { ProvenanceFooter } from './ProvenanceFooter';
 export { LoadingState, ErrorState, EmptyPageState, NoVerdictState } from './States';
 export { ClassificationView, ClassifiedResult } from './ResultView';
+export { SaveResult } from './SaveResult';
 export { useClassification } from './useClassification';
 export * from './model';

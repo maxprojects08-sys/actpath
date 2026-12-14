@@ -20,6 +20,23 @@ modules:
       tooltip: Check this page's AI system against the EU AI Act
       viewportSize: large
       icon: resource:icons;actpath.svg
+      dynamicProperties:
+        function: page-byline-props
+
+  confluence:contentProperty:
+    - key: actpath-page-property
+      propertyKey: actpath_classification
+      values:
+        - path: riskLabel
+          type: string
+          searchAlias: actpathRisk
+        - path: role
+          type: string
+          searchAlias: actpathRole
+        - path: nextDeadline
+          type: date
+          searchAlias: actpathNextDeadline
+
   jira:entityProperty:
     - key: actpath-issue-property
       entityType: issue
@@ -316,6 +333,9 @@ modules:
       handler: index.saveClassificationToIssue
     - key: fn-list-classified
       handler: index.listClassifiedIssues
+    - key: page-byline-props
+      handler: index.pageBylineProperties
+
     - key: compare-what-if-fn
       handler: index.compareWhatIf
     - key: twg-connection-fn
@@ -349,6 +369,9 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:page:confluence
+    - write:page:confluence
+    - read:label:confluence
+    - write:label:confluence
     - read:graph:issue:jira
     - read:graph:issue-comment:jira
     - read:graph:goal:atlassian

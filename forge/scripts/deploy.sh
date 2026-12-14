@@ -4,7 +4,8 @@
 #
 #   FORGE_EMAIL=... FORGE_API_TOKEN=... FORGE_SITE=your-site.atlassian.net ./scripts/deploy.sh
 #
-# Optional: FORGE_ENV (default development), FORGE_PRODUCTS (default "Jira Confluence"), SKIP_TESTS=1.
+# Optional: FORGE_ENV (default development), FORGE_PRODUCTS (default "Jira Confluence"), SKIP_TESTS=1,
+# FORGE_DEVELOPER_SPACE_ID (Developer Space to register the app in on the first deploy).
 # Credentials are read from the environment by the Forge CLI. This script never prints them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,7 +42,9 @@ fi
 
 if grep -q 'app/00000000-0000-0000-0000-000000000000' manifest.yml; then
   step "Registering the app (first deploy only; commit the new app id in manifest.yml afterwards)"
-  forge register "ActPath EU AI Act" --accept-terms --non-interactive
+  SPACE_ARGS=()
+  if [[ -n "${FORGE_DEVELOPER_SPACE_ID:-}" ]]; then SPACE_ARGS=(-s "${FORGE_DEVELOPER_SPACE_ID}"); fi
+  forge register "ActPath EU AI Act" "${SPACE_ARGS[@]}" --accept-terms --non-interactive
 fi
 
 step "Linting the manifest"

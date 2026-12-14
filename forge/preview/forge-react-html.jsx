@@ -19,6 +19,7 @@ export const Inline = ({ space, children, shouldWrap, alignBlock }) => <div styl
 export const Text = ({ children, color, size }) => <p style={{ margin: 0, color: tok(color) ?? '#292A2E', fontSize: size === 'small' ? 12 : 14, lineHeight: size === 'small' ? '16px' : '20px' }}>{children}</p>;
 export const Strong = ({ children }) => <strong style={{ fontWeight: 653 }}>{children}</strong>;
 export const Em = ({ children }) => <em>{children}</em>;
+export const Code = ({ children }) => <code style={{ background: '#0515240F', padding: '0 4px', borderRadius: 3, fontSize: 12 }}>{children}</code>;
 const HSIZE = { medium: 20, small: 16, xsmall: 14, xxsmall: 12 };
 export const Heading = ({ as = 'h2', size = 'medium', children }) => React.createElement(as, { style: { margin: 0, fontSize: HSIZE[size], fontWeight: 653, lineHeight: 1.25, color: '#292A2E' } }, children);
 export const Link = ({ href, children }) => <a href={href} style={{ color: '#1868DB', textDecoration: 'underline', fontSize: 14 }}>{children}</a>;
