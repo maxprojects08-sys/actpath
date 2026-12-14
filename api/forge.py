@@ -127,6 +127,12 @@ def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any]) -> tuple
         points = [str(c) for c in facts.get("annex_iii_points") or [] if float(confidence.get(c, 1.0)) >= SURE]
     values: dict[str, Any] = {key: facts[key] for key in PROFILE_FACTS if key in facts}
     values.update(answers)
+    # Same rule as the intake (actpath/extraction.py): a narrow Article 6(3) task with a person making the final
+    # decision meets both exception conditions, unless the caller answered them separately.
+    if values.get("exception_task_codes") and values.get("human_final_decision") is True:
+        for key in ("exception_no_significant_risk", "exception_no_material_influence"):
+            if key not in answers:
+                values[key] = True
     title = (request.title or request.description.strip().split("\n")[0].split(".")[0])[:80] or "AI system"
     payload = AuditProfilePayload.model_validate({
         **values,
@@ -181,6 +187,8 @@ def compact(screen: dict[str, Any], payload: AuditProfilePayload, facts: dict[st
             "in_force": bool(d.get("in_force_on_as_of")), "verified": bool(d.get("verified")),
         } for d in duties[:MAX_DUTIES]],
         "duty_count": len(duties),
+        # Every duty id, also those cut from "duties", so the what-if tool can diff complete sets.
+        "duty_ids": [str(d["id"]) for d in duties],
         "next_deadline": {
             "date": upcoming[0]["date"], "days": upcoming[0]["countdown_days"],
             "duty_count": len(upcoming[0]["duty_ids"]),
@@ -220,7 +228,7 @@ def forge_classify(request: ForgeClassifyRequest) -> dict[str, Any]:
                        "annex_iii_points": [{"point_code": c} for c in payload.annex_iii_points],
                        "understood": _understood(facts)},
             "question": _question(missing, facts),
-            "verdict": None, "duties": [], "duty_count": 0, "next_deadline": None, "omnibus_changes": 0,
+            "verdict": None, "duties": [], "duty_count": 0, "duty_ids": [], "next_deadline": None, "omnibus_changes": 0,
             "candidate_uses": _candidate_uses(facts), "citations": [], "provenance": None,
             "disclaimer": DISCLAIMER, "web_app_url": WEB_APP_URL,
         }

@@ -71,3 +71,35 @@ def test_unknown_answer_keys_are_rejected():
 def test_extra_fields_are_rejected():
     status, _ = classify(description="Some AI", secret="x")
     assert status == 422
+
+
+def test_duty_ids_cover_every_duty_for_what_if_diffs():
+    status, data = classify(description="We are building an AI tool that ranks job applicants for our recruiting customers.")
+    assert status == 200
+    assert len(data["duty_ids"]) == data["duty_count"]
+    assert data["duty_count"] > len(data["duties"]), "provider duties exceed the short list, so ids are needed"
+    assert {d["id"] for d in data["duties"]} <= set(data["duty_ids"])
+    status, pending = classify(description="An AI system that does things.")
+    assert status == 200
+    assert pending.get("duty_ids", []) == [] or pending["status"] == "classified"
+
+
+SCHEDULER = ("We use an AI scheduling assistant from our calendar provider that finds free slots and books interviews "
+             "between candidates and hiring managers. It does not look at CVs or rate anyone.")
+
+
+def test_interview_scheduling_asks_the_article_6_3_question():
+    _, data = classify(description=SCHEDULER)
+    assert data["status"] == "needs_input"
+    assert data["question"]["id"] == "human_final_decision"
+    _, data = classify(description=SCHEDULER, answers={"human_final_decision": True})
+    assert data["verdict"]["label"] == "NOT HIGH-RISK"
+    _, data = classify(description=SCHEDULER, answers={"human_final_decision": False})
+    assert data["verdict"]["label"] == "HIGH-RISK"
+
+
+def test_role_read_from_page_style_sourcing_lines():
+    _, data = classify(description="Rank incoming job applications.\nSource. Licensed from an external vendor; we configure thresholds only.")
+    assert data["system"]["role"] == "deployer"
+    _, data = classify(description="Score customer churn risk for marketing.\nBuild. In-house model, trained by our data team.")
+    assert data["system"]["role"] == "provider"

@@ -1,0 +1,85 @@
+{
+ "status": "needs_input",
+ "system": {
+  "title": "CV ranking for recruiters",
+  "role": null,
+  "annex_iii_points": [
+   {
+    "point_code": "4(a)"
+   },
+   {
+    "point_code": "4(b)"
+   }
+  ],
+  "understood": [
+   {
+    "fact": "used at workplace",
+    "phrase": "our hr team"
+   },
+   {
+    "fact": "deployer is employer",
+    "phrase": "our hr team"
+   },
+   {
+    "fact": "Annex III 4(a)",
+    "phrase": "job applicants"
+   },
+   {
+    "fact": "Annex III 4(b)",
+    "phrase": "hr"
+   },
+   {
+    "fact": "Hiring and CV screening",
+    "phrase": "cv"
+   },
+   {
+    "fact": "HR and workplace admin",
+    "phrase": "hr"
+   }
+  ]
+ },
+ "question": {
+  "id": "role",
+  "question": "Did you build or provide the AI, or do you use an AI built by someone else?",
+  "options": [
+   {
+    "value": "provider",
+    "label": "We build it or sell it",
+    "facts": {
+     "role": "provider"
+    }
+   },
+   {
+    "value": "deployer",
+    "label": "We use an AI built by someone else",
+    "facts": {
+     "role": "deployer"
+    }
+   },
+   {
+    "value": "gpai_provider",
+    "label": "We provide the general-purpose AI model itself",
+    "facts": {
+     "role": "provider",
+     "provides_gpai_model": true
+    }
+   }
+  ]
+ },
+ "verdict": null,
+ "duties": [],
+ "duty_count": 0,
+ "next_deadline": null,
+ "omnibus_changes": 0,
+ "candidate_uses": [
+  {
+   "point_code": "4(a)",
+   "label": "Employment: recruitment and selection",
+   "confidence": 0.818
+  }
+ ],
+ "citations": [],
+ "provenance": null,
+ "disclaimer": "Legal information, not legal advice. Check the cited articles before relying on this result.",
+ "web_app_url": "https://actpath-eu.vercel.app/"
+}
