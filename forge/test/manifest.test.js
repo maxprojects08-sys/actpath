@@ -85,3 +85,41 @@ test('manifest passes the Forge CLI schema and validators offline', async () => 
   const messages = (result.errors ?? []).map((e) => e.message);
   assert.equal(result.success, true, messages.join('\n'));
 });
+
+// Marketplace review asks why each scope is needed. Every scope must map to code that uses it.
+test('every requested scope is used by the app code', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const files = [];
+  const walk = (dir) => readdirSync(dir).forEach((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path); else if (/\.jsx?$/.test(name)) files.push(path);
+  });
+  walk(join(root, 'src'));
+  const code = files.map((f) => readFileSync(f, 'utf8')).join('\n');
+  const evidence = {
+    'read:jira-work': /\/rest\/api\/3\/(issue|search)/,
+    'write:jira-work': /\/rest\/api\/3\/issue\/[^'"`]*\/(properties|comment)/,
+    'read:page:confluence': /\/wiki\/api\/v2\/pages/,
+    'write:page:confluence': /\/wiki\/api\/v2\/pages\/[^'"`]*\/properties|method: 'PUT'|method: 'POST'/,
+    'read:label:confluence': /labels/,
+    'write:label:confluence': /\/label/,
+    'storage:app': /@forge\/kvs|storage\./,
+  };
+  for (const scope of manifest.permissions.scopes) {
+    if (scope.includes(':graph:') || scope.endsWith(':object:jira')) {
+      assert.ok(code.includes(`'${scope}'`), `${scope} is not listed in the Teamwork Graph code`);
+      continue;
+    }
+    assert.ok(evidence[scope], `${scope} has no recorded reason; add one here or drop the scope`);
+    assert.match(code, evidence[scope], `${scope} is requested but no code uses it`);
+  }
+});
+
+test('write actions are explicit verbs and every agent action is also an MCP tool', () => {
+  for (const action of actions.values()) {
+    if (/save|publish/.test(action.key)) assert.notEqual(action.actionVerb, 'GET', action.key);
+  }
+  const agent = modules['rovo:agent'][0].actions;
+  const tools = modules['rovo:mcp'][0].tools;
+  assert.deepEqual([...agent].sort(), [...tools].sort());
+});
