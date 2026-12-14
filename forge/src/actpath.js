@@ -47,6 +47,12 @@ export async function warmUp() {
 
 const ROLES = new Set(['provider', 'deployer']);
 
+/** The inputs a panel or agent may set; anything else in a payload (title, description, context) is ignored. */
+export function userInputs(payload) {
+  const p = payload ?? {};
+  return { role: p.role, annexIiiPoints: p.annexIiiPoints, answers: p.answers, answersJson: p.answersJson, asOf: p.asOf };
+}
+
 /** Build the classify request from tool inputs. Strings only, since Rovo and MCP pass strings. */
 export function buildRequest({ description, title, role, annexIiiPoints, answers, answersJson, asOf }) {
   if (!description || !String(description).trim()) throw new ActPathError('There is no description of the AI system to classify.', 400);
@@ -123,7 +129,9 @@ export function issueProperty(result, request) {
     dutyCount: result.duty_count ?? 0,
     articles: (result.citations ?? []).map((c) => c.article),
     graphVersion: result.provenance?.graph_version ?? null,
-    classifiedOn: result.provenance?.as_of ?? new Date().toISOString().slice(0, 10),
+    // The day the result was saved, never a date the caller sent: an as-of view must not backdate the record.
+    classifiedOn: new Date().toISOString().slice(0, 10),
+    evaluatedAsOf: result.provenance?.as_of ?? null,
     request: { role: request.role ?? null, annex_iii_points: request.annex_iii_points ?? null, answers: request.answers ?? null },
   };
 }

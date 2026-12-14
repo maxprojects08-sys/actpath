@@ -1276,6 +1276,7 @@
           },
           "answers": {
             "additionalProperties": true,
+            "maxProperties": 40,
             "title": "Answers",
             "type": "object"
           },

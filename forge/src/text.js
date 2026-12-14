@@ -16,7 +16,8 @@ export function adfToText(node) {
     if (!n || typeof n !== 'object') return;
     if (n.type === 'text' && typeof n.text === 'string') out.push(n.text);
     else if (n.type === 'hardBreak') out.push('\n');
-    else if (n.type === 'mention') out.push(n.attrs?.text ?? '');
+    // People's names stay in Jira: a mention is sent to the classifier as a neutral placeholder.
+    else if (n.type === 'mention') out.push('@person');
     else if (n.type === 'inlineCard' || n.type === 'blockCard') out.push(n.attrs?.url ?? '');
     else if (n.type === 'emoji') out.push(n.attrs?.text ?? '');
     else if (n.type === 'status') out.push(n.attrs?.text ?? '');

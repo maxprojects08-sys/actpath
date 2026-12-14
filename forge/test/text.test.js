@@ -16,7 +16,7 @@ test('adfToText flattens paragraphs, lists, mentions and breaks', () => {
       ] },
     ],
   };
-  assert.equal(adfToText(doc), 'CV ranker\nOwner @Ana\nranks job applicants\nscores CVs\n\nDRAFT');
+  assert.equal(adfToText(doc), 'CV ranker\nOwner @person\nranks job applicants\nscores CVs\n\nDRAFT');
 });
 
 test('adfToText joins table cells and keeps links', () => {

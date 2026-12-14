@@ -1,6 +1,6 @@
 // Forge entry points: the UI resolver for the Jira and Confluence panels, and one handler per Rovo/MCP action.
 import Resolver from '@forge/resolver';
-import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath.js';
+import { ActPathError, userInputs, buildRequest, classify, forAgent, warmUp } from './actpath.js';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
 import { panelClassifyWithGraph, panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
 import { readPage } from './confluence.js';
@@ -33,7 +33,7 @@ export async function classifyJiraIssue(payload) {
     const key = issueKeyFrom(payload);
     if (!key) throw new ActPathError('Which work item? Give a key such as AI-12, or open the work item first.', 400);
     const issue = await readIssue(key);
-    const request = buildRequest({ ...payload, description: issue.text });
+    const request = buildRequest({ ...userInputs(payload), description: issue.text });
     return forAgent(await classify(request), { kind: 'jira', issueKey: issue.key, summary: issue.summary }, request);
   } catch (error) { return failure(error); }
 }
@@ -43,7 +43,7 @@ export async function classifyConfluencePage(payload) {
     const id = pageIdFrom(payload);
     if (!id) throw new ActPathError('Which page? Give a page ID, or open the page first.', 400);
     const page = await readPage(id);
-    const request = buildRequest({ ...payload, description: page.text });
+    const request = buildRequest({ ...userInputs(payload), description: page.text });
     return forAgent(await classify(request), { kind: 'confluence', pageId: page.id, title: page.title }, request);
   } catch (error) { return failure(error); }
 }
@@ -53,7 +53,7 @@ export async function saveClassificationToIssue(payload) {
     const key = issueKeyFrom(payload);
     if (!key) throw new ActPathError('Which work item should I save the result on?', 400);
     const issue = await readIssue(key);
-    const request = buildRequest({ ...payload, description: issue.text });
+    const request = buildRequest({ ...userInputs(payload), description: issue.text });
     const result = await classify(request);
     if (result.status !== 'classified') return forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }, request);
     const saved = await saveResult(issue, result, request);
@@ -103,7 +103,7 @@ uiResolver.define('classifyIssue', async ({ payload, context }) => {
     if (!key) throw new ActPathError('Open a work item to check it.', 400);
     const issue = await readIssue(key);
     if (!issue.text.trim()) throw new ActPathError('This work item has no summary or description to read.', 400);
-    const request = buildRequest({ ...(payload ?? {}), description: issue.text });
+    const request = buildRequest({ ...userInputs(payload), description: issue.text });
     return { ok: true, issueKey: key, request, result: await classify(request) };
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
@@ -114,7 +114,7 @@ uiResolver.define('saveIssue', async ({ payload, context }) => {
     if (!key) throw new ActPathError('Open a work item to save the result.', 400);
     const issue = await readIssue(key);
     // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
-    const request = buildRequest({ ...(payload ?? {}), description: issue.text });
+    const request = buildRequest({ ...userInputs(payload), description: issue.text });
     const result = await classify(request);
     const saved = await saveResult(issue, result, request);
     return { ok: true, saved, result };
@@ -127,7 +127,7 @@ uiResolver.define('classifyPage', async ({ payload, context }) => {
     if (!id) throw new ActPathError('Open a page to check it.', 400);
     const page = await readPage(id);
     if (!page.text.trim()) throw new ActPathError('This page has no text to read.', 400);
-    const request = buildRequest({ ...(payload ?? {}), description: page.text });
+    const request = buildRequest({ ...userInputs(payload), description: page.text });
     return { ok: true, pageId: page.id, title: page.title, request, result: await classify(request) };
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
@@ -146,7 +146,7 @@ uiResolver.define('savePage', async ({ payload, context }) => {
     if (!id) throw new ActPathError('Open a page to save the result.', 400);
     const page = await readPage(id);
     // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
-    const request = buildRequest({ ...(payload ?? {}), description: page.text });
+    const request = buildRequest({ ...userInputs(payload), description: page.text });
     const result = await classify(request);
     const saved = await savePageResult(page, result, request);
     return { ok: true, saved, result };
