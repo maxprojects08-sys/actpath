@@ -97,7 +97,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts, taken from the "facts" of the option the user chose, for example {"human_final_decision": true}.
+          description: 'JSON object of confirmed facts, taken from the "facts" of the option the user chose, for example {"human_final_decision": true}.'
         asOf:
           title: As of date
           type: string

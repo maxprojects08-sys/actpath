@@ -74,11 +74,11 @@ export async function listClassifiedIssues(payload) {
 
 // ---- UI resolver for the Jira issue panel and the Confluence byline panel --------------------------------
 
-const resolver = new Resolver();
+const uiResolver = new Resolver();
 
-resolver.define('warmUp', async () => ({ ok: await warmUp() }));
+uiResolver.define('warmUp', async () => ({ ok: await warmUp() }));
 
-resolver.define('issueState', async ({ context }) => {
+uiResolver.define('issueState', async ({ context }) => {
   try {
     const key = context?.extension?.issue?.key;
     if (!key) throw new ActPathError('Open a work item to check it.', 400);
@@ -86,7 +86,7 @@ resolver.define('issueState', async ({ context }) => {
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
 
-resolver.define('classifyIssue', async ({ payload, context }) => {
+uiResolver.define('classifyIssue', async ({ payload, context }) => {
   try {
     const key = context?.extension?.issue?.key;
     if (!key) throw new ActPathError('Open a work item to check it.', 400);
@@ -97,7 +97,7 @@ resolver.define('classifyIssue', async ({ payload, context }) => {
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
 
-resolver.define('saveIssue', async ({ payload, context }) => {
+uiResolver.define('saveIssue', async ({ payload, context }) => {
   try {
     const key = context?.extension?.issue?.key;
     if (!key) throw new ActPathError('Open a work item to save the result.', 400);
@@ -110,7 +110,7 @@ resolver.define('saveIssue', async ({ payload, context }) => {
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
 
-resolver.define('classifyPage', async ({ payload, context }) => {
+uiResolver.define('classifyPage', async ({ payload, context }) => {
   try {
     const id = context?.extension?.content?.id;
     if (!id) throw new ActPathError('Open a page to check it.', 400);
@@ -121,4 +121,4 @@ resolver.define('classifyPage', async ({ payload, context }) => {
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
 
-export const resolver = resolver.getDefinitions();
+export const resolver = uiResolver.getDefinitions();
