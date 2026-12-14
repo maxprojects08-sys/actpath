@@ -8,5 +8,6 @@ export { ProvenanceFooter } from './ProvenanceFooter.jsx';
 export { LoadingState, ErrorState, EmptyPageState, NoVerdictState } from './States.jsx';
 export { ClassificationView, ClassifiedResult } from './ResultView.jsx';
 export { SaveResult } from './SaveResult.jsx';
+export { GraphContext } from './GraphContext.jsx';
 export { useClassification } from './useClassification.js';
 export * from './model.js';
