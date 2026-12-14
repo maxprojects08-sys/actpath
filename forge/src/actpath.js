@@ -1,5 +1,7 @@
 // Client for the ActPath graph API and the helpers that turn its answer into agent and Jira text.
 import { fetch } from '@forge/api';
+import { kvs } from '@forge/kvs';
+import { createHash } from 'node:crypto';
 
 export const API_ORIGIN = 'https://actpath-eu.vercel.app';
 // UI resolvers get 25 s in total, so a first try and one retry must fit inside it.
@@ -142,16 +144,58 @@ export function parsePoints(value) {
 
 const RETRYABLE = new Set(['api_timeout', 'api_network', 'api_server']);
 
-export async function classify(request) {
+// Classification results are cached in app storage for a few hours, keyed by a hash of the exact request (text,
+// role, answers, date). Opening the panel again, saving after a check and the byline all reuse it, so the
+// ActPath API is called once per distinct question. Only the hash and the answer are stored, never the text.
+export const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+let cacheStore = { get: (key) => kvs.get(key), set: (key, value) => kvs.set(key, value) };
+
+/** Replace the cache store (tests), or pass null to turn the cache off. */
+export function setClassifyCache(store) { cacheStore = store; }
+
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((k) => [k, sortKeys(value[k])]));
+  }
+  return value;
+}
+
+export function classifyCacheKey(request) {
+  const canonical = JSON.stringify(sortKeys(request ?? {}));
+  return `classify:v1:${createHash('sha256').update(canonical).digest('hex')}`;
+}
+
+async function cacheRead(key, now) {
+  if (!cacheStore) return null;
   try {
-    return await call('/api/forge/classify', { method: 'POST', body: request });
+    const entry = await cacheStore.get(key);
+    return entry && typeof entry.at === 'number' && now - entry.at < CACHE_TTL_MS ? entry.result : null;
+  } catch { return null; }
+}
+
+async function cacheWrite(key, result, now) {
+  if (!cacheStore || !result || !['classified', 'needs_input'].includes(result.status)) return;
+  try { await cacheStore.set(key, { at: now, result }); } catch { /* a cache miss next time is fine */ }
+}
+
+export async function classify(request, { now = Date.now(), fresh = false } = {}) {
+  const key = classifyCacheKey(request);
+  if (!fresh) {
+    const cached = await cacheRead(key, now);
+    if (cached) return cached;
+  }
+  let result;
+  try {
+    result = await call('/api/forge/classify', { method: 'POST', body: request });
   } catch (error) {
     // A cold serverless start or a dropped connection: one retry, since the call is read-only.
     if (error instanceof ActPathError && RETRYABLE.has(error.code) && error.status !== 429) {
-      return call('/api/forge/classify', { method: 'POST', body: request, timeoutMs: RETRY_TIMEOUT_MS });
-    }
-    throw error;
+      result = await call('/api/forge/classify', { method: 'POST', body: request, timeoutMs: RETRY_TIMEOUT_MS });
+    } else throw error;
   }
+  await cacheWrite(key, result, now);
+  return result;
 }
 
 const LABEL_SLUG = { 'HIGH-RISK': 'high-risk', PROHIBITED: 'prohibited', 'POSSIBLY PROHIBITED': 'prohibited' };

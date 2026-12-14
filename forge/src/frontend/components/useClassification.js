@@ -13,11 +13,12 @@ export function useClassification(resolverKey, { autoRun = true, invoke = bridge
   const [loading, setLoading] = useState(autoRun);
   const latest = useRef(0);
 
-  const run = useCallback(async (nextAnswers) => {
+  const run = useCallback(async (nextAnswers, { fresh = false } = {}) => {
     const ticket = ++latest.current;
     setLoading(true);
     try {
-      const result = await invoke(resolverKey, requestPayload(nextAnswers));
+      // "Check again" asks for a fresh answer; everything else may reuse the server's cached one.
+      const result = await invoke(resolverKey, fresh ? { ...requestPayload(nextAnswers), fresh: true } : requestPayload(nextAnswers));
       if (ticket === latest.current) setResponse(result);
     } catch (error) {
       if (ticket === latest.current) {
@@ -41,7 +42,7 @@ export function useClassification(resolverKey, { autoRun = true, invoke = bridge
     return run(next);
   }, [answers, run]);
 
-  const retry = useCallback(() => run(answers), [answers, run]);
+  const retry = useCallback(() => run(answers, { fresh: true }), [answers, run]);
 
   const startOver = useCallback(() => {
     setAnswers({});

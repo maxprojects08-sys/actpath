@@ -114,7 +114,7 @@ uiResolver.define('classifyIssue', async ({ payload, context }) => {
     const issue = await readIssue(key);
     if (!issue.text.trim()) throw new ActPathError('This work item has no summary or description to read.', 400);
     const request = buildRequest({ ...(payload ?? {}), description: issue.text });
-    return { ok: true, issueKey: key, request, result: await classify(request) };
+    return { ok: true, issueKey: key, request, result: await classify(request, { fresh: payload?.fresh === true }) };
   } catch (error) { return panelFailure(error); }
 });
 
@@ -123,7 +123,8 @@ uiResolver.define('saveIssue', async ({ payload, context }) => {
     const key = context?.extension?.issue?.key;
     if (!key) throw new ActPathError('Open a work item to save the result.', 400);
     const issue = await readIssue(key);
-    // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
+    // Re-run the classification server-side (usually a cache hit from the check just shown), so what is saved comes
+    // from the graph, not from what the browser sent.
     const request = buildRequest({ ...(payload ?? {}), description: issue.text });
     const result = await classify(request);
     const saved = await saveResult(issue, result, request);
@@ -138,7 +139,7 @@ uiResolver.define('classifyPage', async ({ payload, context }) => {
     const page = await readPage(id);
     if (!page.text.trim()) throw new ActPathError('This page has no text to read.', 400);
     const request = buildRequest({ ...(payload ?? {}), description: page.text });
-    return { ok: true, pageId: page.id, title: page.title, request, result: await classify(request) };
+    return { ok: true, pageId: page.id, title: page.title, request, result: await classify(request, { fresh: payload?.fresh === true }) };
   } catch (error) { return panelFailure(error); }
 });
 
@@ -155,7 +156,8 @@ uiResolver.define('savePage', async ({ payload, context }) => {
     const id = context?.extension?.content?.id;
     if (!id) throw new ActPathError('Open a page to save the result.', 400);
     const page = await readPage(id);
-    // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
+    // Re-run the classification server-side (usually a cache hit from the check just shown), so what is saved comes
+    // from the graph, not from what the browser sent.
     const request = buildRequest({ ...(payload ?? {}), description: page.text });
     const result = await classify(request);
     const saved = await savePageResult(page, result, request);
