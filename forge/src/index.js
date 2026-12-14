@@ -1,10 +1,10 @@
 // Forge entry points: the UI resolver for the Jira and Confluence panels, and one handler per Rovo/MCP action.
 import Resolver from '@forge/resolver';
-import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath';
-import { listClassified, readIssue, readSavedResult, saveResult } from './jira';
+import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath.js';
+import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
 import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
-import { readPage } from './confluence';
-import { makeCompareWhatIf } from './rovo/whatif';
+import { readPage } from './confluence.js';
+import { makeCompareWhatIf } from './rovo/whatif.js';
 
 function failure(error) {
   const known = error instanceof ActPathError;

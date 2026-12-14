@@ -1,7 +1,7 @@
 // Read Jira work items and write ActPath results back to them.
 import api, { route } from '@forge/api';
-import { adfToText, describe } from './text';
-import { ActPathError, commentAdf, issueProperty, labelFor } from './actpath';
+import { adfToText, describe } from './text.js';
+import { ActPathError, commentAdf, issueProperty, labelFor } from './actpath.js';
 
 export const PROPERTY_KEY = 'actpath-classification';
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;

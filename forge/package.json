@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "node --test --experimental-test-module-mocks \"test/**/*.test.js\"",
     "lint": "forge lint",
     "check:ui": "tsc -p tsconfig.ui.json",
     "deploy": "./scripts/deploy.sh",
@@ -22,6 +22,7 @@
     "react": "^18.3.1"
   },
   "devDependencies": {
+    "@forge/manifest": "^13.10.0",
     "esbuild": "^0.28.2",
     "react-dom": "^18.3.1",
     "typescript": "^5.9.3",
