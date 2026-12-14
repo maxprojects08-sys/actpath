@@ -1,0 +1,196 @@
+{
+ "status": "classified",
+ "system": {
+  "title": "CV ranking for recruiters",
+  "role": "deployer",
+  "annex_iii_points": [
+   {
+    "point_code": "4(a)",
+    "title": "Annex III point 4(a)",
+    "area": "Employment, workers management and access to self-employment"
+   },
+   {
+    "point_code": "4(b)",
+    "title": "Annex III point 4(b)",
+    "area": "Employment, workers management and access to self-employment"
+   }
+  ],
+  "understood": [
+   {
+    "fact": "used at workplace",
+    "phrase": "our hr team"
+   },
+   {
+    "fact": "deployer is employer",
+    "phrase": "our hr team"
+   },
+   {
+    "fact": "Annex III 4(a)",
+    "phrase": "job applicants"
+   },
+   {
+    "fact": "Annex III 4(b)",
+    "phrase": "hr"
+   },
+   {
+    "fact": "Hiring and CV screening",
+    "phrase": "cv"
+   },
+   {
+    "fact": "HR and workplace admin",
+    "phrase": "hr"
+   }
+  ]
+ },
+ "question": null,
+ "verdict": {
+  "label": "HIGH-RISK",
+  "plain_label": "Potential high-risk AI system \u2014 Article 6(2) and Annex III",
+  "why": "The confirmed use matches a high-impact activity listed in Annex III.",
+  "legal_basis": [
+   "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
+   "Article 3(4)",
+   "Article 4",
+   "Article 4(1)",
+   "Article 26",
+   "Article 26(1)",
+   "Article 26(2)",
+   "Article 26(4)"
+  ],
+  "verified": true
+ },
+ "duties": [
+  {
+   "id": "ai_literacy",
+   "title": "Help your staff understand the AI they use",
+   "summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
+   "article": "Article 4(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+   "applies_from": "2025-02-02",
+   "in_force": true,
+   "verified": true
+  },
+  {
+   "id": "deployer_use_as_instructed",
+   "title": "Use the system as its instructions say",
+   "summary": "Use the high-risk AI system in line with the instructions supplied with it.",
+   "article": "Article 26(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  },
+  {
+   "id": "deployer_human_oversight",
+   "title": "Put trained, empowered people in charge",
+   "summary": "Give oversight to people who have the skills, training, authority and support needed to actually intervene.",
+   "article": "Article 26(2)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  },
+  {
+   "id": "deployer_input_data",
+   "title": "Check the data you feed the system",
+   "summary": "Make sure input data fits and represents the intended use, as far as you control that data.",
+   "article": "Article 26(4)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  },
+  {
+   "id": "deployer_monitoring_and_notice",
+   "title": "Watch the system and report problems",
+   "summary": "Monitor how the system runs following its instructions, and tell the relevant parties about risks or serious incidents.",
+   "article": "Article 26(5)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  },
+  {
+   "id": "deployer_log_retention",
+   "title": "Keep system logs at least six months",
+   "summary": "Keep the logs the system generates automatically, where you control them, for at least six months unless other law differs.",
+   "article": "Article 26(6)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  },
+  {
+   "id": "deployer_worker_notice",
+   "title": "Tell workers before using it on them",
+   "summary": "Inform workers and their representatives before you start using a high-risk AI system in the workplace.",
+   "article": "Article 26(7)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  },
+  {
+   "id": "deployer_affected_person_notice",
+   "title": "Tell people when high-risk AI assesses them",
+   "summary": "Inform people that a high-risk AI system is being used on them, wherever this duty applies.",
+   "article": "Article 26(11)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26",
+   "applies_from": "2027-12-02",
+   "in_force": false,
+   "verified": true
+  }
+ ],
+ "duty_count": 8,
+ "next_deadline": {
+  "date": "2027-12-02",
+  "days": 353,
+  "duty_count": 7
+ },
+ "omnibus_changes": 1,
+ "candidate_uses": [],
+ "citations": [
+  {
+   "article": "Article 4(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4"
+  },
+  {
+   "article": "Article 26(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  },
+  {
+   "article": "Article 26(2)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  },
+  {
+   "article": "Article 26(4)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  },
+  {
+   "article": "Article 26(5)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  },
+  {
+   "article": "Article 26(6)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  },
+  {
+   "article": "Article 26(7)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  },
+  {
+   "article": "Article 26(11)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_26"
+  }
+ ],
+ "provenance": {
+  "graph_version": "2026-12-10-official-act-text-v24",
+  "store_sha256": "340e8b810bb9ffc495ce03fa4710493a6f94c88d4380e06cf99ec50d9b9f0429",
+  "as_of": "2026-12-14",
+  "cypher_queries": 15,
+  "verified_claims": 9,
+  "total_claims": 9
+ },
+ "disclaimer": "Legal information, not legal advice. Check the cited articles before relying on this result.",
+ "web_app_url": "https://actpath-eu.vercel.app/"
+}
