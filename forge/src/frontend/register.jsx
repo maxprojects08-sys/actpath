@@ -94,7 +94,23 @@ export function Register() {
 
   useEffect(() => { load(null); }, [load]);
 
-  const choose = (label) => { setRisk(label); load(label); };
+  return (
+    <RegisterView
+      risk={risk}
+      data={data}
+      loading={loading}
+      onChoose={(label) => { setRisk(label); load(label); }}
+      onRetry={() => load(risk)}
+    />
+  );
+}
+
+/**
+ * The register's page for a given load state, without data fetching (used by the panel and by the design preview).
+ * @param {{ risk: string | null, data: any, loading: boolean, onChoose: (label: string | null) => void, onRetry: () => void }} props
+ */
+export function RegisterView({ risk, data, loading, onChoose, onRetry }) {
+  const choose = onChoose;
   const summary = data?.ok ? registerSummary(data.jira, data.confluence) : { total: 0, levels: [] };
 
   return (
@@ -127,7 +143,7 @@ export function Register() {
       </Inline>
 
       {loading ? <LoadingState label="Loading the register…" /> : null}
-      {!loading && data && !data.ok ? <ErrorState message={data.error} onRetry={() => load(risk)} /> : null}
+      {!loading && data && !data.ok ? <ErrorState message={data.error} onRetry={onRetry} /> : null}
       {!loading && data?.ok ? (
         <Stack space="space.400">
           <SourceSection
