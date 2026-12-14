@@ -2,7 +2,7 @@
 import Resolver from '@forge/resolver';
 import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath.js';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
-import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
+import { panelClassifyWithGraph, panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
 import { readPage } from './confluence.js';
 import { bylineProperties, listClassifiedPages, readSavedPageResult, savePageResult } from './confluenceSave.js';
 import { makeCompareWhatIf } from './rovo/whatif.js';
@@ -177,6 +177,7 @@ export async function pageBylineProperties(payload) {
 
 uiResolver.define('graphContext', async ({ context }) => panelGraphContext({ context }));
 uiResolver.define('publishFinding', async ({ payload, context }) => panelPublishFinding({ ...(payload ?? {}), context, issueKey: undefined }));
+uiResolver.define('classifyWithGraph', async ({ payload, context }) => panelClassifyWithGraph({ context, answers: payload?.answers }));
 uiResolver.define('withdrawFinding', async ({ context }) => panelWithdrawFinding({ context }));
 
 export const resolver = uiResolver.getDefinitions();

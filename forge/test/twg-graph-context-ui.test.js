@@ -83,3 +83,27 @@ test('hides the publish button when the panel has no result to publish', async (
   const { renderer } = await render({ graphContext: CONTEXT }, { canPublish: false });
   assert.equal(renderer.root.findAll((n) => n.type === 'Button').length, 0);
 });
+
+test('checks again with the graph context and shows the new verdict', async () => {
+  const withUsed = { ...CONTEXT, used: [{ label: 'Related work item', text: 'x' }] };
+  const { click, text, calls } = await render({
+    graphContext: withUsed,
+    classifyWithGraph: { status: 'ok', label: 'HIGH-RISK', plainLabel: 'High-risk AI system', dutyCount: 8 },
+  }, { answers: { role: 'provider' } });
+  await click('Check again with this context');
+  assert.deepEqual(calls.find((c) => c.key === 'classifyWithGraph').payload, { answers: { role: 'provider' } });
+  assert.match(text(), /With this context:/);
+  assert.match(text(), /High-risk AI system, 8 duties\./);
+});
+
+test('says when the context still leaves a question open, and hides the button when nothing was used', async () => {
+  const open = await render({
+    graphContext: { ...CONTEXT, used: [{ label: 'Comment', text: 'x' }] },
+    classifyWithGraph: { status: 'needs_input', question: 'Did you build or provide the AI?' },
+  });
+  await open.click('Check again with this context');
+  assert.match(open.text(), /Even with this context, ActPath needs an answer: Did you build or provide the AI\?/);
+
+  const nothing = await render({ graphContext: { ...CONTEXT, used: [] } });
+  assert.doesNotMatch(nothing.text(), /Check again with this context/);
+});

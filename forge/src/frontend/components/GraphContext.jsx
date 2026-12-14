@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { invoke as bridgeInvoke } from '@forge/bridge';
 import { Button, Inline, Lozenge, SectionMessage, Stack, Text } from '@forge/react';
+import { RiskLozenge } from './RiskBadge.jsx';
 
 /** Plain-language status of one Teamwork Graph source. Empty also covers a scope an admin has not granted. */
 const SOURCE_STATUS = {
@@ -21,6 +22,7 @@ const PUBLISH_REASONS = {
  */
 export function GraphContext({ answers, canPublish = true, invoke = bridgeInvoke }) {
   const [context, setContext] = useState(/** @type {any} */ ({ status: 'loading' }));
+  const [check, setCheck] = useState(/** @type {any} */ ({ status: 'idle' }));
   const [publish, setPublish] = useState(/** @type {{ kind: string, message?: string, objectId?: string }} */ ({ kind: 'idle' }));
 
   useEffect(() => {
@@ -51,6 +53,16 @@ export function GraphContext({ answers, canPublish = true, invoke = bridgeInvoke
     }
   };
 
+  const checkWithContext = async () => {
+    setCheck({ status: 'checking' });
+    try {
+      const reply = await invoke('classifyWithGraph', answers ? { answers } : {});
+      setCheck(reply ?? { status: 'error', error: 'No answer.' });
+    } catch {
+      setCheck({ status: 'error', error: 'That did not finish. Try again.' });
+    }
+  };
+
   const busy = publish.kind === 'publishing' || publish.kind === 'withdrawing';
   const sources = Array.isArray(context.sources) ? context.sources : [];
 
@@ -68,6 +80,24 @@ export function GraphContext({ answers, canPublish = true, invoke = bridgeInvoke
             </Lozenge>
           ))}
         </Inline>
+      ) : null}
+      {context.status === 'ok' && Array.isArray(context.used) && context.used.length ? (
+        <Stack space="space.075">
+          {check.status === 'ok' ? (
+            <Inline space="space.100" alignBlock="center" shouldWrap testId="actpath-graph-verdict">
+              <Text>With this context:</Text>
+              <RiskLozenge label={check.label} />
+              <Text>{`${check.plainLabel ?? check.label}${typeof check.dutyCount === 'number' ? `, ${check.dutyCount} duties` : ''}.`}</Text>
+            </Inline>
+          ) : null}
+          {check.status === 'needs_input' ? <Text>{`Even with this context, ActPath needs an answer: ${check.question ?? 'answer the open question above.'}`}</Text> : null}
+          {check.status === 'error' ? <Text color="color.text.danger">{check.error ?? 'That did not finish. Try again.'}</Text> : null}
+          {check.status === 'ok' ? null : (
+            <Button isDisabled={check.status === 'checking'} onClick={checkWithContext}>
+              {check.status === 'checking' ? 'Checking…' : 'Check again with this context'}
+            </Button>
+          )}
+        </Stack>
       ) : null}
       {canPublish ? (
         <Stack space="space.075">
