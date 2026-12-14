@@ -74,6 +74,9 @@ modules:
         - Which duties apply to us, and from when?
         - What changes if we build this AI ourselves instead of buying it?
         - Which AI work items in this project are already classified?
+      followUpPrompt: >-
+        Suggest up to three short next questions the user could ask ActPath about this AI system, for example a
+        what-if on one of its facts, the duties that apply on a specific date, or saving the result to the work item.
       actions:
         - classify-ai-system
         - classify-jira-issue
@@ -100,7 +103,7 @@ modules:
       name: Classify an AI system
       function: fn-classify-text
       actionVerb: GET
-      description: "Classify an AI system described in plain language under the EU AI Act: risk verdict, duties for the role with dates and EUR-Lex articles. If status is needs_input, ask the question and call again with the option's facts."
+      description: "Classify an AI system described in plain language under the EU AI Act: risk verdict, duties for the role with dates and EUR-Lex articles. If status is needs_input, ask the question and call again with the chosen option's answersJson."
       inputs:
         description:
           title: Description
@@ -121,7 +124,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: 'JSON object of confirmed facts, taken from the "facts" of the option the user chose, for example {"human_final_decision": true}.'
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
         asOf:
           title: As of date
           type: string
@@ -152,7 +155,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts from the chosen option.
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
         asOf:
           title: As of date
           type: string
@@ -183,7 +186,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts from the chosen option.
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
         asOf:
           title: As of date
           type: string
@@ -214,7 +217,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts.
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
     - key: list-classified-issues
       name: List classified AI work items
       function: fn-list-classified
@@ -271,7 +274,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of facts already confirmed about the current system.
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
         asOf:
           title: As of date
           type: string
@@ -302,7 +305,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts from the chosen option.
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
     - key: publish-finding-to-graph
       name: Publish the AI Act finding to Teamwork Graph
       function: publish-finding-fn
@@ -328,7 +331,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts.
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
   function:
     - key: ui-resolver
       handler: index.resolver
