@@ -56,6 +56,8 @@ modules:
         - classify-confluence-page
         - save-classification-to-issue
         - list-classified-issues
+        - classify-jira-issue-with-context
+        - publish-finding-to-graph
 
   rovo:mcp:
     - key: actpath-mcp
@@ -66,6 +68,20 @@ modules:
         - classify-confluence-page
         - save-classification-to-issue
         - list-classified-issues
+        - classify-jira-issue-with-context
+        - publish-finding-to-graph
+
+  graph:connector:
+    - key: actpath-findings
+      name: ActPath EU AI Act findings
+      icons:
+        light: https://actpath-eu.vercel.app/icon.svg
+        dark: https://actpath-eu.vercel.app/icon.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        onConnectionChange:
+          function: twg-connection-fn
 
   action:
     - key: classify-ai-system
@@ -221,6 +237,64 @@ modules:
           required: false
           description: 'Only items with this verdict label: PROHIBITED, HIGH-RISK, TRANSPARENCY, GPAI, NOT HIGH-RISK or MINIMAL.'
 
+    - key: classify-jira-issue-with-context
+      name: Classify a Jira work item with its Teamwork Graph context
+      function: classify-with-graph-fn
+      actionVerb: GET
+      description: >-
+        Classify a Jira work item under the EU AI Act using its Teamwork Graph context: parent, linked items,
+        comments, goals, pull requests, linked pages. Prefer over classify-jira-issue. Mention teamworkGraph.summary.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as AI-12. Defaults to the work item in context.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" or "deployer", when the user said it.'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of confirmed facts from the chosen option.
+
+    - key: publish-finding-to-graph
+      name: Publish the AI Act finding to Teamwork Graph
+      function: publish-finding-fn
+      actionVerb: CREATE
+      description: >-
+        Classify a Jira work item and publish the finding to Teamwork Graph, linked to the work item, for search
+        and Rovo. Only call when the user asks to publish or share it. Needs the ActPath findings connector.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key. Defaults to the work item in context.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" or "deployer".'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of confirmed facts.
+
   function:
     - key: ui-resolver
       handler: index.resolver
@@ -234,6 +308,12 @@ modules:
       handler: index.saveClassificationToIssue
     - key: list-classified-issues-fn
       handler: index.listClassifiedIssues
+    - key: twg-connection-fn
+      handler: index.twgOnConnectionChange
+    - key: classify-with-graph-fn
+      handler: index.classifyJiraIssueWithContext
+    - key: publish-finding-fn
+      handler: index.publishFindingToGraph
 
 resources:
   - key: issue-panel
@@ -250,6 +330,19 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:page:confluence
+    # Teamwork Graph API (read). A missing scope gives empty results, not an error, so keep every hop listed.
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:goal:atlassian
+    - read:graph:pull-request:external
+    - read:graph:repository:external
+    - read:graph:page:confluence
+    # graph:connector (write findings)
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
+    # connection ids for the connector
+    - storage:app
   external:
     fetch:
       backend:
