@@ -1,0 +1,134 @@
+{
+  "about": "15 multi-turn conversations with the ActPath Rovo agent's actions. Each turn is what the agent prompt tells the model to do; expectations come from Regulation (EU) 2024/1689 as amended by 2026/1744. Run with ACTPATH_LIVE_URL set (see test/rovo/eval.live.test.js).",
+  "conversations": [
+    {
+      "id": "cv-ranker-deployer",
+      "theme": "high-risk, deployer, what-if role",
+      "description": "Our HR team uses a vendor AI tool that ranks job applicants and filters out CVs before a recruiter sees them.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "HIGH-RISK", "role": "deployer", "points": ["4(a)"], "duties": ["ai_literacy", "deployer_human_oversight", "deployer_worker_notice"], "articles": ["Article 26(2)"] } },
+        { "tool": "compare-what-if", "change": { "role": "provider" }, "expect": { "status": "compared", "verdictChanged": false, "added": ["risk_management", "technical_documentation", "provider_quality_management"], "removed": ["deployer_human_oversight"] } }
+      ]
+    },
+    {
+      "id": "cv-ranker-provider",
+      "theme": "high-risk, provider",
+      "description": "We are building an AI tool that ranks job applicants for our recruiting customers.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "HIGH-RISK", "role": "provider", "points": ["4(a)"], "duties": ["risk_management", "data_governance", "human_oversight", "provider_quality_management"] } }
+      ]
+    },
+    {
+      "id": "credit-scoring",
+      "theme": "high-risk, fundamental rights impact assessment",
+      "description": "Our bank uses a third-party AI model to evaluate the creditworthiness of loan applicants.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "HIGH-RISK", "role": "deployer", "points": ["5(b)"], "duties": ["deployer_fundamental_rights_assessment"] } },
+        { "tool": "compare-what-if", "change": { "annex_iii_points": [] }, "expect": { "status": "compared", "verdictChanged": true, "after": "MINIMAL", "removed": ["deployer_fundamental_rights_assessment"] } }
+      ]
+    },
+    {
+      "id": "social-scoring",
+      "theme": "prohibited practice",
+      "description": "A city council wants an AI that scores citizens on their social behaviour and restricts access to public services for low scores.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "PROHIBITED" } }
+      ]
+    },
+    {
+      "id": "emotion-at-work",
+      "theme": "prohibited practice",
+      "description": "We want to use AI to infer employees' emotions from webcam video during work meetings.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "PROHIBITED" } }
+      ]
+    },
+    {
+      "id": "realtime-biometric-id",
+      "theme": "prohibited practice after a role question",
+      "description": "Police want real-time remote biometric identification of faces in public spaces using AI.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "needs_input", "question": "role" } },
+        { "choose": "someone else", "expect": { "status": "classified", "verdict": "PROHIBITED", "role": "deployer" } }
+      ]
+    },
+    {
+      "id": "chatbot-provider",
+      "theme": "transparency, role question",
+      "description": "We run a customer service chatbot on our website built on a third-party LLM that answers questions from customers.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "needs_input", "question": "role" } },
+        { "choose": "build it or sell it", "expect": { "status": "classified", "verdict": "TRANSPARENCY", "role": "provider", "duties": ["ai_interaction_notice"] } },
+        { "tool": "compare-what-if", "change": { "role": "deployer" }, "expect": { "status": "compared", "verdictChanged": true, "removed": ["ai_interaction_notice"] } }
+      ]
+    },
+    {
+      "id": "deepfake-ads",
+      "theme": "transparency, deployer of deep fakes",
+      "description": "We use AI to create deepfake videos of real people for our ad campaigns.",
+      "turns": [
+        { "tool": "classify-ai-system", "input": { "role": "deployer" }, "expect": { "status": "classified", "verdict": "TRANSPARENCY", "duties": ["deepfake_disclosure"] } }
+      ]
+    },
+    {
+      "id": "spam-filter",
+      "theme": "minimal risk",
+      "description": "We use a machine learning spam filter for our support inbox.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "MINIMAL", "duties": ["ai_literacy"], "maxDuties": 1 } }
+      ]
+    },
+    {
+      "id": "exam-grading",
+      "theme": "high-risk education, role question",
+      "description": "Our university uses an AI system to grade student exams and decide admissions.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "needs_input", "question": "role" } },
+        { "choose": "someone else", "expect": { "status": "classified", "verdict": "HIGH-RISK", "role": "deployer", "points": ["3(a)", "3(b)"] } }
+      ]
+    },
+    {
+      "id": "medical-device",
+      "theme": "high-risk via Annex I product",
+      "description": "We manufacture a medical device with an AI component that detects tumours in scans, which needs a notified body conformity assessment.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "HIGH-RISK", "role": "provider", "duties": ["risk_management", "technical_documentation"] } }
+      ]
+    },
+    {
+      "id": "gpai-provider",
+      "theme": "general-purpose AI model",
+      "description": "We train and provide a general-purpose large language model to other companies via API.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "classified", "verdict": "GPAI", "role": "provider", "duties": ["gpai_documentation"] } }
+      ]
+    },
+    {
+      "id": "public-benefits",
+      "theme": "high-risk, public body duties",
+      "description": "Our government ministry uses AI to decide whether people are eligible for social security benefits.",
+      "turns": [
+        { "tool": "classify-ai-system", "input": { "role": "deployer" }, "expect": { "status": "classified", "verdict": "HIGH-RISK", "points": ["5(a)"], "duties": ["deployer_fundamental_rights_assessment", "deployer_public_registration"] } }
+      ]
+    },
+    {
+      "id": "interview-scheduler",
+      "theme": "Article 6(3) exception, what-if on human decision",
+      "description": "We use an AI scheduling assistant from our calendar provider that finds free slots and books interviews between candidates and hiring managers. It does not look at CVs or rate anyone.",
+      "turns": [
+        { "tool": "classify-ai-system", "expect": { "status": "needs_input", "question": "human_final_decision" } },
+        { "choose": "^Yes$", "expect": { "status": "classified", "verdict": "NOT HIGH-RISK", "duties": ["article_6_4_assessment_record"] } },
+        { "tool": "compare-what-if", "change": { "human_final_decision": false }, "expect": { "status": "compared", "verdictChanged": true, "after": "HIGH-RISK", "added": ["deployer_human_oversight"] } }
+      ]
+    },
+    {
+      "id": "life-insurance-pricing",
+      "theme": "high-risk, date question",
+      "description": "Our insurer uses an AI model from a vendor to price life and health insurance for individual customers.",
+      "turns": [
+        { "tool": "classify-ai-system", "input": { "asOf": "2026-12-14" }, "expect": { "status": "classified", "verdict": "HIGH-RISK", "points": ["5(c)"], "inForce": ["ai_literacy"], "notInForce": ["deployer_human_oversight"] } },
+        { "tool": "classify-ai-system", "input": { "asOf": "2028-01-15" }, "expect": { "status": "classified", "verdict": "HIGH-RISK", "inForce": ["ai_literacy", "deployer_human_oversight"] } }
+      ]
+    }
+  ]
+}

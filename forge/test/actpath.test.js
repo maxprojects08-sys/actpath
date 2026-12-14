@@ -97,7 +97,7 @@ test('forAgent returns verdict, duties with links and provenance when classified
   assert.equal(out.verdict.label, 'HIGH-RISK');
   assert.equal(out.duties.length, 2);
   assert.deepEqual(out.duties[0], {
-    title: 'Help your staff understand the AI they use', summary: 's', article: 'Article 4(1)',
+    id: 'ai_literacy', title: 'Help your staff understand the AI they use', summary: 's', article: 'Article 4(1)',
     url: 'https://eur-lex.europa.eu/x#art_4', appliesFrom: '2025-02-02', inForce: true,
   });
   assert.equal(out.dutyCount, 3);

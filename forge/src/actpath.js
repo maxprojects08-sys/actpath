@@ -180,9 +180,10 @@ export function forAgent(result, source, request) {
   }
   out.verdict = result.verdict;
   out.duties = (result.duties ?? []).map((d) => ({
-    title: d.title, summary: d.summary, article: d.article, url: d.eurlex_url, appliesFrom: d.applies_from, inForce: d.in_force,
+    id: d.id, title: d.title, summary: d.summary, article: d.article, url: d.eurlex_url, appliesFrom: d.applies_from, inForce: d.in_force,
   }));
   out.dutyCount = result.duty_count;
+  if (Array.isArray(result.duty_ids)) out.dutyIds = result.duty_ids;
   out.nextDeadline = result.next_deadline;
   out.candidateUses = result.candidate_uses?.length ? result.candidate_uses : undefined;
   out.provenance = result.provenance;
