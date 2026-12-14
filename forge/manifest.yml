@@ -1,0 +1,262 @@
+# ActPath for Jira and Confluence: EU AI Act screening where AI features are planned.
+# Every legal conclusion comes from the ActPath graph API (see ../api/forge.py); this app reads the
+# work item or page, asks the decisive question when a fact is missing, and writes the result back.
+modules:
+  jira:issuePanel:
+    - key: actpath-issue-panel
+      resource: issue-panel
+      resolver:
+        function: ui-resolver
+      render: native
+      title: EU AI Act check
+      icon: resource:icons;actpath.svg
+
+  confluence:contentBylineItem:
+    - key: actpath-page-byline
+      resource: page-panel
+      resolver:
+        function: ui-resolver
+      render: native
+      title: EU AI Act check
+      tooltip: Check this page's AI system against the EU AI Act
+      icon: resource:icons;actpath.svg
+
+  jira:entityProperty:
+    - key: actpath-issue-property
+      entityType: issue
+      propertyKey: actpath-classification
+      values:
+        - path: riskLabel
+          type: string
+          searchAlias: aiActRisk
+        - path: role
+          type: string
+          searchAlias: aiActRole
+        - path: nextDeadline
+          type: date
+          searchAlias: aiActNextDeadline
+        - path: annexIiiPoints
+          type: string
+          searchAlias: aiActAnnexIii
+
+  rovo:agent:
+    - key: actpath-agent
+      name: ActPath EU AI Act
+      description: Classifies AI systems described in Jira and Confluence under the EU AI Act and lists the duties, dates and exact articles.
+      icon: resource:icons;actpath.svg
+      prompt: resource:prompts;agent.md
+      conversationStarters:
+        - Is the AI system in this work item high-risk under the EU AI Act?
+        - Which duties apply to us, and from when?
+        - What changes if we stop profiling people?
+        - Which AI work items in this project are already classified?
+      actions:
+        - classify-ai-system
+        - classify-jira-issue
+        - classify-confluence-page
+        - save-classification-to-issue
+        - list-classified-issues
+
+  rovo:mcp:
+    - key: actpath-mcp
+      name: ActPath EU AI Act
+      tools:
+        - classify-ai-system
+        - classify-jira-issue
+        - classify-confluence-page
+        - save-classification-to-issue
+        - list-classified-issues
+
+  action:
+    - key: classify-ai-system
+      name: Classify an AI system
+      function: classify-ai-system-fn
+      actionVerb: GET
+      description: >-
+        Classify an AI system from a plain-language description under the EU AI Act (Regulation (EU) 2024/1689).
+        Returns the risk verdict, the duties for the given role with the date each applies, and the exact article
+        with a EUR-Lex link. If a decisive fact is missing it returns status "needs_input" with one question and
+        answer options; call again with the chosen option's facts in answersJson.
+      inputs:
+        description:
+          title: Description
+          type: string
+          required: true
+          description: What the AI system does, who uses it and on whom, in plain language.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" if the organisation builds or sells the AI, "deployer" if it uses an AI built by someone else.'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, for example "4(a)" or "5(b)". Use "none" when the user said none applies.
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of confirmed facts, taken from the "facts" of the option the user chose, for example {"human_final_decision": true}.
+        asOf:
+          title: As of date
+          type: string
+          required: false
+          description: Date to evaluate which duties are in force, YYYY-MM-DD. Defaults to today.
+
+    - key: classify-jira-issue
+      name: Classify a Jira work item
+      function: classify-jira-issue-fn
+      actionVerb: GET
+      description: >-
+        Read a Jira work item (summary and description) and classify the AI system it describes under the EU AI Act.
+        Uses the current work item when issueKey is omitted. Same result shape and follow-up question flow as classify-ai-system.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as AI-12. Defaults to the work item in context.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" or "deployer", when the user said it.'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of confirmed facts from the chosen option.
+        asOf:
+          title: As of date
+          type: string
+          required: false
+          description: Date to evaluate, YYYY-MM-DD. Defaults to today.
+
+    - key: classify-confluence-page
+      name: Classify a Confluence page
+      function: classify-confluence-page-fn
+      actionVerb: GET
+      description: >-
+        Read a Confluence page (title and body) and classify the AI system it describes under the EU AI Act.
+        Uses the current page when pageId is omitted.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: Confluence page ID. Defaults to the page in context.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" or "deployer", when the user said it.'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of confirmed facts from the chosen option.
+        asOf:
+          title: As of date
+          type: string
+          required: false
+          description: Date to evaluate, YYYY-MM-DD. Defaults to today.
+
+    - key: save-classification-to-issue
+      name: Save the AI Act result to a work item
+      function: save-classification-to-issue-fn
+      actionVerb: UPDATE
+      description: >-
+        Classify a Jira work item and save the result on it: a searchable issue property (JQL aiActRisk, aiActRole,
+        aiActNextDeadline), a label such as aiact-high-risk, and a comment listing the duties with their articles.
+        Only call after the user asked to save. Uses the current work item when issueKey is omitted.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key. Defaults to the work item in context.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" or "deployer".'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of confirmed facts.
+
+    - key: list-classified-issues
+      name: List classified AI work items
+      function: list-classified-issues-fn
+      actionVerb: GET
+      description: >-
+        List Jira work items that already carry an ActPath EU AI Act result, with risk level, role and next deadline.
+        Optionally limit to one project key or one risk label.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key to limit the list, for example AI.
+        riskLabel:
+          title: Risk label
+          type: string
+          required: false
+          description: 'Only items with this verdict label: PROHIBITED, HIGH-RISK, TRANSPARENCY, GPAI, NOT HIGH-RISK or MINIMAL.'
+
+  function:
+    - key: ui-resolver
+      handler: index.resolver
+    - key: classify-ai-system-fn
+      handler: index.classifyAiSystem
+    - key: classify-jira-issue-fn
+      handler: index.classifyJiraIssue
+    - key: classify-confluence-page-fn
+      handler: index.classifyConfluencePage
+    - key: save-classification-to-issue-fn
+      handler: index.saveClassificationToIssue
+    - key: list-classified-issues-fn
+      handler: index.listClassifiedIssues
+
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel.jsx
+  - key: page-panel
+    path: src/frontend/page-panel.jsx
+  - key: icons
+    path: static/icons
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+  external:
+    fetch:
+      backend:
+        - https://actpath-eu.vercel.app
+
+app:
+  runtime:
+    name: nodejs24.x
+  # Replaced by `forge register` with this app's own id.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

@@ -1,0 +1,19 @@
+{
+  "name": "actpath-forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ActPath for Jira, Confluence and Rovo: EU AI Act screening where AI features are planned.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

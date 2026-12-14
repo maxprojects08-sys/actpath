@@ -1,0 +1,175 @@
+// Client for the ActPath graph API and the helpers that turn its answer into agent and Jira text.
+import { fetch } from '@forge/api';
+
+export const API_ORIGIN = 'https://actpath-eu.vercel.app';
+const TIMEOUT_MS = 20000;
+
+export class ActPathError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ActPathError';
+    this.status = status;
+  }
+}
+
+async function call(path, { method = 'GET', body } = {}) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
+  try {
+    const response = await fetch(`${API_ORIGIN}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller?.signal,
+    });
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+    if (!response.ok) {
+      throw new ActPathError(data?.error?.message ?? `ActPath API returned HTTP ${response.status}.`, response.status);
+    }
+    return data;
+  } catch (error) {
+    if (error instanceof ActPathError) throw error;
+    if (error?.name === 'AbortError') throw new ActPathError('The ActPath API did not answer in time. Try again in a moment.', 504);
+    throw new ActPathError(`Could not reach the ActPath API: ${error?.message ?? error}`, 502);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/** Wake the serverless API while the user reads the panel, so the first classification is fast. */
+export async function warmUp() {
+  try { await call('/api/health'); return true; } catch { return false; }
+}
+
+const ROLES = new Set(['provider', 'deployer']);
+
+/** Build the classify request from tool inputs. Strings only, since Rovo and MCP pass strings. */
+export function buildRequest({ description, title, role, annexIiiPoints, answers, answersJson, asOf }) {
+  if (!description || !String(description).trim()) throw new ActPathError('There is no description of the AI system to classify.', 400);
+  const request = { description: String(description).slice(0, 10000) };
+  if (title) request.title = String(title).slice(0, 255);
+  const cleanRole = role ? String(role).trim().toLowerCase() : '';
+  if (cleanRole) {
+    if (!ROLES.has(cleanRole)) throw new ActPathError('role must be "provider" or "deployer".', 400);
+    request.role = cleanRole;
+  }
+  const points = parsePoints(annexIiiPoints);
+  if (points !== null) request.annex_iii_points = points;
+  let parsed = answers ?? {};
+  if (answersJson && String(answersJson).trim()) {
+    try { parsed = { ...parsed, ...JSON.parse(String(answersJson)) }; } catch {
+      throw new ActPathError('answersJson must be a JSON object, for example {"human_final_decision": true}.', 400);
+    }
+  }
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length) {
+    const rest = { ...parsed };
+    if (rest.role && !request.role) request.role = rest.role;
+    delete rest.role;
+    if (Array.isArray(rest.annex_iii_points) && request.annex_iii_points === undefined) request.annex_iii_points = rest.annex_iii_points;
+    delete rest.annex_iii_points;
+    if (Object.keys(rest).length) request.answers = rest;
+  }
+  if (asOf && String(asOf).trim()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(asOf).trim())) throw new ActPathError('asOf must be a date like 2027-08-02.', 400);
+    request.as_of = String(asOf).trim();
+  }
+  return request;
+}
+
+export function parsePoints(value) {
+  if (value === undefined || value === null) return null;
+  if (Array.isArray(value)) return value.map(String);
+  const text = String(value).trim();
+  if (!text) return null;
+  if (/^none$/i.test(text)) return [];
+  return text.split(/[,;\s]+/).map((code) => code.replace(/^annex\s*iii\s*/i, '').trim()).filter(Boolean);
+}
+
+export async function classify(request) {
+  return call('/api/forge/classify', { method: 'POST', body: request });
+}
+
+const LABEL_SLUG = { 'HIGH-RISK': 'high-risk', PROHIBITED: 'prohibited', 'POSSIBLY PROHIBITED': 'prohibited' };
+
+/** The Jira label for a verdict, e.g. aiact-high-risk. */
+export function labelFor(verdictLabel) {
+  if (!verdictLabel) return null;
+  const slug = LABEL_SLUG[verdictLabel] ?? String(verdictLabel).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug ? `aiact-${slug}` : null;
+}
+
+/** What is stored on the work item as the searchable issue property. */
+export function issueProperty(result, request) {
+  return {
+    riskLabel: result.verdict?.label ?? null,
+    plainLabel: result.verdict?.plain_label ?? null,
+    role: result.system?.role ?? null,
+    annexIiiPoints: (result.system?.annex_iii_points ?? []).map((p) => p.point_code).join(',') || null,
+    nextDeadline: result.next_deadline?.date ?? null,
+    dutyCount: result.duty_count ?? 0,
+    articles: (result.citations ?? []).map((c) => c.article),
+    graphVersion: result.provenance?.graph_version ?? null,
+    classifiedOn: result.provenance?.as_of ?? new Date().toISOString().slice(0, 10),
+    request: { role: request.role ?? null, annex_iii_points: request.annex_iii_points ?? null, answers: request.answers ?? null },
+  };
+}
+
+/** A short answer for a Rovo agent or MCP client: verdict, duties with dates and articles, or the question to ask. */
+export function forAgent(result, source) {
+  const out = {
+    status: result.status,
+    source: source ?? undefined,
+    system: result.system,
+    disclaimer: result.disclaimer,
+  };
+  if (result.status === 'needs_input') {
+    out.question = result.question;
+    out.candidateUses = result.candidate_uses;
+    out.howToAnswer = 'Ask the user this question in plain words, then call the same tool again with the chosen option\'s "facts" as answersJson.';
+    return out;
+  }
+  out.verdict = result.verdict;
+  out.duties = (result.duties ?? []).map((d) => ({
+    title: d.title, summary: d.summary, article: d.article, url: d.eurlex_url, appliesFrom: d.applies_from, inForce: d.in_force,
+  }));
+  out.dutyCount = result.duty_count;
+  out.nextDeadline = result.next_deadline;
+  out.candidateUses = result.candidate_uses?.length ? result.candidate_uses : undefined;
+  out.provenance = result.provenance;
+  return out;
+}
+
+/** The Jira comment written when a result is saved, as ADF. */
+export function commentAdf(result) {
+  const text = (value, marks) => ({ type: 'text', text: String(value), ...(marks ? { marks } : {}) });
+  const link = (value, href) => text(value, [{ type: 'link', attrs: { href } }]);
+  const paragraph = (...content) => ({ type: 'paragraph', content });
+  const v = result.verdict;
+  const content = [
+    paragraph(text('EU AI Act check (ActPath): ', [{ type: 'strong' }]), text(`${v?.label ?? 'No verdict'}${v?.plain_label ? ` · ${v.plain_label}` : ''}`)),
+  ];
+  if (v?.why) content.push(paragraph(text(v.why)));
+  const role = result.system?.role;
+  const points = (result.system?.annex_iii_points ?? []).map((p) => `Annex III ${p.point_code}`).join(', ');
+  content.push(paragraph(text(`Role: ${role ?? 'not confirmed'}${points ? ` · Use: ${points}` : ''}`)));
+  const duties = result.duties ?? [];
+  if (duties.length) {
+    content.push({
+      type: 'bulletList',
+      content: duties.map((d) => ({
+        type: 'listItem',
+        content: [paragraph(
+          text(`${d.title} `),
+          d.eurlex_url ? link(d.article, d.eurlex_url) : text(d.article),
+          text(d.applies_from ? (d.in_force ? ` · in force since ${d.applies_from}` : ` · applies from ${d.applies_from}`) : ''),
+        )],
+      })),
+    });
+    if (result.duty_count > duties.length) content.push(paragraph(text(`and ${result.duty_count - duties.length} more duties.`)));
+  }
+  const p = result.provenance;
+  if (p) content.push(paragraph(text(`${p.verified_claims}/${p.total_claims} claims re-checked against the legal graph (${p.graph_version}). ${result.disclaimer}`, [{ type: 'em' }])));
+  return { type: 'doc', version: 1, content };
+}

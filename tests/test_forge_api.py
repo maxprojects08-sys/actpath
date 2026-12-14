@@ -1,0 +1,73 @@
+"""The compact classification endpoint used by the Atlassian Forge app."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from api.index import app
+
+client = TestClient(app)
+
+
+def classify(**body):
+    response = client.post("/api/forge/classify", json=body)
+    return response.status_code, response.json()
+
+
+def test_recruitment_provider_is_high_risk_with_cited_duties():
+    status, data = classify(description="We are building an AI tool that ranks job applicants for our recruiting customers.")
+    assert status == 200
+    assert data["status"] == "classified"
+    assert data["verdict"]["label"] == "HIGH-RISK"
+    assert data["system"]["role"] == "provider"
+    assert [p["point_code"] for p in data["system"]["annex_iii_points"]] == ["4(a)"]
+    assert data["duties"] and all(d["article"].startswith("Article") for d in data["duties"])
+    assert all(d["eurlex_url"].startswith("https://eur-lex.europa.eu/") for d in data["duties"] if d["eurlex_url"])
+    assert data["provenance"]["graph_version"]
+    assert data["provenance"]["verified_claims"] == data["provenance"]["total_claims"]
+    assert "not legal advice" in data["disclaimer"]
+
+
+def test_unknown_role_asks_instead_of_guessing():
+    status, data = classify(description="Chatbot answering customer questions about our return policy")
+    assert status == 200
+    assert data["status"] == "needs_input"
+    assert data["verdict"] is None
+    assert data["question"]["id"] == "role"
+    values = [o["value"] for o in data["question"]["options"]]
+    assert values[:2] == ["provider", "deployer"]
+
+
+def test_answer_from_question_options_completes_the_screen():
+    _, first = classify(description="Chatbot answering customer questions about our return policy")
+    deployer = next(o for o in first["question"]["options"] if o["value"] == "deployer")
+    status, data = classify(description="Chatbot answering customer questions about our return policy",
+                            answers=deployer["facts"])
+    assert status == 200
+    assert data["status"] == "classified"
+    assert data["system"]["role"] == "deployer"
+    assert data["verdict"]["label"] != "HIGH-RISK"
+
+
+def test_confirmed_use_overrides_detection():
+    status, data = classify(description="Internal tool that helps our team", role="deployer", annex_iii_points=["5(b)"])
+    assert status == 200
+    assert data["verdict"]["label"] == "HIGH-RISK"
+    assert data["system"]["annex_iii_points"][0]["area"]
+
+
+def test_response_is_small_enough_for_an_agent():
+    response = client.post("/api/forge/classify", json={"description": "We use a vendor AI to score loan applicants creditworthiness"})
+    assert response.status_code == 200
+    assert len(response.content) < 12_000
+
+
+def test_unknown_answer_keys_are_rejected():
+    status, data = classify(description="Some AI", answers={"bogus": True})
+    assert status == 400
+    assert "bogus" in data["error"]["message"]
+
+
+def test_extra_fields_are_rejected():
+    status, _ = classify(description="Some AI", secret="x")
+    assert status == 422

@@ -1,0 +1,124 @@
+// Forge entry points: the UI resolver for the Jira and Confluence panels, and one handler per Rovo/MCP action.
+import Resolver from '@forge/resolver';
+import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath';
+import { listClassified, readIssue, readSavedResult, saveResult } from './jira';
+import { readPage } from './confluence';
+
+function failure(error) {
+  const known = error instanceof ActPathError;
+  if (!known) console.error('ActPath action failed', error);
+  return {
+    status: 'error',
+    error: known ? error.message : 'Something went wrong while checking this against the EU AI Act. Try again in a moment.',
+  };
+}
+
+const issueKeyFrom = (payload) => payload?.issueKey || payload?.context?.jira?.issueKey || payload?.context?.jira?.issue?.key;
+const pageIdFrom = (payload) => payload?.pageId || payload?.context?.confluence?.contentId || payload?.context?.confluence?.content?.id;
+
+// ---- Rovo agent and MCP actions --------------------------------------------------------------------------
+
+export async function classifyAiSystem(payload) {
+  try {
+    const request = buildRequest(payload ?? {});
+    return forAgent(await classify(request), { kind: 'text' });
+  } catch (error) { return failure(error); }
+}
+
+export async function classifyJiraIssue(payload) {
+  try {
+    const key = issueKeyFrom(payload);
+    if (!key) throw new ActPathError('Which work item? Give a key such as AI-12, or open the work item first.', 400);
+    const issue = await readIssue(key);
+    const request = buildRequest({ ...payload, description: issue.text });
+    return forAgent(await classify(request), { kind: 'jira', issueKey: issue.key, summary: issue.summary });
+  } catch (error) { return failure(error); }
+}
+
+export async function classifyConfluencePage(payload) {
+  try {
+    const id = pageIdFrom(payload);
+    if (!id) throw new ActPathError('Which page? Give a page ID, or open the page first.', 400);
+    const page = await readPage(id);
+    const request = buildRequest({ ...payload, description: page.text });
+    return forAgent(await classify(request), { kind: 'confluence', pageId: page.id, title: page.title });
+  } catch (error) { return failure(error); }
+}
+
+export async function saveClassificationToIssue(payload) {
+  try {
+    const key = issueKeyFrom(payload);
+    if (!key) throw new ActPathError('Which work item should I save the result on?', 400);
+    const issue = await readIssue(key);
+    const request = buildRequest({ ...payload, description: issue.text });
+    const result = await classify(request);
+    if (result.status !== 'classified') return forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary });
+    const saved = await saveResult(issue, result, request);
+    return {
+      status: 'saved',
+      issueKey: saved.issueKey,
+      label: saved.label,
+      verdict: result.verdict?.label,
+      nextDeadline: result.next_deadline,
+      searchWithJql: `aiActRisk = "${result.verdict?.label}"`,
+      disclaimer: result.disclaimer,
+    };
+  } catch (error) { return failure(error); }
+}
+
+export async function listClassifiedIssues(payload) {
+  try {
+    return await listClassified({ projectKey: payload?.projectKey, riskLabel: payload?.riskLabel });
+  } catch (error) { return failure(error); }
+}
+
+// ---- UI resolver for the Jira issue panel and the Confluence byline panel --------------------------------
+
+const resolver = new Resolver();
+
+resolver.define('warmUp', async () => ({ ok: await warmUp() }));
+
+resolver.define('issueState', async ({ context }) => {
+  try {
+    const key = context?.extension?.issue?.key;
+    if (!key) throw new ActPathError('Open a work item to check it.', 400);
+    return { ok: true, issueKey: key, saved: await readSavedResult(key) };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+resolver.define('classifyIssue', async ({ payload, context }) => {
+  try {
+    const key = context?.extension?.issue?.key;
+    if (!key) throw new ActPathError('Open a work item to check it.', 400);
+    const issue = await readIssue(key);
+    if (!issue.text.trim()) throw new ActPathError('This work item has no summary or description to read.', 400);
+    const request = buildRequest({ ...(payload ?? {}), description: issue.text });
+    return { ok: true, issueKey: key, request, result: await classify(request) };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+resolver.define('saveIssue', async ({ payload, context }) => {
+  try {
+    const key = context?.extension?.issue?.key;
+    if (!key) throw new ActPathError('Open a work item to save the result.', 400);
+    const issue = await readIssue(key);
+    // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
+    const request = buildRequest({ ...(payload ?? {}), description: issue.text });
+    const result = await classify(request);
+    const saved = await saveResult(issue, result, request);
+    return { ok: true, saved, result };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+resolver.define('classifyPage', async ({ payload, context }) => {
+  try {
+    const id = context?.extension?.content?.id;
+    if (!id) throw new ActPathError('Open a page to check it.', 400);
+    const page = await readPage(id);
+    if (!page.text.trim()) throw new ActPathError('This page has no text to read.', 400);
+    const request = buildRequest({ ...(payload ?? {}), description: page.text });
+    return { ok: true, pageId: page.id, title: page.title, request, result: await classify(request) };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+export const resolver = resolver.getDefinitions();

@@ -756,3 +756,8 @@ from api.friday import router as _friday_router  # noqa: E402
 
 app.include_router(_friday_router)
 _register_friday_queries(EXPLORE_QUERIES)
+
+# Atlassian Forge app (Jira, Confluence, Rovo agent and MCP tools): one compact classification call.
+from api.forge import router as _forge_router  # noqa: E402
+
+app.include_router(_forge_router)
