@@ -55,9 +55,11 @@ Teamwork Graph supplies facts about the system, never law. Every legal conclusio
 
 ## Data that leaves Atlassian
 
-Only the text being classified is sent to the ActPath backend, which does not store it. Teamwork Graph is
+Only the text being classified is sent to the ActPath backend, which does not store it. When the agent uses
+Teamwork Graph, that text includes the related context it read (capped at 6,000 characters). Teamwork Graph is
 read as the current user. A finding published to Teamwork Graph holds the work item key, the verdict, the
-duties with articles and dates, and the provenance, never the work item's summary or description.
+duties with articles and dates, and the provenance, never the work item's summary or description. Only project admins can publish or withdraw a finding, and
+work items under an issue security level are never published.
 
 ## Install for development
 
