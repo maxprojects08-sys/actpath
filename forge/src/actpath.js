@@ -128,8 +128,29 @@ export function issueProperty(result, request) {
   };
 }
 
-/** A short answer for a Rovo agent or MCP client: verdict, duties with dates and articles, or the question to ask. */
-export function forAgent(result, source) {
+/**
+ * The facts already confirmed for this system, as one object: role, Annex III points and answers. Accepts a
+ * classify request ({role, annex_iii_points, answers}) or raw action inputs ({role, annexIiiPoints, answersJson}).
+ */
+export function confirmedFacts(input) {
+  if (!input || typeof input !== 'object') return {};
+  let request = input;
+  if (!('answers' in input) && !('annex_iii_points' in input)) {
+    try { request = buildRequest({ ...input, description: 'x' }); } catch { return {}; }
+  }
+  const facts = { ...(request.answers ?? {}) };
+  if (request.role) facts.role = request.role;
+  if (Array.isArray(request.annex_iii_points)) facts.annex_iii_points = request.annex_iii_points;
+  return facts;
+}
+
+/**
+ * A short answer for a Rovo agent or MCP client: verdict, duties with dates and articles, or the question to ask.
+ * With the request, every answer option carries a ready answersJson (earlier answers plus that option), and a
+ * classified result carries the answersJson to reuse for follow-ups, so the agent never has to merge JSON itself.
+ */
+export function forAgent(result, source, request) {
+  const known = request ? confirmedFacts(request) : null;
   const out = {
     status: result.status,
     source: source ?? undefined,
@@ -137,9 +158,16 @@ export function forAgent(result, source) {
     disclaimer: result.disclaimer,
   };
   if (result.status === 'needs_input') {
-    out.question = result.question;
+    out.question = known && result.question
+      ? {
+        ...result.question,
+        options: (result.question.options ?? []).map((o) => ({ ...o, answersJson: JSON.stringify({ ...known, ...(o.facts ?? {}) }) })),
+      }
+      : result.question;
     out.candidateUses = result.candidate_uses;
-    out.howToAnswer = 'Ask the user this question in plain words, then call the same tool again with the chosen option\'s "facts" as answersJson.';
+    out.howToAnswer = known
+      ? 'Ask the user this question in plain words and offer the options by their labels. When they choose, call the same tool again with that option\'s "answersJson" exactly as given.'
+      : 'Ask the user this question in plain words, then call the same tool again with the chosen option\'s "facts" as answersJson.';
     return out;
   }
   out.verdict = result.verdict;
@@ -150,6 +178,7 @@ export function forAgent(result, source) {
   out.nextDeadline = result.next_deadline;
   out.candidateUses = result.candidate_uses?.length ? result.candidate_uses : undefined;
   out.provenance = result.provenance;
+  if (known && Object.keys(known).length) out.answersJson = JSON.stringify(known);
   return out;
 }
 

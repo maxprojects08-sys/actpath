@@ -24,7 +24,7 @@ const pageIdFrom = (payload) => payload?.pageId || payload?.context?.confluence?
 export async function classifyAiSystem(payload) {
   try {
     const request = buildRequest(payload ?? {});
-    return forAgent(await classify(request), { kind: 'text' });
+    return forAgent(await classify(request), { kind: 'text' }, request);
   } catch (error) { return failure(error); }
 }
 
@@ -34,7 +34,7 @@ export async function classifyJiraIssue(payload) {
     if (!key) throw new ActPathError('Which work item? Give a key such as AI-12, or open the work item first.', 400);
     const issue = await readIssue(key);
     const request = buildRequest({ ...payload, description: issue.text });
-    return forAgent(await classify(request), { kind: 'jira', issueKey: issue.key, summary: issue.summary });
+    return forAgent(await classify(request), { kind: 'jira', issueKey: issue.key, summary: issue.summary }, request);
   } catch (error) { return failure(error); }
 }
 
@@ -44,7 +44,7 @@ export async function classifyConfluencePage(payload) {
     if (!id) throw new ActPathError('Which page? Give a page ID, or open the page first.', 400);
     const page = await readPage(id);
     const request = buildRequest({ ...payload, description: page.text });
-    return forAgent(await classify(request), { kind: 'confluence', pageId: page.id, title: page.title });
+    return forAgent(await classify(request), { kind: 'confluence', pageId: page.id, title: page.title }, request);
   } catch (error) { return failure(error); }
 }
 
@@ -55,7 +55,7 @@ export async function saveClassificationToIssue(payload) {
     const issue = await readIssue(key);
     const request = buildRequest({ ...payload, description: issue.text });
     const result = await classify(request);
-    if (result.status !== 'classified') return forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary });
+    if (result.status !== 'classified') return forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }, request);
     const saved = await saveResult(issue, result, request);
     return {
       status: 'saved',

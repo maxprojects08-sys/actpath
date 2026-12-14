@@ -140,14 +140,15 @@ test('handler returns the open question of the baseline first', async () => {
 });
 
 test('handler returns the open question of the changed scenario', async () => {
-  const question = { id: 'human_final_decision', question: 'Does a human decide?', options: [] };
+  const question = { id: 'human_final_decision', question: 'Does a human decide?', options: [{ label: 'Yes', facts: { human_final_decision: true } }] };
   const run = makeCompareWhatIf({
     classify: async (r) => (r.answers?.exception_task_codes ? { status: 'needs_input', question } : deployer),
   });
   const out = await run({ description: 'x', change: '{"exception_task_codes": ["narrow_procedural"]}' });
   assert.equal(out.which, 'after');
-  assert.match(out.howToAnswer, /added to change/);
+  assert.match(out.howToAnswer, /"change" exactly as given/);
   assert.equal(out.disclaimer.startsWith('Legal information'), true);
+  assert.deepEqual(JSON.parse(out.question.options[0].change), { exception_task_codes: ['narrow_procedural'], human_final_decision: true });
 });
 
 test('handler explains what is missing without a system', async () => {
