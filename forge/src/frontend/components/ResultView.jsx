@@ -1,13 +1,13 @@
 import React from 'react';
 import { Box, Button, Inline, Stack, Text, xcss } from '@forge/react';
-import { RiskBadge } from './RiskBadge';
-import { DutyList } from './DutyList';
-import { Citations } from './Citations';
-import { UnderstoodList } from './UnderstoodList';
-import { QuestionCard } from './QuestionCard';
-import { ProvenanceFooter } from './ProvenanceFooter';
-import { EmptyPageState, ErrorState, LoadingState, NoVerdictState } from './States';
-import { answeredSummary, deadlineSentence } from './model';
+import { RiskBadge } from './RiskBadge.jsx';
+import { DutyList } from './DutyList.jsx';
+import { Citations } from './Citations.jsx';
+import { UnderstoodList } from './UnderstoodList.jsx';
+import { QuestionCard } from './QuestionCard.jsx';
+import { ProvenanceFooter } from './ProvenanceFooter.jsx';
+import { EmptyPageState, ErrorState, LoadingState, NoVerdictState } from './States.jsx';
+import { answeredSummary, deadlineSentence } from './model.js';
 
 const deadlineStyle = xcss({
   backgroundColor: 'color.background.warning',

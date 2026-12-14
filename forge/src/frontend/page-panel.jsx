@@ -1,7 +1,7 @@
 // Confluence byline panel: classify the AI system the open page describes, right where it is designed.
 import React from 'react';
 import ForgeReconciler, { Heading, Inline, Stack, Text } from '@forge/react';
-import { ClassificationView, useClassification } from './components';
+import { ClassificationView, useClassification } from './components/index.js';
 
 export function PagePanel() {
   const state = useClassification('classifyPage');

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Inline, Link, Stack, Text } from '@forge/react';
-import { provenanceSentence } from './model';
+import { provenanceSentence } from './model.js';
 
 const DEFAULT_DISCLAIMER = 'Legal information, not legal advice. Check the cited articles before relying on this result.';
 
