@@ -28,6 +28,7 @@ export const Tag = (props) => React.createElement('Tag', props, props.text);
 export const TagGroup = host('TagGroup');
 export const Text = host('Text');
 export const Code = host('Code');
+export const DynamicTable = (props) => React.createElement('DynamicTable', props, ...(props.rows ?? []).flatMap((r) => r.cells.map((c) => React.createElement('Cell', { key: r.key + c.key }, c.content))));
 export const xcss = (style) => style;
 
 export const rendered = [];

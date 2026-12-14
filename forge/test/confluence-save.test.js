@@ -72,3 +72,31 @@ test('the byline shows the saved verdict and falls back to the default title on 
   assert.equal(broken.title, 'EU AI Act check');
   assert.equal((await bylineProperties({}, fake.request)).title, 'EU AI Act check');
 });
+
+test('the register finds labelled pages with CQL and reads each saved result', async () => {
+  const { classifiedPagesCql, listClassifiedPages } = await importBundled('src/confluenceSave.js', {
+    '@forge/api': new URL('./support/forge-api-mock.js', import.meta.url).pathname,
+  });
+  assert.equal(classifiedPagesCql('high-risk'), 'type = page AND label IN ("aiact-high-risk") ORDER BY lastmodified DESC');
+  assert.match(classifiedPagesCql(), /"aiact-prohibited", "aiact-high-risk", "aiact-transparency", "aiact-gpai", "aiact-not-high-risk", "aiact-minimal"/);
+  assert.throws(() => classifiedPagesCql('RISKY'), /riskLabel must be one of/);
+  const calls = [];
+  const request = async (path) => {
+    calls.push(path);
+    if (path.includes('/rest/api/search')) {
+      return { ok: true, status: 200, json: async () => ({ results: [
+        { content: { id: '11', title: 'CV ranking', _links: { webui: '/spaces/HR/pages/11' } } },
+        { content: { id: '12', title: 'Chatbot', _links: { webui: '/spaces/CS/pages/12' } } },
+      ] }) };
+    }
+    const id = /pages\/(\d+)\/properties/.exec(path)[1];
+    const value = id === '11' ? { riskLabel: 'HIGH-RISK', role: 'deployer', nextDeadline: '2027-12-02' } : { riskLabel: 'TRANSPARENCY' };
+    return { ok: true, status: 200, json: async () => ({ results: [{ id: 'p', version: { number: 1 }, value }] }) };
+  };
+  const out = await listClassifiedPages({}, request);
+  assert.equal(out.total, 2);
+  assert.deepEqual(out.counts, { 'HIGH-RISK': 1, TRANSPARENCY: 1 });
+  assert.equal(out.pages[0].url, '/wiki/spaces/HR/pages/11');
+  assert.equal(out.pages[0].nextDeadline, '2027-12-02');
+  assert.match(calls[0], /cql=type%20%3D%20page/);
+});
