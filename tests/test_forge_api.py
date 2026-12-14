@@ -103,3 +103,9 @@ def test_role_read_from_page_style_sourcing_lines():
     assert data["system"]["role"] == "deployer"
     _, data = classify(description="Score customer churn risk for marketing.\nBuild. In-house model, trained by our data team.")
     assert data["system"]["role"] == "provider"
+
+
+def test_legal_basis_names_the_decisive_provisions_first():
+    _, data = classify(description="We are building an AI tool that ranks job applicants for our recruiting customers.")
+    basis = data["verdict"]["legal_basis"]
+    assert any("Annex III" in entry or "Article 6" in entry for entry in basis[:3]), basis
