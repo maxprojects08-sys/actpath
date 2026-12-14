@@ -108,10 +108,36 @@ export function citationList(result) {
     if (!key || seen.has(key)) return;
     seen.set(key, { label: key, url: url ?? eurlexUrlFor(key) });
   };
+  // The verdict's own basis first: the plain label names it ("… Article 6(2) and Annex III"), and the API may trim legal_basis.
+  for (const ref of String(result?.verdict?.plain_label ?? '').match(/\b(?:Article \d+(?:\(\d+\))?|Annex [IVXL]+\b)/g) ?? []) add(ref, null);
   for (const basis of result?.verdict?.legal_basis ?? []) add(basis, null);
   for (const c of result?.citations ?? []) add(c.article, c.eurlex_url);
   for (const d of result?.duties ?? []) add(d.article, d.eurlex_url);
   return [...seen.values()];
+}
+
+/**
+ * The same sources, compacted for display: one entry per article or annex ("Article 26: (1), (2), (4)"), linked
+ * once, in reading order; citations we cannot link safely (other acts, historical wording) are kept as `other`.
+ */
+export function citationGroups(result) {
+  const groups = new Map();
+  const other = [];
+  for (const { label, url } of citationList(result)) {
+    const base = /^(Articles?\s+\d+|Annex\s+[IVXL]+)/i.exec(label);
+    if (!url || !base) { other.push(label); continue; }
+    const key = base[1].replace(/^Articles/i, 'Article');
+    if (!groups.has(key)) groups.set(key, { label: key, url: eurlexUrlFor(key) ?? url, parts: [] });
+    const rest = label.slice(base[0].length).trim();
+    if (rest && /^(\(|,\s*point)/.test(rest) && !/[;]/.test(rest)) {
+      const part = rest.replace(/^,\s*/, '');
+      if (!groups.get(key).parts.includes(part)) groups.get(key).parts.push(part);
+    }
+  }
+  return {
+    linked: [...groups.values()].map((g) => ({ ...g, text: g.parts.length ? `${g.label}${g.parts[0].startsWith('(') ? '' : ', '}${g.parts.join(', ')}` : g.label })),
+    other,
+  };
 }
 
 /** The Annex III uses the result is based on, as short readable strings. */

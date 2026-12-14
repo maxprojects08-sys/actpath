@@ -53,7 +53,7 @@ export function ClassifiedResult({ result, answers, onStartOver, onRecheck, extr
       <DutyList duties={result.duties} dutyCount={result.duty_count} webAppUrl={result.web_app_url} />
       <Citations result={result} />
       <Box xcss={divider}>
-        <UnderstoodList system={result.system} />
+        <UnderstoodList system={result.system} collapsible />
       </Box>
       <Inline space="space.100" shouldWrap>
         {extraActions}

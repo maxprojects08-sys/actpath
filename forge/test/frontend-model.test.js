@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  answeredSummary, citationList, deadlineSentence, errorKind, eurlexUrlFor, formatDate, groupDuties, mergeAnswers,
+  answeredSummary, citationGroups, citationList, deadlineSentence, errorKind, eurlexUrlFor, formatDate, groupDuties, mergeAnswers,
   provenanceSentence, relativeDays, requestPayload, riskStyle, RISK_STYLES, viewState,
 } from '../src/frontend/components/model.js';
 
@@ -98,4 +98,17 @@ test('provenance sentence states how many claims were re-checked', () => {
   const sentence = provenanceSentence(highRisk.provenance);
   assert.match(sentence, /^\d+ of \d+ claims re-checked against the legal graph/);
   assert.equal(provenanceSentence(null), null);
+});
+
+test('legal sources are compacted to one link per article, other acts kept as text', () => {
+  const { linked, other } = citationGroups(fixture('classified-high-risk'));
+  const art26 = linked.find((g) => g.label === 'Article 26');
+  assert.equal(art26.text, 'Article 26(1), (2), (4), (5), (6), (7), (11)');
+  assert.match(art26.url, /#art_26$/);
+  assert.equal(linked.find((g) => g.label === 'Article 3').text, 'Article 3(4)');
+  // The verdict's own basis, named in the plain label, comes first even when legal_basis was trimmed.
+  assert.deepEqual(linked.slice(0, 2).map((g) => g.text), ['Article 6(2)', 'Annex III']);
+  assert.deepEqual(other, ['Article 1(5) and Article 4, Regulation (EU) 2026/1744']);
+  const annex = citationGroups({ verdict: { legal_basis: ['Annex III, point 4(a)', 'Annex III'] } }).linked;
+  assert.deepEqual(annex.map((g) => g.text), ['Annex III, point 4(a)']);
 });

@@ -47,6 +47,11 @@ test('a high-risk page shows the badge, the next date, duties by date and EUR-Le
   assert.match(page, /not stored/);
   const links = renderer.root.findAll((n) => n.type === 'Link');
   assert.ok(links.length >= result.duties.length);
+  // The phrases ActPath used are folded away until asked for.
+  assert.doesNotMatch(page, /from “job applicants”/);
+  const show = renderer.root.findAll((n) => n.type === 'Button' && /^Show the \d+ phrases/.test(textOf(n.children)))[0];
+  await act(async () => { show.props.onClick(); });
+  assert.match(text(), /from “job applicants”/);
   for (const link of links) {
     assert.equal(link.props.openNewTab, true);
     assert.match(link.props.href, /^https:\/\//);

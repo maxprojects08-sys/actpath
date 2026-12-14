@@ -9,7 +9,8 @@
     "test": "node --test 'test/**/*.test.js'",
     "lint": "forge lint",
     "check:ui": "tsc -p tsconfig.ui.json",
-    "deploy": "./scripts/deploy.sh"
+    "deploy": "./scripts/deploy.sh",
+    "preview": "node preview/build.mjs && node node_modules/.actpath-test/preview.mjs"
   },
   "dependencies": {
     "@forge/api": "^8.6.0",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "react-dom": "^18.3.1",
     "typescript": "^5.9.3"
   }
 }

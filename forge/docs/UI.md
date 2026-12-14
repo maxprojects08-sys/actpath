@@ -39,3 +39,9 @@ Every panel is in exactly one state, decided by `viewState()` in `components/mod
   `/api/forge/classify` (`test/fixtures/`), with UI Kit swapped for host elements.
 - `npm run check:ui` type-checks every component against `@forge/react`'s own prop types, so an invalid
   prop or a component UI Kit does not export fails before deploy.
+
+## Preview without a site
+
+`npm run preview` renders every panel state with the real components to `preview/out/*.html`, using an
+HTML stand-in for UI Kit styled like the Atlassian Design System. It is for design review before a deploy is
+possible; it approximates UI Kit and is not a substitute for screenshots from a real site.
