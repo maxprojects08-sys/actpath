@@ -80,3 +80,25 @@ Every failure names what broke and what to do. The UI resolvers return `{ ok: fa
 | `forge_error` | Any other rejected `invoke()` | The panel could not run the check | yes |
 
 An empty page or work item is not an error: it shows the empty state that explains what to write.
+
+## Themes and dark mode
+
+UI Kit renders with Atlassian design tokens, and the panels use only tokens (`color.text.subtle`,
+`color.background.information`, `radius.medium`, `space.*`) and UI Kit appearances. There are no hex colours, so
+the panels follow the user's light, dark or high-contrast theme in Jira and Confluence with no extra code. Risk is
+always a text label in the lozenge, never colour alone, and green is only used for minimal / not high-risk.
+
+## Accessibility checklist (audited 14 Dec 2026)
+
+- One `h1` per panel, `h2`/`h3` below it; every action is a real button or link (keyboard reachable, with visible focus from ADS).
+- Errors are `SectionMessage`s (announced) with a title that names the failure and, only when it can help, a retry action.
+- Loading has a labelled spinner, and after 6 s a line explaining that the service may be starting.
+- The register search field has a visible label tied to it with `labelFor`/`id`; tables have captions and sortable headers.
+- External links (EUR-Lex, product search) open in a new tab and say where they go.
+
+## Performance
+
+- One classify call per distinct question: results are cached for 6 hours in app storage under a SHA-256 of the
+  request (no page text is stored). Saving after a check reuses it; "Check again" bypasses it (`fresh: true`).
+- `warmUp` pings `/api/health` while the panel loads, so a cold serverless start overlaps with reading the page.
+- Timeouts: 12 s first try plus one 10 s retry for timeouts, network errors and 5xx, inside Forge's 25 s resolver limit.
