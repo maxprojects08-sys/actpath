@@ -1,5 +1,9 @@
 // Forge entry points: the UI resolver for the Jira and Confluence panels, and one handler per Rovo/MCP action.
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
+
+// @forge/resolver is CommonJS with exports.default. In this ESM package the bundler hands the default import
+// the whole module.exports object, so take its .default when present (calling `new` on the object throws).
+const Resolver = ResolverModule.default ?? ResolverModule;
 import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath.js';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
 import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
