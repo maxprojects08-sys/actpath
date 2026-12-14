@@ -1,5 +1,8 @@
 {
   "version": 2,
+  "regions": [
+    "fra1"
+  ],
   "installCommand": "pip install -r requirements-api.txt",
   "functions": {
     "api/index.py": {
@@ -8,6 +11,9 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
   ]
 }
