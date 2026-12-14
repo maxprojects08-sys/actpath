@@ -32,7 +32,7 @@ export function SaveResult({ resolverKey, answers, target = 'page', invoke = bri
     return (
       <SectionMessage appearance="success" title={`Saved on this ${thing}`} testId="actpath-saved">
         <Stack space="space.075">
-          <Text>{`${risk ? `${riskStyle(risk).short} result saved` : 'Result saved'}${saved.label ? ` with the label ${saved.label}` : ''}.`}</Text>
+          <Text>{`${risk ? `${riskStyle(risk).short} result saved` : 'Result saved'}${saved.label ? ` with the label ${saved.label}` : ''}${target === 'issue' && saved.commentId ? ', and a comment lists the duties and articles' : ''}.`}</Text>
           {query ? <Text>{`Find every ${thing} like this one with `}<Code>{query}</Code></Text> : null}
         </Stack>
       </SectionMessage>
