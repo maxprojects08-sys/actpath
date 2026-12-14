@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { invoke as bridgeInvoke } from '@forge/bridge';
 import { Button, Code, SectionMessage, Stack, Text } from '@forge/react';
-import { requestPayload, riskStyle } from './model';
+import { requestPayload, riskStyle } from './model.js';
 
 /**
  * "Save to page" / "Save to work item": writes the result back where the team works, then says exactly what was

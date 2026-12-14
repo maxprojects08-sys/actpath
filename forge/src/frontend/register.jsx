@@ -5,7 +5,7 @@ import ForgeReconciler, {
   Box, Button, Code, DynamicTable, EmptyState, Heading, Inline, Link, Lozenge, SectionMessage, Stack, Text, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { ErrorState, LoadingState, formatDate, plural, registerSummary, riskStyle, roleText, sortRegisterRows } from './components';
+import { ErrorState, LoadingState, formatDate, plural, registerSummary, riskStyle, roleText, sortRegisterRows } from './components/index.js';
 
 const tile = xcss({
   borderWidth: 'border.width',

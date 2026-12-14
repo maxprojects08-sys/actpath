@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Heading, Inline, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { ClassificationView, RiskLozenge, SaveResult, formatDate, roleText, useClassification } from './components';
+import { ClassificationView, RiskLozenge, SaveResult, formatDate, roleText, useClassification } from './components/index.js';
 
 /** @param {{ saved: any }} props */
 function SavedLine({ saved }) {

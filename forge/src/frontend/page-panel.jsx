@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Heading, Lozenge, Inline, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { ClassificationView, SaveResult, formatDate, riskStyle, useClassification } from './components';
+import { ClassificationView, SaveResult, formatDate, riskStyle, useClassification } from './components/index.js';
 
 export function PagePanel() {
   const state = useClassification('classifyPage');

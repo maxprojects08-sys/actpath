@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Heading, Inline, List, ListItem, Stack, Tag, TagGroup, Text, Em } from '@forge/react';
-import { annexUses, roleText } from './model';
+import { annexUses, roleText } from './model.js';
 
 /** What ActPath read from the text, each with the user's own words that led to it, so nothing looks like magic. */
 /** @param {{ system: any, collapsible?: boolean }} props */
