@@ -207,3 +207,4 @@ Phases 0–11 and Prompt 8 are complete. Prompt 9 G1–G7 are complete and pushe
 - The Annex I input is a user-confirmed eligibility screen, not an exhaustive product-by-product catalogue for Sections A and B.
 - The available local Codex Python runtime is 3.12.14; CI will target Python 3.11.
 - A browser-only graph viewer remains blocked by Relate WASM's lack of `.rl` bundle loading; see the G8 phase log before changing the requested storage source.
+- Teamwork Graph (Forge): read context around a work item with curated queries plus one persisted Cypher query (raw `cypherQuery` is unavailable to new apps), always `asUser`, each source isolated with a 5 s limit so the graph can never block a classification. Publish findings through a `graph:connector` as site-visible `atlassian:document` objects that omit the work item's summary and refuse work items under an issue security level. See `forge/TEAMWORK_GRAPH.md`.

@@ -2,6 +2,7 @@
 import Resolver from '@forge/resolver';
 import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira';
+import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
 import { readPage } from './confluence';
 import { makeCompareWhatIf } from './rovo/whatif';
 
@@ -130,4 +131,13 @@ uiResolver.define('classifyPage', async ({ payload, context }) => {
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
 
+// ---- Teamwork Graph (see ./twg): context around the work item, and publishing the finding into the graph ----
+// Each helper re-reads the work item as the current user; only the key comes from the open panel.
+
+uiResolver.define('graphContext', async ({ context }) => panelGraphContext({ context }));
+uiResolver.define('publishFinding', async ({ payload, context }) => panelPublishFinding({ ...(payload ?? {}), context, issueKey: undefined }));
+uiResolver.define('withdrawFinding', async ({ context }) => panelWithdrawFinding({ context }));
+
 export const resolver = uiResolver.getDefinitions();
+
+export { classifyJiraIssueWithContext, publishFindingToGraph, onConnectionChange as twgOnConnectionChange } from './twg/index.js';
