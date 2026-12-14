@@ -1,0 +1,89 @@
+{
+ "status": "classified",
+ "system": {
+  "title": "Support chatbot",
+  "role": "provider",
+  "annex_iii_points": [],
+  "understood": [
+   {
+    "fact": "You build or provide the AI",
+    "phrase": "we build"
+   },
+   {
+    "fact": "direct human interaction",
+    "phrase": "chatbot"
+   },
+   {
+    "fact": "Chatbot or virtual assistant",
+    "phrase": "chatbot"
+   },
+   {
+    "fact": "Using ChatGPT-style AI tools",
+    "phrase": "llm"
+   }
+  ]
+ },
+ "question": null,
+ "verdict": {
+  "label": "TRANSPARENCY",
+  "plain_label": "Transparency duties selected \u2014 Article 50",
+  "why": "The confirmed facts trigger one or more transparency duties under Article 50.",
+  "legal_basis": [
+   "Article 1(5) and Article 4, Regulation (EU) 2026/1744",
+   "Article 3(3)",
+   "Article 4",
+   "Article 4(1)",
+   "Article 13(1), point d",
+   "Article 14(2), point b",
+   "Article 25",
+   "Article 25(4)"
+  ],
+  "verified": true
+ },
+ "duties": [
+  {
+   "id": "ai_literacy",
+   "title": "Help your staff understand the AI they use",
+   "summary": "Take steps to build AI understanding in staff and anyone using AI for you, suited to their skills and situation.",
+   "article": "Article 4(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4",
+   "applies_from": "2025-02-02",
+   "in_force": true,
+   "verified": true
+  },
+  {
+   "id": "ai_interaction_notice",
+   "title": "Tell people when they are talking to AI",
+   "summary": "Design the system so people know they are interacting with AI, unless that is already obvious from the situation.",
+   "article": "Article 50(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50",
+   "applies_from": "2026-08-02",
+   "in_force": true,
+   "verified": true
+  }
+ ],
+ "duty_count": 2,
+ "next_deadline": null,
+ "omnibus_changes": 0,
+ "candidate_uses": [],
+ "citations": [
+  {
+   "article": "Article 4(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_4"
+  },
+  {
+   "article": "Article 50(1)",
+   "eurlex_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1689-20260727#art_50"
+  }
+ ],
+ "provenance": {
+  "graph_version": "2026-12-10-official-act-text-v24",
+  "store_sha256": "340e8b810bb9ffc495ce03fa4710493a6f94c88d4380e06cf99ec50d9b9f0429",
+  "as_of": "2026-12-14",
+  "cypher_queries": 7,
+  "verified_claims": 3,
+  "total_claims": 3
+ },
+ "disclaimer": "Legal information, not legal advice. Check the cited articles before relying on this result.",
+ "web_app_url": "https://actpath-eu.vercel.app/"
+}

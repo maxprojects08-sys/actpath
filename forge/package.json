@@ -6,8 +6,10 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test test/",
-    "lint": "forge lint"
+    "test": "node --test 'test/**/*.test.js'",
+    "lint": "forge lint",
+    "check:ui": "tsc -p tsconfig.ui.json",
+    "deploy": "./scripts/deploy.sh"
   },
   "dependencies": {
     "@forge/api": "^8.6.0",
@@ -15,5 +17,9 @@
     "@forge/react": "^12.6.1",
     "@forge/resolver": "^2.0.2",
     "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
   }
 }
