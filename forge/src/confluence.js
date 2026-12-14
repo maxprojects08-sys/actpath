@@ -1,7 +1,7 @@
 // Read Confluence pages for classification.
 import api, { route } from '@forge/api';
-import { storageToText, describe } from './text';
-import { ActPathError } from './actpath';
+import { storageToText, describe } from './text.js';
+import { ActPathError } from './actpath.js';
 
 export async function readPage(pageId) {
   const id = String(pageId ?? '').trim();
