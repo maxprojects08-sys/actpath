@@ -230,6 +230,25 @@ test('panel resolvers take the work item from the panel context, and withdraw ne
   assert.equal(refused.status, 'error');
 });
 
+test('panel check with context: verdict from the graph-enriched text, never the context itself', async () => {
+  state.graph = richGraph();
+  const context = { cloudId: CLOUD, siteUrl: SITE, extension: { issue: { key: 'PLAT-11' } } };
+  const out = await twg.panelClassifyWithGraph({ context, answers: { role: 'provider' } });
+  assert.equal(out.status, 'ok');
+  assert.equal(out.label, 'HIGH-RISK');
+  assert.equal(out.dutyCount, 1);
+  assert.match(out.summary, /1 related work item and 1 comment/);
+  assert.ok(!JSON.stringify(out).includes('HR makes the final decision'), 'context text is not sent back to the panel');
+
+  state.graph = { jiraWorkItemHierarchy: edges(), jiraWorkItemComments: edges(), jiraWorkItemGoals: edges(), jiraWorkItemDevelopmentArtifacts: edges() };
+  const open = await twg.panelClassifyWithGraph({ context });
+  assert.equal(open.status, 'needs_input');
+  assert.equal(open.question, 'Do you build it?');
+
+  const none = await twg.panelClassifyWithGraph({ context: { cloudId: CLOUD } });
+  assert.equal(none.status, 'error');
+});
+
 test('connector connection events are stored for later publishing', async () => {
   await twg.onConnectionChange({ action: 'CREATED', connectionId: 'conn-9' });
   assert.deepEqual(state.kv['twg-connections'], ['conn-9']);

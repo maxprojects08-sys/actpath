@@ -68,8 +68,11 @@ Rovo/MCP actions: `classify-jira-issue-with-context` (preferred by the agent on 
    forge variables set TWG_QUERY_KEY_LINKED_PAGES <queryKey>
    forge deploy
    ```
-   If the endpoint refuses Basic auth (Atlassian does not document its auth scheme), paste the same Cypher into the
-   TWG Labs Query Builder, "Saved queries" tab, which returns the same kind of `queryKey`.
+   The endpoint refuses API tokens (HTTP 401). What worked on 14 Dec 2026: signed in to the site in a browser, run
+   `fetch('/gateway/api/twg/cypher-queries', {method: 'POST', headers: {'Content-Type': 'application/json',
+   'X-Query-Context': 'ari:cloud:jira::site/<cloudId>'}, body: JSON.stringify(<the body the dry run prints>)})`
+   from the browser console on that site. It answers 201 with the `queryKey`. The TWG Labs Query Builder,
+   "Saved queries" tab, is the alternative.
 4. **Connect the findings connector.** As an org admin: Atlassian Administration, Apps, Connected apps, ActPath,
    View app details, Connections, Teamwork Graph connectors, Connect. ActPath stores the connection id it receives.
 
@@ -105,12 +108,21 @@ the `requestTeamworkGraph(query, variables)` signature, the `setObjects` and `de
 shapes, the `atlassian:document` object shape and the `associations` shape. The code bundles together with the
 rest of the Forge app.
 
-Taken from the documentation (December 2026) and not yet run against a live site, because no valid Forge token
-was available: the curated field names and arguments, the `read:graph:*` and `*:object:jira` scope names, the
-`graph:connector` manifest keys, the `issueIdOrKeys` association, and the persisted-query endpoint. The
-Cypher relationship `content_entity_links_entity` between a work item and a Confluence page is inferred from the
-relationship reference and is the least certain piece; if it returns nothing, the other sources still work.
-Teamwork Graph API is in Forge Preview, so field names can change with a month's notice in its changelog.
+Verified live on 14 Dec 2026 on one-atlas-swun, signed in as a user (browser session, same endpoint the app calls):
+the four curated queries in `queries.js` pass schema validation and return data for `PLAT-33511`
+(`jiraWorkItemHierarchy` returns the parent epic with its description, `jiraWorkItemComments` with `since: "P90D"`
+returns the comment as plain text, `jiraWorkItemGoals` and `jiraWorkItemDevelopmentArtifacts` return empty
+connections). The endpoint needs an `X-Query-Context` site ARI (`ari:cloud:jira::site/<cloudId>` works), which
+`requestTeamworkGraph` adds from the Forge runtime, and an operation name shaped `company_operation`, which every
+query here has. The persisted Cypher query registered (201) once its relationship was made directed: the registry
+answers "Bidirectional relationships are not supported" to `-[:rel]-`. `customQuery` validates, but running it
+needs an app token ("Caller token has no targetAudience claim"), so it is only exercised from the deployed app.
+
+Not yet run live: the `graph:connector` publish path, the `issueIdOrKeys` association and the full panel/Rovo flow,
+which wait for the production backend to serve `/api/forge/classify`. Whether the page link is stored in the
+`content_entity_links_entity` direction the remote link creates is not known, which is why the query matches both
+directions with `UNION`. Teamwork Graph API is in Forge Preview, so field names can change with a month's notice in
+its changelog.
 
 Sources: [Call the Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/call-the-teamwork-graph-api/),
 [Curated queries](https://developer.atlassian.com/platform/teamwork-graph/curated-queries/),

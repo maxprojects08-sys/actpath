@@ -165,6 +165,28 @@ export async function panelGraphContext({ context, issueKey }) {
   } catch (error) { return failure(error); }
 }
 
+/**
+ * Panel: classify this work item again with its Teamwork Graph context, so a person without Rovo sees what the
+ * context changes. Takes the work item from the panel context only; returns a short verdict, never the context text.
+ */
+export async function panelClassifyWithGraph({ context, issueKey, answers }) {
+  try {
+    const key = issueKey || context?.extension?.issue?.key;
+    if (!key) throw new ActPathError('Open a work item first.', 400);
+    const inputs = answers && typeof answers === 'object' && !Array.isArray(answers) ? { answers } : {};
+    const { result, graphContext } = await classifyIssueWithGraph(key, context?.cloudId, inputs, context?.siteUrl);
+    return {
+      status: result.status === 'classified' ? 'ok' : result.status,
+      label: result.verdict?.label ?? null,
+      plainLabel: result.verdict?.plain_label ?? null,
+      dutyCount: typeof result.duty_count === 'number' ? result.duty_count : null,
+      nextDeadline: result.next_deadline ?? null,
+      question: result.status === 'needs_input' && typeof result.question?.question === 'string' ? result.question.question : null,
+      summary: graphContext.summary,
+    };
+  } catch (error) { return failure(error); }
+}
+
 export async function panelPublishFinding({ context, issueKey, role, annexIiiPoints, answers, answersJson }) {
   try {
     const key = issueKey || context?.extension?.issue?.key;

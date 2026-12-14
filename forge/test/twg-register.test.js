@@ -18,3 +18,11 @@ test('registrationRequests targets the site gateway with the documented body', (
   assert.throws(() => registrationRequests('evil.example.com', APP), /atlassian\.net/);
   assert.throws(() => registrationRequests(undefined, APP), /--site/);
 });
+
+test('persisted queries use only directed relationships (the registry refuses undirected ones)', async () => {
+  const { PERSISTED_QUERIES } = await import('../src/twg/queries.js');
+  for (const q of PERSISTED_QUERIES) {
+    assert.doesNotMatch(q.cypher, /\]-\(/, `${q.id} has an undirected relationship`);
+    assert.doesNotMatch(q.cypher, /\)-\[[^\]]*\]-\(/, `${q.id} has an undirected relationship`);
+  }
+});

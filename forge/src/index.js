@@ -1,8 +1,8 @@
 // Forge entry points: the UI resolver for the Jira and Confluence panels, and one handler per Rovo/MCP action.
-import Resolver from '@forge/resolver';
+import * as resolverModule from '@forge/resolver';
 import { ActPathError, userInputs, buildRequest, classify, forAgent, warmUp } from './actpath.js';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
-import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
+import { panelClassifyWithGraph, panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
 import { readPage } from './confluence.js';
 import { bylineProperties, listClassifiedPages, readSavedPageResult, savePageResult } from './confluenceSave.js';
 import { makeCompareWhatIf } from './rovo/whatif.js';
@@ -85,6 +85,9 @@ export async function compareWhatIf(payload) {
 
 // ---- UI resolver for the Jira issue panel and the Confluence byline panel --------------------------------
 
+// @forge/resolver is CommonJS with `exports.default = Resolver`. Under "type": "module" the bundler hands a default
+// import the whole exports object, so `new Resolver()` threw "is not a constructor" in production. Unwrap both shapes.
+const Resolver = /** @type {any} */ (resolverModule).default?.default ?? /** @type {any} */ (resolverModule).default;
 const uiResolver = new Resolver();
 
 uiResolver.define('warmUp', async () => ({ ok: await warmUp() }));
@@ -177,6 +180,7 @@ export async function pageBylineProperties(payload) {
 
 uiResolver.define('graphContext', async ({ context }) => panelGraphContext({ context }));
 uiResolver.define('publishFinding', async ({ payload, context }) => panelPublishFinding({ ...(payload ?? {}), context, issueKey: undefined }));
+uiResolver.define('classifyWithGraph', async ({ payload, context }) => panelClassifyWithGraph({ context, answers: payload?.answers }));
 uiResolver.define('withdrawFinding', async ({ context }) => panelWithdrawFinding({ context }));
 
 export const resolver = uiResolver.getDefinitions();
