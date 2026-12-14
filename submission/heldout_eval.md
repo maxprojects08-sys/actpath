@@ -3,9 +3,9 @@
 This is a separate, untouched set of 30 Qwen-written descriptions. It was not added to the authored training/evaluation corpus, and no extraction rules were tuned against it. The offline intake was run without an API key; unresolved decisive facts are reported as questions instead of guessed.
 
 - Cases: 30 (29 non-low-confidence)
-- Exact verdict match, all cases (unresolved counts as a miss): 7/30 (23.3%)
-- Exact verdict match, non-low-confidence: 7/29 (24.1%)
-- Exact Annex III point-set match, non-low-confidence: 26/29 (89.7%)
+- Exact verdict match, all cases (unresolved counts as a miss): 8/30 (26.7%)
+- Exact verdict match, non-low-confidence: 8/29 (27.6%)
+- Exact Annex III point-set match, non-low-confidence: 27/29 (93.1%)
 - Exact Article 5 practice-set match, non-low-confidence: 26/29 (89.7%)
 
 | Case | Expected | Intake result | Point set: expected -> detected | Article 5 set: expected -> detected |
@@ -27,7 +27,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_15 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 1(a) -> 1(a) | none -> none |
 | nl_16 | HIGH-RISK | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 8(a) -> 8(a) | none -> none |
 | nl_17 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
-| nl_18 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
+| nl_18 | TRANSPARENCY | TRANSPARENCY | none -> none | none -> none |
 | nl_19 | TRANSPARENCY | NEEDS MORE FACTS (asks: Who built or provides the AI?) | none -> none | none -> none |
 | nl_20 | TRANSPARENCY | TRANSPARENCY | none -> none | none -> none |
 | nl_21 | TRANSPARENCY | TRANSPARENCY | none -> none | none -> none |
@@ -37,7 +37,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 | nl_25 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_26 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
 | nl_27 | MINIMAL | NEEDS MORE FACTS (asks: What does it decide or influence?) | none -> none | none -> none |
-| nl_28 | MINIMAL | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a), 4(b) | none -> none |
+| nl_28 | MINIMAL | NEEDS MORE FACTS (asks: Who built or provides the AI?) | 4(a) -> 4(a) | none -> none |
 | nl_29 | HIGH-RISK | HIGH-RISK | 5(b) -> 5(b) | none -> none |
 | nl_30 | MINIMAL | HIGH-RISK | 5(b) -> 5(b) | none -> none |
 
@@ -56,7 +56,6 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_15**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_16**: verdict expected HIGH-RISK, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_17**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
-- **nl_18**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_19**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_22**: verdict expected TRANSPARENCY, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_23**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
@@ -64,7 +63,7 @@ This is a separate, untouched set of 30 Qwen-written descriptions. It was not ad
 - **nl_25**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_26**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
 - **nl_27**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: What does it decide or influence?
-- **nl_28**: verdict expected MINIMAL, got NEEDS MORE FACTS; Annex III expected ['4(a)'], detected ['4(a)', '4(b)']. Intake question: Who built or provides the AI?
+- **nl_28**: verdict expected MINIMAL, got NEEDS MORE FACTS. Intake question: Who built or provides the AI?
 - **nl_30**: verdict expected MINIMAL, got HIGH-RISK.
 
 Reproduce with `python -m scripts.run_heldout_nl_eval`.
@@ -81,9 +80,9 @@ Examples:
 - nl_11 asks *Who built or provides the AI?*; answer `deployer`, quoting "We're testing a vendor model".
 - nl_17 asks *Who built or provides the AI?*; "We put a support chatbot on our webshop" does not say who built it, so the question stays unanswered and the case is unresolved.
 
-- Exact verdict match before questions (same as above): 7/30
+- Exact verdict match before questions (same as above): 8/30
 - Exact verdict match after answering questions from the case text: 22/30
-- Questions asked: 26 across 22 cases
+- Questions asked: 25 across 21 cases
 - Still unresolved after answers: 4/30
 
 | Case | Expected | Result after answers | Questions and answers (evidence from the case text) |
@@ -105,7 +104,7 @@ Examples:
 | nl_15 | HIGH-RISK | HIGH-RISK | role = deployer ("the face matching our cctv vendor offers") |
 | nl_16 | HIGH-RISK | HIGH-RISK | role = provider ("we ingest the full case file") |
 | nl_17 | TRANSPARENCY | NEEDS MORE FACTS | role = not stated |
-| nl_18 | TRANSPARENCY | TRANSPARENCY | role = provider ("We generate the audio with our own models and deliver it via API.") |
+| nl_18 | TRANSPARENCY | TRANSPARENCY | none |
 | nl_19 | TRANSPARENCY | TRANSPARENCY | role = deployer ("we use a third party video tool") |
 | nl_20 | TRANSPARENCY | TRANSPARENCY | none |
 | nl_21 | TRANSPARENCY | TRANSPARENCY | none |
@@ -134,5 +133,5 @@ Examples:
 
 Of the verdicts given without a pending question, how many are right (precision), how often the intake asks a question instead, and how many are wrong. A question is not counted as a wrong answer: the tool says which fact it still needs instead of guessing a verdict.
 
-- Before any question is answered: answered 8 without asking, 7/8 correct, precision 87.5% (95% CI 52.9–97.8%); asked 22 times; wrong 1.
+- Before any question is answered: answered 9 without asking, 8/9 correct, precision 88.9% (95% CI 56.5–98.0%); asked 21 times; wrong 1.
 - After its questions are answered from each case's own text: answered 26 of 30, 22/26 correct, precision 84.6% (95% CI 66.5–93.8%); still asks 4 times; wrong 4.

@@ -10,6 +10,7 @@ Nothing sent here is stored: arbitrary profiles never enter the demo cache.
 
 from __future__ import annotations
 
+import copy
 from datetime import date
 import re
 from typing import Any, Literal
@@ -123,7 +124,8 @@ def _question(missing: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any]:
     return {"id": missing["id"], "question": missing["question"], "options": options}
 
 
-def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any]) -> tuple[AuditProfilePayload, dict[str, Any]]:
+def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any],
+                  rule_points: set[str] | None = None) -> tuple[AuditProfilePayload, dict[str, Any]]:
     """Turn intake facts plus the caller's answers into a screening profile, as the web wizard does."""
     answers = dict(request.answers)
     unknown = sorted(set(answers) - set(ANSWERABLE_FACTS) - {"role", "annex_iii_points"})
@@ -136,9 +138,16 @@ def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any]) -> tuple
         raise ValueError("role must be 'provider' or 'deployer'.")
     points = request.annex_iii_points if request.annex_iii_points is not None else answers.pop("annex_iii_points", None)
     answers.pop("annex_iii_points", None)
+    area_unclear = False
     if points is None:
         confidence = (facts.get("fact_confidence") or {}).get("annex_iii_points") or {}
         points = [str(c) for c in facts.get("annex_iii_points") or [] if float(confidence.get(c, 1.0)) >= SURE]
+        if rule_points is not None:
+            # A use suggested only by the similarity matcher (no keyword in the text) is asked, never assumed:
+            # "read supplier invoices" must not become credit scoring because the sentences look alike.
+            guessed = [code for code in points if code not in rule_points]
+            points = [code for code in points if code in rule_points]
+            area_unclear = bool(guessed) and not points
     values: dict[str, Any] = {key: facts[key] for key in PROFILE_FACTS if key in facts}
     values.update(answers)
     # Same rule as the intake (actpath/extraction.py): a narrow Article 6(3) task with a person making the final
@@ -156,6 +165,7 @@ def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any]) -> tuple
         "annex_iii_points": list(points),
         "role": role,
         "role_unclear": role is None,
+        "area_unclear": area_unclear,
     })
     screen_facts = {
         "role": payload.role,
@@ -240,8 +250,10 @@ def forge_classify(request: ForgeClassifyRequest) -> dict[str, Any]:
 
     database, _ = legal_graph_snapshot()
     text = "\n".join(part for part in (request.title, request.description) if part)
-    facts = apply_intent_matcher(suggest_analysis_facts(text, database), text)
-    payload, screen_facts = build_profile(request, facts)
+    rule_facts = suggest_analysis_facts(text, database)
+    rule_points = {str(code) for code in rule_facts.get("annex_iii_points") or []}
+    facts = apply_intent_matcher(copy.deepcopy(rule_facts), text)
+    payload, screen_facts = build_profile(request, facts, rule_points)
 
     missing = needs_one_more_fact(screen_facts)
     if missing is not None:

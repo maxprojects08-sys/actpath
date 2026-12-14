@@ -120,6 +120,11 @@ PROVIDER_VERB_RE = (r"\b(we|i)(?:'ve| have| are|'re| am|'m)?\s+(?:also\s+|just\s
                     r"manufacture|manufactured|produce|produced|make|made|making|sell|sold|selling|license|licence)\b(?!\s+sure)")
 DEPLOYER_VERB_RE = (r"\b(we|i)(?:'ve| have| are|'re| am|'m)?\s+(?:also\s+|just\s+|now\s+)?(use|used|using|deploy|deployed|deploying|bought|buy|purchased|"
                     r"rent|subscribe|subscribed|license it from|licensed it from|are thinking of buying)\b")
+# Plans and third-person organisations: "we will use", "our HR team will use", "our bank builds".
+_ORG = r"(?:we|our\s+(?:[\w-]+\s+){0,2}?(?:team|department|company|bank|firm|organisation|organization|business|startup|lab|group|hospital|school|agency|insurer|hr|it|it team))"
+_PLAN = r"(?:will|would|plan to|plans to|want to|wants to|are going to|is going to|intend to|intends to)"
+DEPLOYER_PLAN_RE = rf"\b{_ORG}\s+(?:{_PLAN}\s+)?(?:use|uses|deploy|deploys|buy|buys|license|licenses|roll out|rolls out|adopt|adopts)\b"
+PROVIDER_PLAN_RE = rf"\b{_ORG}\s+(?:{_PLAN}\s+)?(?:build|builds|develop|develops|train|trains|create|creates|sell|sells|design|designs)\b"
 PROVIDER_EXTRA = ("in-house model", "in house model", "built in-house", "built in house", "developed in-house", "develop it in-house",
                   "trained by our", "our data team", "our own model", "our ml team", "our machine learning team")
 PROVIDER_FOREIGN = ("hemos desarrollado", "desarrollamos", "hemos creado", "lo hemos hecho", "hacemos", "fabricamos", "hem desenvolupat", "desenvolupem")
@@ -677,8 +682,9 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     provider_language = contains(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is", "our system is built", "my own automation", "my own ai", "i created the tool", "we designed", "we created", "we sell", "our product"))
     deployer_language = contains(("we deploy", "we use", "we are using", "i use", "i am using", "i bought", "we bought", "our bank deploys", "a bank deploys", "a school uses", "the school uses", "a campaign uses", "the authority uses", "an authority uses", "law-enforcement authority uses", "authority uses", "the town hall uses", "town hall uses", "our town hall uses", "the council uses", "our council uses", "the municipality uses", "municipality uses", "the hospital uses", "our hospital uses", "our supermarket", "our store uses", "retail cameras", "the retail store uses", "the police use", "police use", "police deploy"))
     # First-person build or buy verbs in any tense; Spanish and Catalan forms included. Both present: leave it to the question.
-    provider_language = provider_language or bool(re.search(PROVIDER_VERB_RE, text)) or stems(PROVIDER_FOREIGN) or stems(PROVIDER_EXTRA)
-    deployer_language = deployer_language or bool(re.search(DEPLOYER_VERB_RE, text)) or stems(DEPLOYER_EXTRA)
+    provider_language = (provider_language or bool(re.search(PROVIDER_VERB_RE, text)) or stems(PROVIDER_FOREIGN) or stems(PROVIDER_EXTRA)
+                         or bool(re.search(PROVIDER_PLAN_RE, text)))
+    deployer_language = deployer_language or bool(re.search(DEPLOYER_VERB_RE, text)) or stems(DEPLOYER_EXTRA) or bool(re.search(DEPLOYER_PLAN_RE, text))
     role = "provider" if provider_language and not deployer_language else "deployer" if deployer_language and not provider_language else None
     if role is None and contains(("our municipality uses", "the municipality uses", "our bank uses", "a municipality uses")):
         role = "deployer"
@@ -819,9 +825,9 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     if role == "provider":
         role_patterns = _sub(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is",
                               "our system is built", "my own automation", "my own ai", "i created the tool", "we designed", "we created", "we sell", "our product"))
-        role_patterns += [PROVIDER_VERB_RE] + _stem(PROVIDER_FOREIGN) + _stem(PROVIDER_EXTRA)
+        role_patterns += [PROVIDER_VERB_RE, PROVIDER_PLAN_RE] + _stem(PROVIDER_FOREIGN) + _stem(PROVIDER_EXTRA)
     else:
-        role_patterns = [DEPLOYER_VERB_RE] + _stem(DEPLOYER_EXTRA) + _sub(("we deploy", "we use", "i use", "i bought", "we bought", "uses", "use", "deploys", "deploy"))
+        role_patterns = [DEPLOYER_VERB_RE, DEPLOYER_PLAN_RE] + _stem(DEPLOYER_EXTRA) + _sub(("we deploy", "we use", "i use", "i bought", "we bought", "uses", "use", "deploys", "deploy"))
         role_patterns += gpai_names + _sub(("town hall", "municipality", "municipal", "council", "public authority", "benefits office", "social services department"))
     annex_i_patterns = _sub(("safety component", "medical device", "toy safety", "vehicle type approval", "ce-marked", "ce marked", "ce marking", "notified body", "safety function"))
     if medical_device:

@@ -424,7 +424,7 @@ def test_prudence_numbers_match_outputs() -> None:
     from actpath.stats import format_prudence, prudence
 
     before, after = HELDOUT_JSON["prudence_before_questions"], HELDOUT_JSON["prudence_after_answers"]
-    assert (before["correct"], before["wrong"], before["asked"]) == (7, 1, 22)
+    assert (before["correct"], before["wrong"], before["asked"]) == (8, 1, 21)
     assert (after["correct"], after["wrong"], after["asked"]) == (22, 4, 4)
     cases = HELDOUT_JSON["cases"]
     # The same counts as the older headline numbers.
@@ -436,9 +436,9 @@ def test_prudence_numbers_match_outputs() -> None:
     line_before = format_prudence(before["correct"], before["wrong"], before["asked"])
     line_after = format_prudence(after["correct"], after["wrong"], after["asked"], answered_label=f"of {cases}",
                                  asked_label="still asks")
-    assert line_before == ("answered 8 without asking, 7/8 correct, precision 87.5% (95% CI 52.9–97.8%); "
-                           "asked 22 times; wrong 1")
-    assert round(float(prudence(7, 1, 22)["precision"]), 3) == 0.875
+    assert line_before == ("answered 9 without asking, 8/9 correct, precision 88.9% (95% CI 56.5–98.0%); "
+                           "asked 21 times; wrong 1")
+    assert round(float(prudence(8, 1, 21)["precision"]), 3) == 0.889
     for text in (HELDOUT_REPORT, README):
         assert line_before in text and line_after in text
     assert _row(README, "ActPath asks instead of guessing")[1] == line_before

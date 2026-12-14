@@ -68,7 +68,7 @@ Every number links to a generated file in the repo and is re-checked in CI.
 | Same parity over every valid combination of Annex III point, Article 5 practice, role, public body, profiling, Article 6(3) exception and four dates | 17776/17776 profiles | `submission/exhaustive_parity.md` |
 | European Commission guidance examples | 9/10 (95% CI 59.6–98.2%) | `submission/commission_examples.md` |
 | Blind Commission prohibited-practice examples (41, written down before the first run) | 36/41 on the structured screen (17/17 expected prohibitions caught); 25/41 from the raw text | `submission/commission_extra.md` |
-| Held-out descriptions written by another model (Qwen): right verdict before any question | 7/30 (95% CI 11.8–40.9%) (22 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
+| Held-out descriptions written by another model (Qwen): right verdict before any question | 8/30 (95% CI 14.2–44.4%) (21 ask a question instead of guessing, 1 wrong) | `submission/heldout_eval.md` |
 | Same 30, answering the questions only from each case's own text | 22/30 (95% CI 55.6–85.8%) (4 still unresolved, 4 wrong) | `submission/heldout_eval.md` |
 | Same Cypher, native Relate vs Relate WASM (run under Node.js) | 863/863 (95% CI 99.6–100%) identical | `submission/parity_wasm.md` |
 
@@ -106,7 +106,7 @@ Relate first: we modelled the legal reasoning as nodes and relationships before 
 ## Challenges
 
 - **A law that changes its own dates.** The Digital Omnibus moved Annex III duties to 2 December 2027 and Annex I to 2 August 2028 while other dates stayed. Overwriting would lose history, so we keep both versions as linked date nodes.
-- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (7/30) and the wrong-answer count stays small.
+- **Keeping search honest.** Retrieval only *suggests* the use; rules in the graph decide. When a decisive fact is missing, ActPath asks instead of guessing. That is why the held-out verdict score before questions is low (8/30) and the wrong-answer count stays small.
 - **Two layers without breaking either.** Importing the full official text without touching the hand-checked decision layer needed its own bridge relationships and tests.
 - **Giving back to Relate.** We hit a panic in the Python binding at interpreter shutdown, when a connection opened on a worker thread is finalised. We reproduced it on relate-db 1.5.0 and 1.6.0 and reported it upstream: [relatedb/relate#1803](https://github.com/relatedb/relate/issues/1803). Until a fix ships, we close each connection on the thread that opened it.
 

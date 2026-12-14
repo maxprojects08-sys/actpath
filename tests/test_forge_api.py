@@ -116,3 +116,23 @@ def test_oversized_answers_are_rejected():
     assert status == 422
     status, _ = classify(description="Some AI", answers={"human_final_decision": {"nested": True}})
     assert status == 422
+
+
+INVOICES = ("Invoice capture: design. We use an AI model to read supplier invoices, extract amounts and VAT numbers, "
+            "and pre-fill entries in our accounting system. Finance staff approve every entry.")
+
+
+def test_a_use_only_the_similarity_matcher_suggests_is_asked_not_assumed():
+    _, data = classify(description=INVOICES)
+    assert data["status"] == "needs_input"
+    assert data["question"]["id"] == "annex_iii_area"
+    none = next(o for o in data["question"]["options"] if o["value"] == "none")
+    _, data = classify(description=INVOICES, answers=none["facts"])
+    assert data["verdict"]["label"] == "MINIMAL"
+
+
+def test_role_read_from_plans_and_organisations():
+    _, data = classify(description="Our HR team will use a vendor AI model that ranks job applicants")
+    assert data["system"]["role"] == "deployer"
+    _, data = classify(description="Our bank builds an AI model that evaluates creditworthiness")
+    assert data["system"]["role"] == "provider"

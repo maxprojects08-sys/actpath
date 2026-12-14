@@ -1,14 +1,14 @@
 {
   "cases": 30,
-  "verdict_match_before_questions": 7,
+  "verdict_match_before_questions": 8,
   "verdict_match_after_questions": 22,
-  "questions_asked": 26,
-  "cases_with_questions": 22,
+  "questions_asked": 25,
+  "cases_with_questions": 21,
   "unresolved_after_questions": 4,
   "prudence_before_questions": {
-    "correct": 7,
+    "correct": 8,
     "wrong": 1,
-    "asked": 22
+    "asked": 21
   },
   "prudence_after_answers": {
     "correct": 22,
@@ -347,17 +347,8 @@
       "expected_verdict": "TRANSPARENCY",
       "actual_verdict": "TRANSPARENCY",
       "verdict_match": true,
-      "questions": [
-        {
-          "id": "role",
-          "prompt": "Who built or provides the AI?",
-          "answer": [
-            "provider"
-          ],
-          "evidence": "We generate the audio with our own models and deliver it via API."
-        }
-      ],
-      "question_count": 1,
+      "questions": [],
+      "question_count": 0,
       "reason": ""
     },
     {
