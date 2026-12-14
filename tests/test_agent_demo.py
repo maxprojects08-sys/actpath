@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -37,9 +38,17 @@ def test_screen_system_passes_the_optional_facts(legal_database: Path, monkeypat
     assert chatbot["transparency_obligations"]
 
 
+# The screening call has no fixed date, so its schedule conclusion names the day the demo was run.
+_RUN_DAY = re.compile(r"as of \d{4}-\d{2}-\d{2} \(known on \d{4}-\d{2}-\d{2}\)")
+
+
+def _undated(text: str) -> str:
+    return _RUN_DAY.sub("as of <run day> (known on <run day>)", text)
+
+
 @pytest.mark.slow
 def test_agent_demo_matches_a_fresh_mcp_run():
     data = run()
-    assert MARKDOWN.read_text(encoding="utf-8") == render_markdown(data), "Run python -m scripts.agent_demo"
+    assert _undated(MARKDOWN.read_text(encoding="utf-8")) == _undated(render_markdown(data)), "Run python -m scripts.agent_demo"
     full = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    assert FULL_JSON.read_text(encoding="utf-8") == full, "Run python -m scripts.agent_demo"
+    assert _undated(FULL_JSON.read_text(encoding="utf-8")) == _undated(full), "Run python -m scripts.agent_demo"

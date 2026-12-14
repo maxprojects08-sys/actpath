@@ -1,7 +1,7 @@
 // "What if" for the Rovo agent and MCP tools: classify the same AI system twice, once as it is and once with
 // one or more facts changed, and report what the change does to the verdict, the duties and the next deadline.
 // Both runs go through the same graph-backed /api/forge/classify endpoint, so nothing here decides law.
-import { ActPathError, buildRequest, parsePoints } from '../actpath.js';
+import { ActPathError, buildRequest, confirmedFacts, parsePoints } from '../actpath.js';
 
 const DISCLAIMER = 'Legal information, not legal advice. Check the cited articles before relying on this result.';
 const MAX_LISTED = 25;
@@ -138,16 +138,20 @@ export function headline(comparison, change) {
   return `With ${what}, ${verdict}, ${duties}.`;
 }
 
-function pending(result, which, source) {
+function pending(result, which, source, baseRequest, change) {
+  const known = confirmedFacts(baseRequest);
+  const options = (result.question?.options ?? []).map((o) => (which === 'before'
+    ? { ...o, answersJson: JSON.stringify({ ...known, ...(o.facts ?? {}) }) }
+    : { ...o, change: JSON.stringify({ ...change, ...(o.facts ?? {}) }) }));
   return {
     status: 'needs_input',
     which,
     source,
-    question: result.question,
+    question: result.question ? { ...result.question, options } : result.question,
     candidateUses: result.candidate_uses,
     howToAnswer: which === 'before'
-      ? 'Ask the user this question about the system as it is today, then call the comparison again with the chosen option\'s "facts" in answersJson.'
-      : 'Ask the user this question about the changed scenario, then call the comparison again with the chosen option\'s "facts" added to change.',
+      ? 'Ask the user this question about the system as it is today, then call compare-what-if again with the same change and the chosen option\'s "answersJson" exactly as given.'
+      : 'Ask the user this question about the changed scenario, then call compare-what-if again with the chosen option\'s "change" exactly as given, keeping the same answersJson.',
     disclaimer: result.disclaimer ?? DISCLAIMER,
   };
 }
@@ -181,8 +185,8 @@ export function makeCompareWhatIf({ classify, readIssue, readPage }) {
     const baseRequest = buildRequest({ ...payload, description, title: payload.title ?? title });
     const afterRequest = applyChange(baseRequest, change);
     const [before, after] = await Promise.all([classify(baseRequest), classify(afterRequest)]);
-    if (before.status !== 'classified') return pending(before, 'before', source);
-    if (after.status !== 'classified') return pending(after, 'after', source);
+    if (before.status !== 'classified') return pending(before, 'before', source, baseRequest, change);
+    if (after.status !== 'classified') return pending(after, 'after', source, baseRequest, change);
     const comparison = compareResults(before, after);
     return {
       status: 'compared',
@@ -191,6 +195,8 @@ export function makeCompareWhatIf({ classify, readIssue, readPage }) {
       headline: headline(comparison, change),
       ...comparison,
       provenance: { before: before.provenance ?? null, after: after.provenance ?? null },
+      // Facts of the scenario, to classify or save it next without re-typing them.
+      scenarioAnswersJson: JSON.stringify(confirmedFacts(afterRequest)),
       disclaimer: after.disclaimer ?? DISCLAIMER,
     };
   };

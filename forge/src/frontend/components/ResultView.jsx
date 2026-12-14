@@ -50,15 +50,15 @@ export function ClassifiedResult({ result, answers, onStartOver, onRecheck, extr
         </Box>
       ) : null}
       <AnsweredBar answers={answers} onStartOver={onStartOver} isBusy={isBusy} />
+      <Inline space="space.100" shouldWrap>
+        {extraActions}
+        {onRecheck ? <Button appearance="subtle" iconBefore="refresh" isDisabled={isBusy} onClick={onRecheck}>Check again</Button> : null}
+      </Inline>
       <DutyList duties={result.duties} dutyCount={result.duty_count} webAppUrl={result.web_app_url} />
       <Citations result={result} />
       <Box xcss={divider}>
         <UnderstoodList system={result.system} collapsible />
       </Box>
-      <Inline space="space.100" shouldWrap>
-        {extraActions}
-        {onRecheck ? <Button appearance="subtle" iconBefore="refresh" isDisabled={isBusy} onClick={onRecheck}>Check again</Button> : null}
-      </Inline>
       <Box xcss={divider}>
         <ProvenanceFooter provenance={result.provenance} disclaimer={result.disclaimer} webAppUrl={result.web_app_url} />
       </Box>

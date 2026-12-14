@@ -77,3 +77,11 @@ test('external fetch is limited to the ActPath API', () => {
   const backend = manifest.permissions.external.fetch.backend.map((entry) => (typeof entry === 'string' ? entry : entry.address));
   assert.deepEqual(backend, ['https://actpath-eu.vercel.app']);
 });
+
+test('manifest passes the Forge CLI schema and validators offline', async () => {
+  // Same validator as `forge lint`/`forge deploy` (pinned with the CLI), without needing a login or a registered app.
+  const { validate } = await import('@forge/manifest');
+  const result = await validate(false, join(root, 'manifest.yml'));
+  const messages = (result.errors ?? []).map((e) => e.message);
+  assert.equal(result.success, true, messages.join('\n'));
+});

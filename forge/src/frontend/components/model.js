@@ -225,3 +225,30 @@ export function viewState(response) {
   if (result.status === 'classified') return { kind: 'result', result };
   return { kind: 'error', message: 'ActPath returned an answer this panel does not understand.', retryable: true };
 }
+
+/** Risk levels in the order the register lists them: most serious first. */
+export const RISK_ORDER = ['PROHIBITED', 'POSSIBLY PROHIBITED', 'HIGH-RISK', 'TRANSPARENCY', 'GPAI', 'NOT HIGH-RISK', 'MINIMAL'];
+
+/**
+ * Totals for the AI Act register across Jira and Confluence: one entry per risk level present, most serious first,
+ * plus the grand total. Sources that failed count as zero.
+ */
+export function registerSummary(jira, confluence) {
+  const counts = {};
+  for (const source of [jira, confluence]) {
+    if (!source?.ok) continue;
+    for (const [label, n] of Object.entries(source.counts ?? {})) counts[label] = (counts[label] ?? 0) + n;
+  }
+  const order = (label) => { const i = RISK_ORDER.indexOf(label); return i === -1 ? RISK_ORDER.length : i; };
+  const levels = Object.keys(counts).filter((l) => l !== 'unknown').sort((a, b) => order(a) - order(b))
+    .map((label) => ({ label, count: counts[label], ...riskStyle(label) }));
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  return { total, levels };
+}
+
+/** Sort register rows: most serious risk first, then the nearest upcoming date. */
+export function sortRegisterRows(rows) {
+  const order = (label) => { const i = RISK_ORDER.indexOf(label); return i === -1 ? RISK_ORDER.length : i; };
+  return [...(rows ?? [])].sort((a, b) => order(a.riskLabel) - order(b.riskLabel)
+    || String(a.nextDeadline ?? '9999').localeCompare(String(b.nextDeadline ?? '9999')));
+}

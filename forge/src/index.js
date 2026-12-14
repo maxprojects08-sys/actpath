@@ -1,10 +1,11 @@
 // Forge entry points: the UI resolver for the Jira and Confluence panels, and one handler per Rovo/MCP action.
 import Resolver from '@forge/resolver';
-import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath';
-import { listClassified, readIssue, readSavedResult, saveResult } from './jira';
+import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath.js';
+import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
 import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
-import { readPage } from './confluence';
-import { makeCompareWhatIf } from './rovo/whatif';
+import { readPage } from './confluence.js';
+import { bylineProperties, listClassifiedPages, readSavedPageResult, savePageResult } from './confluenceSave.js';
+import { makeCompareWhatIf } from './rovo/whatif.js';
 
 function failure(error) {
   const known = error instanceof ActPathError;
@@ -23,7 +24,7 @@ const pageIdFrom = (payload) => payload?.pageId || payload?.context?.confluence?
 export async function classifyAiSystem(payload) {
   try {
     const request = buildRequest(payload ?? {});
-    return forAgent(await classify(request), { kind: 'text' });
+    return forAgent(await classify(request), { kind: 'text' }, request);
   } catch (error) { return failure(error); }
 }
 
@@ -33,7 +34,7 @@ export async function classifyJiraIssue(payload) {
     if (!key) throw new ActPathError('Which work item? Give a key such as AI-12, or open the work item first.', 400);
     const issue = await readIssue(key);
     const request = buildRequest({ ...payload, description: issue.text });
-    return forAgent(await classify(request), { kind: 'jira', issueKey: issue.key, summary: issue.summary });
+    return forAgent(await classify(request), { kind: 'jira', issueKey: issue.key, summary: issue.summary }, request);
   } catch (error) { return failure(error); }
 }
 
@@ -43,7 +44,7 @@ export async function classifyConfluencePage(payload) {
     if (!id) throw new ActPathError('Which page? Give a page ID, or open the page first.', 400);
     const page = await readPage(id);
     const request = buildRequest({ ...payload, description: page.text });
-    return forAgent(await classify(request), { kind: 'confluence', pageId: page.id, title: page.title });
+    return forAgent(await classify(request), { kind: 'confluence', pageId: page.id, title: page.title }, request);
   } catch (error) { return failure(error); }
 }
 
@@ -54,7 +55,7 @@ export async function saveClassificationToIssue(payload) {
     const issue = await readIssue(key);
     const request = buildRequest({ ...payload, description: issue.text });
     const result = await classify(request);
-    if (result.status !== 'classified') return forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary });
+    if (result.status !== 'classified') return forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }, request);
     const saved = await saveResult(issue, result, request);
     return {
       status: 'saved',
@@ -130,6 +131,46 @@ uiResolver.define('classifyPage', async ({ payload, context }) => {
     return { ok: true, pageId: page.id, title: page.title, request, result: await classify(request) };
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
+
+uiResolver.define('pageState', async ({ context }) => {
+  try {
+    const id = context?.extension?.content?.id;
+    if (!id) throw new ActPathError('Open a page to check it.', 400);
+    return { ok: true, pageId: String(id), saved: await readSavedPageResult(id) };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+uiResolver.define('savePage', async ({ payload, context }) => {
+  try {
+    const id = context?.extension?.content?.id;
+    if (!id) throw new ActPathError('Open a page to save the result.', 400);
+    const page = await readPage(id);
+    // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
+    const request = buildRequest({ ...(payload ?? {}), description: page.text });
+    const result = await classify(request);
+    const saved = await savePageResult(page, result, request);
+    return { ok: true, saved, result };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+// AI Act register (Jira global page): every work item and design page with a saved result. Each source fails
+// on its own, so a site without Confluence still shows the Jira list.
+uiResolver.define('registerList', async ({ payload }) => {
+  const filter = { projectKey: payload?.projectKey || undefined, riskLabel: payload?.riskLabel || undefined };
+  const settle = async (load) => {
+    try { return { ok: true, ...(await load()) }; } catch (error) { return { ok: false, ...failure(error) }; }
+  };
+  const [jira, confluence] = await Promise.all([
+    settle(() => listClassified(filter)),
+    settle(() => listClassifiedPages({ riskLabel: filter.riskLabel })),
+  ]);
+  return { ok: true, jira, confluence };
+});
+
+/** dynamicProperties of the Confluence byline item: "AI Act: High-risk" once a result is saved on the page. */
+export async function pageBylineProperties(payload) {
+  return bylineProperties(payload);
+}
 
 // ---- Teamwork Graph (see ./twg): context around the work item, and publishing the finding into the graph ----
 // Each helper re-reads the work item as the current user; only the key comes from the open panel.

@@ -13,5 +13,5 @@
     "esModuleInterop": true,
     "types": []
   },
-  "include": ["src/frontend/**/*.jsx", "src/frontend/**/*.js"]
+  "include": ["src/frontend/components/**/*", "src/frontend/page-panel.jsx", "src/frontend/register.jsx", "src/frontend/issue-panel.jsx"]
 }

@@ -45,3 +45,17 @@ Every panel is in exactly one state, decided by `viewState()` in `components/mod
 `npm run preview` renders every panel state with the real components to `preview/out/*.html`, using an
 HTML stand-in for UI Kit styled like the Atlassian Design System. It is for design review before a deploy is
 possible; it approximates UI Kit and is not a substitute for screenshots from a real site.
+
+## Writing results back
+
+- **Save to work item / Save to page** sits right under the verdict. The resolver re-runs the check on the
+  server before saving, so what is stored is what the legal graph says now. The confirmation says exactly what
+  was written (risk level, `aiact-*` label) and the query to find it again.
+- In Confluence the saved verdict also shows in the page byline ("AI Act: High-risk") on every view, and the
+  content property `actpath_classification` is indexed for CQL: `actpathRisk = "HIGH-RISK"`.
+
+## AI Act register (Jira global page)
+
+One list of every AI system the teams have checked, across Jira work items and Confluence pages: totals per
+risk level, a filter, tables sorted most serious first and then by the nearest date, and the JQL/CQL behind
+each list. If one product is not available, its section shows a warning and the other still loads.

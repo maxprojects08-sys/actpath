@@ -11,8 +11,8 @@
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
-import { ActPathError, buildRequest, classify, forAgent } from '../actpath';
-import { readIssue } from '../jira';
+import { ActPathError, buildRequest, classify, forAgent } from '../actpath.js';
+import { readIssue } from '../jira.js';
 import { describeWithContext, gatherWorkItemContext, summariseUsed, workItemAri } from './context.js';
 import { publishFinding, recordConnectionChange, withdrawFinding } from './findings.js';
 import { PERSISTED_QUERIES } from './queries.js';
@@ -42,33 +42,47 @@ async function jiraJson(path) {
  * cannot see the work item gets a 404 here): numeric id (graph ARIs use it), browser URL (the finding links to it)
  * and whether an issue security level restricts it (restricted work items are never published site-wide).
  */
-async function issueIdentity(key) {
-  const [issue, server] = await Promise.all([
+async function issueIdentity(key, siteUrl) {
+  const [issue, baseUrl] = await Promise.all([
     jiraJson(route`/rest/api/3/issue/${key}?fields=security`),
-    jiraJson(route`/rest/api/3/serverInfo`),
+    siteUrl && /^https:\/\/[a-z0-9-]+\.atlassian\.net\/?$/i.test(siteUrl)
+      ? Promise.resolve(siteUrl)
+      : jiraJson(route`/rest/api/3/serverInfo`).then((server) => server.baseUrl),
   ]);
   return {
     key: issue.key ?? key,
     id: issue.id,
-    url: `${String(server.baseUrl).replace(/\/$/, '')}/browse/${issue.key ?? key}`,
+    url: `${String(baseUrl).replace(/\/$/, '')}/browse/${issue.key ?? key}`,
     restricted: Boolean(issue.fields?.security),
   };
 }
 
+/**
+ * Publishing writes a site-wide document under the app's identity, so only people who administer the work item's
+ * project may publish or withdraw its finding. Anyone who can see the work item can still read the context.
+ */
+async function assertCanPublish(key) {
+  const data = await jiraJson(route`/rest/api/3/mypermissions?issueKey=${key}&permissions=ADMINISTER_PROJECTS`);
+  if (!data?.permissions?.ADMINISTER_PROJECTS?.havePermission) {
+    throw new ActPathError('Only a project admin can publish or withdraw this work item\'s finding in Teamwork Graph.', 403);
+  }
+}
+
 const cloudIdFrom = (payload) => payload?.context?.cloudId ?? payload?.cloudId;
+const siteUrlFrom = (payload) => payload?.context?.siteUrl ?? payload?.siteUrl;
 const issueKeyFrom = (payload) => payload?.issueKey || payload?.context?.jira?.issueKey || payload?.context?.jira?.issue?.key;
 
 /**
  * Read a work item, enrich it with Teamwork Graph context, and classify it.
  * Graph trouble never blocks the classification: on any error ActPath screens the work item's own text and says so.
  */
-export async function classifyIssueWithGraph(issueKey, cloudId, inputs = {}) {
+export async function classifyIssueWithGraph(issueKey, cloudId, inputs = {}, siteUrl) {
   const issue = await readIssue(issueKey);
   let identity = null;
   let description = issue.text;
   let graphContext = { summary: 'Teamwork Graph context was not read.', used: [], sources: [] };
   try {
-    identity = await issueIdentity(issue.key);
+    identity = await issueIdentity(issue.key, siteUrl);
     const ari = workItemAri(cloudId, identity.id);
     const context = await gatherWorkItemContext({ request: twgRequest, ari, queryKeys: queryKeys(), skipRefs: [issue.key] });
     const enriched = describeWithContext(issue.text, context);
@@ -88,10 +102,11 @@ export async function classifyIssueWithGraph(issueKey, cloudId, inputs = {}) {
 }
 
 /** Classify on the server and publish. Never takes a result or URL from the caller. */
-async function classifyAndPublish(key, cloudId, inputs) {
-  const run = await classifyIssueWithGraph(key, cloudId, inputs);
+async function classifyAndPublish(key, cloudId, inputs, siteUrl) {
+  await assertCanPublish(key);
+  const run = await classifyIssueWithGraph(key, cloudId, inputs, siteUrl);
   if (run.result.status !== 'classified') return { ...run, publication: null };
-  const issue = run.issue.url ? run.issue : { ...run.issue, ...(await issueIdentity(run.issue.key)) };
+  const issue = run.issue.url ? run.issue : { ...run.issue, ...(await issueIdentity(run.issue.key, siteUrl)) };
   const publication = await publishFinding({ graph, store, result: run.result, issue });
   return { ...run, issue, publication };
 }
@@ -109,8 +124,8 @@ export async function classifyJiraIssueWithContext(payload) {
   try {
     const key = issueKeyFrom(payload);
     if (!key) throw new ActPathError('Which work item? Give a key such as AI-12, or open the work item first.', 400);
-    const { issue, result, graphContext } = await classifyIssueWithGraph(key, cloudIdFrom(payload), payload ?? {});
-    return { ...forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }), teamworkGraph: graphContext };
+    const { issue, result, graphContext } = await classifyIssueWithGraph(key, cloudIdFrom(payload), payload ?? {}, siteUrlFrom(payload));
+    return { ...forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }, payload ?? {}), teamworkGraph: graphContext };
   } catch (error) { return failure(error); }
 }
 
@@ -119,9 +134,9 @@ export async function publishFindingToGraph(payload) {
   try {
     const key = issueKeyFrom(payload);
     if (!key) throw new ActPathError('Which work item? Give a key such as AI-12, or open the work item first.', 400);
-    const { issue, result, graphContext, publication } = await classifyAndPublish(key, cloudIdFrom(payload), payload ?? {});
+    const { issue, result, graphContext, publication } = await classifyAndPublish(key, cloudIdFrom(payload), payload ?? {}, siteUrlFrom(payload));
     return {
-      ...forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }),
+      ...forAgent(result, { kind: 'jira', issueKey: issue.key, summary: issue.summary }, payload ?? {}),
       teamworkGraph: { ...graphContext, publication },
     };
   } catch (error) { return failure(error); }
@@ -142,7 +157,7 @@ export async function onConnectionChange(event) {
 export async function panelGraphContext({ context, issueKey }) {
   try {
     const key = issueKey || context?.extension?.issue?.key;
-    const identity = await issueIdentity(key);
+    const identity = await issueIdentity(key, context?.siteUrl);
     const ari = workItemAri(context?.cloudId, identity.id);
     const graphContext = await gatherWorkItemContext({ request: twgRequest, ari, queryKeys: queryKeys(), skipRefs: [identity.key] });
     const { used } = describeWithContext('', graphContext);
@@ -150,17 +165,18 @@ export async function panelGraphContext({ context, issueKey }) {
   } catch (error) { return failure(error); }
 }
 
-export async function panelPublishFinding({ context, issueKey, role, annexIiiPoints, answersJson }) {
+export async function panelPublishFinding({ context, issueKey, role, annexIiiPoints, answers, answersJson }) {
   try {
     const key = issueKey || context?.extension?.issue?.key;
-    const { result, graphContext, publication } = await classifyAndPublish(key, context?.cloudId, { role, annexIiiPoints, answersJson });
+    const { result, graphContext, publication } = await classifyAndPublish(key, context?.cloudId, { role, annexIiiPoints, answers, answersJson }, context?.siteUrl);
     return { status: result.status === 'classified' ? 'ok' : result.status, summary: graphContext.summary, publication };
   } catch (error) { return failure(error); }
 }
 
 export async function panelWithdrawFinding({ context, issueKey }) {
   try {
-    const identity = await issueIdentity(issueKey || context?.extension?.issue?.key);
+    const identity = await issueIdentity(issueKey || context?.extension?.issue?.key, context?.siteUrl);
+    await assertCanPublish(identity.key);
     return { status: 'ok', ...(await withdrawFinding({ graph, store, issueKey: identity.key })) };
   } catch (error) { return failure(error); }
 }
