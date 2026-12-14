@@ -127,6 +127,12 @@ def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any]) -> tuple
         points = [str(c) for c in facts.get("annex_iii_points") or [] if float(confidence.get(c, 1.0)) >= SURE]
     values: dict[str, Any] = {key: facts[key] for key in PROFILE_FACTS if key in facts}
     values.update(answers)
+    # Same rule as the intake (actpath/extraction.py): a narrow Article 6(3) task with a person making the final
+    # decision meets both exception conditions, unless the caller answered them separately.
+    if values.get("exception_task_codes") and values.get("human_final_decision") is True:
+        for key in ("exception_no_significant_risk", "exception_no_material_influence"):
+            if key not in answers:
+                values[key] = True
     title = (request.title or request.description.strip().split("\n")[0].split(".")[0])[:80] or "AI system"
     payload = AuditProfilePayload.model_validate({
         **values,

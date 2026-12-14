@@ -71,3 +71,24 @@ def test_unknown_answer_keys_are_rejected():
 def test_extra_fields_are_rejected():
     status, _ = classify(description="Some AI", secret="x")
     assert status == 422
+
+
+SCHEDULER = ("We use an AI scheduling assistant from our calendar provider that finds free slots and books interviews "
+             "between candidates and hiring managers. It does not look at CVs or rate anyone.")
+
+
+def test_interview_scheduling_asks_the_article_6_3_question():
+    _, data = classify(description=SCHEDULER)
+    assert data["status"] == "needs_input"
+    assert data["question"]["id"] == "human_final_decision"
+    _, data = classify(description=SCHEDULER, answers={"human_final_decision": True})
+    assert data["verdict"]["label"] == "NOT HIGH-RISK"
+    _, data = classify(description=SCHEDULER, answers={"human_final_decision": False})
+    assert data["verdict"]["label"] == "HIGH-RISK"
+
+
+def test_role_read_from_page_style_sourcing_lines():
+    _, data = classify(description="Rank incoming job applications.\nSource. Licensed from an external vendor; we configure thresholds only.")
+    assert data["system"]["role"] == "deployer"
+    _, data = classify(description="Score customer churn risk for marketing.\nBuild. In-house model, trained by our data team.")
+    assert data["system"]["role"] == "provider"
