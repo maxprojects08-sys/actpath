@@ -86,7 +86,7 @@ export function parsePoints(value) {
   const text = String(value).trim();
   if (!text) return null;
   if (/^none$/i.test(text)) return [];
-  return text.split(/[,;\s]+/).map((code) => code.replace(/^annex\s*iii\s*/i, '').trim()).filter(Boolean);
+  return text.replace(/annex\s*iii\s*(?:point\s*)?/gi, ' ').split(/[,;\s]+/).map((code) => code.trim()).filter(Boolean);
 }
 
 const RETRYABLE = new Set([502, 503, 504]);
@@ -175,7 +175,7 @@ export function commentAdf(result) {
         content: [paragraph(
           text(`${d.title} `),
           d.eurlex_url ? link(d.article, d.eurlex_url) : text(d.article),
-          text(d.applies_from ? (d.in_force ? ` · in force since ${d.applies_from}` : ` · applies from ${d.applies_from}`) : ''),
+          ...(d.applies_from ? [text(d.in_force ? ` · in force since ${d.applies_from}` : ` · applies from ${d.applies_from}`)] : []),
         )],
       })),
     });

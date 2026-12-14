@@ -77,3 +77,33 @@ jobs:
               assert screening.status_code == 200, screening.text
               assert screening.json()['verdict']['label'] == 'HIGH-RISK'
           PY
+
+  forge-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: forge/package-lock.json
+      - name: Set up Python for the local API
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          python -m pip install -r ../requirements-api.txt
+      - name: Unit tests (manifest, Rovo actions, MCP client)
+        run: npm test
+      - name: What-if tool against the real classify endpoint
+        run: |
+          (cd .. && python -m uvicorn api.index:app --port 8765 > /tmp/actpath-api.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf localhost:8765/api/health > /dev/null && break; sleep 1; done
+          ACTPATH_LIVE_URL=http://localhost:8765 node --test test/rovo/whatif.live.test.js
