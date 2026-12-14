@@ -23,6 +23,7 @@ never law.
 | `src/twg/findings.js` | Builds the `atlassian:document` for a finding, keeps connector connection ids, publishes and withdraws findings. Pure and unit tested. |
 | `src/twg/index.js` | Forge glue: `api.asUser().requestTeamworkGraph`, `@forge/teamwork-graph`, `@forge/kvs`, the two Rovo/MCP actions and the panel resolver helpers. |
 | `scripts/register-twg-queries.mjs` | Registers the persisted Cypher query for this app and prints the `forge variables set` command. |
+| `scripts/seed-twg-demo.mjs` | Creates the demo epic, story, comment and linked Confluence page (idempotent). |
 | `test/twg-*.test.js` | 28 unit tests with a fake graph and a fake connector client. |
 
 Rovo/MCP actions: `classify-jira-issue-with-context` (preferred by the agent on a work item) and
@@ -74,26 +75,28 @@ Rovo/MCP actions: `classify-jira-issue-with-context` (preferred by the agent on 
 
 ## Demo for the "Best app with Teamwork Graph integration" prize (about 60 seconds)
 
-Set up on the demo site:
+Seed it with `node scripts/seed-twg-demo.mjs --site <site>.atlassian.net --project <KEY> --space <KEY> --send`
+(idempotent; everything carries the label `actpath-demo`). On the demo site it created epic `PLAT-33510`, story
+`PLAT-33511` and Confluence page 3899393 in space MSD:
 
-- Epic `AI-1` "Hiring assistant", description: "We build an AI that ranks job applicants for our HR team."
-- Story `AI-12` under it: "Train the scoring model for the new ranking service" (deliberately says nothing about
-  people or hiring).
-- A comment on `AI-12`: "HR makes the final decision on every candidate."
-- A goal "Cut time-to-hire by 30%" linked to `AI-12`, and a Confluence page "Candidate ranking model spec" linked
-  from it.
+- Epic "Hiring assistant": "We build an AI that ranks job applicants for our HR team, so recruiters see the strongest
+  CVs first."
+- Story under it, "Train the scoring model for the new ranking service", which says nothing about people or hiring.
+- A comment on the story: "HR makes the final decision on every candidate."
+- A Confluence page "Candidate ranking model spec" that links the story, and a remote link from the story to it.
 
-Checked on 14 Dec 2026 against the live ActPath intake (`POST /api/intake`): the story text alone gives no Annex III
-use case, no role and a follow-up question about the role. The story plus the context block that `context.js` builds
-from the items above gives Annex III 4(a), role provider, a human final decision, and no follow-up question.
+Checked on 14 Dec 2026 against the live ActPath intake (`POST /api/intake`) with exactly these texts and the context
+block `context.js` builds from them: the story alone gives no Annex III use case, no role and a follow-up question
+about the role; with the context it gives Annex III 4(a) (and 4(b) as a candidate), role provider, a human final
+decision, and no follow-up question.
 
-1. Open `AI-12` and ask the ActPath Rovo agent: "Is this high-risk under the EU AI Act?"
+1. Open `PLAT-33511` and ask the ActPath Rovo agent: "Is this high-risk under the EU AI Act?"
 2. The agent calls `classify-jira-issue-with-context` and answers with the verdict for Annex III 4(a), the provider
-   duties with their articles and dates, and "Used 1 related work item, 1 comment, 1 goal and 1 linked Confluence
-   page from Teamwork Graph." Point out that the story never mentions hiring: the epic and the comment did.
+   duties with their articles and dates, and "Used 1 related work item, 1 comment and 1 linked Confluence page from Teamwork
+   Graph." Point out that the story never mentions hiring: the epic and the comment did.
 3. For contrast, the plain `classify-jira-issue` on the same story stops to ask a question first.
 4. Say "Publish this finding to the organisation." The agent calls `publish-finding-to-graph`.
-5. Search Atlassian for "EU AI Act: AI-12" and open the finding, linked to `AI-12`.
+5. Search Atlassian for "EU AI Act: PLAT-33511" and open the finding, linked to `PLAT-33511`.
 
 ## Verified and unverified
 

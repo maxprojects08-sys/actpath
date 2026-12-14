@@ -11,8 +11,8 @@
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
-import { ActPathError, buildRequest, classify, forAgent } from '../actpath';
-import { readIssue } from '../jira';
+import { ActPathError, buildRequest, classify, forAgent } from '../actpath.js';
+import { readIssue } from '../jira.js';
 import { describeWithContext, gatherWorkItemContext, summariseUsed, workItemAri } from './context.js';
 import { publishFinding, recordConnectionChange, withdrawFinding } from './findings.js';
 import { PERSISTED_QUERIES } from './queries.js';

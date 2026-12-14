@@ -523,7 +523,11 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         point_set.add("5(b)")
     if contains(("admission", "admit")) and contains(("student", "students", "pupil", "pupils", "school", "universit", "college", "programme", "course")):
         point_set.add("3(a)")
-    if employment and contains(("rate", "rates", "score", "scores", "rank", "ranking", "monitor", "dismiss", "fire", "terminate", "lay off", "layoff", "promotion", "promote", "assign tasks", "allocate tasks", "assign shifts")):
+    # Ranking job applicants in HR is recruitment (4(a)); 4(b) needs people already at work (staff, tasks, promotion, dismissal).
+    about_workers = contains(("employee", "worker", "staff", "workforce", "promot", "dismiss", "fire ", "fired", "firing", "terminat", "lay off", "layoff",
+                              "monitor", "shift", "assign tasks", "allocate tasks", "performance"))
+    if employment and contains(("rate", "rates", "score", "scores", "rank", "ranking", "monitor", "dismiss", "fire", "terminate", "lay off", "layoff", "promotion", "promote", "assign tasks", "allocate tasks", "assign shifts")) and (
+            about_workers or not recruiting):
         point_set.add("4(b)")
     if contains(("mortgage", "home loan", "home-loan")) and contains(("approve", "reject", "decide", "decision", "qualif", "eligibility", "underwriting", "repayment score", "gets a mortgage")):
         point_set.add("5(b)")

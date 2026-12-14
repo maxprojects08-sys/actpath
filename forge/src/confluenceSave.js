@@ -2,7 +2,7 @@
 // The result is stored as a content property (indexed for CQL: actpathRisk = "HIGH-RISK") plus an aiact-* page label,
 // so teams can find every high-risk design page the same way they find high-risk Jira work items.
 import api, { route } from '@forge/api';
-import { ActPathError, issueProperty, labelFor } from './actpath';
+import { ActPathError, issueProperty, labelFor } from './actpath.js';
 
 /** Content property keys may only use letters, digits and underscores (Forge confluence:contentProperty). */
 export const PAGE_PROPERTY_KEY = 'actpath_classification';

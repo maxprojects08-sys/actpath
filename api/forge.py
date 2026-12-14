@@ -11,6 +11,7 @@ Nothing sent here is stored: arbitrary profiles never enter the demo cache.
 from __future__ import annotations
 
 from datetime import date
+import re
 from typing import Any, Literal
 
 from fastapi import APIRouter
@@ -155,6 +156,15 @@ def build_profile(request: ForgeClassifyRequest, facts: dict[str, Any]) -> tuple
     return payload, screen_facts
 
 
+# Provisions that decide the risk tier (prohibitions, high-risk classification, transparency, GPAI): listed first,
+# so the short list a panel or an agent shows still names the reason for the verdict.
+_DECISIVE = re.compile(r"\b(?:Annex\s+I{1,3}\b|Articles?\s+(?:5|6|50|51|52|53|55)\b)")
+
+
+def decisive_first(legal_basis: list[str]) -> list[str]:
+    return sorted(legal_basis, key=lambda entry: 0 if _DECISIVE.search(str(entry)) else 1)
+
+
 def compact(screen: dict[str, Any], payload: AuditProfilePayload, facts: dict[str, Any],
             point_titles: dict[str, dict[str, str]]) -> dict[str, Any]:
     verdict = screen.get("verdict")
@@ -178,7 +188,7 @@ def compact(screen: dict[str, Any], payload: AuditProfilePayload, facts: dict[st
             "label": verdict["label"],
             "plain_label": verdict["plain_label"],
             "why": verdict["why"],
-            "legal_basis": list(verdict.get("legal_basis") or [])[:8],
+            "legal_basis": decisive_first(verdict.get("legal_basis") or [])[:8],
             "verified": bool(verdict.get("verified")),
         } if verdict else None,
         "duties": [{
