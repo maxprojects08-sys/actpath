@@ -15,7 +15,7 @@ import re
 from typing import Any, Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from actpath.api_models import AuditProfilePayload
 from actpath.intake import apply_intent_matcher, needs_one_more_fact, suggest_analysis_facts
@@ -59,8 +59,21 @@ class ForgeClassifyRequest(BaseModel):
     title: str | None = Field(default=None, max_length=255)
     role: Literal["provider", "deployer"] | None = None
     annex_iii_points: list[str] | None = Field(default=None, max_length=10)
-    answers: dict[str, Any] = Field(default_factory=dict)
+    answers: dict[str, Any] = Field(default_factory=dict, max_length=40)
     as_of: date | None = None
+
+    @field_validator("answers")
+    @classmethod
+    def small_answers(cls, value: dict[str, Any]) -> dict[str, Any]:
+        """Answers are booleans, short codes or short lists of codes; anything bigger is not a fact."""
+        for key, item in value.items():
+            if isinstance(item, str) and len(item) > 200:
+                raise ValueError(f"Answer '{key}' is too long.")
+            if isinstance(item, list) and (len(item) > 20 or any(not isinstance(x, str) or len(x) > 60 for x in item)):
+                raise ValueError(f"Answer '{key}' must be a short list of codes.")
+            if isinstance(item, dict):
+                raise ValueError(f"Answer '{key}' must not be an object.")
+        return value
 
 
 def _sure(facts: dict[str, Any], key: str) -> bool:

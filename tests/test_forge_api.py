@@ -109,3 +109,10 @@ def test_legal_basis_names_the_decisive_provisions_first():
     _, data = classify(description="We are building an AI tool that ranks job applicants for our recruiting customers.")
     basis = data["verdict"]["legal_basis"]
     assert any("Annex III" in entry or "Article 6" in entry for entry in basis[:3]), basis
+
+
+def test_oversized_answers_are_rejected():
+    status, _ = classify(description="Some AI", answers={"exception_task_codes": ["x" * 100]})
+    assert status == 422
+    status, _ = classify(description="Some AI", answers={"human_final_decision": {"nested": True}})
+    assert status == 422
