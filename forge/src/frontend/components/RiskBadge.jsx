@@ -12,7 +12,7 @@ export function RiskBadge({ verdict, headingLevel = 'h2' }) {
         <Lozenge appearance={style.appearance} isBold testId="actpath-risk-badge">
           {style.short}
         </Lozenge>
-        {verdict?.verified ? <Lozenge appearance="success">Graph-checked</Lozenge> : null}
+        {verdict?.verified ? <Lozenge>Graph-checked</Lozenge> : null}
       </Inline>
       {verdict?.plain_label ? <Heading as={headingLevel} size="small">{verdict.plain_label}</Heading> : null}
       <Text>{style.meaning}</Text>

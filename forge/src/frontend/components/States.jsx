@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, EmptyState, Inline, SectionMessage, SectionMessageAction, Spinner, Stack, Text, xcss } from '@forge/react';
 
 const bar = (width) => xcss({ backgroundColor: 'color.background.neutral', borderRadius: 'radius.small', height: '12px', width });
@@ -6,9 +6,16 @@ const placeholders = [bar('120px'), bar('80%'), bar('60%'), bar('70%')];
 
 /**
  * Loading: a labelled spinner (announced to screen readers) plus placeholder bars, so the panel does not jump.
- * @param {{ label?: string, detail?: string }} props
+ * @param {{ label?: string, detail?: string, slowAfterMs?: number }} props
  */
-export function LoadingState({ label = 'Checking against the EU AI Act…', detail }) {
+export function LoadingState({ label = 'Checking against the EU AI Act…', detail, slowAfterMs = 6000 }) {
+  // A first check can wake the serverless API; after a few seconds say so, so the wait does not look like a hang.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!slowAfterMs) return undefined;
+    const timer = setTimeout(() => setSlow(true), slowAfterMs);
+    return () => clearTimeout(timer);
+  }, [slowAfterMs]);
   return (
     <Stack space="space.200" testId="actpath-loading">
       <Inline space="space.100" alignBlock="center">
@@ -16,6 +23,7 @@ export function LoadingState({ label = 'Checking against the EU AI Act…', deta
         <Text>{label}</Text>
       </Inline>
       {detail ? <Text color="color.text.subtle">{detail}</Text> : null}
+      {slow ? <Text color="color.text.subtle">Still working. The ActPath service may be starting up, which can take up to 20 seconds the first time.</Text> : null}
       <Stack space="space.100">
         {placeholders.map((style, index) => <Box key={index} xcss={style} />)}
       </Stack>

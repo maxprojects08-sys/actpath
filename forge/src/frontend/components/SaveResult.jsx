@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { invoke as bridgeInvoke } from '@forge/bridge';
-import { Button, Code, SectionMessage, Stack, Text } from '@forge/react';
+import { Button, Code, SectionMessage, SectionMessageAction, Stack, Text } from '@forge/react';
 import { requestPayload, riskStyle } from './model.js';
 
 /**
@@ -9,7 +9,7 @@ import { requestPayload, riskStyle } from './model.js';
  * @param {{ resolverKey: string, answers: any, target?: 'page' | 'issue', invoke?: (key: string, payload: any) => Promise<any>, onSaved?: (r: any) => any }} props
  */
 export function SaveResult({ resolverKey, answers, target = 'page', invoke = bridgeInvoke, onSaved }) {
-  const [status, setStatus] = useState(/** @type {{ kind: string, saved?: any, message?: string }} */ ({ kind: 'idle' }));
+  const [status, setStatus] = useState(/** @type {{ kind: string, saved?: any, message?: string, retryable?: boolean }} */ ({ kind: 'idle' }));
   const thing = target === 'issue' ? 'work item' : 'page';
 
   const save = async () => {
@@ -19,9 +19,9 @@ export function SaveResult({ resolverKey, answers, target = 'page', invoke = bri
       if (response?.ok) {
         setStatus({ kind: 'saved', saved: response.saved });
         onSaved?.(response);
-      } else setStatus({ kind: 'error', message: response?.error ?? 'The result was not saved.' });
+      } else setStatus({ kind: 'error', message: response?.error ?? 'The result was not saved.', retryable: response?.retryable !== false });
     } catch {
-      setStatus({ kind: 'error', message: 'The result was not saved. Try again.' });
+      setStatus({ kind: 'error', message: 'Forge did not finish saving. Nothing was changed on this ' + thing + '.', retryable: true });
     }
   };
 
@@ -38,12 +38,17 @@ export function SaveResult({ resolverKey, answers, target = 'page', invoke = bri
       </SectionMessage>
     );
   }
+  if (status.kind === 'error') {
+    const actions = status.retryable ? [<SectionMessageAction key="retry" onClick={save}>Try saving again</SectionMessageAction>] : undefined;
+    return (
+      <SectionMessage appearance="error" title={`Not saved on this ${thing}`} actions={actions} testId="actpath-save-error">
+        <Text>{status.message}</Text>
+      </SectionMessage>
+    );
+  }
   return (
-    <Stack space="space.100">
-      <Button appearance="primary" iconBefore="download" isDisabled={status.kind === 'saving'} onClick={save}>
-        {status.kind === 'saving' ? 'Saving…' : `Save to ${thing}`}
-      </Button>
-      {status.kind === 'error' ? <Text color="color.text.danger">{status.message}</Text> : null}
-    </Stack>
+    <Button appearance="primary" isDisabled={status.kind === 'saving'} onClick={save}>
+      {status.kind === 'saving' ? 'Saving…' : `Save to ${thing}`}
+    </Button>
   );
 }

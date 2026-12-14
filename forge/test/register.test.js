@@ -40,7 +40,8 @@ test('the register lists work items and pages with links, totals and the queries
   const page = text();
   assert.match(page, /AI Act register/);
   const links = r.root.findAll((n) => n.type === 'Link').map((l) => l.props.href);
-  assert.deepEqual(links, ['/browse/AI-1', '/browse/AI-2', '/wiki/spaces/CS/pages/11']);
+  assert.deepEqual(links.filter((h) => !h.includes('?')), ['/browse/AI-1', '/browse/AI-2', '/wiki/spaces/CS/pages/11']);
+  assert.deepEqual(links.filter((h) => h.includes('?')).map((h) => h.split('?')[0]), ['/issues/', '/wiki/search']);
   assert.match(page, /aiActRisk IS NOT EMPTY/);
   assert.match(page, /High-risk/);
   assert.match(page, /2 Dec 2027/);
@@ -61,4 +62,23 @@ test('a source that failed shows a warning while the other still lists its items
   assert.match(text(), /Confluence is not installed on this site/);
   assert.match(text(), /No work items checked yet/);
   assert.match(text(), /Save to work item/);
+});
+
+test('the register search narrows both tables by name, and each table sorts by its sort values', async () => {
+  const { r, text } = await render(() => ({ ok: true, jira, confluence }));
+  const field = r.root.findAll((n) => n.type === 'Textfield')[0];
+  assert.equal(r.root.findAll((n) => n.type === 'Label')[0].props.labelFor, field.props.id);
+  await act(async () => { field.props.onChange({ target: { value: 'cv' } }); });
+  const tables = r.root.findAll((n) => n.type === 'DynamicTable');
+  assert.equal(tables.length, 1);
+  assert.deepEqual(tables[0].props.rows.map((row) => row.key), ['AI-1']);
+  assert.match(text(), /1 of 2/);
+  assert.match(text(), /No pages match “cv”/);
+  assert.ok(tables[0].props.head.cells.every((c) => c.isSortable));
+  // Risk sorts most serious first; a missing date sorts last.
+  const riskKeys = Object.fromEntries(tables[0].props.rows.map((row) => [row.key, row.cells[1].key]));
+  assert.ok(riskKeys['AI-1'].startsWith('02 '));
+  await act(async () => { field.props.onChange({ target: { value: '' } }); });
+  const links = r.root.findAll((n) => n.type === 'Link').map((l) => l.props.href);
+  assert.ok(links.includes(`/issues/?jql=${encodeURIComponent(jira.jql)}`));
 });

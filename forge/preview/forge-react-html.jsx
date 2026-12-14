@@ -22,7 +22,7 @@ export const Em = ({ children }) => <em>{children}</em>;
 export const Code = ({ children }) => <code style={{ background: '#0515240F', padding: '0 4px', borderRadius: 3, fontSize: 12 }}>{children}</code>;
 const HSIZE = { large: 24, medium: 20, small: 16, xsmall: 14, xxsmall: 12 };
 export const Heading = ({ as = 'h2', size = 'medium', children }) => React.createElement(as, { style: { margin: 0, fontSize: HSIZE[size], fontWeight: 653, lineHeight: 1.25, color: '#292A2E' } }, children);
-export const Link = ({ href, children }) => <a href={href} style={{ color: '#1868DB', textDecoration: 'underline', fontSize: 14 }}>{children}</a>;
+export const Link = ({ href, children, openNewTab }) => <a href={href} style={{ color: '#1868DB', textDecoration: 'underline', fontSize: 14 }}>{children}</a>;
 export const List = ({ children }) => <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>{children}</ul>;
 export const ListItem = ({ children }) => <li>{children}</li>;
 const LOZ = {
@@ -61,3 +61,5 @@ export const DynamicTable = ({ caption, head, rows }) => (
   </table>
 );
 export default { render: () => {} };
+export const Label = ({ children, labelFor }) => <label htmlFor={labelFor} style={{ fontSize: 12, fontWeight: 653, color: '#505258' }}>{children}</label>;
+export const Textfield = ({ id, placeholder, value }) => <input id={id} placeholder={placeholder} defaultValue={value} style={{ width: 320, padding: '6px 8px', border: '1px solid #8C8F97', borderRadius: 3, fontSize: 14 }} />;

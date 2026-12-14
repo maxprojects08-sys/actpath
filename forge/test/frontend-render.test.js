@@ -155,3 +155,22 @@ test('a result saved earlier is shown in the header when the panel opens', async
   globalThis.__pageState = undefined;
   assert.match(text(), /Saved on this page: Transparency duties on 1 Dec 2026/);
 });
+
+test('a failed save shows an error box with its own retry, and the retry saves', async () => {
+  const result = fixture('classified-minimal');
+  let attempts = 0;
+  globalThis.__savePage = async () => {
+    attempts += 1;
+    return attempts === 1
+      ? { ok: false, code: 'forbidden', retryable: true, error: 'You do not have permission to update page properties.' }
+      : { ok: true, saved: { label: 'aiact-minimal', cql: 'actpathRisk = "MINIMAL"', property: { riskLabel: 'MINIMAL' } }, result };
+  };
+  const { renderer, text } = await renderWith({ ok: true, result });
+  const save = renderer.root.findAll((n) => n.type === 'Button' && textOf(n.children) === 'Save to page')[0];
+  await act(async () => { await save.props.onClick(); });
+  assert.match(text(), /Not saved on this page/);
+  assert.match(text(), /permission/);
+  const retry = renderer.root.findAll((n) => n.type === 'SectionMessageAction' && textOf(n.children) === 'Try saving again')[0];
+  await act(async () => { await retry.props.onClick(); });
+  assert.match(text(), /Saved on this page/);
+});

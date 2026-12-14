@@ -288,3 +288,25 @@ export function sortRegisterRows(rows) {
   return [...(rows ?? [])].sort((a, b) => order(a.riskLabel) - order(b.riskLabel)
     || String(a.nextDeadline ?? '9999').localeCompare(String(b.nextDeadline ?? '9999')));
 }
+
+/** Position of a risk level in RISK_ORDER (unknown labels last), used as the table's sort value. */
+export function riskRank(label) {
+  const i = RISK_ORDER.indexOf(label);
+  return i === -1 ? RISK_ORDER.length : i;
+}
+
+/** Register rows whose name (key, summary or page title) contains the search text, case-insensitive. */
+export function filterRegisterRows(rows, query) {
+  const q = String(query ?? '').trim().toLowerCase();
+  if (!q) return rows ?? [];
+  return (rows ?? []).filter((row) => [row.key, row.summary, row.title].some((v) => String(v ?? '').toLowerCase().includes(q)));
+}
+
+/**
+ * Where the same list opens in the product's own search, which also exports to CSV and Excel
+ * (Jira issue search: Export; Confluence search: filters). Relative to the site.
+ */
+export function productSearchUrl(kind, query) {
+  if (!query) return null;
+  return kind === 'issue' ? `/issues/?jql=${encodeURIComponent(query)}` : `/wiki/search?cql=${encodeURIComponent(query)}`;
+}
