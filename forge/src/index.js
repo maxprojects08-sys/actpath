@@ -4,7 +4,7 @@ import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpat
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira.js';
 import { panelGraphContext, panelPublishFinding, panelWithdrawFinding } from './twg/index.js';
 import { readPage } from './confluence.js';
-import { bylineProperties, readSavedPageResult, savePageResult } from './confluenceSave.js';
+import { bylineProperties, listClassifiedPages, readSavedPageResult, savePageResult } from './confluenceSave.js';
 import { makeCompareWhatIf } from './rovo/whatif.js';
 
 function failure(error) {
@@ -151,6 +151,20 @@ uiResolver.define('savePage', async ({ payload, context }) => {
     const saved = await savePageResult(page, result, request);
     return { ok: true, saved, result };
   } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+// AI Act register (Jira global page): every work item and design page with a saved result. Each source fails
+// on its own, so a site without Confluence still shows the Jira list.
+uiResolver.define('registerList', async ({ payload }) => {
+  const filter = { projectKey: payload?.projectKey || undefined, riskLabel: payload?.riskLabel || undefined };
+  const settle = async (load) => {
+    try { return { ok: true, ...(await load()) }; } catch (error) { return { ok: false, ...failure(error) }; }
+  };
+  const [jira, confluence] = await Promise.all([
+    settle(() => listClassified(filter)),
+    settle(() => listClassifiedPages({ riskLabel: filter.riskLabel })),
+  ]);
+  return { ok: true, jira, confluence };
 });
 
 /** dynamicProperties of the Confluence byline item: "AI Act: High-risk" once a result is saved on the page. */

@@ -23,6 +23,15 @@ modules:
       dynamicProperties:
         function: page-byline-props
 
+  jira:globalPage:
+    - key: actpath-register
+      resource: register
+      resolver:
+        function: ui-resolver
+      render: native
+      title: AI Act register
+      icon: resource:icons;actpath.svg
+
   confluence:contentProperty:
     - key: actpath-page-property
       propertyKey: actpath_classification
@@ -358,6 +367,8 @@ modules:
 resources:
   - key: issue-panel
     path: src/frontend/issue-panel.jsx
+  - key: register
+    path: src/frontend/register.jsx
   - key: page-panel
     path: src/frontend/page-panel.jsx
   - key: icons

@@ -114,3 +114,39 @@ export async function bylineProperties(payload, request = asApp) {
     return bylineFor(null);
   }
 }
+
+const RISK_LABELS = ['PROHIBITED', 'HIGH-RISK', 'TRANSPARENCY', 'GPAI', 'NOT HIGH-RISK', 'MINIMAL'];
+
+/** CQL for pages that carry an ActPath label, optionally one risk level only. */
+export function classifiedPagesCql(riskLabel) {
+  const wanted = riskLabel ? [String(riskLabel).trim().toUpperCase()] : RISK_LABELS;
+  if (wanted.some((l) => !RISK_LABELS.includes(l))) throw new ActPathError(`riskLabel must be one of ${RISK_LABELS.join(', ')}.`, 400);
+  const labels = wanted.map((l) => `"${labelFor(l)}"`).join(', ');
+  return `type = page AND label IN (${labels}) ORDER BY lastmodified DESC`;
+}
+
+/**
+ * Confluence pages with a saved ActPath result, for the AI Act register: found by label with CQL, then each
+ * page's saved property is read (at most 25 pages), as the current user sees them.
+ */
+export async function listClassifiedPages({ riskLabel } = {}, call = asUser) {
+  const cql = classifiedPagesCql(riskLabel);
+  const response = await call(route`/wiki/rest/api/search?cql=${cql}&limit=25`, { headers: { Accept: 'application/json' } });
+  const data = await json(response, 'Search Confluence pages');
+  const hits = (data?.results ?? []).filter((r) => r.content?.id);
+  const pages = await Promise.all(hits.map(async (hit) => {
+    const saved = await readSavedPageResult(hit.content.id, call).catch(() => null);
+    return {
+      id: String(hit.content.id),
+      title: hit.content.title ?? hit.title ?? '',
+      url: hit.content._links?.webui ? `/wiki${hit.content._links.webui}` : (hit.url ? `/wiki${hit.url}` : null),
+      riskLabel: saved?.riskLabel ?? null,
+      role: saved?.role ?? null,
+      nextDeadline: saved?.nextDeadline ?? null,
+      classifiedOn: saved?.classifiedOn ?? null,
+    };
+  }));
+  const counts = {};
+  for (const page of pages) counts[page.riskLabel ?? 'unknown'] = (counts[page.riskLabel ?? 'unknown'] ?? 0) + 1;
+  return { cql, total: pages.length, counts, pages };
+}
