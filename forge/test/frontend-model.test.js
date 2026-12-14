@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  answeredSummary, citationGroups, citationList, deadlineSentence, errorKind, eurlexUrlFor, formatDate, groupDuties, mergeAnswers,
+  answeredSummary, bridgeErrorResponse, citationGroups, citationList, deadlineSentence, errorKind, eurlexUrlFor, formatDate, groupDuties, mergeAnswers,
   provenanceSentence, relativeDays, requestPayload, riskStyle, RISK_STYLES, viewState,
 } from '../src/frontend/components/model.js';
 
@@ -91,6 +91,12 @@ test('resolver responses map to exactly one UI state', () => {
   const timeout = viewState({ ok: false, status: 'error', error: 'The ActPath API did not answer in time. Try again in a moment.' });
   assert.deepEqual([timeout.kind, timeout.retryable], ['error', true]);
   assert.equal(viewState({ ok: true, result: { status: 'weird' } }).kind, 'error');
+  const missing = viewState({ ok: false, code: 'api_not_found', retryable: true, error: 'HTTP 404' });
+  assert.deepEqual([missing.kind, missing.code, missing.title, missing.retryable], ['error', 'api_not_found', 'The ActPath service is unavailable', true]);
+  assert.equal(viewState({ ok: false, code: 'nonsense', error: 'x' }).title, 'ActPath could not check this');
+  assert.equal(bridgeErrorResponse(new Error('Function timed out')).code, 'forge_timeout');
+  assert.equal(bridgeErrorResponse(new Error('Request failed with status code 401')).code, 'forge_auth');
+  assert.equal(bridgeErrorResponse(new Error('weird')).code, 'forge_error');
   assert.equal(errorKind('This work item has no summary or description to read.'), 'empty');
 });
 

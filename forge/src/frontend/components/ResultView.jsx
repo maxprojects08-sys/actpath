@@ -80,7 +80,7 @@ export function ClassificationView({ state, kind = 'page', extraActions, loading
     case 'empty':
       return <EmptyPageState kind={kind} onRetry={retry} />;
     case 'error':
-      return <ErrorState message={view.message} retryable={view.retryable} onRetry={retry} />;
+      return <ErrorState title={view.title} message={view.message} retryable={view.retryable} onRetry={retry} />;
     case 'question':
       return (
         <Stack space="space.250">

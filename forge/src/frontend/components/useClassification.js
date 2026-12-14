@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke as bridgeInvoke } from '@forge/bridge';
-import { mergeAnswers, requestPayload, viewState } from './model.js';
+import { bridgeErrorResponse, mergeAnswers, requestPayload, viewState } from './model.js';
 
 /**
  * State machine shared by the Jira and Confluence panels.
@@ -21,7 +21,7 @@ export function useClassification(resolverKey, { autoRun = true, invoke = bridge
       if (ticket === latest.current) setResponse(result);
     } catch (error) {
       if (ticket === latest.current) {
-        setResponse({ ok: false, error: 'The check did not finish. Forge may have timed out while the ActPath API woke up. Try again.' });
+        setResponse(bridgeErrorResponse(error));
       }
     } finally {
       if (ticket === latest.current) setLoading(false);

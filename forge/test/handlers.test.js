@@ -214,3 +214,36 @@ test('resolver classifies the issue in the panel context and rejects other conte
   assert.equal(bad.ok, false);
   assert.match(bad.error, /Open a work item/);
 });
+
+// ---- Error codes: the panel tells a missing backend, a slow one, a broken one and a refused one apart ----------
+
+test('ActPath API failures carry a code the panel can explain, and only transient ones are retried', async () => {
+  const cases = [
+    [() => reply(404, undefined), 'api_not_found', true, /HTTP 404/, 1],
+    [() => reply(500, { error: { message: 'boom' } }), 'api_server', true, /HTTP 500/, 2],
+    [() => reply(401, undefined), 'api_auth', false, /HTTP 401/, 1],
+    [() => reply(429, undefined), 'api_server', true, /busy/, 1],
+    [() => reply(422, { error: { message: 'Describe the system in more words.' } }), 'api_rejected', false, /more words/, 1],
+    [() => { throw new TypeError('fetch failed'); }, 'api_network', true, /could not connect/, 2],
+    [() => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }); }, 'api_timeout', true, /did not answer within/, 2],
+  ];
+  for (const [answer, code, retryable, message, attempts] of cases) {
+    calls.length = 0;
+    fetchReply = answer;
+    const out = await handlers.resolver.classifyIssue({ payload: {}, context: { extension: { issue: { key: 'AI-7' } } } });
+    assert.equal(out.ok, false, code);
+    assert.equal(out.code, code);
+    assert.equal(out.retryable, retryable, code);
+    assert.match(out.error, message);
+    assert.equal(calls.filter((c) => c.product === 'actpath').length, attempts, `${code} attempts`);
+  }
+});
+
+test('Jira and Confluence failures keep their own codes, separate from the ActPath API', async () => {
+  const missing = await handlers.resolver.classifyIssue({ payload: {}, context: { extension: { issue: { key: 'AI-404' } } } });
+  assert.deepEqual([missing.code, missing.retryable], ['not_found', false]);
+  const noContext = await handlers.resolver.classifyIssue({ payload: {}, context: { extension: {} } });
+  assert.equal(noContext.code, 'invalid_input');
+  // The agent actions keep their plain { status, error } shape.
+  assert.deepEqual(Object.keys(await handlers.classifyJiraIssue({})), ['status', 'error']);
+});

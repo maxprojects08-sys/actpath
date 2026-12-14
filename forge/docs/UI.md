@@ -59,3 +59,24 @@ possible; it approximates UI Kit and is not a substitute for screenshots from a 
 One list of every AI system the teams have checked, across Jira work items and Confluence pages: totals per
 risk level, a filter, tables sorted most serious first and then by the nearest date, and the JQL/CQL behind
 each list. If one product is not available, its section shows a warning and the other still loads.
+
+## Error messages
+
+Every failure names what broke and what to do. The UI resolvers return `{ ok: false, error, code, retryable }`
+(the Rovo/MCP actions keep `{ status: 'error', error }`). The panel picks its title from `code` and only shows
+"Try again" when retrying can help.
+
+| Code | When | Title | Retry |
+| --- | --- | --- | --- |
+| `api_not_found` | ActPath API answers 404 (e.g. while redeploying) | The ActPath service is unavailable | yes |
+| `api_server` | ActPath API 5xx or 429 | The ActPath service had a problem | yes |
+| `api_timeout` | No answer within 12 s (one automatic retry first) | The ActPath service is taking too long | yes |
+| `api_network` | Forge cannot connect (egress, DNS) | Forge could not reach the ActPath service | yes |
+| `api_auth` | ActPath API 401/403 | The ActPath service refused the request | no |
+| `api_rejected` | Other ActPath 4xx, with the API's own message | The ActPath service could not use this text | no |
+| `not_found` / `forbidden` | Jira or Confluence 404 / 401/403 | Not found, or no permission / You do not have permission | no |
+| `forge_timeout` | `invoke()` rejected: Forge stopped the function at 25 s | The check took too long | yes |
+| `forge_auth` | `invoke()` rejected: the user has not granted access | Access needs your approval | yes |
+| `forge_error` | Any other rejected `invoke()` | The panel could not run the check | yes |
+
+An empty page or work item is not an error: it shows the empty state that explains what to write.

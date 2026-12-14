@@ -101,8 +101,23 @@ test('an API failure shows the message and a working retry', async () => {
 
 test('a thrown invoke (Forge timeout) is caught and shown as a retryable error', async () => {
   const { text } = await renderWith(() => { throw new Error('Function timed out'); });
-  assert.match(text(), /did not finish/);
+  assert.match(text(), /The check took too long/);
+  assert.match(text(), /25 seconds/);
   assert.match(text(), /Try again/);
+});
+
+test('a missing backend (404) says the service is unavailable, not that Forge timed out, and offers a retry', async () => {
+  const { text, renderer } = await renderWith({ ok: false, status: 'error', code: 'api_not_found', retryable: true, error: 'The ActPath service did not answer at its usual address (HTTP 404). It may be redeploying.' });
+  assert.match(text(), /The ActPath service is unavailable/);
+  assert.match(text(), /HTTP 404/);
+  assert.doesNotMatch(text(), /timed out/);
+  assert.equal(renderer.root.findAll((n) => n.type === 'SectionMessageAction').length, 1);
+});
+
+test('a refused request has no retry button, since retrying cannot help', async () => {
+  const { text, renderer } = await renderWith({ ok: false, status: 'error', code: 'api_auth', retryable: false, error: 'The ActPath service refused this app\'s request (HTTP 401).' });
+  assert.match(text(), /refused the request/);
+  assert.equal(renderer.root.findAll((n) => n.type === 'SectionMessageAction').length, 0);
 });
 
 test('transparency and minimal results render with their own badge text', async () => {

@@ -7,11 +7,60 @@ const TIMEOUT_MS = 12000;
 const RETRY_TIMEOUT_MS = 10000;
 
 export class ActPathError extends Error {
-  constructor(message, status) {
+  /**
+   * @param {string} message plain-language text the panel or agent shows as is
+   * @param {number} [status] HTTP-like status
+   * @param {string} [code] what failed, so the panel can pick its title and action (see ERROR_CODES)
+   */
+  constructor(message, status, code) {
     super(message);
     this.name = 'ActPathError';
     this.status = status;
+    this.code = code ?? codeForStatus(status);
   }
+}
+
+/**
+ * Error codes shared with the panels. `api_*` codes are failures of the ActPath API itself; the others come from
+ * the input or from Jira and Confluence.
+ */
+export const ERROR_CODES = {
+  api_not_found: { retryable: true },
+  api_server: { retryable: true },
+  api_timeout: { retryable: true },
+  api_network: { retryable: true },
+  api_auth: { retryable: false },
+  api_rejected: { retryable: false },
+  invalid_input: { retryable: false },
+  not_found: { retryable: false },
+  forbidden: { retryable: false },
+  site_error: { retryable: true },
+  unknown: { retryable: true },
+};
+
+function codeForStatus(status) {
+  if (status === 400 || status === 422) return 'invalid_input';
+  if (status === 404) return 'not_found';
+  if (status === 401 || status === 403) return 'forbidden';
+  if (typeof status === 'number' && status >= 500) return 'site_error';
+  return 'unknown';
+}
+
+/** The ActPath API answered with an HTTP error: say which kind, in words a panel user can act on. */
+export function apiHttpError(status, serverMessage) {
+  if (status === 404) {
+    return new ActPathError('The ActPath service did not answer at its usual address (HTTP 404). It may be redeploying. Nothing is wrong with your content. Try again in a few minutes.', 404, 'api_not_found');
+  }
+  if (status === 401 || status === 403) {
+    return new ActPathError(`The ActPath service refused this app's request (HTTP ${status}). An admin needs to check the app's access to ActPath.`, status, 'api_auth');
+  }
+  if (status === 429) {
+    return new ActPathError('The ActPath service is busy right now (HTTP 429). Wait a minute and try again.', 429, 'api_server');
+  }
+  if (status >= 500) {
+    return new ActPathError(`The ActPath service had a problem on its side (HTTP ${status}). Try again in a moment.`, status, 'api_server');
+  }
+  return new ActPathError(serverMessage ?? `The ActPath service could not use this request (HTTP ${status}).`, status, 'api_rejected');
 }
 
 async function call(path, { method = 'GET', body, timeoutMs = TIMEOUT_MS } = {}) {
@@ -28,13 +77,15 @@ async function call(path, { method = 'GET', body, timeoutMs = TIMEOUT_MS } = {})
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!response.ok) {
-      throw new ActPathError(data?.error?.message ?? `ActPath API returned HTTP ${response.status}.`, response.status);
+      throw apiHttpError(response.status, data?.error?.message);
     }
     return data;
   } catch (error) {
     if (error instanceof ActPathError) throw error;
-    if (error?.name === 'AbortError') throw new ActPathError('The ActPath API did not answer in time. Try again in a moment.', 504);
-    throw new ActPathError(`Could not reach the ActPath API: ${error?.message ?? error}`, 502);
+    if (error?.name === 'AbortError') {
+      throw new ActPathError(`The ActPath service did not answer within ${Math.round(timeoutMs / 1000)} seconds. It may be starting up. Try again.`, 504, 'api_timeout');
+    }
+    throw new ActPathError('Forge could not connect to the ActPath service. Check that the app is allowed to reach actpath-eu.vercel.app, then try again.', 502, 'api_network');
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -89,14 +140,14 @@ export function parsePoints(value) {
   return text.replace(/annex\s*iii\s*(?:point\s*)?/gi, ' ').split(/[,;\s]+/).map((code) => code.trim()).filter(Boolean);
 }
 
-const RETRYABLE = new Set([502, 503, 504]);
+const RETRYABLE = new Set(['api_timeout', 'api_network', 'api_server']);
 
 export async function classify(request) {
   try {
     return await call('/api/forge/classify', { method: 'POST', body: request });
   } catch (error) {
     // A cold serverless start or a dropped connection: one retry, since the call is read-only.
-    if (error instanceof ActPathError && RETRYABLE.has(error.status)) {
+    if (error instanceof ActPathError && RETRYABLE.has(error.code) && error.status !== 429) {
       return call('/api/forge/classify', { method: 'POST', body: request, timeoutMs: RETRY_TIMEOUT_MS });
     }
     throw error;

@@ -24,11 +24,11 @@ export function LoadingState({ label = 'Checking against the EU AI Act…', deta
 }
 
 /** Errors say what happened and what to do next, with a retry when retrying can help. */
-/** @param {{ message: string, onRetry?: () => any, retryable?: boolean }} props */
-export function ErrorState({ message, onRetry, retryable = true }) {
+/** @param {{ message: string, onRetry?: () => any, retryable?: boolean, title?: string }} props */
+export function ErrorState({ message, onRetry, retryable = true, title = 'ActPath could not check this' }) {
   const actions = retryable && onRetry ? [<SectionMessageAction key="retry" onClick={onRetry}>Try again</SectionMessageAction>] : undefined;
   return (
-    <SectionMessage appearance="error" title="ActPath could not check this" actions={actions} testId="actpath-error">
+    <SectionMessage appearance="error" title={title} actions={actions} testId="actpath-error">
       <Text>{message}</Text>
     </SectionMessage>
   );
