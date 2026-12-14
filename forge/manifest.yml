@@ -84,6 +84,7 @@ modules:
         - save-classification-to-issue
         - list-classified-issues
         - compare-what-if
+        - export-obligations-checklist
         - classify-jira-issue-with-context
         - publish-finding-to-graph
   rovo:mcp:
@@ -96,6 +97,7 @@ modules:
         - save-classification-to-issue
         - list-classified-issues
         - compare-what-if
+        - export-obligations-checklist
         - classify-jira-issue-with-context
         - publish-finding-to-graph
   action:
@@ -332,6 +334,48 @@ modules:
           type: string
           required: false
           description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
+    - key: export-obligations-checklist
+      name: Export EU AI Act obligations
+      function: export-checklist-fn
+      actionVerb: GET
+      description: 'Export the duties of an AI system as a Markdown checklist grouped by date, with exact articles and EUR-Lex links, to paste into Confluence, Jira or a pull request. Use when the user asks for a checklist, export or summary.'
+      inputs:
+        description:
+          title: Description
+          type: string
+          required: false
+          description: What the AI system does, in plain language. Omit to use the current work item or page.
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as AI-12, when the system is described there.
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: Confluence page ID, when the system is described there.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: '"provider" or "deployer", when the user said it.'
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: 'Confirmed facts as a JSON object. Pass the answersJson of the last result, or of the option the user chose, unchanged.'
+        asOf:
+          title: As of date
+          type: string
+          required: false
+          description: Date to evaluate, YYYY-MM-DD. Defaults to today.
+
   function:
     - key: ui-resolver
       handler: index.resolver
@@ -350,6 +394,8 @@ modules:
 
     - key: compare-what-if-fn
       handler: index.compareWhatIf
+    - key: export-checklist-fn
+      handler: index.exportObligationsChecklist
     - key: twg-connection-fn
       handler: index.twgOnConnectionChange
     - key: classify-with-graph-fn

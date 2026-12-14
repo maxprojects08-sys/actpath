@@ -6,6 +6,7 @@ import { panelClassifyWithGraph, panelGraphContext, panelPublishFinding, panelWi
 import { readPage } from './confluence.js';
 import { bylineProperties, listClassifiedPages, readSavedPageResult, savePageResult } from './confluenceSave.js';
 import { makeCompareWhatIf } from './rovo/whatif.js';
+import { makeExportChecklist } from './rovo/checklist.js';
 
 function failure(error) {
   const known = error instanceof ActPathError;
@@ -80,6 +81,14 @@ const runWhatIf = makeCompareWhatIf({ classify, readIssue, readPage });
 export async function compareWhatIf(payload) {
   try {
     return await runWhatIf(payload ?? {});
+  } catch (error) { return failure(error); }
+}
+
+const runExportChecklist = makeExportChecklist({ classify, readIssue, readPage });
+
+export async function exportObligationsChecklist(payload) {
+  try {
+    return await runExportChecklist(payload ?? {});
   } catch (error) { return failure(error); }
 }
 

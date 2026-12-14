@@ -35,7 +35,7 @@ mock.module('@forge/api', {
 });
 class FakeResolver { define() {} getDefinitions() { return {}; } }
 mock.module('@forge/resolver', { defaultExport: FakeResolver });
-const { classifyAiSystem, compareWhatIf } = await import('../../src/index.js');
+const { classifyAiSystem, compareWhatIf, exportObligationsChecklist } = await import('../../src/index.js');
 
 beforeEach(() => { requests.length = 0; });
 
@@ -117,7 +117,9 @@ test('the prompt names only fields the actions return', async () => {
   const asking = await classifyAiSystem({ description: CV });
   const compared = await compareWhatIf({ description: CV, role: 'deployer', change: '{"role":"provider"}' });
   const pending = await compareWhatIf({ description: CV, change: 'role=provider' });
-  const seen = JSON.stringify([classified, asking, compared, pending]);
+  const exported = await exportObligationsChecklist({ description: CV, role: 'deployer' });
+  assert.equal(exported.status, 'exported');
+  const seen = JSON.stringify([classified, asking, compared, pending, exported]);
   for (const field of FIELDS) {
     if (prompt.includes(`"${field}"`) || prompt.includes(field)) assert.ok(seen.includes(field), `prompt mentions ${field}`);
   }
