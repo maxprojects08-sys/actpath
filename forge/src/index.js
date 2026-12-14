@@ -3,6 +3,7 @@ import Resolver from '@forge/resolver';
 import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira';
 import { readPage } from './confluence';
+import { bylineProperties, readSavedPageResult, savePageResult } from './confluenceSave';
 
 function failure(error) {
   const known = error instanceof ActPathError;
@@ -121,4 +122,30 @@ uiResolver.define('classifyPage', async ({ payload, context }) => {
   } catch (error) { return { ok: false, ...failure(error) }; }
 });
 
+uiResolver.define('pageState', async ({ context }) => {
+  try {
+    const id = context?.extension?.content?.id;
+    if (!id) throw new ActPathError('Open a page to check it.', 400);
+    return { ok: true, pageId: String(id), saved: await readSavedPageResult(id) };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
+uiResolver.define('savePage', async ({ payload, context }) => {
+  try {
+    const id = context?.extension?.content?.id;
+    if (!id) throw new ActPathError('Open a page to save the result.', 400);
+    const page = await readPage(id);
+    // Re-run the classification server-side, so what is saved is what the graph says now, not what the browser sent.
+    const request = buildRequest({ ...(payload ?? {}), description: page.text });
+    const result = await classify(request);
+    const saved = await savePageResult(page, result, request);
+    return { ok: true, saved, result };
+  } catch (error) { return { ok: false, ...failure(error) }; }
+});
+
 export const resolver = uiResolver.getDefinitions();
+
+/** dynamicProperties of the Confluence byline item: "AI Act: High-risk" once a result is saved on the page. */
+export async function pageBylineProperties(payload) {
+  return bylineProperties(payload);
+}

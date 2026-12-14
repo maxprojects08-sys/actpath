@@ -22,6 +22,8 @@ async function renderWith(answer) {
   globalThis.__invoke = async (key, payload) => {
     calls.push({ key, payload });
     if (key === 'warmUp') return { ok: true };
+    if (key === 'pageState') return globalThis.__pageState ?? { ok: true, saved: null };
+    if (key === 'savePage') return globalThis.__savePage(payload);
     return typeof answer === 'function' ? answer(payload, calls) : answer;
   };
   let renderer;
@@ -32,7 +34,7 @@ async function renderWith(answer) {
 test('a high-risk page shows the badge, the next date, duties by date and EUR-Lex links', async () => {
   const result = fixture('classified-high-risk');
   const { renderer, calls, text } = await renderWith({ ok: true, pageId: '1', title: 'CV ranking design', result });
-  assert.deepEqual(calls.map((c) => c.key).sort(), ['classifyPage', 'warmUp']);
+  assert.deepEqual(calls.map((c) => c.key).sort(), ['classifyPage', 'pageState', 'warmUp']);
   assert.deepEqual(calls.find((c) => c.key === 'classifyPage').payload, {});
   const badge = renderer.root.findAll((n) => n.type === 'Lozenge' && n.props.testId === 'actpath-risk-badge');
   assert.equal(badge.length, 1);
@@ -109,4 +111,32 @@ test('transparency and minimal results render with their own badge text', async 
     const badge = renderer.root.findAll((n) => n.type === 'Lozenge' && n.props.testId === 'actpath-risk-badge')[0];
     assert.equal(textOf(badge.children), label);
   }
+});
+
+test('saving to the page sends the same answers and says how to find the page again', async () => {
+  const result = fixture('classified-high-risk');
+  let sent;
+  globalThis.__savePage = async (payload) => {
+    sent = payload;
+    return { ok: true, saved: { label: 'aiact-high-risk', cql: 'actpathRisk = "HIGH-RISK"', property: { riskLabel: 'HIGH-RISK', classifiedOn: '2026-12-14' } }, result };
+  };
+  const question = fixture('needs-input-role');
+  const { renderer, text } = await renderWith((payload) => ({ ok: true, result: payload.role ? result : question }));
+  const deployer = renderer.root.findAll((n) => n.type === 'Button' && textOf(n.children) === 'We use an AI built by someone else')[0];
+  await act(async () => { await deployer.props.onClick(); });
+  const save = renderer.root.findAll((n) => n.type === 'Button' && textOf(n.children) === 'Save to page')[0];
+  assert.ok(save, 'save button shown with a result');
+  await act(async () => { await save.props.onClick(); });
+  assert.deepEqual(sent, { role: 'deployer' });
+  assert.match(text(), /Saved on this page/);
+  assert.match(text(), /aiact-high-risk/);
+  assert.match(text(), /actpathRisk = "HIGH-RISK"/);
+  assert.match(text(), /Saved on this page: HIGH-RISK|Saved on this page: High-risk/);
+});
+
+test('a result saved earlier is shown in the header when the panel opens', async () => {
+  globalThis.__pageState = { ok: true, saved: { riskLabel: 'TRANSPARENCY', classifiedOn: '2026-12-01' } };
+  const { text } = await renderWith({ ok: true, result: fixture('classified-chatbot') });
+  globalThis.__pageState = undefined;
+  assert.match(text(), /Saved on this page: Transparency duties on 1 Dec 2026/);
 });

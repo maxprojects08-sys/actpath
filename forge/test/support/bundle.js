@@ -8,7 +8,7 @@ import os from 'node:os';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 
-export async function importBundled(entry) {
+export async function importBundled(entry, extraAlias = {}) {
   const result = await build({
     entryPoints: [path.resolve(root, entry)],
     bundle: true,
@@ -21,6 +21,7 @@ export async function importBundled(entry) {
     alias: {
       '@forge/react': path.join(here, 'forge-react-mock.js'),
       '@forge/bridge': path.join(here, 'forge-bridge-mock.js'),
+      ...extraAlias,
     },
     logLevel: 'silent',
   });
