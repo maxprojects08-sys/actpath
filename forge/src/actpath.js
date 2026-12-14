@@ -2,7 +2,9 @@
 import { fetch } from '@forge/api';
 
 export const API_ORIGIN = 'https://actpath-eu.vercel.app';
-const TIMEOUT_MS = 20000;
+// UI resolvers get 25 s in total, so a first try and one retry must fit inside it.
+const TIMEOUT_MS = 12000;
+const RETRY_TIMEOUT_MS = 10000;
 
 export class ActPathError extends Error {
   constructor(message, status) {
@@ -12,9 +14,9 @@ export class ActPathError extends Error {
   }
 }
 
-async function call(path, { method = 'GET', body } = {}) {
+async function call(path, { method = 'GET', body, timeoutMs = TIMEOUT_MS } = {}) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     const response = await fetch(`${API_ORIGIN}${path}`, {
       method,
@@ -87,8 +89,18 @@ export function parsePoints(value) {
   return text.split(/[,;\s]+/).map((code) => code.replace(/^annex\s*iii\s*/i, '').trim()).filter(Boolean);
 }
 
+const RETRYABLE = new Set([502, 503, 504]);
+
 export async function classify(request) {
-  return call('/api/forge/classify', { method: 'POST', body: request });
+  try {
+    return await call('/api/forge/classify', { method: 'POST', body: request });
+  } catch (error) {
+    // A cold serverless start or a dropped connection: one retry, since the call is read-only.
+    if (error instanceof ActPathError && RETRYABLE.has(error.status)) {
+      return call('/api/forge/classify', { method: 'POST', body: request, timeoutMs: RETRY_TIMEOUT_MS });
+    }
+    throw error;
+  }
 }
 
 const LABEL_SLUG = { 'HIGH-RISK': 'high-risk', PROHIBITED: 'prohibited', 'POSSIBLY PROHIBITED': 'prohibited' };
