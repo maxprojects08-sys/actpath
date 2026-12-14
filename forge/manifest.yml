@@ -48,7 +48,7 @@ modules:
       conversationStarters:
         - Is the AI system in this work item high-risk under the EU AI Act?
         - Which duties apply to us, and from when?
-        - What changes if we stop profiling people?
+        - What changes if we build this AI ourselves instead of buying it?
         - Which AI work items in this project are already classified?
       actions:
         - classify-ai-system
@@ -56,6 +56,7 @@ modules:
         - classify-confluence-page
         - save-classification-to-issue
         - list-classified-issues
+        - compare-what-if
 
   rovo:mcp:
     - key: actpath-mcp
@@ -66,6 +67,7 @@ modules:
         - classify-confluence-page
         - save-classification-to-issue
         - list-classified-issues
+        - compare-what-if
 
   action:
     - key: classify-ai-system
@@ -97,7 +99,7 @@ modules:
           title: Answers
           type: string
           required: false
-          description: JSON object of confirmed facts, taken from the "facts" of the option the user chose, for example {"human_final_decision": true}.
+          description: 'JSON object of confirmed facts, taken from the "facts" of the option the user chose, for example {"human_final_decision": true}.'
         asOf:
           title: As of date
           type: string
@@ -221,6 +223,60 @@ modules:
           required: false
           description: 'Only items with this verdict label: PROHIBITED, HIGH-RISK, TRANSPARENCY, GPAI, NOT HIGH-RISK or MINIMAL.'
 
+    - key: compare-what-if
+      name: Compare an EU AI Act what-if
+      function: compare-what-if-fn
+      actionVerb: GET
+      description: >-
+        Answer "what if" questions about an AI system under the EU AI Act. Classifies the system twice, as it is and
+        with the changed facts, and returns whether the verdict changes, the duties added and removed with their
+        articles, and the next deadline before and after. Use for questions like "what if we stop profiling people",
+        "what if we become the provider" or "what if a human makes the final decision". Uses the description, else the
+        current work item or page. If a decisive fact is missing it returns status "needs_input" with one question.
+      inputs:
+        change:
+          title: Change
+          type: string
+          required: true
+          description: >-
+            The facts that differ in the scenario, as a JSON object, for example {"profiles_natural_persons": true},
+            {"role": "provider"}, {"human_final_decision": true} or {"annex_iii_points": ["4(a)"]}.
+        description:
+          title: Description
+          type: string
+          required: false
+          description: What the AI system does today, in plain language. Omit to use the current work item or page.
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key such as AI-12, when the system is described there.
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: Confluence page ID, when the system is described there.
+        role:
+          title: Role
+          type: string
+          required: false
+          description: The current role, "provider" or "deployer", when the user said it.
+        annexIiiPoints:
+          title: Annex III points
+          type: string
+          required: false
+          description: Comma-separated Annex III point codes the user confirmed for the current system, or "none".
+        answersJson:
+          title: Answers
+          type: string
+          required: false
+          description: JSON object of facts already confirmed about the current system.
+        asOf:
+          title: As of date
+          type: string
+          required: false
+          description: Date to evaluate, YYYY-MM-DD. Defaults to today.
+
   function:
     - key: ui-resolver
       handler: index.resolver
@@ -234,6 +290,8 @@ modules:
       handler: index.saveClassificationToIssue
     - key: list-classified-issues-fn
       handler: index.listClassifiedIssues
+    - key: compare-what-if-fn
+      handler: index.compareWhatIf
 
 resources:
   - key: issue-panel
@@ -256,6 +314,15 @@ permissions:
         - https://actpath-eu.vercel.app
 
 app:
+  # Required with rovo:mcp for deployments from 5 January 2027: how Rovo and MCP clients find these tools.
+  rovo:
+    tag: actpath
+    description: EU AI Act checks for AI systems in Jira and Confluence, with duties, dates and articles
+    keywords:
+      - eu-ai-act
+      - compliance
+      - risk
+      - regulation
   runtime:
     name: nodejs24.x
   # Replaced by `forge register` with this app's own id.

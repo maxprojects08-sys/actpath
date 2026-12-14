@@ -3,6 +3,7 @@ import Resolver from '@forge/resolver';
 import { ActPathError, buildRequest, classify, forAgent, warmUp } from './actpath';
 import { listClassified, readIssue, readSavedResult, saveResult } from './jira';
 import { readPage } from './confluence';
+import { makeCompareWhatIf } from './rovo/whatif';
 
 function failure(error) {
   const known = error instanceof ActPathError;
@@ -69,6 +70,14 @@ export async function saveClassificationToIssue(payload) {
 export async function listClassifiedIssues(payload) {
   try {
     return await listClassified({ projectKey: payload?.projectKey, riskLabel: payload?.riskLabel });
+  } catch (error) { return failure(error); }
+}
+
+const runWhatIf = makeCompareWhatIf({ classify, readIssue, readPage });
+
+export async function compareWhatIf(payload) {
+  try {
+    return await runWhatIf(payload ?? {});
   } catch (error) { return failure(error); }
 }
 

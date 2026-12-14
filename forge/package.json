@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/**/*.test.js\"",
     "lint": "forge lint"
   },
   "dependencies": {
@@ -15,5 +15,8 @@
     "@forge/react": "^12.6.1",
     "@forge/resolver": "^2.0.2",
     "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }

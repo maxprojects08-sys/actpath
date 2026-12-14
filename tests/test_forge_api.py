@@ -71,3 +71,14 @@ def test_unknown_answer_keys_are_rejected():
 def test_extra_fields_are_rejected():
     status, _ = classify(description="Some AI", secret="x")
     assert status == 422
+
+
+def test_duty_ids_cover_every_duty_for_what_if_diffs():
+    status, data = classify(description="We are building an AI tool that ranks job applicants for our recruiting customers.")
+    assert status == 200
+    assert len(data["duty_ids"]) == data["duty_count"]
+    assert data["duty_count"] > len(data["duties"]), "provider duties exceed the short list, so ids are needed"
+    assert {d["id"] for d in data["duties"]} <= set(data["duty_ids"])
+    status, pending = classify(description="An AI system that does things.")
+    assert status == 200
+    assert pending.get("duty_ids", []) == [] or pending["status"] == "classified"
