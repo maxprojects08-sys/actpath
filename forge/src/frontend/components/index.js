@@ -8,5 +8,6 @@ export { ProvenanceFooter } from './ProvenanceFooter';
 export { LoadingState, ErrorState, EmptyPageState, NoVerdictState } from './States';
 export { ClassificationView, ClassifiedResult } from './ResultView';
 export { SaveResult } from './SaveResult';
+export { GraphContext } from './GraphContext';
 export { useClassification } from './useClassification';
 export * from './model';
