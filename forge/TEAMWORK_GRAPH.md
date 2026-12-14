@@ -93,6 +93,21 @@ block `context.js` builds from them: the story alone gives no Annex III use case
 about the role; with the context it gives Annex III 4(a) (and 4(b) as a candidate), role provider, a human final
 decision, and no follow-up question.
 
+Which source does what, measured on 14 Dec 2026 against the live intake with the context block `context.js` builds
+(story text plus one or more sources):
+
+| Context sent with the story | Annex III points | Role | Human final decision |
+| --- | --- | --- | --- |
+| none | none | not found | not found |
+| linked page title only | 4(a) | not found | not found |
+| comment only | 4(a), 4(b) | not found | yes |
+| parent epic only | 4(a), 4(b) | provider | not found |
+| epic and comment (what the demo shows) | 4(a), 4(b) | provider | yes |
+| epic, comment and page title | 4(a), 4(b) | provider | yes |
+
+Every source adds something, and the epic is the one that settles the role. Reading the linked page's body as well
+would not change this demo, so the app reads page titles only, which keeps less text leaving Atlassian.
+
 1. Open `PLAT-33511` and ask the ActPath Rovo agent: "Is this high-risk under the EU AI Act?"
 2. The agent calls `classify-jira-issue-with-context` and answers with the verdict for Annex III 4(a), the provider
    duties with their articles and dates, and "Used 1 related work item, 1 comment and 1 linked Confluence page from Teamwork
