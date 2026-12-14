@@ -120,8 +120,11 @@ PROVIDER_VERB_RE = (r"\b(we|i)(?:'ve| have| are|'re| am|'m)?\s+(?:also\s+|just\s
                     r"manufacture|manufactured|produce|produced|make|made|making|sell|sold|selling|license|licence)\b(?!\s+sure)")
 DEPLOYER_VERB_RE = (r"\b(we|i)(?:'ve| have| are|'re| am|'m)?\s+(?:also\s+|just\s+|now\s+)?(use|used|using|deploy|deployed|deploying|bought|buy|purchased|"
                     r"rent|subscribe|subscribed|license it from|licensed it from|are thinking of buying)\b")
+PROVIDER_EXTRA = ("in-house model", "in house model", "built in-house", "built in house", "developed in-house", "develop it in-house",
+                  "trained by our", "our data team", "our own model", "our ml team", "our machine learning team")
 PROVIDER_FOREIGN = ("hemos desarrollado", "desarrollamos", "hemos creado", "lo hemos hecho", "hacemos", "fabricamos", "hem desenvolupat", "desenvolupem")
-DEPLOYER_EXTRA = ("from a vendor", "bought it", "we bought", "vendor tool", "usamos", "utilizamos", "fem servir", "utilitzem", "using claude",
+DEPLOYER_EXTRA = ("from a vendor", "licensed from", "licenced from", "external vendor", "from our vendor", "from the vendor", "third-party vendor",
+                  "vendor-supplied", "off-the-shelf", "a vendor built", "bought from", "bought it", "we bought", "vendor tool", "usamos", "utilizamos", "fem servir", "utilitzem", "using claude",
                   "using chatgpt", "using copilot", "using gemini", "wants to buy", "want to buy", "wants to use", "want to use")
 CHAT_WITH_RE = (r"\b(chats?|chatting|talks?|talking|speaks?|speaking|converses?|conversing)\s+(?:live\s+|directly\s+)?(?:with|to)\s+(?:the\s+|our\s+|its\s+|their\s+)?(?:[\w-]+\s+)?"
                 r"(users?|people|customers?|visitors?|viewers?|children|kids|students?|pupils?|patients?|residents?|clients?|staff|callers?|guests?|members|citizens|the public|them|you)\b")
@@ -670,7 +673,7 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     provider_language = contains(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is", "our system is built", "my own automation", "my own ai", "i created the tool", "we designed", "we created", "we sell", "our product"))
     deployer_language = contains(("we deploy", "we use", "we are using", "i use", "i am using", "i bought", "we bought", "our bank deploys", "a bank deploys", "a school uses", "the school uses", "a campaign uses", "the authority uses", "an authority uses", "law-enforcement authority uses", "authority uses", "the town hall uses", "town hall uses", "our town hall uses", "the council uses", "our council uses", "the municipality uses", "municipality uses", "the hospital uses", "our hospital uses", "our supermarket", "our store uses", "retail cameras", "the retail store uses", "the police use", "police use", "police deploy"))
     # First-person build or buy verbs in any tense; Spanish and Catalan forms included. Both present: leave it to the question.
-    provider_language = provider_language or bool(re.search(PROVIDER_VERB_RE, text)) or stems(PROVIDER_FOREIGN)
+    provider_language = provider_language or bool(re.search(PROVIDER_VERB_RE, text)) or stems(PROVIDER_FOREIGN) or stems(PROVIDER_EXTRA)
     deployer_language = deployer_language or bool(re.search(DEPLOYER_VERB_RE, text)) or stems(DEPLOYER_EXTRA)
     role = "provider" if provider_language and not deployer_language else "deployer" if deployer_language and not provider_language else None
     if role is None and contains(("our municipality uses", "the municipality uses", "our bank uses", "a municipality uses")):
@@ -733,7 +736,12 @@ def suggest_from_description(description: str) -> dict[str, Any]:
         "collision warning", "obstacle detection", "blind spot", "brakes automatically", "automatic braking", "drive itself", "drives itself", "driverless",
         "pedestrian detection", "avoid collisions", "avoids collisions", "without a helmsman", "without a driver", "without a pilot", "navigate",
         "flight control", "automated driving"))
-    narrow_procedural = contains(("only checks whether", "only checks if", "checks whether the application file is complete", "checks application files for completeness", "checks that a form is complete", "only verifies that a file is complete"))
+    # Article 6(3)(a): booking interview slots without assessing anyone is a narrow procedural task, so the
+    # exception question is asked instead of a flat high-risk verdict.
+    scheduling_only = stems(("books interview", "book interview", "booking interview", "schedules interview", "schedule interview", "scheduling interview",
+                             "interview slot", "free slots", "scheduling assistant", "calendar")) and bool(re.search(
+        r"\b(?:does not|doesn't|do not|don't|never|without)\s+(?:look at|read|rate|rank|score|assess|evaluate|judge|screen)\b", text))
+    narrow_procedural = scheduling_only or contains(("only checks whether", "only checks if", "checks whether the application file is complete", "checks application files for completeness", "checks that a form is complete", "only verifies that a file is complete"))
     facts: dict[str, Any] = {
         "annex_iii_points": points,
         "role": role,
@@ -807,7 +815,7 @@ def suggest_from_description(description: str) -> dict[str, Any]:
     if role == "provider":
         role_patterns = _sub(("we build", "we built", "i built", "we made", "i made", "we develop", "i developed", "we provide", "we offer", "our model is",
                               "our system is built", "my own automation", "my own ai", "i created the tool", "we designed", "we created", "we sell", "our product"))
-        role_patterns += [PROVIDER_VERB_RE] + _stem(PROVIDER_FOREIGN)
+        role_patterns += [PROVIDER_VERB_RE] + _stem(PROVIDER_FOREIGN) + _stem(PROVIDER_EXTRA)
     else:
         role_patterns = [DEPLOYER_VERB_RE] + _stem(DEPLOYER_EXTRA) + _sub(("we deploy", "we use", "i use", "i bought", "we bought", "uses", "use", "deploys", "deploy"))
         role_patterns += gpai_names + _sub(("town hall", "municipality", "municipal", "council", "public authority", "benefits office", "social services department"))
